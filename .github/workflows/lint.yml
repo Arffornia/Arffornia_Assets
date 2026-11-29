@@ -4,10 +4,10 @@
 name: lint
 on:
   pull_request:
-    paths: ['models/**', 'concepts/**', 'tools/lint/**', 'tools/da/**', 'tools/view/**', 'tools/concepts/**', 'tools/pix/**', 'render/bbmodel.js']
+    paths: ['models/**', 'concepts/**', 'tools/lint/**', 'tools/da/**', 'tools/view/**', 'tools/concepts/**', 'tools/pix/**', 'tools/scenes/**', 'scenes/**', 'render/bbmodel.js']
   push:
     branches: [main]
-    paths: ['models/**', 'concepts/**', 'tools/lint/**', 'tools/da/**', 'tools/view/**', 'tools/concepts/**', 'tools/pix/**', 'render/bbmodel.js']
+    paths: ['models/**', 'concepts/**', 'tools/lint/**', 'tools/da/**', 'tools/view/**', 'tools/concepts/**', 'tools/pix/**', 'tools/scenes/**', 'scenes/**', 'render/bbmodel.js']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,8 @@ jobs:
         run: npm test
       - name: "Concept pipeline tests (the lab end-to-end test skips here: no lab checkout)"
         run: npm run concepts:test
+      - name: Website hero physics, targets, smoke and framing (gate)
+        run: npm run hero:check
       - name: Lint every model (gate)
         id: lint
         run: npm run lint

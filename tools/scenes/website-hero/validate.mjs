@@ -9,8 +9,10 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MODELS = process.env.MODELS || path.resolve(HERE, '../../../scenes/website-hero/parts');
+const ROOT = path.resolve(HERE, '../../..');
+const FACTORY = process.env.FACTORY || path.join(HERE, 'factory.js');
 const ctx = { window: {}, console, Math, Promise };
-vm.runInNewContext(fs.readFileSync(path.join(HERE, 'factory.js'), 'utf8'), ctx);
+vm.runInNewContext(fs.readFileSync(FACTORY, 'utf8'), ctx);
 const F = ctx.window.FACTORY6;
 const C = F.C;
 
@@ -27,24 +29,27 @@ const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f3 = (p) => `(${p.map((v) => v.toFixed(2)).join(', ')})`;
 
 // ---------------------------------------------------------------- bbmodel posing, same maths as render/bbmodel.js
-function loadModel(id) {
-  const json = JSON.parse(fs.readFileSync(path.join(MODELS, `${id}.bbmodel`), 'utf8'));
-  const bones = new Map();
+const modelCache = new Map();
+function loadModel(id, file = path.join(MODELS, `${id}.bbmodel`)) {
+  if (modelCache.has(file)) return modelCache.get(file);
+  const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const bones = new Map(); const owner = new Map(); // element uuid -> bone
   const walk = (node, parent, parentOrigin) => {
-    if (typeof node === 'string') return;
+    if (typeof node === 'string') { owner.set(node, parent); return; }
     const o = node.origin || [0, 0, 0];
     const b = { name: node.name, parent, origin: o, rest: o.map((v, i) => (v - parentOrigin[i]) * PX), rot: (node.rotation || [0, 0, 0]).map((v) => v * DEG), children: [] };
     bones.set(node.name, b); if (parent) parent.children.push(b);
     for (const c of node.children || []) walk(c, b, o);
   };
   for (const n of json.outliner || []) walk(n, null, [0, 0, 0]);
-  const an = json.animations[0];
+  const an = json.animations.find((a) => a.name === 'working') || json.animations[0];
   const channels = {};
   for (const a of Object.values(an.animators || {})) {
     const ch = (c) => (a.keyframes || []).filter((k) => k.channel === c).sort((x, y) => x.time - y.time);
     channels[a.name] = { position: ch('position'), rotation: ch('rotation'), scale: ch('scale') };
   }
-  return { id, json, bones, length: an.length, channels, elements: json.elements };
+  const M = { id, json, bones, owner, length: an.length, channels, elements: json.elements };
+  modelCache.set(file, M); return M;
 }
 const num = (v) => (typeof v === 'number' ? v : parseFloat(v) || 0);
 function sampleChannel(kfs, t) {
@@ -85,6 +90,20 @@ function boneWorld(M, name, t) {
   return { m, scale };
 }
 
+// every element corner of a model at time t, in model space (blocks, x east, y up, z south), with element names
+function modelCorners(M, t) {
+  const out = []; const boneM = new Map();
+  for (const el of M.elements) {
+    if (el.visibility === false || (el.type && el.type !== 'cube')) continue; // not drawn by render/bbmodel.js
+    const bone = M.owner.get(el.uuid); const bo = bone ? bone.origin : [0, 0, 0];
+    if (bone && !boneM.has(bone.name)) boneM.set(bone.name, boneWorld(M, bone.name, t).m);
+    const o = el.origin || bo; const r = (el.rotation || [0, 0, 0]).map((v) => v * DEG);
+    const m = mat.mul(bone ? boneM.get(bone.name) : mat.I(), mat.trs(o.map((v, i) => (v - bo[i]) * PX), r, [1, 1, 1]));
+    for (let k = 0; k < 8; k++) { const v = [k & 1 ? el.to[0] : el.from[0], k & 2 ? el.to[1] : el.from[1], k & 4 ? el.to[2] : el.from[2]]; out.push(mat.apply(m, v.map((q, i) => (q - o[i]) * PX))); }
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- arm in the world
 // model (x east, y up, z south) in blocks from the base centre; world = [sceneX, sceneY, h]
 function armRig(spec, role) {
@@ -123,10 +142,10 @@ function validateScene(key) {
   for (const ln of V6.lines) {
     const start = [...ln.path[0], C.BELT_TOP], end = [...ln.path[ln.path.length - 1], C.BELT_TOP];
     // pick and drop targets in world coordinates, from the scene layout only
-    const srcPt = ln.src.block ? [ln.src.block[0] + 0.5, ln.src.block[1] + 0.5, topOf(ln.src.block)] : null;
-    const sinkPt = ln.sink.block ? [ln.sink.block[0] + 0.5, ln.sink.block[1] + 0.5, topOf(ln.sink.block)] : ln.sink.inlet ? ln.sink.inlet : null;
-    if (ln.src.block && srcPt[2] == null) err('continuity', `source ${ln.src.block} is not a container block`);
-    if (ln.sink.block && sinkPt[2] == null) err('continuity', `sink ${ln.sink.block} is not a container block`);
+    let srcPt = ln.src.block ? [ln.src.block[0] + 0.5, ln.src.block[1] + 0.5, topOf(ln.src.block)] : null;
+    let sinkPt = ln.sink.block ? [ln.sink.block[0] + 0.5, ln.sink.block[1] + 0.5, topOf(ln.sink.block)] : ln.sink.inlet ? ln.sink.inlet : null;
+    if (ln.src.block && srcPt[2] == null) { err('continuity', `source ${ln.src.block} has no block`); srcPt = null; }
+    if (ln.sink.block && sinkPt[2] == null) { err('continuity', `sink ${ln.sink.block} has no block`); sinkPt = null; }
     if (ln.src.port && (!onMachineFace(ln.src.port) || dist2(ln.src.port, start) > POS_TOL)) err('continuity', `items of ${ln.icon} appear at ${f3(start)}, not at a machine port`);
     if (ln.sink.port && (!onMachineFace(ln.sink.port) || dist2(ln.sink.port, end) > POS_TOL)) err('continuity', `${ln.icon} belt ends at ${f3(end)}, not at a machine port`);
     if (ln.arm) rigs.push({ ln, rig: armRig(ln.arm, 'src'), pick: srcPt, drop: start, pickOn: ln.src.block, dropOn: ln.belt[0] });
@@ -137,8 +156,11 @@ function validateScene(key) {
   }
 
   for (const R of rigs) checkArm(R, solids, err);
+  for (const R of rigs) if (R.tPick != null) checkTargets(V6, R, err);
   simulateItems(V6, rigs, err);
-  return errs;
+  checkSmoke(V6, err);
+  const margins = checkFraming(V6, rigs, err);
+  return { errs, margins };
 }
 
 function checkBelt(ln, err) {
@@ -187,7 +209,7 @@ function checkArm(R, solids, err) {
   const iPick = rises[0], iDrop = falls[0];
   R.tPick = rig.frameT(iPick); R.tDrop = rig.frameT(iDrop);
   if (Math.abs(R.tPick - C.PICK) > 1e-9 || Math.abs(R.tDrop - C.DROP) > 1e-9) err('timing', `${tag} grabs at ${R.tPick.toFixed(3)}s and releases at ${R.tDrop.toFixed(3)}s, scene timing assumes ${C.PICK}s and ${C.DROP}s`);
-  const tLastCarry = rig.frameT(iDrop - 1);
+  const tLastCarry = rig.frameT(iDrop - 1); R.tLast = tLastCarry;
 
   // R1: yaw at pick and drop points at the targets, in world XZ; the claw is on the target (IK reached it)
   for (const [what, t, target] of [['pick', R.tPick, pick], ['drop', tLastCarry, drop]]) {
@@ -285,10 +307,117 @@ function simulateItems(V6, rigs, err) {
   for (const msg of issues.values()) err('continuity', msg);
 }
 
+// target: what is physically under the claw at the grab and the release, found from the claw's own position
+// (not from the line's declared source and sink). An arm may only take from or put into a container's top face,
+// the end cell of its belt, or the machine inlet; anything else is a drop onto nothing.
+function checkTargets(V6, R, err) {
+  const { rig, ln } = R; const tag = rig.name; const tol = POS_TOL;
+  const stackTop = (x, y) => Math.max(...V6.blocks.filter((b) => b.at[0] === x && b.at[1] === y).map((b) => (b.at[2] || 0) + 1));
+  const under = (p) => {
+    const found = [];
+    for (const b of V6.blocks) {
+      const [x, y] = b.at; if (p[0] < x + 0.15 || p[0] > x + 0.85 || p[1] < y + 0.15 || p[1] > y + 0.85) continue;
+      if (Math.abs(stackTop(x, y) - p[2]) < tol && (b.at[2] || 0) + 1 === stackTop(x, y)) found.push({ kind: F.CONTAINERS.includes(b.icon) ? 'container' : 'block', cell: [x, y], what: `${b.icon}@${x},${y}` });
+    }
+    for (const l of V6.lines) l.belt.forEach(([x, y], i) => {
+      if (p[0] >= x + 0.1 && p[0] <= x + 0.9 && p[1] >= y + 0.1 && p[1] <= y + 0.9 && Math.abs(p[2] - C.BELT_TOP) < tol) found.push({ kind: 'belt', ln: l, i, what: `belt@${x},${y}` });
+    });
+    if (ln.sink.inlet && dist3(p, ln.sink.inlet) < tol) found.push({ kind: 'inlet', what: 'machine inlet' });
+    return found;
+  };
+  const isSrc = rig.role === 'src';
+  const want = { pick: isSrc ? { kind: 'container', cell: ln.src.block } : { kind: 'belt', ln, i: ln.belt.length - 1 },
+    drop: isSrc ? { kind: 'belt', ln, i: 0 } : ln.sink.block ? { kind: 'container', cell: ln.sink.block } : { kind: 'inlet' } };
+  for (const [what, t] of [['pick', R.tPick], ['drop', R.tLast]]) {
+    const p = rig.claw(t).pos; const got = under(p); const w = want[what];
+    const ok = got.find((g) => g.kind === w.kind && (w.kind === 'container' ? g.cell[0] === w.cell[0] && g.cell[1] === w.cell[1] : w.kind === 'belt' ? g.ln === w.ln && g.i === w.i : true));
+    if (ok) continue;
+    const verb = what === 'pick' ? 'picks from' : 'drops onto';
+    if (!got.length) err('target', `${tag} ${verb} nothing at ${f3(p)}: no container top, belt end or machine inlet under the claw`);
+    else if (got.some((g) => g.kind === 'block')) err('target', `${tag} ${verb} ${got.map((g) => g.what).join(', ')} at ${f3(p)}: not a container (${F.CONTAINERS.join(', ')})`);
+    else err('target', `${tag} ${verb} ${got.map((g) => g.what).join(', ')} at ${f3(p)}, the line expects ${w.kind === 'belt' ? (w.i ? 'the end' : 'the start') + ' of its own belt' : w.kind}`);
+  }
+  // reach: both targets lie within the boom's horizontal reach from the base, measured on the model's own links
+  for (const [what, t] of [['pick', R.tPick], ['drop', R.tLast]]) {
+    const p = rig.claw(t).pos; const r = Math.hypot(p[0] - rig.base[0], p[1] - rig.base[1]);
+    if (r > rig.L1 + rig.L2) err('reach', `${tag} ${what} is ${r.toFixed(2)} blocks from the base, its links are ${(rig.L1 + rig.L2).toFixed(2)} long`);
+  }
+  for (const b of ['turret', 'boom', 'fore', 'wrist', 'item']) if ((rig.M.channels[b] || {}).position?.length) err('reach', `${tag} moves bone ${b} by position keys: the claw must be driven by the joints only`);
+}
+
+// smoke: every emitter sits on the top face of a named chimney element of the machine model, no wider than it
+const CHIMNEY = /flue|chimney|stack|vent/i;
+function machineToWorld(m, [x, y, z]) { const c = Math.cos((m.yaw || 0) * DEG), s = Math.sin((m.yaw || 0) * DEG); return [m.center[0] + c * x - s * z, m.center[1] + s * x + c * z, y]; }
+function checkSmoke(V6, err) {
+  const m = V6.machine; if (!m.model) { if (m.smoke.length) err('smoke', `machine ${m.seq} names no model: smoke cannot be checked against its chimney`); return; }
+  const Mm = loadModel(m.seq, path.join(ROOT, m.model));
+  const tops = Mm.elements.filter((e) => CHIMNEY.test(e.name)).map((e) => ({ e, p: machineToWorld(m, [(e.from[0] + e.to[0]) / 32, Math.max(e.from[1], e.to[1]) / 16, (e.from[2] + e.to[2]) / 32]), w: Math.min(Math.abs(e.to[0] - e.from[0]), Math.abs(e.to[2] - e.from[2])) / 16 }));
+  for (const em of m.smoke) {
+    const named = tops.find((t) => t.e.name === em.chimney);
+    const near = tops.slice().sort((a, b) => dist3(a.p, em.at) - dist3(b.p, em.at))[0];
+    if (!named) { err('smoke', `smoke at ${f3(em.at)} names no chimney of ${m.seq}; the nearest is ${near ? `${near.e.name}, top at ${f3(near.p)} (off by ${dist3(near.p, em.at).toFixed(2)} blocks)` : 'none'}`); continue; }
+    if (dist3(named.p, em.at) > 1 / 32) err('smoke', `smoke leaves ${f3(em.at)}, the top of ${named.e.name} is at ${f3(named.p)} (off by ${dist3(named.p, em.at).toFixed(2)} blocks)`);
+    if (!(em.w <= named.w + 1e-6)) err('smoke', `smoke puffs start ${em.w} blocks wide, the ${named.e.name} opening is ${named.w}`);
+    const cover = Mm.elements.find((e) => e !== named.e && Math.min(e.from[1], e.to[1]) >= Math.max(named.e.from[1], named.e.to[1]) - 1e-6 && (() => { const c = [(named.e.from[0] + named.e.to[0]) / 2, (named.e.from[2] + named.e.to[2]) / 2]; return c[0] > Math.min(e.from[0], e.to[0]) && c[0] < Math.max(e.from[0], e.to[0]) && c[1] > Math.min(e.from[2], e.to[2]) && c[1] < Math.max(e.from[2], e.to[2]); })());
+    if (cover) err('smoke', `${named.e.name} is capped by ${cover.name}: smoke would come out of a closed top`);
+  }
+}
+
+// framing: what the website crops. The hero <video>/<img> is object-fit: cover in a box of the given size
+// (Arffornia_Website resources/views/pages/home.blade.php and public/css/pages/home.css). `clear` is the part of
+// that box not hidden by the copy, its shade, the bottom fade or the scene switcher, as fractions [x0, y0, x1, y1].
+// Desktop boxes: hero height clamp(600px, min(80vh, 740px)) below 1700 px wide, min(80vh, 39vw) above.
+const TEXT = [0.47, 0.03, 0.985, 0.8], FRAME = [0.01, 0.02, 0.99, 0.82];
+const CROPS = [
+  { comp: 'wide', name: '1440x720', view: [1440, 720], pos: [0.7, 0.5], clear: TEXT },
+  { comp: 'wide', name: '1920x749', view: [1920, 749], pos: [0.7, 0.5], clear: TEXT },
+  { comp: 'wide', name: '2560x998', view: [2560, 998], pos: [0.7, 0.5], clear: TEXT },
+  { comp: 'wide', name: '1280x600', view: [1280, 600], pos: [0.7, 0.5], clear: TEXT },
+  { comp: 'wide', name: '1366x614', view: [1366, 614], pos: [0.7, 0.5], clear: TEXT },
+  { comp: 'wide', name: '1024x614', view: [1024, 614], pos: [0.7, 0.5], clear: FRAME },
+  { comp: 'wide', name: '3440x1152', view: [3440, 1152], pos: [0.7, 0.5], clear: FRAME },
+  // mobile: the media box is 13:10 above the copy; the fade and the scene switcher cover its bottom 25 %
+  { comp: 'tall', name: '390x300', view: [390, 300], pos: [0.5, 0.5], clear: [0.03, 0.04, 0.97, 0.75] },
+];
+function checkFraming(V6, rigs, err) {
+  const groups = []; const add = (what, pts) => groups.push({ what, pts });
+  const m = V6.machine;
+  if (m.model) { const Mm = loadModel(m.seq, path.join(ROOT, m.model)); const pts = []; for (let i = 0; i < 8; i++) for (const c of modelCorners(Mm, (i / 8) * Mm.length)) pts.push(machineToWorld(m, c)); add(`machine ${m.seq}`, pts); }
+  else { const [x0, y0, x1, y1] = m.box; const pts = []; for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [0, m.height]) pts.push([x, y, z]); add(`machine ${m.seq}`, pts); }
+  for (const R of rigs) { const pts = []; for (let i = 0; i < C.ARM_FRAMES; i++) for (const c of modelCorners(R.rig.M, R.rig.frameT(i))) pts.push([R.rig.base[0] + c[0], R.rig.base[1] + c[2], c[1]]); add(`arm ${R.rig.name}`, pts); }
+  const cube = (x, y, z0, z1) => { const pts = []; for (const dx of [0, 1]) for (const dy of [0, 1]) for (const z of [z0, z1]) pts.push([x + dx, y + dy, z]); return pts; };
+  for (const ln of V6.lines) {
+    for (const c of [ln.src.block, ln.sink.block]) if (c) add(`target block ${c}`, cube(c[0], c[1], 0, Math.max(...V6.blocks.filter((b) => b.at[0] === c[0] && b.at[1] === c[1]).map((b) => (b.at[2] || 0) + 1), 1)));
+    for (const [x, y] of ln.belt) add(`belt ${x},${y}`, cube(x, y, 0, C.BELT_TOP));
+  }
+  const smokePts = (P, pr) => { const out = []; for (const em of m.smoke) for (let k = 0; k < Math.round(C.L / F.SMOKE.period); k++) for (let a = 0; a < F.SMOKE.life; a += 0.05) { const p = F.puff(em, k, a); if (F.smokeAlpha(p.q) < 0.05) continue; const [X, Y] = P(p.x, p.y, p.z); const h = p.size * pr.U / 2; out.push([X - h, Y - h], [X + h, Y + h]); } return out; };
+  const margins = [];
+  for (const comp of Object.keys(V6.frames)) {
+    const pr = F.projector(V6, comp); const { W, H } = pr;
+    const boxes = groups.map((g) => { const ps = g.pts.map((p) => pr.P(...p)); return { what: g.what, b: bbox(ps) }; });
+    if (m.smoke.length) boxes.push({ what: 'smoke plume', b: bbox(smokePts(pr.P, pr)) });
+    for (const crop of CROPS.filter((c) => c.comp === comp)) {
+      const [vw, vh] = crop.view; const k = Math.max(vw / W, vh / H); const ox = (W * k - vw) * crop.pos[0], oy = (H * k - vh) * crop.pos[1];
+      const [cx0, cy0, cx1, cy1] = crop.clear; const R = [cx0 * vw, cy0 * vh, cx1 * vw, cy1 * vh];
+      const side = { left: Infinity, top: Infinity, right: Infinity, bottom: Infinity };
+      for (const { what, b } of boxes) {
+        const v = [b[0] * k - ox, b[1] * k - oy, b[2] * k - ox, b[3] * k - oy];
+        const out = { left: R[0] - v[0], top: R[1] - v[1], right: v[2] - R[2], bottom: v[3] - R[3] };
+        for (const [side, d] of Object.entries(out)) if (d > 0.5) err('framing', `${what} is ${d.toFixed(0)} px past the ${side} of the clear area at ${crop.name} (${comp})`);
+        for (const sd of Object.keys(side)) side[sd] = Math.min(side[sd], -out[sd]);
+      }
+      margins.push(`${comp} ${crop.name} ${Object.values(side).map((d) => d.toFixed(0)).join('/')}`);
+    }
+  }
+  return margins;
+}
+const bbox = (ps) => [Math.min(...ps.map((p) => p[0])), Math.min(...ps.map((p) => p[1])), Math.max(...ps.map((p) => p[0])), Math.max(...ps.map((p) => p[1]))];
+
 const keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(F.SCENES);
 let total = 0;
 for (const k of keys) {
-  const errs = validateScene(k); total += errs.length;
-  console.log(errs.length ? errs.join('\n') : `[${k}] ok: arms, belts and item flow are physically valid`);
+  const { errs, margins } = validateScene(k); total += errs.length;
+  console.log(errs.length ? errs.join('\n') : `[${k}] ok: arms, targets, belts, item flow, smoke and framing are valid`);
+  console.log(`[${k}] room left/top/right/bottom (px) inside the clear area: ${margins.join(', ')}`);
 }
 if (total) { console.error(`\n${total} violation(s): build stopped`); process.exit(1); }
