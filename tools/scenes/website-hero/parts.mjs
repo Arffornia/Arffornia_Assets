@@ -138,8 +138,9 @@ const parts = [
   arm('arm_loader_kiln', { x: 16, y: 5, z: 0 }, { x: -32, y: 50, z: 0 }, 'ore', { reach: 2.35, lift: 3 }),
   arm('arm_coal_x', { x: 16, y: 16, z: 0 }, { x: -16, y: 5, z: 0 }, 'coal'),
   arm('arm_out', { x: -16, y: 5, z: 0 }, { x: 16, y: 16, z: 0 }, 'ingot'),
+  arm('arm_out_n', { x: -16, y: 5, z: 0 }, { x: 0, y: 16, z: -16 }, 'ingot'),
   arm('arm_loader_bh', { x: 16, y: 5, z: 0 }, { x: -32, y: 44, z: 32 }, 'ore', { reach: 2.7, lift: 8 }),
-  arm('arm_coal_z', { x: 0, y: 16, z: 16 }, { x: 0, y: 5, z: -16 }, 'coal'),
+  arm('arm_coal_en', { x: 16, y: 16, z: 0 }, { x: 0, y: 5, z: -16 }, 'coal'),
 ];
 for (const b of parts) {
   const { bbmodel } = b.build();
