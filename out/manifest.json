@@ -1,337 +1,337 @@
 {
- "engine": "ab104eef748085dd",
+ "engine": "a9f7a57ff27b8682",
  "outputs": {
   "assembler:card": {
-   "hash": "ad3819e57b9aabf2",
+   "hash": "e48a4c0402fe9d0f",
    "files": [
     "models/assembler/assembler.night.png"
    ]
   },
   "assembler:glb": {
-   "hash": "8a7b7d41843f7ef4",
+   "hash": "ddb4aa34fda942ea",
    "files": [
     "models/assembler/assembler.glb"
    ]
   },
   "assembler:icon": {
-   "hash": "9187eb60a3df0875",
+   "hash": "a5cd58b68410ecda",
    "files": [
     "models/assembler/assembler.icon.png"
    ]
   },
   "assembler:sheet": {
-   "hash": "209f56637f4d450b",
+   "hash": "373dabcb9c1473bc",
    "files": [
     "models/assembler/assembler.sheet.png"
    ]
   },
   "assembler:svg": {
-   "hash": "51d9d426d25408f1",
+   "hash": "3d669213fcdf536e",
    "files": [
     "models/assembler/assembler.anim.svg"
    ]
   },
   "assembler:turntable": {
-   "hash": "abe36606e267cc0c",
+   "hash": "3cc71352008435f8",
    "files": [
     "models/assembler/assembler.turntable.mp4",
     "models/assembler/assembler.turntable.webp"
    ]
   },
   "constructor:card": {
-   "hash": "591eac64a2256b1a",
+   "hash": "20be20319385a893",
    "files": [
     "models/constructor/constructor.night.png"
    ]
   },
   "constructor:glb": {
-   "hash": "9591d8134e67764e",
+   "hash": "8d699bc21604ded1",
    "files": [
     "models/constructor/constructor.glb"
    ]
   },
   "constructor:icon": {
-   "hash": "73253d3d141696b6",
+   "hash": "9684e3184b7882f2",
    "files": [
     "models/constructor/constructor.icon.png"
    ]
   },
   "constructor:sheet": {
-   "hash": "ac4f55dcfb6fd1e7",
+   "hash": "4ac3e110c6a57edc",
    "files": [
     "models/constructor/constructor.sheet.png"
    ]
   },
   "constructor:svg": {
-   "hash": "63da8a133f3e5d66",
+   "hash": "c6a8fc24e44ae842",
    "files": [
     "models/constructor/constructor.anim.svg"
    ]
   },
   "constructor:turntable": {
-   "hash": "3a5fe9a405dfd1b5",
+   "hash": "7a656a70b62fb84d",
    "files": [
     "models/constructor/constructor.turntable.mp4",
     "models/constructor/constructor.turntable.webp"
    ]
   },
   "early-press:fml-strip": {
-   "hash": "cbfbe6ff71d792e1",
+   "hash": "8c70c104d61ae4c5",
    "files": [
     "early/fml-strip.png"
    ]
   },
   "early-press:loop-20fps": {
-   "hash": "b1eced7c5a32158b",
+   "hash": "4ac67cf5f136043e",
    "files": [
     "early/press-20fps.sheet.png"
    ]
   },
   "factory-line:early-window": {
-   "hash": "8dc6bcfb5cbf640c",
+   "hash": "04f8d4146d889fe1",
    "files": [
     "scenes/factory-line/early-window.sheet.png"
    ]
   },
   "factory-line:fancymenu-bg": {
-   "hash": "ac432359bd487e98",
+   "hash": "55cf9acb86c40794",
    "files": [
     "scenes/factory-line/loading-bg.night.png"
    ]
   },
   "factory-line:login-maquette": {
-   "hash": "3f590684075b97a0",
+   "hash": "222ce694a77ee6bd",
    "files": [
     "scenes/factory-line/login.maquette.webm"
    ]
   },
   "factory-line:login-night": {
-   "hash": "4ba7111bf16cffed",
+   "hash": "bce46862c57a4c40",
    "files": [
     "scenes/factory-line/login.night.webm"
    ]
   },
   "factory-line:login-poster-maquette": {
-   "hash": "3129cc07a5bdb96e",
+   "hash": "8b42c55166561720",
    "files": [
     "scenes/factory-line/login.maquette.jpg"
    ]
   },
   "factory-line:login-poster-night": {
-   "hash": "0d1175f08daf5584",
+   "hash": "8bda6b8d7b7bd69d",
    "files": [
     "scenes/factory-line/login.night.jpg"
    ]
   },
   "factory-line:loop": {
-   "hash": "193c571c66a1f6ae",
+   "hash": "58d174f81f2a6c6e",
    "files": [
     "scenes/factory-line/title.loop.mp4"
    ]
   },
   "factory-line:title-maquette": {
-   "hash": "7cb181ffca7db476",
+   "hash": "c4fa2aeb4721c691",
    "files": [
     "scenes/factory-line/title.maquette.png"
    ]
   },
   "factory-line:title-night": {
-   "hash": "8fe2af5fd7f46bb8",
+   "hash": "ea408fa85ade3291",
    "files": [
     "scenes/factory-line/title.night.png"
    ]
   },
   "factory-line:ui-frames-menu-left-night": {
-   "hash": "e4aa38e3a77f0275",
+   "hash": "e973ea3e51acde3b",
    "files": [
     "scenes/factory-line/ui/menu-left-night.frames"
    ]
   },
   "factory-line:ui-frames-menu-right-maquette": {
-   "hash": "027460c2e1a6e522",
+   "hash": "efe91058fb745ab8",
    "files": [
     "scenes/factory-line/ui/menu-right-maquette.frames"
    ]
   },
   "factory-line:ui-frames-menu-right-night": {
-   "hash": "f353434c47875c4e",
+   "hash": "3cf1d3f2d24bf894",
    "files": [
     "scenes/factory-line/ui/menu-right-night.frames"
    ]
   },
   "factory-line:ui-frames-title-night": {
-   "hash": "a9cd5f3cc935dabf",
+   "hash": "83fd44579022dd99",
    "files": [
     "scenes/factory-line/ui/title-night.frames"
    ]
   },
   "factory-line:ui-still-menu-left-night": {
-   "hash": "eea22ab00285f74b",
+   "hash": "d15477c38b51cc6f",
    "files": [
     "scenes/factory-line/ui/menu-left-night.png"
    ]
   },
   "factory-line:ui-still-menu-right-maquette": {
-   "hash": "d1ac2c6469fb2a45",
+   "hash": "dbf803565d744522",
    "files": [
     "scenes/factory-line/ui/menu-right-maquette.png"
    ]
   },
   "factory-line:ui-still-menu-right-night": {
-   "hash": "3a97bc7e11b4b8cd",
+   "hash": "4a8a036014dfd732",
    "files": [
     "scenes/factory-line/ui/menu-right-night.png"
    ]
   },
   "factory-line:ui-still-title-night": {
-   "hash": "ca69df0e3251af67",
+   "hash": "39f13f6bcfa73a65",
    "files": [
     "scenes/factory-line/ui/title-night.png"
    ]
   },
   "foundry:card": {
-   "hash": "700de2d1b8b844cb",
+   "hash": "5448778fbdf65e32",
    "files": [
     "models/foundry/foundry.night.png"
    ]
   },
   "foundry:glb": {
-   "hash": "2cf8eb449c3096d1",
+   "hash": "4989e468170e011e",
    "files": [
     "models/foundry/foundry.glb"
    ]
   },
   "foundry:icon": {
-   "hash": "aae3bf6a8e2fdbee",
+   "hash": "ac2d66a96fa8eedb",
    "files": [
     "models/foundry/foundry.icon.png"
    ]
   },
   "foundry:sheet": {
-   "hash": "d3937178cc3dc545",
+   "hash": "5499f179a87a7884",
    "files": [
     "models/foundry/foundry.sheet.png"
    ]
   },
   "foundry:svg": {
-   "hash": "492e13f548193b89",
+   "hash": "decdf44aa8693eb2",
    "files": [
     "models/foundry/foundry.anim.svg"
    ]
   },
   "foundry:turntable": {
-   "hash": "587affd39bb54679",
+   "hash": "dddf79b28f69c3a2",
    "files": [
     "models/foundry/foundry.turntable.mp4",
     "models/foundry/foundry.turntable.webp"
    ]
   },
   "miner:card": {
-   "hash": "faf2fbcf3973b267",
+   "hash": "f910c194c1322f23",
    "files": [
     "models/miner/miner.night.png"
    ]
   },
   "miner:glb": {
-   "hash": "c22831ac1fb0cafb",
+   "hash": "b632c846bc0e8651",
    "files": [
     "models/miner/miner.glb"
    ]
   },
   "miner:icon": {
-   "hash": "82613bcf72973f01",
+   "hash": "d795f873c24fb4b0",
    "files": [
     "models/miner/miner.icon.png"
    ]
   },
   "miner:sheet": {
-   "hash": "03e375c36129c7db",
+   "hash": "b79da1c4f129771a",
    "files": [
     "models/miner/miner.sheet.png"
    ]
   },
   "miner:svg": {
-   "hash": "4c97055856fbf70e",
+   "hash": "881c91fda0c83025",
    "files": [
     "models/miner/miner.anim.svg"
    ]
   },
   "miner:turntable": {
-   "hash": "0c0279a2a3682b2d",
+   "hash": "40853a655d515152",
    "files": [
     "models/miner/miner.turntable.mp4",
     "models/miner/miner.turntable.webp"
    ]
   },
   "smelter:card": {
-   "hash": "340294834bf9e4a6",
+   "hash": "727f3a51dbf51eab",
    "files": [
     "models/smelter/smelter.night.png"
    ]
   },
   "smelter:glb": {
-   "hash": "75c765eb6a7db333",
+   "hash": "6701d6e59e813178",
    "files": [
     "models/smelter/smelter.glb"
    ]
   },
   "smelter:icon": {
-   "hash": "4b1e157fea1adab0",
+   "hash": "9691063c5c206e45",
    "files": [
     "models/smelter/smelter.icon.png"
    ]
   },
   "smelter:sheet": {
-   "hash": "1850bef4282e4fda",
+   "hash": "ec1794319dbe41ea",
    "files": [
     "models/smelter/smelter.sheet.png"
    ]
   },
   "smelter:svg": {
-   "hash": "826d58784dce2bf6",
+   "hash": "ff40659ee86a12e4",
    "files": [
     "models/smelter/smelter.anim.svg"
    ]
   },
   "smelter:turntable": {
-   "hash": "bb76a5f141869857",
+   "hash": "736c97a03f3e169e",
    "files": [
     "models/smelter/smelter.turntable.mp4",
     "models/smelter/smelter.turntable.webp"
    ]
   },
   "space-elevator:card": {
-   "hash": "3e657d217329ec8c",
+   "hash": "7ca2816e9b196747",
    "files": [
     "models/space-elevator/space-elevator.night.png"
    ]
   },
   "space-elevator:glb": {
-   "hash": "c6bb2b34bab62338",
+   "hash": "b6b59d7b542b705d",
    "files": [
     "models/space-elevator/space-elevator.glb"
    ]
   },
   "space-elevator:icon": {
-   "hash": "e172f5e6eb292c94",
+   "hash": "b77fd03b3d1cea6d",
    "files": [
     "models/space-elevator/space-elevator.icon.png"
    ]
   },
   "space-elevator:sheet": {
-   "hash": "9888f9b92002eb83",
+   "hash": "a18fd2378713fe55",
    "files": [
     "models/space-elevator/space-elevator.sheet.png"
    ]
   },
   "space-elevator:svg": {
-   "hash": "80fd78f8af17c310",
+   "hash": "f9de7b3f08b9d9b6",
    "files": [
     "models/space-elevator/space-elevator.anim.svg"
    ]
   },
   "space-elevator:turntable": {
-   "hash": "8cced2bcbdcbee80",
+   "hash": "da9f2bace3b5c428",
    "files": [
     "models/space-elevator/space-elevator.turntable.mp4",
     "models/space-elevator/space-elevator.turntable.webp"
