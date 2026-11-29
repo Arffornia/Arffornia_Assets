@@ -12,6 +12,7 @@
     "lint:fast": "node tools/lint/lint.mjs",
     "test": "node --test tools/lint/lint.test.mjs tools/pix/geckolib.test.mjs",
     "geckolib": "node tools/pix/geckolib.mjs",
+    "items:components": "node tools/pix/items/components.mjs",
     "concepts": "node tools/da/build.mjs",
     "concepts:render": "node tools/da/render.mjs",
     "concepts:prompts": "python3 tools/concepts/generate.py prompts",
