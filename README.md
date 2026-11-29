@@ -20,6 +20,7 @@ npm run concepts:prompts  # concept image prompts (brief x machines x tiers) -> 
 npm run concepts:generate # render them through image-generation-lab (LAB_URL, LAB_TOKEN), see tools/concepts/README.md
 npm run concepts:test     # prompt pack, lineage and lab-client tests
 node early/line.mjs       # round 3 early window: the assembly line as a 20 fps sheet -> out/early/
+tools/scenes/website-hero/build.sh  # website hero factory loops, physics-gated -> out/website-hero/
 node early/window-line.mjs # early-window layers (backdrop, logo + wordmark overlay) at 1x, 2x, 4x -> out/early/
 node early/scene.mjs      # spec 007 procedural factory for Arffornia_Mods: still + sprites + mattes + motion -> out/scene/<early|title>/
 python3 early/scene_preview.py out/scene/early /tmp/prev 0 7 30   # what the mod draws, frame by frame
@@ -33,6 +34,7 @@ Open a model live: serve the repo root (`npx serve .`) and visit
 - [Model rules (what the lint enforces and why)](docs/MODEL-RULES.md)
 - [Art direction research: 5 machines × 3 directions + the synthesis](docs/DA.md) (round 1, rejected: see the pipeline)
 - [Concept-to-model pipeline: concept images first, then Blockbench](docs/PIPELINE.md) and its tools in `tools/concepts/`
+- [Website hero pipeline](tools/scenes/website-hero/README.md) and the approved site design, direction 6 (`docs/website/`)
 - Concepts: `concepts/<direction>/<machine>/` (generated, lint-gated, not shipped)
 - Models: `models/` (the six tier 0–3 machine mocks from the loading-screen previews: Miner,
   Smelter, Constructor, Foundry, Assembler, Space Elevator)

@@ -1,0 +1,107 @@
+[kiln] belt: minecraft_iron_ingot belt turntable at 6,8 spins - but items turn +90 deg
+[kiln] belt: minecraft_iron_ingot belt turntable at 6,8 turns 30 deg per loop, not a multiple of its 60 deg symmetry: it jumps every 0.4s
+[kiln] timing: arm_in@12,1 grabs at 0.400s and releases at 1.200s, scene timing assumes 0.3s and 1.1s
+[kiln] yaw: arm_in@12,1 at pick (t=0.40s) faces -2 deg, target (13.50, 1.50, 1.00) is at 0 deg
+[kiln] reach: arm_in@12,1 claw at pick is at (13.50, 1.54, 1.17), target (13.50, 1.50, 1.00) (off by 0.17 blocks)
+[kiln] attach: arm_in@12,1 claw moves 0.12 blocks across the pick instant: the item is snatched or flung, not handed over
+[kiln] attach: arm_in@12,1 claw moves 0.05 blocks across the drop instant: the item is snatched or flung, not handed over
+[kiln] speed: arm_in@12,1 turret slews at 449 deg/s at t=1.60s, limit 360 deg/s
+[kiln] path: arm_in@12,1 turns -178 deg pick->drop, shortest is 180 deg
+[kiln] path: arm_in@12,1 turns 178 deg drop->pick, shortest is -180 deg
+[kiln] path: arm_in@12,1 sweeps 182 deg to make a 178 deg turn drop->pick (back-and-forth)
+[kiln] timing: arm_loader_kiln@8,1 grabs at 0.400s and releases at 1.200s, scene timing assumes 0.3s and 1.1s
+[kiln] yaw: arm_loader_kiln@8,1 at pick (t=0.40s) faces -2 deg, target (9.50, 1.50, 0.31) is at 0 deg
+[kiln] reach: arm_loader_kiln@8,1 claw at pick is at (9.51, 1.54, 0.52), target (9.50, 1.50, 0.31) (off by 0.21 blocks)
+[kiln] attach: arm_loader_kiln@8,1 claw moves 0.15 blocks across the pick instant: the item is snatched or flung, not handed over
+[kiln] attach: arm_loader_kiln@8,1 claw moves 0.05 blocks across the drop instant: the item is snatched or flung, not handed over
+[kiln] speed: arm_loader_kiln@8,1 turret slews at 449 deg/s at t=1.60s, limit 360 deg/s
+[kiln] path: arm_loader_kiln@8,1 turns -178 deg pick->drop, shortest is 180 deg
+[kiln] path: arm_loader_kiln@8,1 turns 178 deg drop->pick, shortest is -180 deg
+[kiln] path: arm_loader_kiln@8,1 sweeps 182 deg to make a 178 deg turn drop->pick (back-and-forth)
+[kiln] collision: arm_loader_kiln@8,1 claw passes through machine at t=0.72s, claw at (8.08, 3.03, 2.46)
+[kiln] timing: arm_coal_x@12,3 phase offset 0.9000s is not on the 15 fps frame grid: rendered frames lag the item timing
+[kiln] timing: arm_coal_x@12,3 grabs at 0.400s and releases at 1.200s, scene timing assumes 0.3s and 1.1s
+[kiln] yaw: arm_coal_x@12,3 at pick (t=0.40s) faces -2 deg, target (13.50, 3.50, 1.00) is at 0 deg
+[kiln] reach: arm_coal_x@12,3 claw at pick is at (13.50, 3.54, 1.17), target (13.50, 3.50, 1.00) (off by 0.17 blocks)
+[kiln] attach: arm_coal_x@12,3 claw moves 0.12 blocks across the pick instant: the item is snatched or flung, not handed over
+[kiln] attach: arm_coal_x@12,3 claw moves 0.05 blocks across the drop instant: the item is snatched or flung, not handed over
+[kiln] speed: arm_coal_x@12,3 turret slews at 449 deg/s at t=1.60s, limit 360 deg/s
+[kiln] path: arm_coal_x@12,3 turns -178 deg pick->drop, shortest is 180 deg
+[kiln] path: arm_coal_x@12,3 turns 178 deg drop->pick, shortest is -180 deg
+[kiln] path: arm_coal_x@12,3 sweeps 182 deg to make a 178 deg turn drop->pick (back-and-forth)
+[kiln] timing: arm_out@9,8 phase offset 1.3000s is not on the 15 fps frame grid: rendered frames lag the item timing
+[kiln] timing: arm_out@9,8 grabs at 0.400s and releases at 1.200s, scene timing assumes 0.3s and 1.1s
+[kiln] yaw: arm_out@9,8 at pick (t=0.40s) faces -178 deg, target (8.50, 8.50, 0.31) is at -180 deg
+[kiln] reach: arm_out@9,8 claw at pick is at (8.50, 8.54, 0.50), target (8.50, 8.50, 0.31) (off by 0.19 blocks)
+[kiln] attach: arm_out@9,8 claw moves 0.13 blocks across the pick instant: the item is snatched or flung, not handed over
+[kiln] attach: arm_out@9,8 claw moves 0.05 blocks across the drop instant: the item is snatched or flung, not handed over
+[kiln] speed: arm_out@9,8 turret slews at 449 deg/s at t=1.60s, limit 360 deg/s
+[kiln] path: arm_out@9,8 turns 178 deg pick->drop, shortest is 180 deg
+[kiln] path: arm_out@9,8 turns -178 deg drop->pick, shortest is -180 deg
+[kiln] path: arm_out@9,8 sweeps 182 deg to make a 178 deg turn drop->pick (back-and-forth)
+[kiln] continuity: minecraft_raw_iron item drawn twice at the same spot (t=0.067s): two belt items per real one
+[kiln] continuity: minecraft_raw_iron leaves the belt end at t=0.333s but arm_loader_kiln@8,1 does not take it (claw empty)
+[kiln] continuity: arm_loader_kiln@8,1 closes on an minecraft_raw_iron at t=0.400s that is not at the belt end
+[kiln] continuity: arm_in@12,1 grabs at (13.47, 1.74, 1.23), the source is at (13.50, 1.50, 1.00) (t=0.467s)
+[kiln] continuity: minecraft_raw_iron appears mid-belt at d=0.02 (t=1.133s)
+[kiln] continuity: arm_in@12,1 releases minecraft_raw_iron at t=1.200s and it is not on the belt
+[kiln] continuity: minecraft_coal item drawn twice at the same spot (t=0.067s): two belt items per real one
+[kiln] continuity: arm_coal_x@12,3 releases minecraft_coal at t=0.333s and it is not on the belt
+[kiln] continuity: arm_coal_x@12,3 grabs at (13.50, 3.54, 1.17), the source is at (13.50, 3.50, 1.00) (t=1.533s)
+[kiln] continuity: minecraft_coal appears on the belt at t=2.000s while arm_coal_x@12,3 is not releasing one (still holds it)
+[kiln] continuity: minecraft_coal is both in arm_coal_x@12,3's claw and on the belt at t=2.000s
+[kiln] continuity: minecraft_iron_ingot item drawn twice at the same spot (t=0.067s): two belt items per real one
+[kiln] continuity: arm_out@9,8 closes on an minecraft_iron_ingot at t=1.133s that is not at the belt end
+[kiln] continuity: minecraft_iron_ingot is both at the belt end and in arm_out@9,8's claw at t=1.600s
+[kiln] continuity: minecraft_iron_ingot leaves the belt end at t=1.667s but arm_out@9,8 does not take it (claw already full)
+[beehive] timing: arm_in@11,1 grabs at 0.400s and releases at 1.200s, scene timing assumes 0.3s and 1.1s
+[beehive] yaw: arm_in@11,1 at pick (t=0.40s) faces -2 deg, target (12.50, 1.50, 1.00) is at 0 deg
+[beehive] reach: arm_in@11,1 claw at pick is at (12.50, 1.54, 1.17), target (12.50, 1.50, 1.00) (off by 0.17 blocks)
+[beehive] attach: arm_in@11,1 claw moves 0.12 blocks across the pick instant: the item is snatched or flung, not handed over
+[beehive] attach: arm_in@11,1 claw moves 0.05 blocks across the drop instant: the item is snatched or flung, not handed over
+[beehive] speed: arm_in@11,1 turret slews at 449 deg/s at t=1.60s, limit 360 deg/s
+[beehive] path: arm_in@11,1 turns -178 deg pick->drop, shortest is 180 deg
+[beehive] path: arm_in@11,1 turns 178 deg drop->pick, shortest is -180 deg
+[beehive] path: arm_in@11,1 sweeps 182 deg to make a 178 deg turn drop->pick (back-and-forth)
+[beehive] timing: arm_loader_bh@7,1 grabs at 0.400s and releases at 1.200s, scene timing assumes 0.3s and 1.1s
+[beehive] reach: arm_loader_bh@7,1 claw at pick is at (8.52, 1.53, 0.52), target (8.50, 1.50, 0.31) (off by 0.21 blocks)
+[beehive] attach: arm_loader_bh@7,1 claw moves 0.15 blocks across the pick instant: the item is snatched or flung, not handed over
+[beehive] attach: arm_loader_bh@7,1 claw moves 0.05 blocks across the drop instant: the item is snatched or flung, not handed over
+[beehive] path: arm_loader_bh@7,1 sweeps 137 deg to make a 133 deg turn drop->pick (back-and-forth)
+[beehive] collision: arm_loader_bh@7,1 claw passes through machine at t=0.79s, claw at (7.04, 3.83, 2.63)
+[beehive] timing: arm_coal_z@4,9 phase offset 0.7000s is not on the 15 fps frame grid: rendered frames lag the item timing
+[beehive] timing: arm_coal_z@4,9 grabs at 0.400s and releases at 1.200s, scene timing assumes 0.3s and 1.1s
+[beehive] yaw: arm_coal_z@4,9 at pick (t=0.40s) faces -88 deg, target (4.50, 10.50, 1.00) is at -90 deg
+[beehive] reach: arm_coal_z@4,9 claw at pick is at (4.54, 10.50, 1.17), target (4.50, 10.50, 1.00) (off by 0.17 blocks)
+[beehive] attach: arm_coal_z@4,9 claw moves 0.12 blocks across the pick instant: the item is snatched or flung, not handed over
+[beehive] attach: arm_coal_z@4,9 claw moves 0.05 blocks across the drop instant: the item is snatched or flung, not handed over
+[beehive] speed: arm_coal_z@4,9 turret slews at 449 deg/s at t=1.60s, limit 360 deg/s
+[beehive] path: arm_coal_z@4,9 turns 178 deg pick->drop, shortest is 180 deg
+[beehive] path: arm_coal_z@4,9 turns -178 deg drop->pick, shortest is -180 deg
+[beehive] path: arm_coal_z@4,9 sweeps 182 deg to make a 178 deg turn drop->pick (back-and-forth)
+[beehive] timing: arm_out@10,3 phase offset 0.9000s is not on the 15 fps frame grid: rendered frames lag the item timing
+[beehive] timing: arm_out@10,3 grabs at 0.400s and releases at 1.200s, scene timing assumes 0.3s and 1.1s
+[beehive] yaw: arm_out@10,3 at pick (t=0.40s) faces -178 deg, target (9.50, 3.50, 0.31) is at -180 deg
+[beehive] reach: arm_out@10,3 claw at pick is at (9.50, 3.54, 0.50), target (9.50, 3.50, 0.31) (off by 0.19 blocks)
+[beehive] attach: arm_out@10,3 claw moves 0.13 blocks across the pick instant: the item is snatched or flung, not handed over
+[beehive] attach: arm_out@10,3 claw moves 0.05 blocks across the drop instant: the item is snatched or flung, not handed over
+[beehive] speed: arm_out@10,3 turret slews at 449 deg/s at t=1.60s, limit 360 deg/s
+[beehive] path: arm_out@10,3 turns 178 deg pick->drop, shortest is 180 deg
+[beehive] path: arm_out@10,3 turns -178 deg drop->pick, shortest is -180 deg
+[beehive] path: arm_out@10,3 sweeps 182 deg to make a 178 deg turn drop->pick (back-and-forth)
+[beehive] continuity: minecraft_raw_copper item drawn twice at the same spot (t=0.067s): two belt items per real one
+[beehive] continuity: minecraft_raw_copper leaves the belt end at t=0.333s but arm_loader_bh@7,1 does not take it (claw empty)
+[beehive] continuity: arm_loader_bh@7,1 closes on an minecraft_raw_copper at t=0.400s that is not at the belt end
+[beehive] continuity: arm_in@11,1 grabs at (12.47, 1.74, 1.23), the source is at (12.50, 1.50, 1.00) (t=0.467s)
+[beehive] continuity: minecraft_raw_copper appears mid-belt at d=0.02 (t=1.133s)
+[beehive] continuity: arm_in@11,1 releases minecraft_raw_copper at t=1.200s and it is not on the belt
+[beehive] continuity: minecraft_coal item drawn twice at the same spot (t=0.067s): two belt items per real one
+[beehive] continuity: arm_coal_z@4,9 releases minecraft_coal at t=0.533s and it is not on the belt
+[beehive] continuity: arm_coal_z@4,9 grabs at (4.54, 10.50, 1.17), the source is at (4.50, 10.50, 1.00) (t=1.733s)
+[beehive] continuity: minecraft_coal appears on the belt at t=1.800s while arm_coal_z@4,9 is not releasing one (still holds it)
+[beehive] continuity: minecraft_coal is both in arm_coal_z@4,9's claw and on the belt at t=1.800s
+[beehive] continuity: minecraft_copper_ingot item drawn twice at the same spot (t=0.067s): two belt items per real one
+[beehive] continuity: minecraft_copper_ingot leaves the belt end at t=1.267s but arm_out@10,3 does not take it (claw empty)
+[beehive] continuity: arm_out@10,3 closes on an minecraft_copper_ingot at t=1.533s that is not at the belt end
+
+105 violation(s): build stopped
