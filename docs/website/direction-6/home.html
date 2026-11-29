@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arffornia</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<script src="pixel-icons.js"></script>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="home.html"><img src="../assets/logo.png" alt="">Arffornia</a>
+  <nav class="links"><a href="wiki-smelter.html" data-i18n="nav_wiki">Wiki</a><a href="#">Progression</a><a href="mods.html">Mods</a><a href="#">News</a><a href="#">Shop</a><a href="#">Vote</a><a href="#">Rules</a></nav>
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search the wiki<kbd>Ctrl K</kbd></div>
+  <div class="navr">
+    <div class="lang"><button aria-pressed="true">EN</button><button aria-pressed="false">FR</button></div>
+    <button class="hexbtn" aria-label="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg></button>
+    <a class="hexbtn on" href="profile.html" aria-label="Profile"><img src="../assets/skin-head.png" alt=""></a>
+    <button class="hexbtn burger" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+
+<section class="hero5">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="hero/kiln-still.webp" id="heroStill">
+    <img class="bg" id="heroImg" src="hero/kiln.webp" alt="An Arffornia factory at work: a Smelter kiln turning, mechanical arms loading ore onto belts, ingots rolling out">
+  </picture>
+  <div class="wrap copy">
+    <div class="kicker" data-i18n="kicker">Modded Minecraft server · Season 5</div>
+    <h1 data-i18n="h1">Build factories with friends, <em>at your own pace.</em></h1>
+    <p data-i18n="lead">Arffornia is a calm modded server. 330 mods open up one stage at a time, your machines keep running while you chat, and nobody is in a hurry.</p>
+    <div class="ctas"><a class="btn primary" href="#" data-i18n="cta1">Download the launcher</a><a class="btn ghost" href="#" data-i18n="cta2">Join the Discord</a></div>
+    <div class="live"><i class="pulse"></i><span data-i18n="live">9 players building right now</span></div>
+  </div>
+  <div class="scene"><span id="sceneName">Smelter line</span><button id="another" data-i18n="another">Another factory</button></div>
+</section>
+
+<div class="wrap"><div class="stats5">
+  <div class="stat tile5"><div class="lab"><svg><use href="#px-cube"/></svg><span data-i18n="l1">Mods</span></div><b class="num">330</b><span class="unit" data-i18n="u1">in the pack</span></div>
+  <div class="stat tile5"><div class="lab"><svg><use href="#px-trophy"/></svg><span data-i18n="l2">Stages</span></div><b class="num">11</b><span class="unit" data-i18n="u2">194 milestones</span></div>
+  <div class="stat tile5"><div class="lab"><svg><use href="#px-users"/></svg><span data-i18n="l3">Online</span></div><b class="num">9</b><span class="unit" data-i18n="u3">players right now</span></div>
+  <div class="stat tile5"><div class="lab"><svg><use href="#px-flame"/></svg><span data-i18n="l4">Season</span></div><b class="num">5</b><span class="unit" data-i18n="u4">in progress</span></div>
+</div></div>
+
+<section class="sec band"><div class="wrap special">
+  <div><div class="kicker" data-i18n="k_sp">Why Arffornia</div><h2 data-i18n="h_sp">Every mod earned. <span>Never rushed.</span></h2>
+    <p class="lead" data-i18n="p_sp">Each stage asks for parts you make on your own production lines, then ship up the Space Elevator. Play an hour after work, come back next week: your factory waits for you.</p></div>
+  <div class="pillars">
+    <div class="panel pillar"><span class="hexbtn"><svg><use href="#px-cube"/></svg></span><h3 data-i18n="p1h">One progression for 330 mods</h3><p data-i18n="p1">Every mod is split into milestones placed on 11 stages, so each one stays worth playing.</p></div>
+    <div class="panel pillar"><span class="hexbtn"><img src="../assets/icons/arffornia_space_elevator.png" alt=""></span><h3 data-i18n="p2h">Deliveries, not points</h3><p data-i18n="p2">A milestone completes when you deliver its parts. No currency to farm, nothing to buy.</p></div>
+    <div class="panel pillar"><span class="hexbtn"><img src="../assets/icons/arffornia_smelter_controller.png" alt=""></span><h3 data-i18n="p3h">Machines you can read</h3><p data-i18n="p3">Kilns turn, crucibles pour, arms carry ore: you see the process from outside.</p></div>
+    <div class="panel pillar lines"><span class="hexbtn"><svg><use href="#px-users"/></svg></span><h3 data-i18n="p4h">Better with friends</h3><p data-i18n="p4">Share a base, split the lines, and open the next stage together.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sec-h"><div><div class="kicker" data-i18n="k_tree">The progression</div><h2 data-i18n="h_tree">One tree for the whole pack</h2><p data-i18n="p_tree">Hover a milestone to see what it needs and what it opens. The tree waits for you.</p></div><a class="more" href="#" data-i18n="open_tree">Open the tree →</a></div>
+</div>
+<div class="wrap"><div class="tree6 panel"><img src="../assets/progression-dark.png" alt="The Arffornia progression tree"><div class="counts6"><div><b>12</b><span data-i18n="c1">mod graphs</span></div><div><b>194</b><span data-i18n="c2">milestones</span></div><div><b>11</b><span data-i18n="c3">stages</span></div><div><b>330</b><span data-i18n="c4">mods</span></div></div></div></div>
+</section>
+
+<section class="sec"><div class="wrap">
+  <div class="sec-h"><div><div class="kicker" data-i18n="k_mods">In the pack</div><h2 data-i18n="h_mods">Featured mods</h2></div><a class="more" href="mods.html" data-i18n="all_mods">Browse all 330 →</a></div>
+  <div class="featured"><div class="panel fmod"><img class="" src="../assets/modlogos/create.webp" alt=""><b>Create</b><span>Kinetic machines and contraptions</span></div><div class="panel fmod"><img class="" src="../assets/modlogos/ae2.webp" alt=""><b>Applied Energistics 2</b><span>Digital storage networks</span></div><div class="panel fmod"><img class="" src="../assets/modlogos/mekanism.webp" alt=""><b>Mekanism</b><span>Ore processing and high tech</span></div><div class="panel fmod"><img class="" src="../assets/modlogos/oritech.webp" alt=""><b>Oritech</b><span>Animated heavy industry</span></div><div class="panel fmod"><img class="" src="../assets/modlogos/immersiveengineering.png" alt=""><b>Immersive Engineering</b><span>Retro multiblocks</span></div><div class="panel fmod"><img class="" src="../assets/modlogos/ars_nouveau.webp" alt=""><b>Ars Nouveau</b><span>Spells and magical automation</span></div></div>
+  <div class="morelink"><a class="btn ghost" href="mods.html" data-i18n="showall">Browse all 330 mods</a></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sec-h"><div><div class="kicker" data-i18n="k_news">News</div><h2 data-i18n="h_news">What’s new on the server</h2></div><a class="more" href="#" data-i18n="all_news">All news →</a></div>
+  <div class="news5">
+    <a class="post big" href="#"><div class="img" style="background-image:url(../assets/title-bg.png)"></div><div class="cap"><div class="meta"><b>Season 5</b>Nov 27</div><h3>Season 5 is live</h3><p>A fresh world, the new title screen and eleven stages rebuilt around production lines. Bring your friends.</p></div></a>
+    <a class="post sm" href="#"><div class="img" style="background:url(../assets/smelter-cut.png) center / 85% no-repeat, radial-gradient(ellipse 50% 35% at 50% 75%, rgba(255,115,0,.3), transparent), #18111c"></div><div class="body"><div class="meta"><b>Machines</b>Nov 21</div><h3>Meet the Smelter</h3><p>Our first multiblock doubles your ore.</p></div></a>
+    <a class="post sm" href="#"><div class="img" style="background-image:url(../assets/cave.jpg)"></div><div class="body"><div class="meta"><b>Rewards</b>Nov 18</div><h3>Daily streak crates</h3><p>Drop by every day for a key.</p></div></a>
+  </div>
+</div></section>
+
+<section class="sec band"><div class="wrap">
+  <div class="sec-h"><div><div class="kicker" data-i18n="k_hall">This month</div><h2 data-i18n="h_hall">Hall of builders</h2></div><a class="more" href="#" data-i18n="lb">Leaderboards →</a></div>
+  <div class="halls">
+    <div class="panel podium6" id="podium" aria-roledescription="carousel">
+      <div class="pod-h"><h3 id="podTitle">Most milestones</h3><div class="pod-nav"><button class="hexbtn" id="podPrev" aria-label="Previous">‹</button><div class="dots"><button class="dot6 on" aria-label="Most milestones" data-k="0"></button><button class="dot6" aria-label="Highest score" data-k="1"></button><button class="dot6" aria-label="Longest streak" data-k="2"></button><button class="dot6" aria-label="Most delivered" data-k="3"></button></div><button class="hexbtn" id="podNext" aria-label="Next">›</button></div></div>
+      <div class="stage6"><div class="slide on" data-title="Most milestones"><div class="pl r2" style="--n:2"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_andesite_casing.png" alt=""><img class="blk" style="--i:1" src="../assets/icons/create_andesite_casing.png" alt=""><img class="skin" src="../assets/body-jeb_.png" alt=""></div><div class="plate"><span class="hexbtn"><b>2</b></span><div><b>jeb_</b><span>31 milestones</span></div></div></div><div class="pl r1" style="--n:3"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_brass_casing.png" alt=""><img class="blk" style="--i:1" src="../assets/icons/create_brass_casing.png" alt=""><img class="blk" style="--i:2" src="../assets/icons/create_brass_casing.png" alt=""><img class="skin" src="../assets/body-Notch.png" alt=""></div><div class="plate"><span class="hexbtn on"><b>1</b></span><div><b>Notch</b><span>38 milestones</span></div></div></div><div class="pl r3" style="--n:1"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_copper_casing.png" alt=""><img class="skin" src="../assets/skin-body.png" alt=""></div><div class="plate"><span class="hexbtn"><b>3</b></span><div><b>The_Gost_sniper</b><span>24 milestones</span></div></div></div></div><div class="slide" data-title="Highest score"><div class="pl r2" style="--n:2"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_andesite_casing.png" alt=""><img class="blk" style="--i:1" src="../assets/icons/create_andesite_casing.png" alt=""><img class="skin" src="../assets/body-Alex.png" alt=""></div><div class="plate"><span class="hexbtn"><b>2</b></span><div><b>Alex</b><span>8,940 points</span></div></div></div><div class="pl r1" style="--n:3"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_brass_casing.png" alt=""><img class="blk" style="--i:1" src="../assets/icons/create_brass_casing.png" alt=""><img class="blk" style="--i:2" src="../assets/icons/create_brass_casing.png" alt=""><img class="skin" src="../assets/body-Notch.png" alt=""></div><div class="plate"><span class="hexbtn on"><b>1</b></span><div><b>Notch</b><span>12,310 points</span></div></div></div><div class="pl r3" style="--n:1"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_copper_casing.png" alt=""><img class="skin" src="../assets/body-jeb_.png" alt=""></div><div class="plate"><span class="hexbtn"><b>3</b></span><div><b>jeb_</b><span>7,205 points</span></div></div></div></div><div class="slide" data-title="Longest streak"><div class="pl r2" style="--n:2"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_andesite_casing.png" alt=""><img class="blk" style="--i:1" src="../assets/icons/create_andesite_casing.png" alt=""><img class="skin" src="../assets/skin-body.png" alt=""></div><div class="plate"><span class="hexbtn"><b>2</b></span><div><b>The_Gost_sniper</b><span>18 days</span></div></div></div><div class="pl r1" style="--n:3"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_brass_casing.png" alt=""><img class="blk" style="--i:1" src="../assets/icons/create_brass_casing.png" alt=""><img class="blk" style="--i:2" src="../assets/icons/create_brass_casing.png" alt=""><img class="skin" src="../assets/body-Notch.png" alt=""></div><div class="plate"><span class="hexbtn on"><b>1</b></span><div><b>Notch</b><span>23 days</span></div></div></div><div class="pl r3" style="--n:1"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_copper_casing.png" alt=""><img class="skin" src="../assets/body-jeb_.png" alt=""></div><div class="plate"><span class="hexbtn"><b>3</b></span><div><b>jeb_</b><span>12 days</span></div></div></div></div><div class="slide" data-title="Most delivered"><div class="pl r2" style="--n:2"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_andesite_casing.png" alt=""><img class="blk" style="--i:1" src="../assets/icons/create_andesite_casing.png" alt=""><img class="skin" src="../assets/body-Notch.png" alt=""></div><div class="plate"><span class="hexbtn"><b>2</b></span><div><b>Notch</b><span>41,880 items</span></div></div></div><div class="pl r1" style="--n:3"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_brass_casing.png" alt=""><img class="blk" style="--i:1" src="../assets/icons/create_brass_casing.png" alt=""><img class="blk" style="--i:2" src="../assets/icons/create_brass_casing.png" alt=""><img class="skin" src="../assets/skin-body.png" alt=""></div><div class="plate"><span class="hexbtn on"><b>1</b></span><div><b>The_Gost_sniper</b><span>52,104 items</span></div></div></div><div class="pl r3" style="--n:1"><img class="lantern" src="../assets/icons/minecraft_lantern.png" alt=""><i class="beam"></i><i class="pool"></i><div class="tower"><img class="blk" style="--i:0" src="../assets/icons/create_copper_casing.png" alt=""><img class="skin" src="../assets/body-Alex.png" alt=""></div><div class="plate"><span class="hexbtn"><b>3</b></span><div><b>Alex</b><span>30,516 items</span></div></div></div></div></div>
+    </div>
+    <div class="panel streaks"><div class="card-h" style="padding-bottom:10px"><h3 data-i18n="h_str">Longest streaks</h3><small data-i18n="s_str">Days in a row</small></div>
+      <div class="sr"><span class="n">1</span><img class="h" src="../assets/head-Notch.png" alt=""><div><b>Notch</b><small>Team Forge</small><div class="bar"><i style="width:100%"></i></div></div><span class="d"><svg><use href="#px-flame"/></svg>23</span></div>
+      <div class="sr"><span class="n">2</span><img class="h" src="../assets/skin-head.png" alt=""><div><b>The_Gost_sniper</b><small>Brass Works</small><div class="bar"><i style="width:78%"></i></div></div><span class="d"><svg><use href="#px-flame"/></svg>18</span></div>
+      <div class="sr"><span class="n">3</span><img class="h" src="../assets/head-jeb_.png" alt=""><div><b>jeb_</b><small>Brass Works</small><div class="bar"><i style="width:52%"></i></div></div><span class="d"><svg><use href="#px-flame"/></svg>12</span></div>
+      <div class="sr"><span class="n">4</span><img class="h" src="../assets/head-Alex.png" alt=""><div><b>Alex</b><small>Solo</small><div class="bar"><i style="width:39%"></i></div></div><span class="d"><svg><use href="#px-flame"/></svg>9</span></div>
+      <div class="sr"><span class="n">5</span><img class="h" src="../assets/head-Steve.png" alt=""><div><b>Steve</b><small>Team Forge</small><div class="bar"><i style="width:30%"></i></div></div><span class="d"><svg><use href="#px-flame"/></svg>7</span></div>
+    </div>
+  </div>
+
+  <div class="calm lines"><div><h2 data-i18n="calm_h">Come say hi.</h2><p data-i18n="calm_p">Most of us play in the evening, chat on Discord and help newcomers with their first Smelter. You’re welcome to just watch for a while.</p></div><a class="btn primary" href="#" data-i18n="cta2">Join the Discord</a></div>
+</div></section>
+
+<footer><div class="wrap"><span>© Arffornia · Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span><nav><a href="#">Legal notice</a><a href="#">Privacy</a><a href="#">Terms</a><a href="#">FAQ</a></nav></div></footer>
+<script>
+const VARIANTS = [{ key: 'kiln', name: 'Smelter line' }, { key: 'beehive', name: 'Beehive kiln' }];
+const q = new URLSearchParams(location.search);
+let vi = q.has('v') ? (+q.get('v') - 1) % VARIANTS.length : Math.floor(Math.random() * VARIANTS.length);
+function showVariant(i) { const v = VARIANTS[i]; document.getElementById('heroImg').src = 'hero/' + v.key + '.webp'; document.getElementById('heroStill').srcset = 'hero/' + v.key + '-still.webp'; document.getElementById('sceneName').textContent = v.name; }
+showVariant(vi); document.getElementById('another').onclick = () => showVariant(vi = (vi + 1) % VARIANTS.length);
+const FR = { kicker: 'Serveur Minecraft moddé · Saison 5', h1: 'Construis des usines entre amis, <em>à ton rythme.</em>',
+  lead: 'Arffornia est un serveur moddé tranquille. 330 mods s’ouvrent palier par palier, tes machines tournent pendant que vous discutez, et personne n’est pressé.',
+  cta1: 'Télécharger le launcher', cta2: 'Rejoindre le Discord', live: '9 joueurs construisent en ce moment', another: 'Une autre usine',
+  l1: 'Mods', u1: 'dans le pack', l2: 'Paliers', u2: '194 jalons', l3: 'En ligne', u3: 'joueurs en ce moment', l4: 'Saison', u4: 'en cours',
+  k_sp: 'Pourquoi Arffornia', h_sp: 'Chaque mod se mérite. <span>Rien ne presse.</span>', p_sp: 'Chaque palier demande des pièces fabriquées sur tes propres lignes, puis livrées à l’Ascenseur spatial. Joue une heure après le travail, reviens la semaine prochaine : ton usine t’attend.',
+  p1h: 'Une progression pour 330 mods', p1: 'Chaque mod est découpé en jalons répartis sur 11 paliers, pour que chacun reste intéressant.', p2h: 'Des livraisons, pas des points', p2: 'Un jalon se valide quand tu livres ses pièces. Pas de monnaie à farmer, rien à acheter.',
+  p3h: 'Des machines lisibles', p3: 'Les fours tournent, les creusets coulent, les bras portent le minerai : on voit le procédé de l’extérieur.', p4h: 'Mieux entre amis', p4: 'Partagez une base, répartissez les lignes et ouvrez le palier suivant ensemble.',
+  k_tree: 'La progression', h_tree: 'Un arbre pour tout le pack', p_tree: 'Survole un jalon pour voir ce qu’il demande et ce qu’il débloque. L’arbre t’attend.', open_tree: 'Ouvrir l’arbre →',
+  c1: 'graphes de mods', c2: 'jalons', c3: 'paliers', c4: 'mods', k_mods: 'Dans le pack', h_mods: 'Mods à la une', all_mods: 'Voir les 330 →', filter: 'Filtrer les mods', showing: '20 sur 330', showall: 'Voir les 330 mods',
+  k_news: 'News', h_news: 'Quoi de neuf sur le serveur', all_news: 'Toutes les news →', k_hall: 'Ce mois-ci', h_hall: 'Le panthéon des bâtisseurs', lb: 'Classements →', h_str: 'Plus longues séries', s_str: 'Jours d’affilée',
+  calm_h: 'Viens dire bonjour.', calm_p: 'On joue surtout le soir, on discute sur Discord et on aide les nouveaux à monter leur première fonderie. Tu peux aussi juste regarder un moment.' };
+const EN = {}; document.querySelectorAll('[data-i18n]').forEach((e) => { EN[e.dataset.i18n] = e.innerHTML; });
+function setLang(l) { document.documentElement.lang = l; document.querySelectorAll('[data-i18n]').forEach((e) => { const v = (l === 'fr' ? FR : EN)[e.dataset.i18n]; if (v) e.innerHTML = v; });
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent.toLowerCase() === l))); }
+document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.textContent.toLowerCase())));
+if (q.get('lang') === 'fr') setLang('fr');
+
+(function () {
+  const root = document.getElementById('podium'); const slides = [...root.querySelectorAll('.slide')]; const dots = [...root.querySelectorAll('.dot6')]; let k = 0, timer = null;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n) { k = (n + slides.length) % slides.length; slides.forEach((s, i) => s.classList.toggle('on', i === k)); dots.forEach((d, i) => d.classList.toggle('on', i === k)); document.getElementById('podTitle').textContent = slides[k].dataset.title; }
+  function start() { if (!reduce) { clearInterval(timer); timer = setInterval(() => show(k + 1), 5000); } }
+  dots.forEach((d) => d.onclick = () => { show(+d.dataset.k); start(); });
+  document.getElementById('podPrev').onclick = () => { show(k - 1); start(); }; document.getElementById('podNext').onclick = () => { show(k + 1); start(); };
+  root.addEventListener('mouseenter', () => clearInterval(timer)); root.addEventListener('mouseleave', start);
+  const q = new URLSearchParams(location.search); if (q.has('board')) show(+q.get('board')); start();
+})();
+</script>
+</body></html>
