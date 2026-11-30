@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arffornia icon stage</title>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "../../../node_modules/three/build/three.module.js", "three/addons/": "../../../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+// One icon at a time, through the same Blockbench loader and camera as render/stage.js (orthographic,
+// pitch 31.7 deg, the inventory angle), at a fixed scale of `scale` output px per model px (shifted by `shift` output px to centre the drawing) and with no
+// antialiasing, so texels land on whole pixels the way a Minecraft GUI draws blocks.
+import * as THREE from 'three';
+import { buildModel } from '../../../render/bbmodel.js';
+
+// Shading is Minecraft's GUI rule, not scene lights: each face keeps its painted colours times a fixed factor
+// (top 1, south 0.8, east 0.62), and glowing texels (the kit's glowmask) are never darkened. At 32 px this
+// keeps the palette exact; lights and tone mapping washed the small faces out (round 1).
+const SHADE = { up: 1, down: 0.5, south: 0.8, north: 0.8, east: 0.62, west: 0.62 };
+const VERT = `attribute float shade; varying vec2 vUv; varying float vShade;
+void main() { vUv = uv; vShade = shade; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const FRAG = `uniform sampler2D map; uniform sampler2D glowmap; varying vec2 vUv; varying float vShade;
+void main() { vec4 c = texture2D(map, vUv); if (c.a < 0.5) discard; float g = texture2D(glowmap, vUv).r > 0.0 ? 1.0 : 0.0;
+  gl_FragColor = vec4(c.rgb * mix(vShade, 1.0, g), 1.0); }`;
+
+function faceOf(n) {
+  const a = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)]; const i = a.indexOf(Math.max(...a));
+  return i === 1 ? (n.y > 0 ? 'up' : 'down') : i === 0 ? (n.x > 0 ? 'east' : 'west') : (n.z > 0 ? 'south' : 'north');
+}
+
+async function render({ model, glowmask, size, scale, target, shift = [0, 0] }) {
+  const canvas = document.getElementById('c');
+  const R = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, preserveDrawingBuffer: true });
+  R.setPixelRatio(1); R.setSize(size, size, false); R.outputColorSpace = THREE.LinearSRGBColorSpace; R.setClearColor(0, 0);
+  const scene = new THREE.Scene();
+  const m = await buildModel(model, { emissive: false });
+  const tex = async (src) => { const img = new Image(); img.src = src; await img.decode(); const t = new THREE.Texture(img); t.colorSpace = THREE.NoColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = true; t.needsUpdate = true; return t; };
+  const map = await tex(model.textures[0].source), glowmap = await tex(glowmask);
+  const material = new THREE.ShaderMaterial({ uniforms: { map: { value: map }, glowmap: { value: glowmap } }, vertexShader: VERT, fragmentShader: FRAG });
+  m.root.updateMatrixWorld(true);
+  const nm = new THREE.Matrix3(), n = new THREE.Vector3();
+  m.root.traverse((mesh) => {
+    if (!mesh.isMesh) return;
+    nm.getNormalMatrix(mesh.matrixWorld);
+    const nor = mesh.geometry.getAttribute('normal'); const shade = new Float32Array(nor.count);
+    for (let i = 0; i < nor.count; i++) { n.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize(); shade[i] = SHADE[faceOf(n)]; }
+    mesh.geometry.setAttribute('shade', new THREE.BufferAttribute(shade, 1));
+    mesh.material = material;
+  });
+  scene.add(m.root);
+  const tgt = new THREE.Vector3(...target.map((v) => v / 16));
+  const pitch = THREE.MathUtils.degToRad(31.7), yaw = Math.PI / 4;
+  const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  const H = size / (16 * scale);
+  const [sx, sy] = shift.map((v) => v / (16 * scale));
+  const cam = new THREE.OrthographicCamera(-H / 2 + sx, H / 2 + sx, H / 2 - sy, -H / 2 - sy, 0.1, 200);
+  cam.position.copy(tgt).addScaledVector(dir, 60); cam.lookAt(tgt);
+  R.render(scene, cam);
+  return canvas.toDataURL('image/png');
+}
+window.ICON = { render };
+</script>
+</body>
+</html>

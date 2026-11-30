@@ -1,0 +1,459 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "free",
+  "box_uv": false
+ },
+ "name": "icon_news",
+ "model_identifier": "",
+ "visible_box": [
+  1,
+  1,
+  0
+ ],
+ "variable_placeholders": "",
+ "variable_placeholder_buttons": [],
+ "timeline_setups": [],
+ "unhandled_root_fields": {},
+ "resolution": {
+  "width": 256,
+  "height": 64
+ },
+ "elements": [
+  {
+   "name": "footing",
+   "from": [
+    -8,
+    0,
+    -4
+   ],
+   "to": [
+    8,
+    2,
+    4
+   ],
+   "origin": [
+    0,
+    1,
+    0
+   ],
+   "uuid": "99e4973a-fa4f-06fe-c933-2e6f9b021c53",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "up": {
+     "uv": [
+      62,
+      0,
+      78,
+      8
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      79,
+      0,
+      95,
+      8
+     ],
+     "texture": 0
+    },
+    "north": {
+     "uv": [
+      168,
+      0,
+      184,
+      2
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      185,
+      0,
+      201,
+      2
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      234,
+      0,
+      242,
+      2
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      243,
+      0,
+      251,
+      2
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "post_l",
+   "from": [
+    -7.5,
+    2,
+    -1
+   ],
+   "to": [
+    -5.5,
+    16,
+    1
+   ],
+   "origin": [
+    -6.5,
+    9,
+    0
+   ],
+   "uuid": "e59e7c70-2827-e884-4410-e90101c57f28",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      2,
+      14
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      3,
+      0,
+      5,
+      14
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      6,
+      0,
+      8,
+      14
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      9,
+      0,
+      11,
+      14
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      12,
+      15,
+      14,
+      17
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      15,
+      15,
+      17,
+      17
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "post_r",
+   "from": [
+    5.5,
+    2,
+    -1
+   ],
+   "to": [
+    7.5,
+    16,
+    1
+   ],
+   "origin": [
+    6.5,
+    9,
+    0
+   ],
+   "uuid": "03ac7516-6526-b533-5e83-481097f4bd32",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "north": {
+     "uv": [
+      12,
+      0,
+      14,
+      14
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      15,
+      0,
+      17,
+      14
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      18,
+      0,
+      20,
+      14
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      21,
+      0,
+      23,
+      14
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      18,
+      15,
+      20,
+      17
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      21,
+      15,
+      23,
+      17
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "board",
+   "from": [
+    -7.5,
+    4,
+    1
+   ],
+   "to": [
+    7.5,
+    15,
+    2.5
+   ],
+   "origin": [
+    0,
+    9.5,
+    1.75
+   ],
+   "uuid": "d1a833a9-c7f4-3b48-5f91-779d4ebc18e9",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "north": {
+     "uv": [
+      24,
+      0,
+      39,
+      11
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      40,
+      0,
+      55,
+      11
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      56,
+      0,
+      58,
+      11
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      59,
+      0,
+      61,
+      11
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      202,
+      0,
+      217,
+      2
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      218,
+      0,
+      233,
+      2
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "roof",
+   "from": [
+    -8.5,
+    15,
+    -1.5
+   ],
+   "to": [
+    8.5,
+    16.5,
+    3.5
+   ],
+   "origin": [
+    0,
+    15.75,
+    1
+   ],
+   "uuid": "09d735da-c36f-d6bf-22de-6b10139b7daa",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "up": {
+     "uv": [
+      96,
+      0,
+      113,
+      5
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      114,
+      0,
+      131,
+      5
+     ],
+     "texture": 0
+    },
+    "north": {
+     "uv": [
+      132,
+      0,
+      149,
+      2
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      150,
+      0,
+      167,
+      2
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      0,
+      15,
+      5,
+      17
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      6,
+      15,
+      11,
+      17
+     ],
+     "texture": 0
+    }
+   }
+  }
+ ],
+ "outliner": [
+  "99e4973a-fa4f-06fe-c933-2e6f9b021c53",
+  "e59e7c70-2827-e884-4410-e90101c57f28",
+  "03ac7516-6526-b533-5e83-481097f4bd32",
+  "d1a833a9-c7f4-3b48-5f91-779d4ebc18e9",
+  "09d735da-c36f-d6bf-22de-6b10139b7daa"
+ ],
+ "textures": [
+  {
+   "path": "",
+   "name": "icon_news.png",
+   "folder": "",
+   "namespace": "",
+   "id": "0",
+   "width": 256,
+   "height": 64,
+   "uv_width": 256,
+   "uv_height": 64,
+   "particle": false,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "1d17280d-e494-0574-5c9b-27eca0bfdf3a",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAABACAYAAAD1Xam+AAAB40lEQVR42u3bsWrbQAAGYD+Bt5JQPHYqhAztVEKgQyn4EUpDMnXJC5gWQ+bg0hfoFkIy5gW6hs55gtKpkC1DM2RQOcMZ1chF8p1Tyf4++JFs8GFJ1q/DSL3JwYtiuLtdhGXu9dQ8f9pPyqJxP41PknN2fpGcq/FQ/pEc+7gNxyn1PMi5Lb15XSiAOGaT1CmAd+8Pp9nbfz1br/Ne+bMpOX7zbJb4vcvvLZOUccrFGV+Xj0Xd9VzjhP3dhvzvAsi5LZ0tgPvJ7ix3Nx//ej16OSgefv8qvh3tTZc5CyDuuLg+/9k6KY8RCySkqriWOaFzjaMAFEBrC+DHh0Flbq4vi1db/eLrl9E0uQvgsWYA8bs1vdLPn9Qp44T02CxdKYDbn98rEwogzgBiulIAcfvKV+Cm63Fbc4yjABRAqwsgXuVjygUQEmYCYakAFAAbNAMIJ/7O59PpfwNh2ZUCCPELRAFkmAGEE//J22GjAkjJyv6UAQWw3AwgRgHAmhVAzvsAQhx56EgB5L4TUAGAAgBWXQD2MCgAoCsFEO5fVgCwAZo81KAAYM1UPbW16GkuBQAKQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0BJ/AIptZDo4I7v9AAAAAElFTkSuQmCC"
+  }
+ ],
+ "animations": [],
+ "arffornia": {
+  "kind": "ui-icon",
+  "status": "final",
+  "texelsPerBlock": 16,
+  "title": "News: a notice board"
+ }
+}

@@ -1,0 +1,378 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "free",
+  "box_uv": false
+ },
+ "name": "icon_online",
+ "model_identifier": "",
+ "visible_box": [
+  1,
+  1,
+  0
+ ],
+ "variable_placeholders": "",
+ "variable_placeholder_buttons": [],
+ "timeline_setups": [],
+ "unhandled_root_fields": {},
+ "resolution": {
+  "width": 256,
+  "height": 64
+ },
+ "elements": [
+  {
+   "name": "plinth",
+   "from": [
+    -8,
+    0,
+    -6
+   ],
+   "to": [
+    8,
+    3,
+    7
+   ],
+   "origin": [
+    0,
+    1.5,
+    0.5
+   ],
+   "uuid": "4959265a-603e-aeed-320f-95078100c3d5",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      13
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      17,
+      0,
+      33,
+      13
+     ],
+     "texture": 0
+    },
+    "north": {
+     "uv": [
+      110,
+      0,
+      126,
+      3
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      127,
+      0,
+      143,
+      3
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      144,
+      0,
+      157,
+      3
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      158,
+      0,
+      171,
+      3
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "head",
+   "from": [
+    -7,
+    3,
+    -4
+   ],
+   "to": [
+    3,
+    13,
+    6
+   ],
+   "origin": [
+    -2,
+    8,
+    1
+   ],
+   "uuid": "48554ae0-d3dc-99d8-62b5-252167c1ef2b",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "north": {
+     "uv": [
+      34,
+      0,
+      44,
+      10
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      45,
+      0,
+      55,
+      10
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      56,
+      0,
+      66,
+      10
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      67,
+      0,
+      77,
+      10
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      78,
+      0,
+      88,
+      10
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      89,
+      0,
+      99,
+      10
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "lamp_base",
+   "from": [
+    4,
+    3,
+    -2
+   ],
+   "to": [
+    8,
+    4,
+    2
+   ],
+   "origin": [
+    6,
+    3.5,
+    0
+   ],
+   "uuid": "116c925f-2836-38ef-490d-4b6fa2581549",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "up": {
+     "uv": [
+      100,
+      0,
+      104,
+      4
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      105,
+      0,
+      109,
+      4
+     ],
+     "texture": 0
+    },
+    "north": {
+     "uv": [
+      196,
+      0,
+      200,
+      1
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      201,
+      0,
+      205,
+      1
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      206,
+      0,
+      210,
+      1
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      211,
+      0,
+      215,
+      1
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "lamp",
+   "from": [
+    4.5,
+    4,
+    -1.5
+   ],
+   "to": [
+    7.5,
+    7,
+    1.5
+   ],
+   "origin": [
+    6,
+    5.5,
+    0
+   ],
+   "uuid": "2dfd0aa6-bc15-000c-3f5f-8e57eb836fd1",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "north": {
+     "uv": [
+      172,
+      0,
+      175,
+      3
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      176,
+      0,
+      179,
+      3
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      180,
+      0,
+      183,
+      3
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      184,
+      0,
+      187,
+      3
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      188,
+      0,
+      191,
+      3
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      192,
+      0,
+      195,
+      3
+     ],
+     "texture": 0
+    }
+   }
+  }
+ ],
+ "outliner": [
+  "4959265a-603e-aeed-320f-95078100c3d5",
+  "48554ae0-d3dc-99d8-62b5-252167c1ef2b",
+  "116c925f-2836-38ef-490d-4b6fa2581549",
+  "2dfd0aa6-bc15-000c-3f5f-8e57eb836fd1"
+ ],
+ "textures": [
+  {
+   "path": "",
+   "name": "icon_online.png",
+   "folder": "",
+   "namespace": "",
+   "id": "0",
+   "width": 256,
+   "height": 64,
+   "uv_width": 256,
+   "uv_height": 64,
+   "particle": false,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "81486bf8-7698-1c0d-558b-399c00e7b745",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAABACAYAAAD1Xam+AAABwklEQVR42u3asUrDQAAG4D6BDqKCIoqLIN1c1E0chIwOLnZwdnXt5Ohz+ACuvofg4gM4Ork4VFKI1GBqLpfQJvk++KHVXIaY++9MO7hMziYxubsdRef8cLMzGW6vTK5P9yqNPdjfKZU6rnkb8zJ5m2b0MZ6m6vt8st+Xvf4hGSy7dBKfHA0rJWbsbLpUAPkyaKIA6rjmbUw2UaumaOIrgMBJn42pWgCz5+hCARSt+E0VwMbaai+z+5Q0nkHfpBOxzKry1+qTjS27MhUdV3V1nZfQMTHH5ksgfT3vWAWgAOwAKu4AXh/HpZMf+3x/U5iYY0N2BXUUQCu2lnSzABb9DGB2In59vk/WL5Kf9+nr9GdlJvXD1XHpAvjv2LoKII07klYUQH4VjzlH1QKISX5Shxzb5PMEdyS92wHUMZlDJnRs5j3wy//fH3pudyQKICDJ4davLKoA6tqxuCPpXQFkK3hbElIAoed2R7KUHwMWFUAdX1BRAAqAlu0A0gkfuwPwsRYsQQHEpK4vefhLgAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICcb8ktV3RJj2H6AAAAAElFTkSuQmCC"
+  }
+ ],
+ "animations": [],
+ "arffornia": {
+  "kind": "ui-icon",
+  "status": "final",
+  "texelsPerBlock": 16,
+  "title": "Online: a player head beside a lit green lamp"
+ }
+}
