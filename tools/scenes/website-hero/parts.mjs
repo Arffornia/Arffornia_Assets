@@ -12,9 +12,6 @@ addRamp('brass', ['#3d2508', '#7a4f14', '#b8822a', '#e0b04a', '#ffe08a'], { clus
 addRamp('rubber', ['#0c0b0c', '#161416', '#211e21', '#2d292d', '#3b363b'], { clusters: 0.04 });
 addRamp('sig', ['#4f1c0b', '#a63d12', '#e0661c', '#f78c2f', '#ffbd5e'], { clusters: 0.03, chips: 0.12, grime: 0.5 });
 addRamp('gun', ['#16130f', '#27221d', '#39332c', '#524a41', '#736a5c'], { clusters: 0.035, streaks: 0.05, chips: 0.1, grime: 0.5 });
-addRamp('ore', ['#2a1d16', '#5b4232', '#8a6a52', '#b8957a', '#d9b9a0'], { clusters: 0.1 });
-addRamp('rust', ['#3a120a', '#7a2c14', '#b4502a', '#d97a48', '#f2a878'], { clusters: 0.1 });
-addRamp('coalr', ['#060607', '#111113', '#1c1c1f', '#2a2a2e', '#3d3d44'], { clusters: 0.1 });
 addRamp('ingot', ['#4a4f55', '#7c858e', '#aeb7bf', '#d3dade', '#f4f7f8'], { clusters: 0.02 });
 addRamp('amber', ['#5c1c04', '#b4460c', '#ff8a1e', '#ffc24e', '#fff2c4'], null, { glow: true });
 
@@ -30,8 +27,6 @@ const M = {
   gun: mk('gun', { all(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : x % 5 === 0 ? 1 : 2]); } }),
   hazard: mk('gun', { all(d) { d.fill((x, y) => (((x + y) >> 1) % 2 ? ['brass', 3] : ['gun', 1])); } }),
   lamp: mk('amber', { all(d) { d.fill((x, y) => ['amber', x === 0 || y === 0 ? 4 : 3]); } }, { clean: true }),
-  ore: mk('ore', { all(d) { d.fill((x, y) => { const h = hsh(x, y, 11); return h < 0.3 ? ['rust', 3] : h < 0.45 ? ['ore', 4] : ['ore', h < 0.75 ? 2 : 3]; }); } }),
-  coal: mk('coalr', { all(d) { d.fill((x, y) => ['coalr', hsh(x, y, 5) < 0.2 ? 4 : hsh(x, y, 6) < 0.5 ? 2 : 1]); } }),
   ingot: mk('ingot', { all(d) { d.fill((x, y) => ['ingot', y === 0 ? 4 : (x + y) % 5 === 0 ? 1 : 2]); } }),
 };
 
@@ -65,19 +60,25 @@ function conveyor(kind) {
 }
 
 // ------------------------------------------------------------- mechanical arm (1 block)
-// pick/drop: target points in px relative to the base centre (x, y up, z). The arm turns on a brass turret,
-// a two-link boom reaches the point by inverse kinematics, the claw stays vertical and carries `item`
-// from PICK to DROP. The claw rests on each target for DWELL either side of the grab and the release, rises
+// pick/drop: target points in px relative to the base centre (x, y up, z). The arm stands on a full-block
+// andesite base and turns on a brass turret; a two-link boom reaches the point by inverse kinematics, the claw stays
+// vertical and carries `item` (the Minecraft item model from blocks.mjs, lying flat between the jaws and kept
+// square to the world, as on the belt) from PICK to DROP. The claw rests on each target for DWELL either side of the grab and the release, rises
 // before it swings and lands vertically. Timings sit on the 15 fps grid so hand-offs land on rendered frames;
 // scene/validate.mjs checks all of this against the scene layout.
 export const ARM = { T: 2, PICK: 0.4, DROP: 1.4, DWELL: 0.1 };
+// Heights in px: the arm base is a full block BASE_H tall; an item rests on the belt slats (3.8), a chest lid (14) or a
+// barrel top (16) and hangs ITEM_HANG below the point the claw reaches (factory.js BELT_SURFACE, ITEM_HANG).
+const BASE_H = 4, ITEM_HANG = 1.2, JAW = 5.5;
+const BELT = 3.8 + ITEM_HANG, CHEST = 14 + ITEM_HANG, BARREL = 16 + ITEM_HANG;
 function arm(id, pick, drop, item, { reach = 1, lift = 4 } = {}) {
+  if (!ITEM_MODELS[item]) throw new Error(`${id}: no item model ${item} in ${BLOCKS_DIR}`);
   const b = new Model(id, { kind: 'part', texelsPerBlock: 16, footprint: [1, 1], height: 2 });
   const SH = 9, L1 = 13 * reach, L2 = 12 * reach; // shoulder height, link lengths (px)
-  b.box('base', [-7, 0, -7], [7, 3, 7], M.stone);
-  b.box('base_ring', [-5.5, 3, -5.5], [5.5, 4, 5.5], M.hazard);
-  b.group('turret', [0, 4, 0], () => {
-    b.prism('turret', [0, 5.5, 0], 4.5, 3, 'y', M.brass, 8);
+  b.box('base', [-8, 0, -8], [8, BASE_H, 8], M.stone);
+  b.box('base_ring', [-5.5, BASE_H, -5.5], [5.5, BASE_H + 1, 5.5], M.hazard);
+  b.group('turret', [0, BASE_H + 1, 0], () => {
+    b.prism('turret', [0, BASE_H + 2.5, 0], 4.5, 3, 'y', M.brass, 8);
     b.box('turret_cheek_a', [-2.5, 7, -3.5], [2.5, 11, -2], M.paint); b.box('turret_cheek_b', [-2.5, 7, 2], [2.5, 11, 3.5], M.paint);
     b.group('boom', [0, SH, 0], () => {
       b.box('boom', [-1.5, SH - 1.5, -1.6], [L1 + 1, SH + 1.5, 1.6], M.paint);
@@ -88,9 +89,11 @@ function arm(id, pick, drop, item, { reach = 1, lift = 4 } = {}) {
         b.prism('elbow', [L1, SH, 0], 1.8, 4, 'z', M.brass, 8);
         b.group('wrist', [L1 + L2, SH, 0], () => {
           b.box('wrist', [L1 + L2 - 1.5, SH - 3, -1.5], [L1 + L2 + 1.5, SH + 1, 1.5], M.gun);
-          b.box('claw_a', [L1 + L2 - 2.5, SH - 5.5, -2.5], [L1 + L2 + 2.5, SH - 3, -1.7], M.brass);
-          b.box('claw_b', [L1 + L2 - 2.5, SH - 5.5, 1.7], [L1 + L2 + 2.5, SH - 3, 2.5], M.brass);
-          b.group('item', [L1 + L2, SH - 6, 0], () => b.box('item', [L1 + L2 - 2, SH - 8, -1.6], [L1 + L2 + 2, SH - 4.5, 1.6], M[item]));
+          // the jaws close on the item's edges: it hangs ITEM_HANG px below the target point the IK reaches
+          b.box('claw_bar', [L1 + L2 - 1.5, SH - 3.8, -JAW], [L1 + L2 + 1.5, SH - 3, JAW], M.brass);
+          b.box('claw_a', [L1 + L2 - 1.5, SH - 7, -JAW], [L1 + L2 + 1.5, SH - 3.8, -JAW + 0.8], M.brass);
+          b.box('claw_b', [L1 + L2 - 1.5, SH - 7, JAW - 0.8], [L1 + L2 + 1.5, SH - 3.8, JAW], M.brass);
+          b.group('item', [L1 + L2, SH - 6, 0], () => b.box('item', [L1 + L2 - 1, SH - 6 - ITEM_HANG, -1], [L1 + L2 + 1, SH - 6 - ITEM_HANG + 1, 1], M.ingot));
         });
       });
     });
@@ -117,33 +120,53 @@ function arm(id, pick, drop, item, { reach = 1, lift = 4 } = {}) {
     const g0 = PICK + DWELL, g1 = DROP - DWELL, b0 = DROP + DWELL, b1 = PICK - DWELL + T; const tt = t < PICK - DWELL ? t + T : t;
     if (tt <= g0) return 0; if (tt <= g1) return (tt - g0) / (g1 - g0); if (tt <= b0) return 1; return 1 - (tt - b0) / (b1 - b0); };
   if (Math.abs(DROP - PICK - DWELL * 2 - SWING) > 1e-9) throw new Error('arm timing: carry and return swings must match');
-  const turret = [], boom = [], fore = [], wrist = [];
+  const turret = [], boom = [], fore = [], wrist = [], keep = [];
   for (let i = 0; i <= N; i++) {
     const t = (i / N) * T; const p = at(progress(t)); const q = pose(p);
     turret.push([t, [0, p.yaw * 180 / Math.PI, 0]]); boom.push([t, [0, 0, q.b]]); fore.push([t, [0, 0, q.f]]); wrist.push([t, [0, 0, q.w]]);
+    keep.push([t, [0, -p.yaw * 180 / Math.PI, 0]]); // the item turns against the turret: it stays square to the world, as it lies on the belt
   }
   // step keys just before the frame times so the rendered frame at PICK already holds the item and the one at DROP does not
   const itemS = [[0, [0.01, 0.01, 0.01], 'step'], [PICK - 0.01, [1, 1, 1], 'step'], [DROP - 0.01, [0.01, 0.01, 0.01], 'step'], [T, [0.01, 0.01, 0.01], 'step']];
-  b.anim('working', T, { turret: { rotation: turret }, boom: { rotation: boom }, fore: { rotation: fore }, wrist: { rotation: wrist }, item: { scale: itemS } });
+  b.anim('working', T, { turret: { rotation: turret }, boom: { rotation: boom }, fore: { rotation: fore }, wrist: { rotation: wrist }, item: { scale: itemS, rotation: keep } });
+  b.item = item;
   return b;
 }
 
+// Swaps the placeholder 'item' cube for the item model's cuboids, with its texture appended to the atlas.
+function withItem(bbmodel, item) {
+  const src = ITEM_MODELS[item]; const ph = bbmodel.elements.find((e) => e.name === 'item');
+  const [ox, oy, oz] = [(ph.from[0] + ph.to[0]) / 2, ph.from[1], (ph.from[2] + ph.to[2]) / 2];
+  const ti = bbmodel.textures.length; const kx = bbmodel.resolution.width / src.resolution.width, ky = bbmodel.resolution.height / src.resolution.height;
+  bbmodel.textures.push({ ...src.textures[0], id: String(ti), uv_width: bbmodel.resolution.width, uv_height: bbmodel.resolution.height });
+  const els = src.elements.map((e, i) => ({ ...e, name: `item_${i}`, uuid: `${ph.uuid.slice(0, 24)}${String(i).padStart(12, '0')}`, origin: [ox, oy, oz],
+    from: [e.from[0] + ox, e.from[1] + oy, e.from[2] + oz], to: [e.to[0] + ox, e.to[1] + oy, e.to[2] + oz],
+    faces: Object.fromEntries(Object.entries(e.faces).map(([d, f]) => [d, { uv: [f.uv[0] * kx, f.uv[1] * ky, f.uv[2] * kx, f.uv[3] * ky], texture: ti }])) }));
+  bbmodel.elements = bbmodel.elements.filter((e) => e !== ph).concat(els);
+  const swap = (nodes) => nodes.map((n) => (typeof n === 'string' ? n : n.name === 'item' ? { ...n, children: els.map((e) => e.uuid) } : { ...n, children: swap(n.children || []) }));
+  bbmodel.outliner = swap(bbmodel.outliner);
+  return bbmodel;
+}
+
 const out = process.argv[2];
+const BLOCKS_DIR = path.join(path.dirname(path.resolve(out || '.')), 'blocks');
 if (!out) { console.error('usage: parts.mjs <outdir>'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
+const ITEM_MODELS = Object.fromEntries(fs.readdirSync(BLOCKS_DIR).filter((f) => f.startsWith('item_')).map((f) => [f.slice(5, -8), JSON.parse(fs.readFileSync(path.join(BLOCKS_DIR, f), 'utf8'))]));
 const parts = [
   ...['x', 'z', 'in_x', 'out_x', 'in_z', 'out_z', 'xn', 'in_xn', 'out_xn', 'zn', 'in_zn', 'out_zn', 'corner'].map(conveyor),
-  // pick/drop relative to the arm base in px (x east, y up, z south); belt top y = 5, chest top y = 16
-  arm('arm_in', { x: 16, y: 16, z: 0 }, { x: -16, y: 5, z: 0 }, 'ore'),
-  arm('arm_loader_kiln', { x: 16, y: 5, z: 0 }, { x: -32, y: 50, z: 0 }, 'ore', { reach: 2.35, lift: 3 }),
-  arm('arm_coal_x', { x: 16, y: 16, z: 0 }, { x: -16, y: 5, z: 0 }, 'coal'),
-  arm('arm_out', { x: -16, y: 5, z: 0 }, { x: 16, y: 16, z: 0 }, 'ingot'),
-  arm('arm_out_n', { x: -16, y: 5, z: 0 }, { x: 0, y: 16, z: -16 }, 'ingot'),
-  arm('arm_loader_bh', { x: 16, y: 5, z: 0 }, { x: -32, y: 44, z: 32 }, 'ore', { reach: 2.7, lift: 8 }),
-  arm('arm_coal_en', { x: 16, y: 16, z: 0 }, { x: 0, y: 5, z: -16 }, 'coal'),
+  // pick/drop relative to the arm base in px (x east, y up, z south): the item's resting surface + ITEM_HANG
+  arm('arm_in', { x: 16, y: CHEST, z: 0 }, { x: -16, y: BELT, z: 0 }, 'raw_iron'),
+  arm('arm_in_cu', { x: 16, y: CHEST, z: 0 }, { x: -16, y: BELT, z: 0 }, 'raw_copper'),
+  arm('arm_loader_kiln', { x: 16, y: BELT, z: 0 }, { x: -32, y: 50, z: 0 }, 'raw_iron', { reach: 2.35, lift: 3 }),
+  arm('arm_coal_x', { x: 16, y: BARREL, z: 0 }, { x: -16, y: BELT, z: 0 }, 'coal'),
+  arm('arm_out', { x: -16, y: BELT, z: 0 }, { x: 16, y: CHEST, z: 0 }, 'copper_ingot'),
+  arm('arm_out_n', { x: -16, y: BELT, z: 0 }, { x: 0, y: CHEST, z: -16 }, 'iron_ingot'),
+  arm('arm_loader_bh', { x: 16, y: BELT, z: 0 }, { x: -32, y: 44, z: 32 }, 'raw_copper', { reach: 2.7, lift: 8 }),
+  arm('arm_coal_en', { x: 16, y: BARREL, z: 0 }, { x: 0, y: BELT, z: -16 }, 'coal'),
 ];
 for (const b of parts) {
   const { bbmodel } = b.build();
-  fs.writeFileSync(path.join(out, `${b.id}.bbmodel`), JSON.stringify(bbmodel));
+  fs.writeFileSync(path.join(out, `${b.id}.bbmodel`), JSON.stringify(b.item ? withItem(bbmodel, b.item) : bbmodel));
 }
 console.log(parts.map((b) => b.id).join(' '));

@@ -1,16 +1,16 @@
 // Direction 6 hero scene, deterministic: render(t) for t in [0, 8).
-// Every moving part is a frame sequence rendered from a Blockbench model with one fixed orthographic camera
-// (pitch 31.7 deg, the Minecraft inventory icon angle): the S3 kiln or the beehive kiln ('working'),
-// Create-style arms (2 s cycle) and conveyor segments (0.4 s). Periods divide 8 s, so the loop has no cut.
+// The scene data (SCENES), the item timing and the projection live here; scene3d.js draws every model of the scene
+// in one three.js scene (Minecraft and Create blocks from blocks.mjs, the machine, the Create-style arms and
+// conveyors from parts.mjs, items lying on the belts) through an orthographic camera at pitch 31.7 deg that
+// matches projector(), with Minecraft's face shading. This file composes those layers with what is not a model:
+// contact shadows, light pools and glows, chimney smoke and the edge shading. Periods divide 8 s, so the loop has no cut.
 // Items on belts are placed from the arms' drop and pick times, so an ore leaves the chest in a claw, rides
 // the belt, and is picked again exactly where it ends.
 // Each scene has one framing per website layout ('wide' behind the desktop copy, 'tall' above the mobile copy);
 // validate.mjs checks that every machine, arm, target and smoke plume stays inside the crops the site makes.
 (function () {
-  const ICON = window.HERO_ICONS || 'icons/', SPR = window.HERO_SPRITES || '../../../out/website-hero/sprites/';
-  const SPRITE_U = window.HERO_SPRITE_U || 64; // sprite px per block (render-sprites camera)
   const PITCH = 31.7 * Math.PI / 180;
-  const ICON_K = { a: 57 / 128, h: 67 / 128, top: 1 / 128 }; // inventory icon geometry: half width and height of the cube in a 128 px icon
+  const BELT_SURFACE = 3.8 / 16, ITEM_HANG = 1.2 / 16; // items lie on the belt slats; an arm's target is the item's resting surface + ITEM_HANG
   const TAU = Math.PI * 2, L = 8, V = 0.625, ARM_T = 2, PICK = 0.4, DROP = 1.4; // arm grab/release times, parts.mjs ARM
   const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
   const mod = (x, m) => ((x % m) + m) % m;
@@ -48,69 +48,69 @@
   }
 
   // frames: framing per layout. size = rendered px; u = px per block / frame height; the scene point `at` lands on
-  // frame fraction `to`. Containers (chest, barrel) are the only blocks an arm may pick from or drop into.
+  // frame fraction `to`. `blocks` are placed blocks (blocks.mjs names; at = [x, y, z], z > 0 stacks on the block
+  // below). Containers (chest, barrel) are the only blocks an arm may pick from or drop into. Line `item`s are
+  // Minecraft item names, drawn lying flat like Create draws them on belts.
   const SCENES = {
     kiln: {
       name: 'Smelter line', grid: [15, 9],
-      frames: { wide: { size: [3840, 1600], u: 0.08, at: [9.2, 4.0, 1.1], to: [0.71, 0.47] }, tall: { size: [1248, 960], u: 0.091, at: [9.2, 4.0, 1.1], to: [0.5, 0.47] } },
+      frames: { wide: { size: [3840, 1600], u: 0.092, at: [9.2, 4.0, 1.1], to: [0.71, 0.499] }, tall: { size: [1248, 960], u: 0.098, at: [9.2, 4.0, 1.1], to: [0.51, 0.462] } },
       floor: (x, y) => ((x + y) % 5 === 0 ? 'minecraft_mud_bricks' : 'minecraft_packed_mud'),
       walls: { back: 'minecraft_deepslate_bricks', alt: 'minecraft_tuff_bricks', h: 3, lamps: [[3, -1, 2], [11, -1, 2], [-1, 6, 2]], pillars: [[0, -1], [7, -1], [14, -1], [-1, 3]] },
-      machine: { seq: 'kiln', model: 'concepts/pix/smelter_kiln_s3/smelter_kiln_s3.bbmodel', yaw: 90, n: 120, period: 8, box: [5, 1, 8, 6], height: 3, center: [6.5, 3.5],
+      machine: { seq: 'kiln', model: 'concepts/pix/smelter_kiln_s3/smelter_kiln_s3.bbmodel', yaw: 90, box: [5, 1, 8, 6], height: 3, center: [6.5, 3.5],
         glow: [[6.5, 6.2, 0.55, 1.1], [7.6, 3.5, 0.25, 0.8]], smoke: [{ at: [6.75, 5.375, 2.65625], w: 0.25, chimney: 'flue_cap' }] },
       blocks: [
-        { at: [13, 1], icon: 'minecraft_chest' }, { at: [14, 1], icon: 'minecraft_barrel' }, { at: [14, 0], icon: 'minecraft_barrel' },
-        { at: [13, 3], icon: 'minecraft_barrel' },
-        { at: [9, 6], icon: 'minecraft_chest' },
-        { at: [1, 0], icon: 'create_fluid_tank' }, { at: [1, 0, 1], icon: 'create_fluid_tank' }, { at: [2, 0], icon: 'create_fluid_tank' },
-        { at: [0, 6], icon: 'minecraft_crafting_table' }, { at: [0, 7], icon: 'minecraft_barrel' },
-        { at: [3, 7], icon: 'minecraft_lantern', small: true },
+        { at: [12, 1], block: 'minecraft_chest' }, { at: [13, 1], block: 'minecraft_barrel' }, { at: [13, 0], block: 'minecraft_barrel' },
+        { at: [12, 3], block: 'minecraft_barrel' },
+        { at: [9, 6], block: 'minecraft_chest' },
+        { at: [1, 0], block: 'create_fluid_tank_bottom' }, { at: [1, 0, 1], block: 'create_fluid_tank_top' }, { at: [2, 0], block: 'create_fluid_tank' },
+        { at: [0, 6], block: 'minecraft_crafting_table' }, { at: [0, 7], block: 'minecraft_barrel' },
+        { at: [5, 7], block: 'minecraft_lantern' },
       ],
       lines: [
-        // ore: chest (13,1) -> arm -> belt -> loader arm -> hopper on top of the kiln
-        { arm: { seq: 'arm_in', at: [12, 1], off: 0 }, src: { block: [13, 1] }, belt: [[11, 1, 'in_xn'], [10, 1, 'xn'], [9, 1, 'out_xn']], path: [[11.5, 1.5], [9.5, 1.5]], icon: 'minecraft_raw_iron', next: { seq: 'arm_loader_kiln', at: [8, 1] }, sink: { inlet: [6.5, 1.5, 50 / 16] } },
-        // coal: coal barrel (13,3) -> arm -> belt -> fuel port on the kiln's east face
-        { arm: { seq: 'arm_coal_x', at: [12, 3], off: 1.0 }, src: { block: [13, 3] }, belt: [[11, 3, 'in_xn'], [10, 3, 'xn'], [9, 3, 'xn'], [8, 3, 'out_xn']], path: [[11.5, 3.5], [8.05, 3.5]], icon: 'minecraft_coal', into: true, sink: { port: [8.05, 3.5] } },
+        // ore: chest (12,1) -> arm -> belt -> loader arm -> hopper on top of the kiln
+        { arm: { seq: 'arm_in', at: [11, 1], off: 0 }, src: { block: [12, 1] }, belt: [[10, 1, 'in_xn'], [9, 1, 'out_xn']], path: [[10.5, 1.5], [9.5, 1.5]], item: 'raw_iron', next: { seq: 'arm_loader_kiln', at: [8, 1] }, sink: { inlet: [6.5, 1.5, 50 / 16] } },
+        // coal: coal barrel (12,3) -> arm -> belt -> fuel port on the kiln's east face
+        { arm: { seq: 'arm_coal_x', at: [11, 3], off: 1.0 }, src: { block: [12, 3] }, belt: [[10, 3, 'in_xn'], [9, 3, 'xn'], [8, 3, 'out_xn']], path: [[10.5, 3.5], [8.05, 3.5]], item: 'coal', into: true, sink: { port: [8.05, 3.5] } },
         // ingots: output port -> belt (with a turntable corner) -> arm -> chest (9,6), a quarter turn
-        { from: { t0: 0.4 }, src: { port: [6.5, 6.0] }, belt: [[6, 6, 'in_z'], [6, 7, 'corner'], [7, 7, 'x'], [8, 7, 'out_x']], path: [[6.5, 6.0], [6.5, 7.5], [8.5, 7.5]], icon: 'minecraft_iron_ingot', next: { seq: 'arm_out_n', at: [9, 7] }, sink: { block: [9, 6] } },
+        { from: { t0: 0.4 }, src: { port: [6.5, 6.0] }, belt: [[6, 6, 'in_z'], [6, 7, 'corner'], [7, 7, 'x'], [8, 7, 'out_x']], path: [[6.5, 6.0], [6.5, 7.5], [8.5, 7.5]], item: 'iron_ingot', next: { seq: 'arm_out_n', at: [9, 7] }, sink: { block: [9, 6] } },
       ],
     },
     beehive: {
       name: 'Beehive kiln', grid: [14, 9],
-      frames: { wide: { size: [3840, 1600], u: 0.077, at: [8.0, 3.6, 1.0], to: [0.72, 0.535] }, tall: { size: [1248, 960], u: 0.082, at: [8.0, 3.6, 1.0], to: [0.5, 0.53] } },
+      frames: { wide: { size: [3840, 1600], u: 0.085, at: [8.0, 3.6, 1.0], to: [0.727, 0.57] }, tall: { size: [1248, 960], u: 0.09, at: [8.0, 3.6, 1.0], to: [0.544, 0.538] } },
       floor: (x, y) => ((x * 3 + y) % 7 === 0 ? 'minecraft_cobbled_deepslate' : 'minecraft_packed_mud'),
       walls: { back: 'minecraft_mud_bricks', alt: 'minecraft_deepslate_bricks', h: 3, lamps: [[5, -1, 2], [12, -1, 2], [-1, 5, 2]], pillars: [[0, -1], [8, -1], [13, -1], [-1, 2]] },
-      machine: { seq: 'beehive', model: 'concepts/pix/smelter_beehive_s1/smelter_beehive_s1.bbmodel', yaw: 0, n: 60, period: 4, box: [4, 2, 7, 5], height: 46 / 16, center: [5.5, 3.5],
+      machine: { seq: 'beehive', model: 'concepts/pix/smelter_beehive_s1/smelter_beehive_s1.bbmodel', yaw: 0, box: [4, 2, 7, 5], height: 46 / 16, center: [5.5, 3.5],
         glow: [[5.5, 5.1, 0.35, 0.9]], smoke: [{ at: [5.5, 2.65625, 2.875], w: 0.375, chimney: 'chimney#2' }] },
       blocks: [
-        { at: [12, 1], icon: 'minecraft_chest' }, { at: [13, 1], icon: 'minecraft_barrel' },
-        { at: [5, 7], icon: 'minecraft_barrel' }, { at: [6, 7], icon: 'minecraft_barrel' },
-        { at: [11, 3], icon: 'minecraft_chest' }, { at: [12, 3], icon: 'minecraft_barrel' },
-        { at: [0, 0], icon: 'minecraft_barrel' }, { at: [0, 1], icon: 'minecraft_barrel' }, { at: [0, 0, 1], icon: 'minecraft_barrel' },
-        { at: [9, 0], icon: 'create_fluid_tank' }, { at: [10, 0], icon: 'create_fluid_tank' }, { at: [9, 0, 1], icon: 'create_fluid_tank' },
-        { at: [0, 7], icon: 'minecraft_crafting_table' }, { at: [9, 7], icon: 'minecraft_lantern', small: true },
+        { at: [11, 1], block: 'minecraft_chest' }, { at: [12, 1], block: 'minecraft_barrel' },
+        { at: [5, 7], block: 'minecraft_barrel' }, { at: [6, 7], block: 'minecraft_barrel' },
+        { at: [10, 3], block: 'minecraft_chest' }, { at: [11, 3], block: 'minecraft_barrel' },
+        { at: [0, 0], block: 'minecraft_barrel' }, { at: [0, 1], block: 'minecraft_barrel' }, { at: [0, 0, 1], block: 'minecraft_barrel' },
+        { at: [9, 0], block: 'create_fluid_tank_bottom' }, { at: [10, 0], block: 'create_fluid_tank' }, { at: [9, 0, 1], block: 'create_fluid_tank_top' },
+        { at: [0, 7], block: 'minecraft_crafting_table' }, { at: [9, 7], block: 'minecraft_lantern' },
       ],
       lines: [
-        { arm: { seq: 'arm_in', at: [11, 1], off: 0 }, src: { block: [12, 1] }, belt: [[10, 1, 'in_xn'], [9, 1, 'xn'], [8, 1, 'out_xn']], path: [[10.5, 1.5], [8.5, 1.5]], icon: 'minecraft_raw_copper', next: { seq: 'arm_loader_bh', at: [7, 1] }, sink: { inlet: [5.5, 3.5, 44 / 16] } },
+        { arm: { seq: 'arm_in_cu', at: [10, 1], off: 0 }, src: { block: [11, 1] }, belt: [[9, 1, 'in_xn'], [8, 1, 'out_xn']], path: [[9.5, 1.5], [8.5, 1.5]], item: 'raw_copper', next: { seq: 'arm_loader_bh', at: [7, 1] }, sink: { inlet: [5.5, 3.5, 44 / 16] } },
         // coal: barrel (5,7) -> arm (quarter turn) -> belt -> fuel port on the beehive's south face
-        { arm: { seq: 'arm_coal_en', at: [4, 7], off: 0.6 }, src: { block: [5, 7] }, belt: [[4, 6, 'in_zn'], [4, 5, 'out_zn']], path: [[4.5, 6.5], [4.5, 5.05]], icon: 'minecraft_coal', into: true, sink: { port: [4.5, 5.05] } },
-        { from: { t0: 1.2 }, src: { port: [7.0, 3.5] }, belt: [[7, 3, 'in_x'], [8, 3, 'x'], [9, 3, 'out_x']], path: [[7.0, 3.5], [9.5, 3.5]], icon: 'minecraft_copper_ingot', next: { seq: 'arm_out', at: [10, 3] }, sink: { block: [11, 3] } },
+        { arm: { seq: 'arm_coal_en', at: [4, 7], off: 0.6 }, src: { block: [5, 7] }, belt: [[4, 6, 'in_zn'], [4, 5, 'out_zn']], path: [[4.5, 6.5], [4.5, 5.05]], item: 'coal', into: true, sink: { port: [4.5, 5.05] } },
+        { from: { t0: 1.2 }, src: { port: [7.0, 3.5] }, belt: [[7, 3, 'in_x'], [8, 3, 'out_x']], path: [[7.0, 3.5], [8.5, 3.5]], item: 'copper_ingot', next: { seq: 'arm_out', at: [9, 3] }, sink: { block: [10, 3] } },
       ],
     },
   };
   const CONTAINERS = ['minecraft_chest', 'minecraft_barrel'];
-  const FLOOR_EXT = 10; // floor and side wall run past the frame edges, beyond the scene grid
+  const FLOOR_EXT = 24; // floor and side wall run past the frame edges, beyond the scene grid
 
   // projection of scene point (x east, y south, z up, blocks) into frame px, shared with validate.mjs
   function projector(V6, comp, size) {
     const f = V6.frames[comp]; const [W, H] = size || f.size;
-    const U = f.u * H, A = U * Math.SQRT1_2, B = A * Math.sin(PITCH), Hz = U * Math.cos(PITCH), Hi = A * ICON_K.h / ICON_K.a;
+    const U = f.u * H, A = U * Math.SQRT1_2, B = A * Math.sin(PITCH), Hz = U * Math.cos(PITCH);
     const [ax, ay, az] = f.at, X0 = f.to[0] * W, Y0 = f.to[1] * H;
     const P = (x, y, z) => [X0 + ((x - ax) - (y - ay)) * A, Y0 + ((x - ax) + (y - ay)) * B - (z - az) * Hz];
-    const Pi = (x, y, z) => [X0 + ((x - ax) - (y - ay)) * A, Y0 + ((x - ax) + (y - ay)) * B - (z - az) * Hi]; // icon cubes stack with their own height
-    return { W, H, U, A, B, Hz, P, Pi, S: A / ICON_K.a };
+    return { W, H, U, A, B, Hz, P };
   }
 
-  const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { console.error('missing', src); ok(null); }; i.src = src; });
   const pathLen = (p) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
   const along = (p, d) => { for (let i = 1; i < p.length; i++) { const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (d <= l) { const k = d / l; return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * k, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * k]; } d -= l; } return p[p.length - 1]; };
 
@@ -132,26 +132,26 @@
     return out;
   }
   const frameIndex = (n, t, period) => Math.floor(mod(t, period) / period * n + 1e-6) % n;
-  window.FACTORY6 = { SCENES, CONTAINERS, SMOKE, schedule, beltItems, frameIndex, projector, puff, smokeAlpha, C: { L, V, ARM_T, PICK, DROP, FPS: 15, ARM_FRAMES: 30, BELT_TOP: 5 / 16, PITCH } };
+  // every placed block of a scene, walls and floor included: [{ block, at: [x, y, z] }]
+  function placed(V6) {
+    const [gx0, gy0] = V6.grid; const gx = gx0 + FLOOR_EXT, gy = gy0 + FLOOR_EXT; const Wl = V6.walls; const out = [];
+    for (let z = 0; z < Wl.h; z++) { for (let x = gx - 1; x >= -1; x--) out.push({ block: (x + z) % 4 === 0 ? Wl.alt : Wl.back, at: [x, -1, z], wall: true }); for (let y = gy - 1; y >= 0; y--) out.push({ block: (y + z) % 4 === 1 ? Wl.alt : Wl.back, at: [-1, y, z], wall: true }); }
+    for (const [x, y] of Wl.pillars) for (let z = 0; z < Wl.h; z++) out.push({ block: 'create_copper_casing', at: [x, y, z], wall: true });
+    for (const [x, y, z] of Wl.lamps) out.push({ block: 'minecraft_shroomlight', at: [x, y, z], wall: true });
+    for (let x = 0; x < gx; x++) for (let y = 0; y < gy; y++) if (V6.floor(x, y)) out.push({ block: V6.floor(x, y), at: [x, y, -1], floor: true });
+    for (const b of V6.blocks) out.push({ block: b.block, at: [b.at[0], b.at[1], b.at[2] || 0] });
+    const byPos = new Map(); for (const b of out) byPos.set(b.at.join(','), b);
+    return [...byPos.values()];
+  }
+  window.FACTORY6 = { SCENES, CONTAINERS, SMOKE, schedule, beltItems, frameIndex, projector, puff, smokeAlpha, placed, C: { L, V, ARM_T, PICK, DROP, FPS: 15, ARM_FRAMES: 30, BELT_TOP: 5 / 16, BELT_SURFACE, ITEM_HANG, PITCH } };
 
   window.buildFactory = async function (canvas, key, comp, size) {
     const V6 = SCENES[key];
     schedule(V6);
-    const seqs = new Map(); const addSeq = (name, n) => seqs.set(name, n);
-    addSeq(V6.machine.seq, V6.machine.n);
-    for (const ln of V6.lines) { if (ln.arm) addSeq(ln.arm.seq, 30); if (ln.next) addSeq(ln.next.seq, 30); ln.cells.forEach((c) => addSeq('conv_' + c.kind, 6)); }
-    const fr = {}; await Promise.all([...seqs].map(async ([name, n]) => { fr[name] = await Promise.all(Array.from({ length: n }, (_, i) => load(`${SPR}${name}/f${String(i).padStart(3, '0')}.png`))); }));
-    const icons = new Set(['minecraft_shroomlight', 'create_copper_casing', 'minecraft_packed_mud', 'minecraft_mud_bricks', 'minecraft_cobbled_deepslate', 'minecraft_deepslate_bricks', 'minecraft_tuff_bricks']);
-    V6.blocks.forEach((b) => icons.add(b.icon)); V6.lines.forEach((l) => icons.add(l.icon));
-    const img = {}; await Promise.all([...icons].map(async (n) => { img[n] = await load(ICON + n + '.png'); }));
-
-    const { W, H, U, A, B, P, Pi, S } = projector(V6, comp, size);
+    const { W, H, U, A, B, P } = projector(V6, comp, size);
     canvas.width = W; canvas.height = H; const ctx = canvas.getContext('2d'); ctx.imageSmoothingQuality = 'high';
-    const [gx0, gy0] = V6.grid; const gx = gx0 + FLOOR_EXT, gy = gy0 + FLOOR_EXT; const spr = U / SPRITE_U;
-    // 128 px icons are pixel art: scale them up without smoothing so texels stay square and sharp
-    const cube = (icon, x, y, z = 0, s = 1) => { const im = img[icon]; if (!im) return; const [X, Y] = Pi(x + (1 - s) / 2, y + (1 - s) / 2, z + s); const sz = S * s; ctx.imageSmoothingEnabled = sz < im.width; ctx.drawImage(im, X - sz / 2, Y - ICON_K.top * sz, sz, sz); ctx.imageSmoothingEnabled = true; };
-    const sprite = (name, i, x, y) => { const im = fr[name][i]; if (!im) return; const [X, Y] = P(x, y, 0); const w = im.width * spr, hh = im.height * spr; ctx.drawImage(im, X - w / 2, Y - hh / 2, w, hh); };
-    const frameAt = (name, t, period) => frameIndex(fr[name].length, t, period);
+    const G = await window.HERO3D(window.FACTORY6, V6, comp, [W, H]); // scene3d.js
+    const M = V6.machine;
     const glow = (X, Y, r, k, col = '255,150,60') => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(${col},${0.5 * k})`); g.addColorStop(0.45, `rgba(${col},${0.18 * k})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); ctx.fill(); ctx.restore(); };
     const pool = (x, y, r, k) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const [X, Y] = P(x, y, 0); ctx.translate(X, Y); ctx.scale(1, B / A); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * A); g.addColorStop(0, `rgba(255,140,50,${0.3 * k})`); g.addColorStop(1, 'rgba(255,140,50,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * A, 0, TAU); ctx.fill(); ctx.restore(); };
 
@@ -170,39 +170,32 @@
       }
     }
 
+    // The room never moves: floor, contact shadows and walls are drawn once. Each block, arm base, belt and the
+    // machine darkens the floor along its edges, like Minecraft's smooth lighting, so it reads as standing on it.
+    const room = document.createElement('canvas'); room.width = W; room.height = H;
+    {
+      const r = room.getContext('2d');
+      r.drawImage(G.floor(), 0, 0);
+      const feet = [M.box]; V6.blocks.filter((b) => !(b.at[2] > 0)).forEach((b) => feet.push([b.at[0], b.at[1], b.at[0] + 1, b.at[1] + 1]));
+      for (const ln of V6.lines) { for (const Ar of [ln.arm, ln.next]) if (Ar) feet.push([Ar.at[0], Ar.at[1], Ar.at[0] + 1, Ar.at[1] + 1]); for (const c of ln.cells) feet.push([c.x, c.y, c.x + 1, c.y + 1]); }
+      r.save(); r.filter = `blur(${(A * 0.16).toFixed(1)}px)`; r.fillStyle = 'rgba(8,5,9,.55)';
+      for (const [x0, y0, x1, y1] of feet) { const e = 0.1; const q = [P(x0 - e, y0 - e, 0), P(x1 + e, y0 - e, 0), P(x1 + e, y1 + e, 0), P(x0 - e, y1 + e, 0)]; r.beginPath(); r.moveTo(...q[0]); q.slice(1).forEach((v) => r.lineTo(...v)); r.closePath(); r.fill(); }
+      r.restore();
+      r.drawImage(G.walls(), 0, 0);
+    }
     const wide = comp === 'wide';
     function render(T) {
       T = mod(T, L);
       const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1a1219'); bg.addColorStop(1, '#120d14'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
       for (let k = 0; k < 40; k++) { const x = hash(k) * W, sp = 1 + (k % 3); const y = mod(hash(k + 50) * H - (T / L) * sp * H, H); const e = (2 + (k % 3)) * H / 780; ctx.fillStyle = `rgba(255,${170 + (k % 4) * 15},110,${0.05 + 0.04 * Math.sin(TAU * (T / L) * 2 + k)})`; ctx.fillRect(x, y, e, e); }
-      const Wl = V6.walls;
-      for (let z = 0; z < Wl.h; z++) { for (let x = gx - 1; x >= -1; x--) cube((x + z) % 4 === 0 ? Wl.alt : Wl.back, x, -1, z); for (let y = gy - 1; y >= 0; y--) cube((y + z) % 4 === 1 ? Wl.alt : Wl.back, -1, y, z); }
-      for (const [x, y] of Wl.pillars) for (let z = 0; z < Wl.h; z++) cube('create_copper_casing', x, y, z);
-      for (const [x, y, z] of Wl.lamps) cube('minecraft_shroomlight', x, y, z);
-      for (let s = 0; s <= gx + gy; s++) for (let x = 0; x < gx; x++) { const y = s - x; if (y < 0 || y >= gy) continue; cube(V6.floor(x, y), x, y, -1); }
-      ctx.fillStyle = 'rgba(18,13,20,.28)'; ctx.fillRect(0, 0, W, H);
-      for (const [x, y] of Wl.lamps) pool(x < 0 ? 0.6 : x + 0.5, y < 0 ? 0.6 : y + 0.5, 2.4, 0.95);
-      const M = V6.machine; for (const g of M.glow) pool(g[0], g[1] + 0.6, 2.2 * g[3], 0.9 + 0.1 * Math.sin(TAU * T / L * 4));
-      V6.blocks.filter((p) => p.icon === 'minecraft_lantern').forEach((p) => pool(p.at[0] + 0.5, p.at[1] + 0.5, 1.6, 1));
-      // conveyors (flat, under everything)
-      const cellsAll = V6.lines.flatMap((l) => l.cells);
-      cellsAll.sort((p, q) => (p.x + p.y) - (q.x + q.y)).forEach((c) => sprite('conv_' + c.kind, frameAt('conv_' + c.kind, T, 0.4), c.x + 0.5, c.y + 0.5));
-      // objects with footprints, drawn back to front (A before B when A lies entirely behind B on x or y)
-      const O = [];
-      for (const bl of V6.blocks) O.push({ box: [bl.at[0], bl.at[1], bl.at[0] + 1, bl.at[1] + 1], z: bl.at[2] || 0, f: () => cube(bl.icon, bl.at[0], bl.at[1], bl.at[2] || 0, bl.small ? 0.6 : 1) });
-      O.push({ box: M.box, f: () => { const i = frameAt(M.seq, T, M.period); sprite(M.seq, i, M.center[0], M.center[1]); for (const g of M.glow) { const [X, Y] = P(g[0], g[1], g[2]); glow(X, Y, A * 0.9 * g[3], 0.8 + 0.2 * Math.sin(TAU * T / L * 6) * Math.sin(TAU * T / L * 2 + 1)); } } });
-      for (const ln of V6.lines) {
-        for (const Ar of [ln.arm, ln.next]) if (Ar) O.push({ box: [Ar.at[0], Ar.at[1], Ar.at[0] + 1, Ar.at[1] + 1], f: () => sprite(Ar.seq, frameAt(Ar.seq, T + Ar.off, ARM_T), Ar.at[0] + 0.5, Ar.at[1] + 0.5), late: Ar.seq.includes('loader') });
-        for (const { x, y, alpha } of beltItems(ln, T))
-          O.push({ box: [x - 0.15, y - 0.15, x + 0.15, y + 0.15], item: true, f: () => { const [X, Y] = P(x, y, 0.33); const s = S * 0.44; ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = s < 128; ctx.drawImage(img[ln.icon], X - s / 2, Y - s * 0.82, s, s); ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 1; } });
-      }
-      const behind = (p, q) => p.box[2] <= q.box[0] + 1e-6 || p.box[3] <= q.box[1] + 1e-6; // p entirely behind q
-      const left = O.slice(), order = [];
-      while (left.length) { let i = left.findIndex((p) => !left.some((q) => q !== p && behind(q, p) && !(q.late && !p.late))); if (i < 0) i = 0; order.push(left.splice(i, 1)[0]); }
-      order.sort((p, q) => (p.late ? 1 : 0) - (q.late ? 1 : 0)); // loader arms reach over the kiln: draw them last
-      order.forEach((o) => o.f());
-      for (const [x, y, z] of Wl.lamps) { const [X, Y] = Pi(x + 0.5, y + 0.5, z + 0.5); glow(X, Y, A * 1.6, 0.9); }
-      V6.blocks.filter((p) => p.icon === 'minecraft_lantern').forEach((p) => { const [X, Y] = P(p.at[0] + 0.5, p.at[1] + 0.5, 0.45); glow(X, Y, A * 1.1, 1); });
+      ctx.drawImage(room, 0, 0);
+      for (const [x, y] of V6.walls.lamps) pool(x < 0 ? 0.6 : x + 0.5, y < 0 ? 0.6 : y + 0.5, 2.4, 0.95);
+      for (const g of M.glow) pool(g[0], g[1] + 0.6, 2.2 * g[3], 0.9 + 0.1 * Math.sin(TAU * T / L * 4));
+      V6.blocks.filter((p) => p.block === 'minecraft_lantern').forEach((p) => pool(p.at[0] + 0.5, p.at[1] + 0.5, 1.6, 1));
+      ctx.drawImage(G.objects(T), 0, 0); // scene3d.js: machine, arms, conveyors, blocks and items, depth-tested together
+      for (const g of M.glow) { const [X, Y] = P(g[0], g[1], g[2]); glow(X, Y, A * 0.9 * g[3], 0.8 + 0.2 * Math.sin(TAU * T / L * 6) * Math.sin(TAU * T / L * 2 + 1)); }
+      for (const [x, y, z] of V6.walls.lamps) { const [X, Y] = P(x + 0.5, y + 0.5, z + 0.5); glow(X, Y, A * 1.6, 0.9); }
+      V6.blocks.filter((p) => p.block === 'minecraft_lantern').forEach((p) => { const [X, Y] = P(p.at[0] + 0.5, p.at[1] + 0.5, (p.at[2] || 0) + 4 / 16); glow(X, Y, A * 1.1, 1); });
       M.smoke.forEach((em) => smoke(em, T));
       // light falls off away from the line; soft edges into the page background (the site shades the copy side)
       const shade = (g) => { ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };

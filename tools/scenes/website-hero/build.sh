@@ -1,32 +1,19 @@
 #!/usr/bin/env bash
-# Builds the website hero loops: parts -> physics gate -> sprites -> composed frames -> video and stills.
+# Builds the website hero loops: (blocks) -> parts -> physics gate -> composed frames (three.js + canvas) -> video and stills.
 # Usage: tools/scenes/website-hero/build.sh   (CHROME_PATH=... on NixOS; see README.md)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
 PARTS=$ROOT/scenes/website-hero/parts
+BLOCKS=$ROOT/scenes/website-hero/blocks
 OUT=${OUT:-$ROOT/out/website-hero}
 HERO_OUT=${HERO_OUT:-$OUT/hero}
-SPRITES=$OUT/sprites
-SU=${SPRITE_U:-128} # sprite px per block: 2x the native 64 so the 3840 px frames never upscale a sprite
 mkdir -p "$HERO_OUT"
 
+# block and item models come from the game jars; they are committed, so only rebuild them when the jars are given
+if [ -n "${MC_JAR:-}" ] && [ -n "${CREATE_JAR:-}" ]; then node "$HERE/blocks.mjs" "$BLOCKS"; fi
 node "$HERE/parts.mjs" "$PARTS"
-MODELS=$PARTS node "$HERE/validate.mjs"
-
-# r <bbmodel> <sprite name> <frames> <camera height in blocks> <loop s> [yaw]
-r() {
-  CAM="{\"target\":[0,0,0],\"height\":$4,\"yaw\":${6:-0},\"pitch\":31.7}" \
-    node "$HERE/render-sprites.cjs" "$1" "$SPRITES/$2" "$3" "$5" $(($4 * SU)) $(($4 * SU)) 2>&1 | grep -v -e stall || true
-}
-if [ "${SKIP_SPRITES:-0}" != 1 ]; then
-  rm -rf "$SPRITES"
-  for k in x z in_x out_x in_z out_z xn in_xn out_xn zn in_zn out_zn corner; do r "$PARTS/conv_$k.bbmodel" "conv_$k" 6 2 0.4; done
-  for k in arm_in arm_coal_x arm_out arm_out_n arm_coal_en; do r "$PARTS/$k.bbmodel" "$k" 30 6 2; done
-  for k in arm_loader_kiln arm_loader_bh; do r "$PARTS/$k.bbmodel" "$k" 30 9 2; done
-  r "$ROOT/concepts/pix/smelter_kiln_s3/smelter_kiln_s3.bbmodel" kiln 120 9 8 90
-  r "$ROOT/concepts/pix/smelter_beehive_s1/smelter_beehive_s1.bbmodel" beehive 60 8 4
-fi
+MODELS=$PARTS BLOCKS=$BLOCKS node "$HERE/validate.mjs"
 
 # One master per layout, then the sizes the site serves. AV1 in WebM for browsers that decode it, H.264 in MP4 for
 # the rest (Safari without an AV1 decoder); the still (frame 0) is the poster and the reduced-motion image.
@@ -40,7 +27,7 @@ for v in ${VARIANTS:-kiln beehive}; do
   for comp in wide tall; do
     F=$OUT/frames/$v-$comp
     rm -rf "$F"
-    SPRITES=$SPRITES SPRITE_U=$SU node "$HERE/render-scene.cjs" "$v" "$comp" "$F" 15 | grep -v console
+    node "$HERE/render-scene.cjs" "$v" "$comp" "$F" 15 | grep -v console
   done
   mkdir -p "$HERO_OUT/$v"
   for s in 3840x1600 2560x1066 1920x800; do enc "$OUT/frames/$v-wide" "$HERO_OUT/$v/wide-${s%x*}" ${s%x*} ${s#*x}; done

@@ -5,11 +5,17 @@ Minecraft workshop where Create-style arms pick ore from chests, belts carry it 
 ingots come out the other side. Two variants: `kiln` (the S3 kiln) and `beehive` (the beehive kiln).
 Each is an 8 s seamless loop at 15 fps.
 
-Everything that moves is a sprite sequence rendered from a Blockbench model with one fixed orthographic camera
-(pitch 31.7°, the Minecraft inventory icon angle). `factory.js` composes the sprites on a canvas; item positions
-come from the arms' grab and release times, so an ore that leaves a chest in a claw rides the belt and is picked
-again exactly where the belt ends. Chimney smoke is drawn on top: square Minecraft-style puffs that leave the
-chimney opening near black, then rise, grow, turn grey, drift and fade.
+Everything in the room is a Blockbench model, drawn by `scene3d.js` in one three.js scene through one orthographic
+camera (pitch 31.7°) with Minecraft's face shading (top 100 %, north/south 80 %, east/west 60 %): the machine, the
+Create-style arms and conveyors, and every placed block and item. Blocks and items are built from the real
+Minecraft and Create block models and textures (`blocks.mjs`), so a chest, a lantern or a fluid tank is the 3D
+block the game shows, never a flat inventory icon; one depth buffer puts a claw over a chest or a barrel in front of
+an arm's base in the right order. `factory.js` holds the scene data and timing and composes the 3D layers with what
+is not a model: contact shadows under everything that stands on the floor (Minecraft's smooth lighting), light
+pools and glows, and chimney smoke, square Minecraft-style puffs that leave the chimney opening near black, then
+rise, grow, turn grey, drift and fade. Item positions come from the arms' grab and release times, so an ore that
+leaves a chest in a claw rides the belt and is picked again exactly where the belt ends; the claw holds the same
+item model as the belt, square to the world, so nothing changes at a hand-off.
 
 Each variant is framed twice, for the two places the website shows it:
 
@@ -25,13 +31,17 @@ CHROME_PATH=$(command -v google-chrome-stable) tools/scenes/website-hero/build.s
 
 `CHROME_PATH` is optional where Playwright's own Chromium runs (not on NixOS). About ten minutes. Steps:
 
-1. `parts.mjs` builds the arm and conveyor models into `scenes/website-hero/parts/*.bbmodel` (committed).
-2. `validate.mjs` checks the physics, the targets, the smoke and the framing. Any violation stops the build
-   before anything is rendered.
-3. `render-sprites.cjs` renders each part and the two machines (`concepts/pix/smelter_kiln_s3`,
-   `concepts/pix/smelter_beehive_s1`) through `render/stage.html` into `out/website-hero/sprites/`, at 128 px per
-   block (`SPRITE_U`) so the 3840 px master never enlarges a sprite.
-4. `render-scene.cjs` composes `scene.html` frame by frame into `out/website-hero/frames/<variant>-<layout>/`.
+1. With `MC_JAR` (the Minecraft 1.21.1 client jar) and `CREATE_JAR` (Create 6.0.x) set, `blocks.mjs` rebuilds the
+   block and item models into `scenes/website-hero/blocks/*.bbmodel` (committed, so the build does not need the
+   jars otherwise). It reads the game's block model JSON, follows parents and texture variables, and keeps the
+   first frame of animated textures; the chest is built from its entity texture; items are the 16x16 sprite
+   extruded one texel thick, as Minecraft draws them.
+2. `parts.mjs` builds the arm and conveyor models into `scenes/website-hero/parts/*.bbmodel` (committed); each arm
+   holds its line's item model.
+3. `validate.mjs` checks the models, the supports, the physics, the targets, the smoke and the framing. Any
+   violation stops the build before anything is rendered.
+4. `render-scene.cjs` renders `scene.html` (`factory.js` + `scene3d.js`) frame by frame at the master size into
+   `out/website-hero/frames/<variant>-<layout>/`.
 5. ffmpeg encodes `out/website-hero/hero/<variant>/<layout>-<width>.{webm,mp4,webp}`: AV1 in WebM, H.264 in MP4
    for browsers without an AV1 decoder, and the first frame as the still (poster and reduced motion). Widths:
    wide 3840, 2560 and 1920; tall 1248 and 832.
@@ -40,35 +50,42 @@ Copy `out/website-hero/hero/*` to Arffornia_Website `public/images/hero/` to pub
 ignored: the repo's size policy (docs/SPEC.md D3) keeps video out of git here.
 
 Other knobs: `OUT` (output root), `CRF_AV1` (default 34), `CRF_H264` (default 22), `VARIANTS` (default
-`kiln beehive`), `SKIP_SPRITES=1` (recompose from existing sprites after a scene-only change). Open
-`scene.html?v=kiln&comp=wide&su=128&live` from a served repo root (`npx serve .`) to watch a variant live.
+`kiln beehive`). Open `tools/scenes/website-hero/scene.html?v=kiln&comp=wide&live` from a served repo root
+(`npx serve .`) to watch a variant live.
 `npm run hero:check` runs the validator alone; `npm test` includes its tests.
 
 ## Add a factory variant
 
 1. Add an entry to `SCENES` in `factory.js`: `grid`, `frames` (scale and anchor per layout), `floor`, `walls`,
-   the `machine` (sprite name, model file and camera yaw, frame count, period dividing 8 s, footprint `box`,
-   `height`, glow, and `smoke` emitters naming their chimney element), the `blocks` (inventory icons; arms take
-   from and put into chests and barrels only), and the `lines`. A line is a source (an arm picking from a
-   container `block`, or a machine `port`), its belt cells and the item `path` through their centres,
-   the item icon, and a sink (an arm loading a machine `inlet`, a `port`, or a container `block`).
-2. If it needs an arm with new pick or drop points, add it to `parts.mjs` (offsets in px from the arm
-   base; belt top y = 5, chest top y = 16). Conveyor kinds are generic.
-3. Render the new machine sprite in `build.sh` with the same camera, and add the variant to the `for v`
-   loop. Copy any new block or item icon into `icons/`.
+   the `machine` (name, model file, yaw, footprint `box`, `height`, glow, and `smoke` emitters naming their
+   chimney element; its `working` animation must divide 8 s), the `blocks` (`blocks.mjs` names, `at: [x, y, z]`;
+   arms take from and put into chests and barrels only), and the `lines`. A line is a source (an arm picking
+   from a container `block`, or a machine `port`), its belt cells and the item `path` through their centres,
+   the Minecraft `item`, and a sink (an arm loading a machine `inlet`, a `port`, or a container `block`).
+2. If it needs an arm with new pick or drop points or another item, add it to `parts.mjs` (offsets in px from
+   the arm base: the item's resting surface + 1.2, so `BELT`, `CHEST` and `BARREL`). Conveyor kinds are generic.
+3. Add any new block or item to `blocks.mjs` and rebuild the models with the jars, and add the variant to the
+   `for v` loop of `build.sh`.
 4. Run the build. The validator names each violation; fix the scene data or the part, not the check. It also
    prints the room left inside each website crop: use it to set `frames`.
 
-## Physics rules (`validate.mjs`)
+## Rules (`validate.mjs`)
 
 The scene is checked in world coordinates with the renderer's maths (`render/bbmodel.js`), sampling each
 arm's real animation. `violations-before.txt` is what it caught on the first version of direction 6;
 `violations-v1.txt` is what the target, smoke and framing rules catch on the loops the site served until v2
 (an arm dropping ingots into a chest the 1920 px crop hides, coal picked from coal blocks, smoke off the chimney).
 
+- **model**: every placed block (floor, walls, pillars, lamps and props) and every belt item is a 3D model in
+  `scenes/website-hero/blocks/`; a flat item sprite placed as a block, or any inventory `icon` in the scene,
+  fails. Each arm carries its own line's item.
+- **support**: everything stands on something. A block on the ground has a floor block under it (the wall line
+  counts as ground), a stacked block has a full block under it, and an arm's base starts at its model's floor,
+  covers at least 14x14 px of its tile and stands on a floor block. No two objects share a cell.
 - **timing**: every arm cycle is 2 s and grabs/releases at the scene's `PICK`/`DROP` times; phase
   offsets sit on the 15 fps frame grid. Every period dividing the 8 s loop is a convention of
   `factory.js`, not a check: keep it when adding a machine.
+- **timing** (machine): the machine's `working` animation divides the 8 s loop.
 - **reach**: each target is within the boom's inverse kinematics range, and the claw is within about
   1 px of it at the grab and the release.
 - **yaw**: the turret faces the target at the grab and the release.
