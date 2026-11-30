@@ -215,6 +215,46 @@ function lantern(b, lit) {
   b.box('handle_t', [-3, 17, -0.5], [3, 18, 0.5], iron);
 }
 
+// ------------------------------------------------------------------ badges: a brass trophy cup on a gunmetal plinth
+function badges(b) {
+  b.box('plinth', [-6, 0, -6], [6, 3, 6], m('gun', (d) => {
+    d.rect(0, 0, d.w, 1, 'gun', 4); d.rect(0, d.h - 1, d.w, 1, 'gun', 0);
+    if (d.face === 'up') { d.rings(0, 0, d.w, d.h, [['gun', 3]]); return; }
+    d.rect(3, 1, d.w - 6, 1, 'brass', 3);
+  }));
+  b.box('step', [-4, 3, -4], [4, 4, 4], m('gun', (d) => { d.rect(0, 0, d.w, d.h, 'gun', 2); d.rect(0, 0, d.w, 1, 'gun', 4); }));
+  const metal = (hi) => m('brass', (d) => {
+    d.rect(0, 0, d.w, d.h, 'brass', 2);
+    if (d.face === 'up') { d.rings(0, 0, d.w, d.h, [['brass', 3]]); return; }
+    d.rect(0, 0, d.w, 1, 'brass', hi);
+    d.rect(1, 1, 1, d.h - 1, 'brass', 4);
+    d.rect(d.w - 1, 0, 1, d.h, 'brass', 1);
+  });
+  b.box('stem', [-1, 4, -1], [1, 8, 1], metal(3));
+  b.box('foot', [-2.5, 7, -2.5], [2.5, 8, 2.5], metal(3));
+  b.box('cup_low', [-3.5, 8, -3.5], [3.5, 10, 3.5], metal(3));
+  b.box('cup', [-5, 10, -5], [5, 16, 5], m('brass', (d) => {
+    if (d.face === 'up') { d.rect(0, 0, d.w, d.h, 'brass', 0); d.rings(0, 0, d.w, d.h, [['brass', 4], ['brass', 2]]); return; }
+    d.rect(0, 0, d.w, d.h, 'brass', 2);
+    d.rect(0, 0, d.w, 1, 'brass', 4);
+    d.rect(1, 1, 1, d.h - 2, 'brass', 4);
+    d.rect(d.w - 2, 1, 1, d.h - 1, 'brass', 1);
+    if (d.face === 'south') {
+      // an orange hexagonal emblem with a light core, the site's badge shape
+      d.rect(3, 2, 4, 3, 'sig', 3); d.rect(4, 1, 2, 5, 'sig', 3); d.rect(4, 3, 2, 1, 'amber', 4); d.px(3, 2, 'sig', 4);
+    }
+  }));
+  const handle = metal(4);
+  // loops on the east and west sides; the camera sees the east one whole and the tip of the west one
+  for (const side of [-1, 1]) {
+    const inner = side * 5, outer = side * 8;
+    const [x0, x1] = side < 0 ? [outer, inner] : [inner, outer];
+    b.box('handle_top', [x0, 14, -1.5], [x1, 15.5, 1.5], handle);
+    b.box('handle_side', side < 0 ? [outer, 10.5, -1.5] : [outer - 1.5, 10.5, -1.5], side < 0 ? [outer + 1.5, 15.5, 1.5] : [outer, 15.5, 1.5], handle);
+    b.box('handle_low', [x0, 10.5, -1.5], [x1, 12, 1.5], handle);
+  }
+}
+
 export const ICONS = {
   mods: { build: mods, title: 'Mods: a machine casing with a brass cog' },
   stages: { build: stages, title: 'Stages: three stepped tiers with a glowing core' },
@@ -223,6 +263,7 @@ export const ICONS = {
   news: { build: news, title: 'News: a notice board' },
   rules: { build: rules, title: 'Rules: a closed book, inkwell and quill' },
   map: { build: map, title: 'Map: a map table with a red pin' },
+  badges: { build: badges, title: 'Badges: a brass trophy cup on a gunmetal plinth' },
   lantern_lit: { build: (b) => lantern(b, true), title: 'Theme light: a lit lantern' },
   lantern_out: { build: (b) => lantern(b, false), title: 'Theme dark: a lantern that is out' },
 };
