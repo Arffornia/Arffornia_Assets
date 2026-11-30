@@ -9,17 +9,17 @@ import { buildModel, pose } from '../../../render/bbmodel.js';
 // north/south 80 %, east/west 60 %, bottom 50 % of the texture colour), so the machine and the parts sit among
 // vanilla blocks. An ambient term plus one light per axis; three's lights deliver intensity / pi to a Lambert surface.
 const SHADE = { up: 1, ns: 0.8, ew: 0.6, down: 0.5 }, GLOW = 1.2;
-function lights() {
+function lights(tint = '#ffffff') {
   const lin = (v) => Math.PI * Math.pow(v, 2.2); const a = lin(SHADE.down);
-  const dir = (x, y, z, v) => { const l = new THREE.DirectionalLight('#ffffff', lin(v) - a); l.position.set(x, y, z); return l; };
-  return [new THREE.AmbientLight('#ffffff', a), dir(0, 1, 0, SHADE.up), dir(0, 0, 1, SHADE.ns), dir(0, 0, -1, SHADE.ns), dir(1, 0, 0, SHADE.ew), dir(-1, 0, 0, SHADE.ew)];
+  const dir = (x, y, z, v) => { const l = new THREE.DirectionalLight(tint, lin(v) - a); l.position.set(x, y, z); return l; };
+  return [new THREE.AmbientLight(tint, a), dir(0, 1, 0, SHADE.up), dir(0, 0, 1, SHADE.ns), dir(0, 0, -1, SHADE.ns), dir(1, 0, 0, SHADE.ew), dir(-1, 0, 0, SHADE.ew)];
 }
 
 const ROOT = new URL('../../../', import.meta.url);
 const PARTS = new URL('scenes/website-hero/parts/', ROOT), BLOCKS = new URL('scenes/website-hero/blocks/', ROOT);
 const getJson = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`missing model ${url}`); return r.json(); };
 
-window.HERO3D = async function create(F, V6, comp, [W, H]) {
+window.HERO3D = async function create(F, V6, comp, [W, H], tint) {
   const { P, U } = F.projector(V6, comp, [W, H]);
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
   const R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -49,7 +49,7 @@ window.HERO3D = async function create(F, V6, comp, [W, H]) {
     return m;
   };
   const place = (m, x, y, z = 0, yaw = 0) => { m.root.position.set(x, z, y); m.root.rotation.y = -yaw * Math.PI / 180; return m; };
-  const layer = () => { const s = new THREE.Scene(); s.add(...lights()); return s; };
+  const layer = () => { const s = new THREE.Scene(); s.add(...lights(tint)); return s; };
 
   // the room: floor and walls, still, drawn once
   const floor = layer(), walls = layer();

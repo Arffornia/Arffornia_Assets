@@ -18,8 +18,16 @@
   // Chimney smoke, Minecraft style: square puffs on the block pixel grid. Each puff leaves the opening as wide as
   // it, near black, then rises with decaying buoyancy, grows, lightens to grey, drifts with the wind and fades.
   const SMOKE = { period: 0.2, life: 3.0, rise: 1.35, grow: 1.0, wind: [0.75, -0.55], spread: 0.4, alpha: 0.95 };
-  const smokeColor = (q) => { // near black at the mouth, mid grey by a third, pale grey at the end
-    const stops = [[0, [28, 24, 27]], [0.12, [52, 47, 52]], [0.4, [104, 98, 106]], [1, [172, 167, 176]]];
+  // Two lightings of the same factory: 'night' (dark theme, lamp-lit) and 'day' (light theme, a daylit room whose
+  // surroundings are the light page colour). `bg` is the void around the room and the colour every edge fades to.
+  const THEMES = {
+    night: { bg: [18, 13, 20], bgTop: '#1a1219', dust: true, lampLight: 1, machineGlow: 1, edge: 0.92, side: 0.9,
+      smoke: [[0, [28, 24, 27]], [0.12, [52, 47, 52]], [0.4, [104, 98, 106]], [1, [172, 167, 176]]], ao: 'rgba(8,5,9,.55)' },
+    day: { bg: [245, 238, 241], bgTop: '#f5eef1', dust: false, lampLight: 0, machineGlow: 0.55, edge: 0.96, side: 0.96,
+      smoke: [[0, [22, 19, 22]], [0.15, [44, 40, 45]], [0.45, [78, 73, 80]], [1, [118, 112, 121]]], ao: 'rgba(40,26,34,.42)',
+      sun: [255, 236, 205], warm: '#fff1dc' }, // warm: daylight colour of the 3D lights
+  };
+  const smokeColor = (q, stops = THEMES.night.smoke) => { // near black at the mouth, grey as it rises
     let i = 1; while (i < stops.length - 1 && q > stops[i][0]) i++;
     const [q0, c0] = stops[i - 1], [q1, c1] = stops[i]; const k = Math.min(1, Math.max(0, (q - q0) / (q1 - q0)));
     return c0.map((c, j) => Math.round(c + (c1[j] - c) * k));
@@ -56,6 +64,8 @@
       name: 'Smelter line', grid: [15, 9],
       frames: { wide: { size: [3840, 1600], u: 0.092, at: [9.2, 4.0, 1.1], to: [0.71, 0.499] }, tall: { size: [1248, 960], u: 0.098, at: [9.2, 4.0, 1.1], to: [0.51, 0.462] } },
       floor: (x, y) => ((x + y) % 5 === 0 ? 'minecraft_mud_bricks' : 'minecraft_packed_mud'),
+      day: { floor: (x, y) => ((x * 3 + y) % 7 === 0 ? 'minecraft_birch_planks' : 'minecraft_smooth_stone'),
+        walls: { back: 'minecraft_calcite', alt: 'minecraft_polished_diorite', pillar: 'minecraft_stripped_birch_log', lamp: 'minecraft_glass' } },
       walls: { back: 'minecraft_deepslate_bricks', alt: 'minecraft_tuff_bricks', h: 3, lamps: [[3, -1, 2], [11, -1, 2], [-1, 6, 2]], pillars: [[0, -1], [7, -1], [14, -1], [-1, 3]] },
       machine: { seq: 'kiln', model: 'concepts/pix/smelter_kiln_s3/smelter_kiln_s3.bbmodel', yaw: 90, box: [5, 1, 8, 6], height: 3, center: [6.5, 3.5],
         glow: [[6.5, 6.2, 0.55, 1.1], [7.6, 3.5, 0.25, 0.8]], smoke: [{ at: [6.75, 5.375, 2.65625], w: 0.25, chimney: 'flue_cap' }] },
@@ -80,6 +90,8 @@
       name: 'Beehive kiln', grid: [14, 9],
       frames: { wide: { size: [3840, 1600], u: 0.085, at: [8.0, 3.6, 1.0], to: [0.727, 0.57] }, tall: { size: [1248, 960], u: 0.09, at: [8.0, 3.6, 1.0], to: [0.544, 0.538] } },
       floor: (x, y) => ((x * 3 + y) % 7 === 0 ? 'minecraft_cobbled_deepslate' : 'minecraft_packed_mud'),
+      day: { floor: (x, y) => ((x * 3 + y) % 7 === 0 ? 'minecraft_smooth_stone' : 'minecraft_oak_planks'),
+        walls: { back: 'minecraft_smooth_sandstone', alt: 'minecraft_cut_sandstone', pillar: 'minecraft_stripped_oak_log', lamp: 'minecraft_glass' } },
       walls: { back: 'minecraft_mud_bricks', alt: 'minecraft_deepslate_bricks', h: 3, lamps: [[5, -1, 2], [12, -1, 2], [-1, 5, 2]], pillars: [[0, -1], [8, -1], [13, -1], [-1, 2]] },
       machine: { seq: 'beehive', model: 'concepts/pix/smelter_beehive_s1/smelter_beehive_s1.bbmodel', yaw: 0, box: [4, 2, 7, 5], height: 46 / 16, center: [5.5, 3.5],
         glow: [[5.5, 5.1, 0.35, 0.9]], smoke: [{ at: [5.5, 2.65625, 2.875], w: 0.375, chimney: 'chimney#2' }] },
@@ -136,24 +148,32 @@
   function placed(V6) {
     const [gx0, gy0] = V6.grid; const gx = gx0 + FLOOR_EXT, gy = gy0 + FLOOR_EXT; const Wl = V6.walls; const out = [];
     for (let z = 0; z < Wl.h; z++) { for (let x = gx - 1; x >= -1; x--) out.push({ block: (x + z) % 4 === 0 ? Wl.alt : Wl.back, at: [x, -1, z], wall: true }); for (let y = gy - 1; y >= 0; y--) out.push({ block: (y + z) % 4 === 1 ? Wl.alt : Wl.back, at: [-1, y, z], wall: true }); }
-    for (const [x, y] of Wl.pillars) for (let z = 0; z < Wl.h; z++) out.push({ block: 'create_copper_casing', at: [x, y, z], wall: true });
-    for (const [x, y, z] of Wl.lamps) out.push({ block: 'minecraft_shroomlight', at: [x, y, z], wall: true });
+    for (const [x, y] of Wl.pillars) for (let z = 0; z < Wl.h; z++) out.push({ block: Wl.pillar || 'create_copper_casing', at: [x, y, z], wall: true });
+    for (const [x, y, z] of Wl.lamps) out.push({ block: Wl.lamp || 'minecraft_shroomlight', at: [x, y, z], wall: true });
     for (let x = 0; x < gx; x++) for (let y = 0; y < gy; y++) if (V6.floor(x, y)) out.push({ block: V6.floor(x, y), at: [x, y, -1], floor: true });
     for (const b of V6.blocks) out.push({ block: b.block, at: [b.at[0], b.at[1], b.at[2] || 0] });
     const byPos = new Map(); for (const b of out) byPos.set(b.at.join(','), b);
     return [...byPos.values()];
   }
-  window.FACTORY6 = { SCENES, CONTAINERS, SMOKE, schedule, beltItems, frameIndex, projector, puff, smokeAlpha, placed, C: { L, V, ARM_T, PICK, DROP, FPS: 15, ARM_FRAMES: 30, BELT_TOP: 5 / 16, BELT_SURFACE, ITEM_HANG, PITCH } };
+  // the scene as a theme shows it: the day room swaps the floor and wall blocks, nothing else
+  const themed = (V6, theme) => (theme === 'day' ? { ...V6, floor: V6.day.floor, walls: { ...V6.walls, ...V6.day.walls } } : V6);
+  window.FACTORY6 = { SCENES, CONTAINERS, SMOKE, schedule, beltItems, frameIndex, projector, puff, smokeAlpha, placed, themed, C: { L, V, ARM_T, PICK, DROP, FPS: 15, ARM_FRAMES: 30, BELT_TOP: 5 / 16, BELT_SURFACE, ITEM_HANG, PITCH } };
 
-  window.buildFactory = async function (canvas, key, comp, size) {
-    const V6 = SCENES[key];
+
+  window.buildFactory = async function (canvas, key, comp, size, theme = 'night') {
+    const V6 = themed(SCENES[key], theme); const TH = THEMES[theme]; const BG = TH.bg.join(',');
     schedule(V6);
     const { W, H, U, A, B, P } = projector(V6, comp, size);
     canvas.width = W; canvas.height = H; const ctx = canvas.getContext('2d'); ctx.imageSmoothingQuality = 'high';
-    const G = await window.HERO3D(window.FACTORY6, V6, comp, [W, H]); // scene3d.js
+    const G = await window.HERO3D(window.FACTORY6, V6, comp, [W, H], TH.warm); // scene3d.js
     const M = V6.machine;
     const glow = (X, Y, r, k, col = '255,150,60') => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(${col},${0.5 * k})`); g.addColorStop(0.45, `rgba(${col},${0.18 * k})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); ctx.fill(); ctx.restore(); };
     const pool = (x, y, r, k) => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const [X, Y] = P(x, y, 0); ctx.translate(X, Y); ctx.scale(1, B / A); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * A); g.addColorStop(0, `rgba(255,140,50,${0.3 * k})`); g.addColorStop(1, 'rgba(255,140,50,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * A, 0, TAU); ctx.fill(); ctx.restore(); };
+    // daylight through a wall window: a soft warm patch on the floor in front of it, stretched into the room
+    const sunPatch = (x, y) => { const back = y < 0; const c = back ? [x + 0.5, 1.6] : [1.6, y + 0.5]; const [X, Y] = P(c[0], c[1], 0);
+      ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.translate(X, Y); ctx.rotate(back ? Math.atan2(B, -A) : Math.atan2(B, A)); ctx.scale(1, 0.42);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, A * 1.9); g.addColorStop(0, `rgba(${TH.sun},.42)`); g.addColorStop(0.6, `rgba(${TH.sun},.16)`); g.addColorStop(1, `rgba(${TH.sun},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, A * 1.9, 0, TAU); ctx.fill(); ctx.restore(); };
 
     const texel = Math.max(1, U / 16); // one Minecraft pixel at this scale
     function smoke(em, T) {
@@ -163,7 +183,7 @@
       for (const { k, age } of ps) {
         const p = puff(em, k, age); const [X, Y] = P(p.x, p.y, p.z); const al = smokeAlpha(p.q); if (al < 0.01) continue;
         const n2 = Math.max(2, Math.round(p.size * U / texel)), sz = n2 * texel; const x0 = Math.round(X - sz / 2), y0 = Math.round(Y - sz / 2);
-        const [r, g, b] = smokeColor(p.q);
+        const [r, g, b] = smokeColor(p.q, TH.smoke);
         ctx.fillStyle = `rgba(${r},${g},${b},${al})`; ctx.fillRect(x0, y0, sz, sz);
         // a few lighter and darker texels, like the 8x8 Minecraft smoke sprite
         for (let i = 0; i < n2; i++) for (let j = 0; j < n2; j++) { const hsh = hash(k * 97 + i * 13 + j * 7); if (hsh < 0.16) { ctx.fillStyle = `rgba(255,250,255,${al * 0.12})`; ctx.fillRect(x0 + i * texel, y0 + j * texel, texel, texel); } else if (hsh > 0.86) { ctx.fillStyle = `rgba(0,0,0,${al * 0.18})`; ctx.fillRect(x0 + i * texel, y0 + j * texel, texel, texel); } }
@@ -178,7 +198,7 @@
       r.drawImage(G.floor(), 0, 0);
       const feet = [M.box]; V6.blocks.filter((b) => !(b.at[2] > 0)).forEach((b) => feet.push([b.at[0], b.at[1], b.at[0] + 1, b.at[1] + 1]));
       for (const ln of V6.lines) { for (const Ar of [ln.arm, ln.next]) if (Ar) feet.push([Ar.at[0], Ar.at[1], Ar.at[0] + 1, Ar.at[1] + 1]); for (const c of ln.cells) feet.push([c.x, c.y, c.x + 1, c.y + 1]); }
-      r.save(); r.filter = `blur(${(A * 0.16).toFixed(1)}px)`; r.fillStyle = 'rgba(8,5,9,.55)';
+      r.save(); r.filter = `blur(${(A * 0.16).toFixed(1)}px)`; r.fillStyle = TH.ao;
       for (const [x0, y0, x1, y1] of feet) { const e = 0.1; const q = [P(x0 - e, y0 - e, 0), P(x1 + e, y0 - e, 0), P(x1 + e, y1 + e, 0), P(x0 - e, y1 + e, 0)]; r.beginPath(); r.moveTo(...q[0]); q.slice(1).forEach((v) => r.lineTo(...v)); r.closePath(); r.fill(); }
       r.restore();
       r.drawImage(G.walls(), 0, 0);
@@ -186,24 +206,25 @@
     const wide = comp === 'wide';
     function render(T) {
       T = mod(T, L);
-      const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1a1219'); bg.addColorStop(1, '#120d14'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      for (let k = 0; k < 40; k++) { const x = hash(k) * W, sp = 1 + (k % 3); const y = mod(hash(k + 50) * H - (T / L) * sp * H, H); const e = (2 + (k % 3)) * H / 780; ctx.fillStyle = `rgba(255,${170 + (k % 4) * 15},110,${0.05 + 0.04 * Math.sin(TAU * (T / L) * 2 + k)})`; ctx.fillRect(x, y, e, e); }
+      const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, TH.bgTop); bg.addColorStop(1, `rgb(${BG})`); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      if (TH.dust) for (let k = 0; k < 40; k++) { const x = hash(k) * W, sp = 1 + (k % 3); const y = mod(hash(k + 50) * H - (T / L) * sp * H, H); const e = (2 + (k % 3)) * H / 780; ctx.fillStyle = `rgba(255,${170 + (k % 4) * 15},110,${0.05 + 0.04 * Math.sin(TAU * (T / L) * 2 + k)})`; ctx.fillRect(x, y, e, e); }
       ctx.drawImage(room, 0, 0);
-      for (const [x, y] of V6.walls.lamps) pool(x < 0 ? 0.6 : x + 0.5, y < 0 ? 0.6 : y + 0.5, 2.4, 0.95);
-      for (const g of M.glow) pool(g[0], g[1] + 0.6, 2.2 * g[3], 0.9 + 0.1 * Math.sin(TAU * T / L * 4));
+      if (TH.lampLight) for (const [x, y] of V6.walls.lamps) pool(x < 0 ? 0.6 : x + 0.5, y < 0 ? 0.6 : y + 0.5, 2.4, 0.95 * TH.lampLight);
+      if (TH.sun) for (const [x, y] of V6.walls.lamps) sunPatch(x, y);
+      for (const g of M.glow) pool(g[0], g[1] + 0.6, 2.2 * g[3], (0.9 + 0.1 * Math.sin(TAU * T / L * 4)) * TH.machineGlow);
       V6.blocks.filter((p) => p.block === 'minecraft_lantern').forEach((p) => pool(p.at[0] + 0.5, p.at[1] + 0.5, 1.6, 1));
       ctx.drawImage(G.objects(T), 0, 0); // scene3d.js: machine, arms, conveyors, blocks and items, depth-tested together
-      for (const g of M.glow) { const [X, Y] = P(g[0], g[1], g[2]); glow(X, Y, A * 0.9 * g[3], 0.8 + 0.2 * Math.sin(TAU * T / L * 6) * Math.sin(TAU * T / L * 2 + 1)); }
-      for (const [x, y, z] of V6.walls.lamps) { const [X, Y] = P(x + 0.5, y + 0.5, z + 0.5); glow(X, Y, A * 1.6, 0.9); }
+      for (const g of M.glow) { const [X, Y] = P(g[0], g[1], g[2]); glow(X, Y, A * 0.9 * g[3], (0.8 + 0.2 * Math.sin(TAU * T / L * 6) * Math.sin(TAU * T / L * 2 + 1)) * TH.machineGlow); }
+      if (TH.lampLight) for (const [x, y, z] of V6.walls.lamps) { const [X, Y] = P(x + 0.5, y + 0.5, z + 0.5); glow(X, Y, A * 1.6, 0.9 * TH.lampLight); }
       V6.blocks.filter((p) => p.block === 'minecraft_lantern').forEach((p) => { const [X, Y] = P(p.at[0] + 0.5, p.at[1] + 0.5, (p.at[2] || 0) + 4 / 16); glow(X, Y, A * 1.1, 1); });
       M.smoke.forEach((em) => smoke(em, T));
       // light falls off away from the line; soft edges into the page background (the site shades the copy side)
       const shade = (g) => { ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
       const [fx, fy] = V6.frames[comp].to; ctx.save(); ctx.translate(fx * W, fy * H); ctx.scale(wide ? 1.7 : 1.35, 1);
-      const rg = ctx.createRadialGradient(0, 0, H * 0.4, 0, 0, H * 1.05); rg.addColorStop(0, 'rgba(18,13,20,0)'); rg.addColorStop(1, 'rgba(18,13,20,.92)'); ctx.fillStyle = rg; ctx.fillRect(-W, -H, W * 2, H * 2); ctx.restore();
-      if (wide) { const vg = ctx.createLinearGradient(0, 0, W, 0); vg.addColorStop(0, 'rgba(18,13,20,.9)'); vg.addColorStop(0.22, 'rgba(18,13,20,.55)'); vg.addColorStop(0.42, 'rgba(18,13,20,0)'); shade(vg); }
-      const vb = ctx.createLinearGradient(0, H * 0.86, 0, H); vb.addColorStop(0, 'rgba(18,13,20,0)'); vb.addColorStop(1, 'rgba(18,13,20,.85)'); shade(vb);
-      const vt = ctx.createLinearGradient(0, 0, 0, H * 0.08); vt.addColorStop(0, 'rgba(18,13,20,.85)'); vt.addColorStop(1, 'rgba(18,13,20,0)'); shade(vt);
+      const rg = ctx.createRadialGradient(0, 0, H * 0.4, 0, 0, H * 1.05); rg.addColorStop(0, `rgba(${BG},0)`); rg.addColorStop(1, `rgba(${BG},${TH.edge})`); ctx.fillStyle = rg; ctx.fillRect(-W, -H, W * 2, H * 2); ctx.restore();
+      if (wide) { const vg = ctx.createLinearGradient(0, 0, W, 0); vg.addColorStop(0, `rgba(${BG},${TH.side})`); vg.addColorStop(0.22, `rgba(${BG},.55)`); vg.addColorStop(0.42, `rgba(${BG},0)`); shade(vg); }
+      const vb = ctx.createLinearGradient(0, H * 0.86, 0, H); vb.addColorStop(0, `rgba(${BG},0)`); vb.addColorStop(1, `rgba(${BG},.85)`); shade(vb);
+      const vt = ctx.createLinearGradient(0, 0, 0, H * 0.08); vt.addColorStop(0, `rgba(${BG},.85)`); vt.addColorStop(1, `rgba(${BG},0)`); shade(vt);
     }
     return { L, name: V6.name, render };
   };

@@ -26,6 +26,24 @@ const BLOCKS = {
   create_fluid_tank_bottom: { model: 'create:block/fluid_tank/block_bottom_window' },
   create_fluid_tank_top: { model: 'create:block/fluid_tank/block_top_window' },
   minecraft_chest: { chest: 'minecraft:entity/chest/normal' },
+  // the day room (light theme)
+  minecraft_calcite: { model: 'minecraft:block/calcite' },
+  minecraft_smooth_stone: { model: 'minecraft:block/smooth_stone' },
+  minecraft_polished_diorite: { model: 'minecraft:block/polished_diorite' },
+  minecraft_birch_planks: { model: 'minecraft:block/birch_planks' },
+  minecraft_stripped_birch_log: { model: 'minecraft:block/stripped_birch_log' },
+  minecraft_glass: { model: 'minecraft:block/glass' },
+  minecraft_smooth_sandstone: { model: 'minecraft:block/smooth_sandstone' },
+  minecraft_cut_sandstone: { model: 'minecraft:block/cut_sandstone' },
+  minecraft_sandstone: { model: 'minecraft:block/sandstone' },
+  minecraft_stripped_oak_log: { model: 'minecraft:block/stripped_oak_log' },
+  minecraft_polished_andesite: { model: 'minecraft:block/polished_andesite' },
+  minecraft_quartz_bricks: { model: 'minecraft:block/quartz_bricks' },
+  minecraft_oak_planks: { model: 'minecraft:block/oak_planks' },
+  minecraft_stone_bricks: { model: 'minecraft:block/stone_bricks' },
+  minecraft_white_terracotta: { model: 'minecraft:block/white_terracotta' },
+  minecraft_polished_tuff: { model: 'minecraft:block/polished_tuff' },
+  minecraft_spruce_planks: { model: 'minecraft:block/spruce_planks' },
 };
 const ITEMS = ['raw_iron', 'raw_copper', 'coal', 'iron_ingot', 'copper_ingot'];
 
@@ -40,7 +58,7 @@ const modelJson = (id) => { const [ns, p] = split(id); return JSON.parse(fromJar
 function texture(id) {
   const [ns, p] = split(id); const png = fromJar(ns, `textures/${p}.png`);
   const [w, h] = execFileSync('magick', ['png:-', '-format', '%w %h', 'info:'], { input: png }).toString().split(' ').map(Number);
-  const still = h > w ? execFileSync('magick', ['png:-', '-crop', `${w}x${w}+0+0`, '+repage', 'png:-'], { input: png }) : png;
+  const still = h > w ? execFileSync('magick', ['png:-', '-crop', `${w}x${w}+0+0`, '+repage', '-define', 'png:exclude-chunks=date,time', 'png:-'], { input: png }) : png;
   return { id, w, h: Math.min(w, h), png: still };
 }
 function rgba(tex) { return execFileSync('magick', ['png:-', '-depth', '8', 'rgba:-'], { input: tex.png }); }

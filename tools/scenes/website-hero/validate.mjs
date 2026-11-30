@@ -139,7 +139,7 @@ const azimuth = (base, p) => Math.atan2(-(p[1] - base[1]), p[0] - base[0]) / DEG
 // ---------------------------------------------------------------- checks
 function validateScene(key) {
   const V6 = F.schedule(JSON.parse(JSON.stringify(F.SCENES[key])));
-  V6.floor = F.SCENES[key].floor; V6.key = key;
+  V6.floor = F.SCENES[key].floor; V6.key = key; if (V6.day) V6.day.floor = F.SCENES[key].day.floor;
   const errs = []; const err = (rule, msg) => errs.push(`[${key}] ${rule}: ${msg}`);
   const topOf = (cell) => { const zs = V6.blocks.filter((b) => b.at[0] === cell[0] && b.at[1] === cell[1]).map((b) => (b.at[2] || 0) + blockTop(b.block)); return zs.length ? Math.max(...zs) : null; };
   const mb = V6.machine.box;
@@ -175,6 +175,8 @@ function validateScene(key) {
   if (Math.abs(C.L / Mm.length - Math.round(C.L / Mm.length)) > 1e-9) err('timing', `machine ${V6.machine.seq} works in ${Mm.length}s, which does not divide the ${C.L}s loop: it jumps at the cut`);
   checkModels(V6, rigs, err);
   checkSupport(V6, err);
+  // the day room (light theme) swaps the floor and wall blocks: they follow the same model and support rules
+  if (V6.day) { const D = F.themed(V6, 'day'); const derr = (rule, msg) => err(rule, `day room: ${msg}`); checkModels(D, rigs, derr); checkSupport(D, derr); }
   for (const R of rigs) checkArm(R, solids, err);
   for (const R of rigs) if (R.tPick != null) checkTargets(V6, R, err);
   simulateItems(V6, rigs, err);
