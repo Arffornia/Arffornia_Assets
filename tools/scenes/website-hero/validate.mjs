@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MODELS = process.env.MODELS || path.resolve(HERE, '../../../scenes/website-hero/parts');
+const BLOCKS = process.env.BLOCKS || path.resolve(HERE, '../../../scenes/website-hero/blocks');
 const ROOT = path.resolve(HERE, '../../..');
 const FACTORY = process.env.FACTORY || path.join(HERE, 'factory.js');
 const ctx = { window: {}, console, Math, Promise };
@@ -27,6 +28,20 @@ const onGrid = (t) => Math.abs(t * C.FPS - Math.round(t * C.FPS)) < 1e-6;
 const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f3 = (p) => `(${p.map((v) => v.toFixed(2)).join(', ')})`;
+
+// placed blocks and items are Blockbench models (blocks.mjs): their real extent, in px
+const blockCache = new Map();
+function blockModel(name) {
+  if (!blockCache.has(name)) {
+    const file = path.join(BLOCKS, `${name}.bbmodel`);
+    if (!fs.existsSync(file)) { blockCache.set(name, null); return null; }
+    const json = JSON.parse(fs.readFileSync(file, 'utf8')); const els = json.elements || [];
+    const lo = [0, 1, 2].map((i) => Math.min(...els.map((e) => Math.min(e.from[i], e.to[i])))), hi = [0, 1, 2].map((i) => Math.max(...els.map((e) => Math.max(e.from[i], e.to[i]))));
+    blockCache.set(name, { json, lo, hi, size: hi.map((v, i) => v - lo[i]), flat: json.arffornia?.item || Math.min(...hi.map((v, i) => v - lo[i])) < 2 });
+  }
+  return blockCache.get(name);
+}
+const blockTop = (name) => { const b = blockModel(name); return b ? b.hi[1] * PX : 1; };
 
 // ---------------------------------------------------------------- bbmodel posing, same maths as render/bbmodel.js
 const modelCache = new Map();
@@ -124,37 +139,42 @@ const azimuth = (base, p) => Math.atan2(-(p[1] - base[1]), p[0] - base[0]) / DEG
 // ---------------------------------------------------------------- checks
 function validateScene(key) {
   const V6 = F.schedule(JSON.parse(JSON.stringify(F.SCENES[key])));
-  V6.floor = F.SCENES[key].floor;
+  V6.floor = F.SCENES[key].floor; V6.key = key;
   const errs = []; const err = (rule, msg) => errs.push(`[${key}] ${rule}: ${msg}`);
-  const topOf = (cell) => { const zs = V6.blocks.filter((b) => b.at[0] === cell[0] && b.at[1] === cell[1]).map((b) => (b.at[2] || 0) + 1); return zs.length ? Math.max(...zs) : null; };
+  const topOf = (cell) => { const zs = V6.blocks.filter((b) => b.at[0] === cell[0] && b.at[1] === cell[1]).map((b) => (b.at[2] || 0) + blockTop(b.block)); return zs.length ? Math.max(...zs) : null; };
   const mb = V6.machine.box;
   const onMachineFace = (p) => p[0] >= mb[0] - 0.1 && p[0] <= mb[2] + 0.1 && p[1] >= mb[1] - 0.1 && p[1] <= mb[3] + 0.1 && (Math.abs(p[0] - mb[0]) < 0.1 || Math.abs(p[0] - mb[2]) < 0.1 || Math.abs(p[1] - mb[1]) < 0.1 || Math.abs(p[1] - mb[3]) < 0.1);
 
   // solids for the sweep test: [x0, y0, x1, y1, top]
   const solids = [];
-  for (const b of V6.blocks) solids.push({ box: [b.at[0], b.at[1], b.at[0] + 1, b.at[1] + 1], top: (b.at[2] || 0) + 1, what: `${b.icon}@${b.at}` });
+  for (const b of V6.blocks) solids.push({ box: [b.at[0], b.at[1], b.at[0] + 1, b.at[1] + 1], top: (b.at[2] || 0) + blockTop(b.block), what: `${b.block}@${b.at}` });
   solids.push({ box: mb, top: V6.machine.height, what: 'machine' });
   for (const ln of V6.lines) for (const [x, y] of ln.belt) solids.push({ box: [x, y, x + 1, y + 1], top: C.BELT_TOP, what: `belt@${x},${y}` });
-  for (const ln of V6.lines) for (const A of [ln.arm, ln.next]) if (A) solids.push({ box: [A.at[0] + 1 / 16, A.at[1] + 1 / 16, A.at[0] + 15 / 16, A.at[1] + 15 / 16], top: 4 / 16, what: `arm base@${A.at}`, arm: A });
+  for (const ln of V6.lines) for (const A of [ln.arm, ln.next]) if (A) solids.push({ box: [A.at[0], A.at[1], A.at[0] + 1, A.at[1] + 1], top: armBase(loadModel(A.seq)).top * PX, what: `arm base@${A.at}`, arm: A });
   solids.push({ box: [-99, -99, 99, 0], top: 99, what: 'back wall' }, { box: [-99, -99, 0, 99], top: 99, what: 'left wall' });
 
   const rigs = [];
   for (const ln of V6.lines) {
     const start = [...ln.path[0], C.BELT_TOP], end = [...ln.path[ln.path.length - 1], C.BELT_TOP];
     // pick and drop targets in world coordinates, from the scene layout only
-    let srcPt = ln.src.block ? [ln.src.block[0] + 0.5, ln.src.block[1] + 0.5, topOf(ln.src.block)] : null;
-    let sinkPt = ln.sink.block ? [ln.sink.block[0] + 0.5, ln.sink.block[1] + 0.5, topOf(ln.sink.block)] : ln.sink.inlet ? ln.sink.inlet : null;
+    // an item rests on the container's lid and hangs ITEM_HANG under the point the claw reaches
+    let srcPt = ln.src.block ? [ln.src.block[0] + 0.5, ln.src.block[1] + 0.5, topOf(ln.src.block) + C.ITEM_HANG] : null;
+    let sinkPt = ln.sink.block ? [ln.sink.block[0] + 0.5, ln.sink.block[1] + 0.5, topOf(ln.sink.block) + C.ITEM_HANG] : ln.sink.inlet ? ln.sink.inlet : null;
     if (ln.src.block && srcPt[2] == null) { err('continuity', `source ${ln.src.block} has no block`); srcPt = null; }
     if (ln.sink.block && sinkPt[2] == null) { err('continuity', `sink ${ln.sink.block} has no block`); sinkPt = null; }
-    if (ln.src.port && (!onMachineFace(ln.src.port) || dist2(ln.src.port, start) > POS_TOL)) err('continuity', `items of ${ln.icon} appear at ${f3(start)}, not at a machine port`);
-    if (ln.sink.port && (!onMachineFace(ln.sink.port) || dist2(ln.sink.port, end) > POS_TOL)) err('continuity', `${ln.icon} belt ends at ${f3(end)}, not at a machine port`);
+    if (ln.src.port && (!onMachineFace(ln.src.port) || dist2(ln.src.port, start) > POS_TOL)) err('continuity', `items of ${ln.item} appear at ${f3(start)}, not at a machine port`);
+    if (ln.sink.port && (!onMachineFace(ln.sink.port) || dist2(ln.sink.port, end) > POS_TOL)) err('continuity', `${ln.item} belt ends at ${f3(end)}, not at a machine port`);
     if (ln.arm) rigs.push({ ln, rig: armRig(ln.arm, 'src'), pick: srcPt, drop: start, pickOn: ln.src.block, dropOn: ln.belt[0] });
     if (ln.next) rigs.push({ ln, rig: armRig(ln.next, 'next'), pick: end, drop: sinkPt, pickOn: ln.belt[ln.belt.length - 1], dropOn: ln.sink.block || 'machine' });
-    if (!ln.arm && !ln.src.port) err('continuity', `${ln.icon} line has no source`);
-    if (!ln.next && !ln.sink.port) err('continuity', `${ln.icon} line has no sink`);
+    if (!ln.arm && !ln.src.port) err('continuity', `${ln.item} line has no source`);
+    if (!ln.next && !ln.sink.port) err('continuity', `${ln.item} line has no sink`);
     checkBelt(ln, err);
   }
 
+  const Mm = loadModel(V6.machine.seq, path.join(ROOT, V6.machine.model));
+  if (Math.abs(C.L / Mm.length - Math.round(C.L / Mm.length)) > 1e-9) err('timing', `machine ${V6.machine.seq} works in ${Mm.length}s, which does not divide the ${C.L}s loop: it jumps at the cut`);
+  checkModels(V6, rigs, err);
+  checkSupport(V6, err);
   for (const R of rigs) checkArm(R, solids, err);
   for (const R of rigs) if (R.tPick != null) checkTargets(V6, R, err);
   simulateItems(V6, rigs, err);
@@ -164,7 +184,7 @@ function validateScene(key) {
 }
 
 function checkBelt(ln, err) {
-  const tag = `${ln.icon} belt`;
+  const tag = `${ln.item} belt`;
   const segs = []; for (let i = 1; i < ln.path.length; i++) segs.push([ln.path[i - 1], ln.path[i]]);
   const dirAt = (x, y) => { for (const [a, b] of segs) { const len = Math.hypot(b[0] - a[0], b[1] - a[1]); const u = ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (len * len); const px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u; if (u >= -1e-6 && u <= 1 + 1e-6 && Math.hypot(px - x, py - y) < 1e-6) return [(b[0] - a[0]) / len, (b[1] - a[1]) / len]; } return null; };
   for (const [a, b] of segs) if (a[0] !== b[0] && a[1] !== b[1]) err('belt', `${tag} path segment ${a}->${b} is diagonal`);
@@ -283,28 +303,84 @@ function simulateItems(V6, rigs, err) {
       P.items.forEach((p, j) => { if (!used.has(j)) vanished.push(p); });
       const aRel = A && P.a.carried && !Q.a.carried, aGrab = A && !P.a.carried && Q.a.carried, bGrab = B && !P.b.carried && Q.b.carried, bRel = B && P.b.carried && !Q.b.carried;
       for (const q of spawned) {
-        if (q.d > 1e-6) { note(`tele-${ln.icon}-${q.d.toFixed(2)}`, `${ln.icon} appears mid-belt at d=${q.d.toFixed(2)} (t=${T}s)`); continue; }
-        if (A) { if (!aRel) note(`spawn-${ln.icon}`, `${ln.icon} appears on the belt at t=${T}s while ${A.rig.name} is not releasing one (${P.a.carried ? 'still holds it' : 'claw empty'})`);
-          else if (dist3(P.a.pos, start) > POS_TOL) note(`spawnpos-${ln.icon}`, `${ln.icon} released at ${f3(P.a.pos)} but lands at belt start ${f3(start)} (t=${T}s)`); }
+        if (q.d > 1e-6) { note(`tele-${ln.item}-${q.d.toFixed(2)}`, `${ln.item} appears mid-belt at d=${q.d.toFixed(2)} (t=${T}s)`); continue; }
+        if (A) { if (!aRel) note(`spawn-${ln.item}`, `${ln.item} appears on the belt at t=${T}s while ${A.rig.name} is not releasing one (${P.a.carried ? 'still holds it' : 'claw empty'})`);
+          else if (dist3(P.a.pos, start) > POS_TOL) note(`spawnpos-${ln.item}`, `${ln.item} released at ${f3(P.a.pos)} but lands at belt start ${f3(start)} (t=${T}s)`); }
       }
-      if (aRel && !spawned.length) note(`lost-${ln.icon}`, `${A.rig.name} releases ${ln.icon} at t=${T}s and it is not on the belt`);
+      if (aRel && !spawned.length) note(`lost-${ln.item}`, `${A.rig.name} releases ${ln.item} at t=${T}s and it is not on the belt`);
       for (const p of vanished) {
         const reach = p.d + step;
         if (B) {
-          if (Math.abs(reach - ln.len) > 1e-6 && reach < ln.len) note(`vanish-${ln.icon}`, `${ln.icon} vanishes from the belt at d=${p.d.toFixed(2)} of ${ln.len.toFixed(2)} (t=${T}s)`);
-          else if (!bGrab) note(`nograb-${ln.icon}`, `${ln.icon} leaves the belt end at t=${T}s but ${B.rig.name} does not take it (${Q.b.carried ? 'claw already full' : 'claw empty'})`);
-          else if (dist3(Q.b.pos, end) > POS_TOL) note(`grabpos-${ln.icon}`, `${B.rig.name} grabs ${ln.icon} at ${f3(Q.b.pos)}, belt end is ${f3(end)} (t=${T}s)`);
-        } else if (reach < ln.len - 1e-6) note(`vanish-${ln.icon}`, `${ln.icon} vanishes before the port at d=${p.d.toFixed(2)} (t=${T}s)`);
+          if (Math.abs(reach - ln.len) > 1e-6 && reach < ln.len) note(`vanish-${ln.item}`, `${ln.item} vanishes from the belt at d=${p.d.toFixed(2)} of ${ln.len.toFixed(2)} (t=${T}s)`);
+          else if (!bGrab) note(`nograb-${ln.item}`, `${ln.item} leaves the belt end at t=${T}s but ${B.rig.name} does not take it (${Q.b.carried ? 'claw already full' : 'claw empty'})`);
+          else if (dist3(Q.b.pos, end) > POS_TOL) note(`grabpos-${ln.item}`, `${B.rig.name} grabs ${ln.item} at ${f3(Q.b.pos)}, belt end is ${f3(end)} (t=${T}s)`);
+        } else if (reach < ln.len - 1e-6) note(`vanish-${ln.item}`, `${ln.item} vanishes before the port at d=${p.d.toFixed(2)} (t=${T}s)`);
       }
-      for (const q of Q.items) if (B && q.d >= ln.len - 1e-6 && Q.b.carried) note(`dup-${ln.icon}`, `${ln.icon} is both at the belt end and in ${B.rig.name}'s claw at t=${T}s`);
-      if (bGrab && !vanished.length) note(`fromnowhere-${ln.icon}`, `${B.rig.name} closes on an ${ln.icon} at t=${T}s that is not at the belt end`);
-      if (A && P.a.carried && Q.items.some((q) => q.d < 1e-6) && Q.a.carried) note(`dupA-${ln.icon}`, `${ln.icon} is both in ${A.rig.name}'s claw and on the belt at t=${T}s`);
-      if (aGrab && A.pick && dist3(Q.a.pos, A.pick) > POS_TOL) note(`srcpos-${ln.icon}`, `${A.rig.name} grabs at ${f3(Q.a.pos)}, the source is at ${f3(A.pick)} (t=${T}s)`);
-      if (bRel && B.drop && dist3(P.b.pos, B.drop) > POS_TOL) note(`sinkpos-${ln.icon}`, `${B.rig.name} releases ${ln.icon} at ${f3(P.b.pos)}, the sink is at ${f3(B.drop)} (t=${T}s)`);
-      const sorted = Q.items.map((q) => q.d).sort((x, y) => x - y); for (let i = 1; i < sorted.length; i++) { const gap = sorted[i] - sorted[i - 1]; if (gap < 1e-6) note(`twice-${ln.icon}`, `${ln.icon} item drawn twice at the same spot (t=${T}s): two belt items per real one`); else if (gap < 0.5) note(`overlap-${ln.icon}`, `${ln.icon} items overlap on the belt at t=${T}s`); }
+      for (const q of Q.items) if (B && q.d >= ln.len - 1e-6 && Q.b.carried) note(`dup-${ln.item}`, `${ln.item} is both at the belt end and in ${B.rig.name}'s claw at t=${T}s`);
+      if (bGrab && !vanished.length) note(`fromnowhere-${ln.item}`, `${B.rig.name} closes on an ${ln.item} at t=${T}s that is not at the belt end`);
+      if (A && P.a.carried && Q.items.some((q) => q.d < 1e-6) && Q.a.carried) note(`dupA-${ln.item}`, `${ln.item} is both in ${A.rig.name}'s claw and on the belt at t=${T}s`);
+      if (aGrab && A.pick && dist3(Q.a.pos, A.pick) > POS_TOL) note(`srcpos-${ln.item}`, `${A.rig.name} grabs at ${f3(Q.a.pos)}, the source is at ${f3(A.pick)} (t=${T}s)`);
+      if (bRel && B.drop && dist3(P.b.pos, B.drop) > POS_TOL) note(`sinkpos-${ln.item}`, `${B.rig.name} releases ${ln.item} at ${f3(P.b.pos)}, the sink is at ${f3(B.drop)} (t=${T}s)`);
+      const sorted = Q.items.map((q) => q.d).sort((x, y) => x - y); for (let i = 1; i < sorted.length; i++) { const gap = sorted[i] - sorted[i - 1]; if (gap < 1e-6) note(`twice-${ln.item}`, `${ln.item} item drawn twice at the same spot (t=${T}s): two belt items per real one`); else if (gap < 0.5) note(`overlap-${ln.item}`, `${ln.item} items overlap on the belt at t=${T}s`); }
     }
   }
   for (const msg of issues.values()) err('continuity', msg);
+}
+
+// model: everything placed is drawn from a 3D model with the scene's camera, never from a flat inventory icon or
+// item sprite; arms hold the very item their line carries.
+function checkModels(V6, rigs, err) {
+  if (/"icon"\s*:/.test(JSON.stringify(F.SCENES[V6.key] || V6))) err('model', 'the scene still names inventory icons: placed blocks and items must be 3D models');
+  const seen = new Set();
+  for (const b of F.placed(V6)) {
+    if (seen.has(b.block)) continue; seen.add(b.block);
+    const m = blockModel(b.block);
+    if (!m) err('model', `${b.block} (first at ${b.at}) has no block model in ${path.relative(ROOT, BLOCKS)}: it would be drawn flat`);
+    else if (m.flat) err('model', `${b.block} (first at ${b.at}) is a flat item sprite (${m.size.map((v) => v.toFixed(1)).join(' x ')} px), not a block model`);
+  }
+  for (const ln of V6.lines) {
+    if (!blockModel(`item_${ln.item}`)) err('model', `${ln.item} line has no item model item_${ln.item}`);
+    for (const R of rigs.filter((r) => r.ln === ln)) {
+      const tex = (R.rig.M.json.textures || []).map((t) => t.name);
+      if (!tex.some((n) => n.endsWith(`item_${ln.item}.png`))) err('model', `${R.rig.name} carries ${tex.filter((n) => /_item_/.test(n)).join(', ') || 'no item model'}, its line carries ${ln.item}: the item changes at the hand-off`);
+    }
+  }
+}
+
+// The static base of an arm (elements outside the turret): its footprint and height in px
+function armBase(M) {
+  const turret = M.bones.get('turret'); const inTurret = (el) => { for (let b = M.owner.get(el.uuid); b; b = b.parent) if (b === turret) return true; return false; };
+  const els = M.elements.filter((e) => !inTurret(e));
+  const lo = [0, 1, 2].map((i) => Math.min(...els.map((e) => Math.min(e.from[i], e.to[i])))), hi = [0, 1, 2].map((i) => Math.max(...els.map((e) => Math.max(e.from[i], e.to[i]))));
+  return { bottom: lo[1], top: hi[1], w: hi[0] - lo[0], d: hi[2] - lo[2] };
+}
+
+// support: everything stands on something. A block on the ground needs a floor block under it (the wall line counts as
+// ground), a stacked block needs a full block under it, an arm's base starts at its model's y = 0, covers its tile
+// and stands on a floor tile no other object takes, and no two objects share a cell.
+function checkSupport(V6, err) {
+  const all = F.placed(V6); const at = new Map(all.map((b) => [b.at.join(','), b]));
+  const ground = (x, y) => at.get(`${x},${y},-1`) || (x === -1 || y === -1 ? { block: 'wall line' } : null);
+  for (const b of all) {
+    if (b.floor) continue; const [x, y, z] = b.at;
+    if (z === 0) { if (!ground(x, y)) err('support', `${b.block}@${b.at} stands on no floor`); continue; }
+    const below = at.get(`${x},${y},${z - 1}`);
+    if (!below) err('support', `${b.block}@${b.at} floats: nothing under it at ${[x, y, z - 1]}`);
+    else if (blockTop(below.block) < 1 - 1e-6) err('support', `${b.block}@${b.at} rests on ${below.block}, which is only ${(blockTop(below.block) * 16).toFixed(1)} px tall`);
+  }
+  const cells = new Map(); const take = (x, y, what) => { const k = `${x},${y}`; if (cells.has(k)) err('support', `${what} and ${cells.get(k)} share cell ${k}`); else cells.set(k, what); };
+  for (const b of V6.blocks) if (!(b.at[2] > 0)) take(b.at[0], b.at[1], `${b.block}@${b.at}`);
+  const [mx0, my0, mx1, my1] = V6.machine.box; for (let x = mx0; x < mx1; x++) for (let y = my0; y < my1; y++) take(x, y, `machine ${V6.machine.seq}`);
+  for (const ln of V6.lines) for (const [x, y] of ln.belt) take(x, y, `${ln.item} belt@${x},${y}`);
+  for (const ln of V6.lines) for (const A of [ln.arm, ln.next]) {
+    if (!A) continue; const tag = `${A.seq}@${A.at}`; take(A.at[0], A.at[1], `arm ${tag}`);
+    const base = armBase(loadModel(A.seq));
+    if (Math.abs(base.bottom) > 1e-6) err('support', `${tag} base starts ${base.bottom.toFixed(1)} px above its model floor: it hovers`);
+    if (base.w < 14 || base.d < 14) err('support', `${tag} base is ${base.w}x${base.d} px: it must cover its tile (at least 14x14 of 16x16)`);
+    const fl = at.get(`${A.at[0]},${A.at[1]},-1`);
+    if (!fl) err('support', `${tag} base stands on no floor: there is no block under it`);
+    else if (blockTop(fl.block) < 1 - 1e-6) err('support', `${tag} base stands on ${fl.block}, ${(blockTop(fl.block) * 16).toFixed(1)} px tall: its top is below the floor`);
+  }
 }
 
 // target: what is physically under the claw at the grab and the release, found from the claw's own position
@@ -312,12 +388,12 @@ function simulateItems(V6, rigs, err) {
 // the end cell of its belt, or the machine inlet; anything else is a drop onto nothing.
 function checkTargets(V6, R, err) {
   const { rig, ln } = R; const tag = rig.name; const tol = POS_TOL;
-  const stackTop = (x, y) => Math.max(...V6.blocks.filter((b) => b.at[0] === x && b.at[1] === y).map((b) => (b.at[2] || 0) + 1));
+  const stackTop = (x, y) => Math.max(...V6.blocks.filter((b) => b.at[0] === x && b.at[1] === y).map((b) => (b.at[2] || 0) + blockTop(b.block)));
   const under = (p) => {
     const found = [];
     for (const b of V6.blocks) {
       const [x, y] = b.at; if (p[0] < x + 0.15 || p[0] > x + 0.85 || p[1] < y + 0.15 || p[1] > y + 0.85) continue;
-      if (Math.abs(stackTop(x, y) - p[2]) < tol && (b.at[2] || 0) + 1 === stackTop(x, y)) found.push({ kind: F.CONTAINERS.includes(b.icon) ? 'container' : 'block', cell: [x, y], what: `${b.icon}@${x},${y}` });
+      if (Math.abs(stackTop(x, y) + C.ITEM_HANG - p[2]) < tol && (b.at[2] || 0) + blockTop(b.block) === stackTop(x, y)) found.push({ kind: F.CONTAINERS.includes(b.block) ? 'container' : 'block', cell: [x, y], what: `${b.block}@${x},${y}` });
     }
     for (const l of V6.lines) l.belt.forEach(([x, y], i) => {
       if (p[0] >= x + 0.1 && p[0] <= x + 0.9 && p[1] >= y + 0.1 && p[1] <= y + 0.9 && Math.abs(p[2] - C.BELT_TOP) < tol) found.push({ kind: 'belt', ln: l, i, what: `belt@${x},${y}` });
@@ -417,7 +493,7 @@ const keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(
 let total = 0;
 for (const k of keys) {
   const { errs, margins } = validateScene(k); total += errs.length;
-  console.log(errs.length ? errs.join('\n') : `[${k}] ok: arms, targets, belts, item flow, smoke and framing are valid`);
+  console.log(errs.length ? errs.join('\n') : `[${k}] ok: models, support, arms, targets, belts, item flow, smoke and framing are valid`);
   console.log(`[${k}] room left/top/right/bottom (px) inside the clear area: ${margins.join(', ')}`);
 }
 if (total) { console.error(`\n${total} violation(s): build stopped`); process.exit(1); }

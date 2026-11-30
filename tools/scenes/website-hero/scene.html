@@ -1,14 +1,16 @@
 <!doctype html><html><head><meta charset="utf-8"><title>Factory scene</title>
-<style>html,body{margin:0;background:#120d14}canvas{display:block;width:100%;height:auto}</style></head>
+<style>html,body{margin:0;background:#120d14}canvas{display:block;width:100%;height:auto}</style>
+<script type="importmap">
+{ "imports": { "three": "../../../node_modules/three/build/three.module.js", "three/addons/": "../../../node_modules/three/examples/jsm/" } }
+</script></head>
 <body><canvas id="c"></canvas>
-<script>{ const q = new URLSearchParams(location.search); if (q.get('sprites')) window.HERO_SPRITES = q.get('sprites'); if (q.get('su')) window.HERO_SPRITE_U = +q.get('su'); }</script>
 <script src="factory.js"></script>
-<script>
+<script type="module">
+import './scene3d.js';
 const q = new URLSearchParams(location.search);
-buildFactory(document.getElementById('c'), q.get('v') || 'kiln', q.get('comp') || 'wide').then((F) => {
-  window.__F = F; F.render(+(q.get('t') || 0));
-  window.__frame = (t) => { F.render(t); return document.getElementById('c').toDataURL('image/png'); };
-  if (q.has('live')) { const t0 = performance.now(); const loop = (n) => { F.render((n - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
-  document.title = 'ready';
-});
+const F = await buildFactory(document.getElementById('c'), q.get('v') || 'kiln', q.get('comp') || 'wide');
+window.__F = F; F.render(+(q.get('t') || 0));
+window.__frame = (t) => { F.render(t); return document.getElementById('c').toDataURL('image/png'); };
+if (q.has('live')) { const t0 = performance.now(); const loop = (n) => { F.render((n - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+document.title = 'ready';
 </script></body></html>
