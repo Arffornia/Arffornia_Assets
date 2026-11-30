@@ -17,6 +17,11 @@ rise, grow, turn grey, drift and fade. Item positions come from the arms' grab a
 leaves a chest in a claw rides the belt and is picked again exactly where the belt ends; the claw holds the same
 item model as the belt, square to the world, so nothing changes at a hand-off.
 
+Each scene is lit two ways: `night` for the site's dark theme (dark brick room, lamp light) and `day` for the light
+theme (a daylit room of light blocks with windows, warm light, the page's light colour around it and darker smoke).
+Only the room blocks and the lighting differ (`day` in `SCENES`, `THEMES` in `factory.js`); the machines, arms,
+items and camera are the same. Open `scene.html?...&theme=day` to see the day room.
+
 Each variant is framed twice, for the two places the website shows it:
 
 - `wide` (2.4:1, 3840x1600 master) behind the desktop copy, `object-fit: cover` at `object-position: 70% 50%`;
@@ -42,15 +47,17 @@ CHROME_PATH=$(command -v google-chrome-stable) tools/scenes/website-hero/build.s
    violation stops the build before anything is rendered.
 4. `render-scene.cjs` renders `scene.html` (`factory.js` + `scene3d.js`) frame by frame at the master size into
    `out/website-hero/frames/<variant>-<layout>/`.
-5. ffmpeg encodes `out/website-hero/hero/<variant>/<layout>-<width>.{webm,mp4,webp}`: AV1 in WebM, H.264 in MP4
+5. ffmpeg encodes `out/website-hero/hero/<variant>/<layout>-<width>.{webm,mp4,webp}` (night) and the same names in
+   `hero/<variant>/day/` (day): AV1 in WebM, H.264 in MP4
    for browsers without an AV1 decoder, and the first frame as the still (poster and reduced motion). Widths:
    wide 3840, 2560 and 1920; tall 1248 and 832.
 
-Copy `out/website-hero/hero/*` to Arffornia_Website `public/images/hero/` to publish. Everything under `out/` is
+Copy `out/website-hero/hero/*` to Arffornia_Website `public/images/hero/` to publish, and bump `hero_version` in its
+`config/site.php` so browsers drop the old files. Everything under `out/` is
 ignored: the repo's size policy (docs/SPEC.md D3) keeps video out of git here.
 
 Other knobs: `OUT` (output root), `CRF_AV1` (default 34), `CRF_H264` (default 22), `VARIANTS` (default
-`kiln beehive`). Open `tools/scenes/website-hero/scene.html?v=kiln&comp=wide&live` from a served repo root
+`kiln beehive`), `THEMES` (default `night day`). Open `tools/scenes/website-hero/scene.html?v=kiln&comp=wide&live` from a served repo root
 (`npx serve .`) to watch a variant live.
 `npm run hero:check` runs the validator alone; `npm test` includes its tests.
 
@@ -79,6 +86,7 @@ arm's real animation. `violations-before.txt` is what it caught on the first ver
 - **model**: every placed block (floor, walls, pillars, lamps and props) and every belt item is a 3D model in
   `scenes/website-hero/blocks/`; a flat item sprite placed as a block, or any inventory `icon` in the scene,
   fails. Each arm carries its own line's item.
+- **day room**: the day floor and walls pass the same `model` and `support` rules.
 - **support**: everything stands on something. A block on the ground has a floor block under it (the wall line
   counts as ground), a stacked block has a full block under it, and an arm's base starts at its model's floor,
   covers at least 14x14 px of its tile and stands on a floor block. No two objects share a cell.

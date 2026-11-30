@@ -112,3 +112,17 @@ test('validate fails when an arm carries another item than its belt', () => {
   assert.equal(code, 1);
   assert.match(out, /model: arm_in@11,1 carries .*item_raw_iron.*, its line carries raw_copper/);
 });
+
+test('validate fails when the day room places a flat item sprite as a block', () => {
+  const { code, out } = validate(["pillar: 'minecraft_stripped_birch_log', lamp: 'minecraft_glass'", "pillar: 'minecraft_stripped_birch_log', lamp: 'item_coal'"]);
+
+  assert.equal(code, 1);
+  assert.match(out, /model: day room: item_coal \(first at \d+,-1,2\) is a flat item sprite/);
+});
+
+test('validate fails when an arm base has no floor tile under it in the day room', () => {
+  const { code, out } = validate(["day: { floor: (x, y) => ((x * 3 + y) % 7 === 0 ? 'minecraft_birch_planks' : 'minecraft_smooth_stone'),", "day: { floor: (x, y) => (x === 11 && y === 3 ? null : (x * 3 + y) % 7 === 0 ? 'minecraft_birch_planks' : 'minecraft_smooth_stone'),"]);
+
+  assert.equal(code, 1);
+  assert.match(out, /support: day room: arm_coal_x@11,3 base stands on no floor/);
+});

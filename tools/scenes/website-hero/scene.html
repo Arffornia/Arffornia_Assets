@@ -8,7 +8,7 @@
 <script type="module">
 import './scene3d.js';
 const q = new URLSearchParams(location.search);
-const F = await buildFactory(document.getElementById('c'), q.get('v') || 'kiln', q.get('comp') || 'wide');
+const F = await buildFactory(document.getElementById('c'), q.get('v') || 'kiln', q.get('comp') || 'wide', undefined, q.get('theme') || 'night');
 window.__F = F; F.render(+(q.get('t') || 0));
 window.__frame = (t) => { F.render(t); return document.getElementById('c').toDataURL('image/png'); };
 if (q.has('live')) { const t0 = performance.now(); const loop = (n) => { F.render((n - t0) / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }

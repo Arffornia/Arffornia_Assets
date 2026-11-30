@@ -23,14 +23,18 @@ enc() { # <frames dir> <out base> <w> <h>
   ffmpeg -loglevel error -y -framerate 15 -i "$1/f%03d.png" -vf "$vf" -c:v libx264 -preset veryslow -crf "${CRF_H264:-22}" -tune animation -g 120 -profile:v high -movflags +faststart -an "$2.mp4"
   ffmpeg -loglevel error -y -i "$1/f000.png" -vf "scale=$3:$4:flags=lanczos" -c:v libwebp -quality 82 "$2.webp"
 }
+# night (dark theme) in hero/<variant>/, day (light theme) in hero/<variant>/day/
 for v in ${VARIANTS:-kiln beehive}; do
-  for comp in wide tall; do
-    F=$OUT/frames/$v-$comp
-    rm -rf "$F"
-    node "$HERE/render-scene.cjs" "$v" "$comp" "$F" 15 | grep -v console
+  for theme in ${THEMES:-night day}; do
+    dir=$HERO_OUT/$v; [ "$theme" = day ] && dir=$HERO_OUT/$v/day
+    for comp in wide tall; do
+      F=$OUT/frames/$v-$theme-$comp
+      rm -rf "$F"
+      THEME=$theme node "$HERE/render-scene.cjs" "$v" "$comp" "$F" 15 | grep -v console
+    done
+    mkdir -p "$dir"
+    for s in 3840x1600 2560x1066 1920x800; do enc "$OUT/frames/$v-$theme-wide" "$dir/wide-${s%x*}" ${s%x*} ${s#*x}; done
+    for s in 1248x960 832x640; do enc "$OUT/frames/$v-$theme-tall" "$dir/tall-${s%x*}" ${s%x*} ${s#*x}; done
   done
-  mkdir -p "$HERO_OUT/$v"
-  for s in 3840x1600 2560x1066 1920x800; do enc "$OUT/frames/$v-wide" "$HERO_OUT/$v/wide-${s%x*}" ${s%x*} ${s#*x}; done
-  for s in 1248x960 832x640; do enc "$OUT/frames/$v-tall" "$HERO_OUT/$v/tall-${s%x*}" ${s%x*} ${s#*x}; done
 done
-ls -la "$HERO_OUT"/*
+ls -laR "$HERO_OUT"
