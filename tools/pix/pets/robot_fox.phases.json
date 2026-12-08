@@ -7,17 +7,20 @@
    "name": "blockout",
    "status": "blocked",
    "errors": 0,
-   "warnings": 2,
-   "loops": 3,
+   "warnings": 1,
+   "loops": 5,
+   "maxLoops": 5,
    "scores": [
     5,
     6,
+    6,
+    5,
     6
    ],
    "score": 6,
-   "notes": "loop 3: from the front head and body are one slab of the same width (narrow torso ~2 px a side, widen head ~2 px, cheeks flush with the jaw, inset neck step); tail still a thin stepped chain, not a plump brush (5-6 px middle, 6 px tip, 3 px closer to the body, base 2 px higher); back still long (shorten 2-3 px, drop the rear 1 px)",
-   "build": "6305f8c0fb",
-   "date": "2026-12-08T19:48:12.872Z"
+   "notes": "loop 5 (extension 2): front reads as a chibi fox and the 215 deg silhouette matches the concept; side still an upright column, no rounded rump or haunch mass over the hind feet; tail base too big, reads as a crate in the 35 deg view; snout and inner ear step barely visible from the front",
+   "build": "5f4aef95b7",
+   "date": "2026-12-08T20:01:05.757Z"
   }
  }
 }
