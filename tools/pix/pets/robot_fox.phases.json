@@ -1,0 +1,23 @@
+{
+ "id": "robot_fox",
+ "kind": "pet",
+ "standard": "docs/MODEL-PHASES.md",
+ "phases": {
+  "P1": {
+   "name": "blockout",
+   "status": "blocked",
+   "errors": 0,
+   "warnings": 2,
+   "loops": 3,
+   "scores": [
+    5,
+    6,
+    6
+   ],
+   "score": 6,
+   "notes": "loop 3: from the front head and body are one slab of the same width (narrow torso ~2 px a side, widen head ~2 px, cheeks flush with the jaw, inset neck step); tail still a thin stepped chain, not a plump brush (5-6 px middle, 6 px tip, 3 px closer to the body, base 2 px higher); back still long (shorten 2-3 px, drop the rear 1 px)",
+   "build": "6305f8c0fb",
+   "date": "2026-12-08T19:48:12.872Z"
+  }
+ }
+}
