@@ -1,0 +1,7 @@
+{
+ "A": {"tier": "Pylône en treillis sur trépied", "era": "Façon Satisfactory", "hint": "Un mât en treillis très haut sur trois jambes. Le plus proche de ta référence. Deux scènes de lancement à la fin."},
+ "B": {"tier": "Flèche monolithe", "era": "Lisse et futuriste", "hint": "Une aiguille lisse en graphite ou céramique, l'énergie visible dans une fente vitrée. Deux scènes de lancement."},
+ "C": {"tier": "Mât à bobines magnétiques", "era": "Canon électromagnétique", "hint": "La capsule traverse des anneaux qui s'allument l'un après l'autre. L'animation la plus spectaculaire."},
+ "D": {"tier": "Câble orbital et contrepoids", "era": "Le vrai ascenseur spatial", "hint": "Le pylône ancre un câble lumineux jusqu'à une station en orbite. Les capsules grimpent le câble."},
+ "E": {"tier": "Grandit à chaque palier", "era": "Segments, anneaux, télescope", "hint": "Le pylône gagne une section ou un anneau à chaque palier. E3 montre trois étapes côte à côte."}
+}

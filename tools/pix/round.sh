@@ -3,6 +3,7 @@
 #   tools/pix/round.sh tools/pix/rounds/r4-smelter.tsv [only-refs-regex]
 #   THEME=magic tools/pix/round.sh tools/pix/rounds/r6-magic.tsv   (arcane branch prompts)
 #   THEME=landmark tools/pix/round.sh tools/pix/rounds/r6-elevator.tsv   (giant multiblocks in a landscape, portrait)
+#   THEME=pylon tools/pix/round.sh tools/pix/rounds/r7-elevator.tsv   (futuristic tripod pylon, tall portrait)
 # Existing images are skipped, so the script can be re-run after an interruption.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -31,7 +32,13 @@ if [ "$THEME" = landmark ]; then
   export LAB_W=${LAB_W:-896} LAB_H=${LAB_H:-1184}
   era() { echo "Early-game materials only: mostly grey stone bricks, cobblestone and light grey iron blocks, warm anthracite riveted iron beams, iron bars and chains, a few signal-orange painted iron plates with rivets, copper trims, warm amber lamps. No diamond, no glass dome, no neon."; }
 fi
-[ "$THEME" = magic ] || [ "$THEME" = landmark ] || era() {
+if [ "$THEME" = pylon ]; then
+  STYLE="A giant futuristic multiblock landmark built in modded Minecraft, in the spirit of the Create, Immersive Engineering and Mekanism mods: blocky voxel geometry made of whole cubes, crisp 16x16 pixel-art block textures. It is a Space Elevator like the one in Satisfactory: a medium-wide base standing on three massive angled legs forming a tripod, and from its centre a single pylon rises extremely high, ten times taller than the base, its tip above the clouds. At the foot of the pylon, between the legs, a glowing injection bay where conveyor belts feed item crates into the pylon. A tiny Minecraft player, one block wide and two blocks tall, stands next to a leg for scale. Simple terrain: flat grass plains with a few blocky trees. The whole structure in frame from the ground to the tip, three-quarter view from a distance, slightly low angle, no text, no UI."
+  SUBJECT="The structure"
+  export LAB_W=${LAB_W:-768} LAB_H=${LAB_H:-1344}
+  era() { echo "Same art direction as the Arffornia machines: dark graphite and anthracite riveted steel plates, signal-orange enamel panels and accent bands, copper conduits, bright cyan energy glowing in rails, rings and glass tubes, white status lights. Futuristic and impressive, sharp and clean, not stone, not medieval."; }
+fi
+[ "$THEME" = magic ] || [ "$THEME" = landmark ] || [ "$THEME" = pylon ] || era() {
   case $1 in
     0|1) echo "Primitive era: rough stone, clay, timber, leather and wrought iron, a few signal-orange painted iron plates with rivets, warm fire glow." ;;
     2|3) echo "Heavy industry era: warm anthracite riveted steel frame, chipped signal-orange painted panels, copper pipes with flanges, amber heat glow, smoke." ;;
