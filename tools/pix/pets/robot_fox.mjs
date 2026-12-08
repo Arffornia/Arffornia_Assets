@@ -49,16 +49,16 @@ const grid = (rows) => (d) => {
 };
 const flat = { noise: 0, rim: 'none' };
 
-// The face, 10 x 8, seen from the front. Under each lens a dark closed-lid line shows when the eyes blink.
+// The face, 8 x 6, seen from the front, under a brow ridge that carries the dark lids. Under each lens a dark
+// closed-lid line shows when the eyes blink; a darker blaze runs down the middle to the snout; the cream mask rises
+// at the outer corners to meet the cheek ruffs.
 const FACE = [
-  'oOOOooOOOo',
-  'oKKKooKKKo',
-  'oOOOooOOOo',
-  'oOOOOOOOOo',
-  'oKKKOOKKKo',
-  'cOOOooOOOc',
-  'CCCCCCCCCC',
-  'cCCCCCCCCc',
+  'OOOooOOO',
+  'OOOooOOO',
+  'OOOooOOO',
+  'KKKooKKK',
+  'COOooOOC',
+  'CCCooCCC',
 ];
 // a lens, 3 x 4: highlight top left on both eyes (one light), a tall dark pupil, a bright lower rim
 const LENS = ['WTT', 'TPT', 'TPT', 'EEE'];
@@ -77,25 +77,39 @@ const furTop = (ramp, k) => (d) => { if (d.face === 'up') fur(ramp, k)(d); else 
 const formTop = (ramp, k) => (d) => d.fill((x, y) => { const rim = d.w >= 2 && d.h >= 2 && (x === 0 || x === d.w - 1 || y === d.h - 1); return [ramp, d.face === 'up' ? (rim ? k : k + 1) : rim ? k - 3 : k - 2]; });
 
 export function build(b) {
+  // the skull: lit top row, darker towards the back and the jaw, a darker fur stroke behind each eye on the sides
   const head = mat('sig', {
     north: grid(FACE),
     side(d) {
       if (d.face === 'north') return;
       fur('sig', 5)(d);
-      d.fill((x, y) => (y === d.h - 2 ? ['sig', 4] : null));
-      if (d.face === 'south') {
-        // plain fur, the nape in shadow where the head meets the neck
-        d.fill((x, y) => (y === d.h - 1 ? ['sig', 3] : null));
-        return;
-      }
-      // east and west: the cream cheek wraps round from the face over the front three columns
+      if (d.face === 'south') { d.fill((x, y) => (y === d.h - 1 ? ['sig', 3] : null)); return; }
       const fx = (x) => (d.face === 'east' ? d.w - 1 - x : x);
-      d.fill((x, y) => { const f = fx(x); return f < 3 && (y >= d.h - 2 || (y === d.h - 3 && f < 2)) ? ['ivory', y === d.h - 1 ? 5 : 6] : null; });
-      d.fill((x, y) => (fx(x) === d.w - 1 && y > 0 && y < d.h - 2 ? ['sig', 4] : null));
-      // the jaw line behind the cheek ruff
-      d.fill((x, y) => (fx(x) === 3 && y >= d.h - 3 && y < d.h - 1 ? ['sig', 3] : fx(x) === 2 && y === d.h - 3 ? ['sig', 3] : null));
+      // a drawn fur stroke: a short dark chevron sweeping back from the eye corner
+      d.fill((x, y) => { const f = fx(x); return (y === 2 && f === 1) || (y === 3 && f === 2) || (y === 2 && f === 3) ? ['sig', 3] : null; });
     },
-    top(d) { if (d.face === 'up') { fur('sig', 5)(d); d.fill((x, y) => { const c = Math.abs(x - (d.w - 1) / 2); return y >= 1 && y < d.h - 1 && c < 0.5 + (y - 1) / 2 && c < 2 ? ['sig', 4] : null; }); } else { fur('ivory', 4)(d); d.fill((x, y) => (x === 0 || x === d.w - 1 ? ['sig', 3] : y === 0 && x > 0 && x < d.w - 1 ? ['ivory', x % 2 ? 6 : 4] : null)); } },
+    top(d) {
+      if (d.face === 'up') { fur('sig', 5)(d); d.fill((x, y) => (x === (d.w >> 1) || x === (d.w >> 1) - 1 ? ['sig', 4] : null)); }
+      else d.fill((x) => ['ivory', x === 0 || x === d.w - 1 ? 3 : 4]);
+    },
+  }, flat);
+  // the crown: one step narrower than the skull, so the top reads rounded; the blaze continues over it
+  const crown = mat('sig', {
+    side(d) { d.fill((x, y) => ['sig', d.face === 'south' ? 4 : 5]); if (d.face === 'north') d.fill((x) => (x === (d.w >> 1) || x === (d.w >> 1) - 1 ? ['sig', 4] : null)); },
+    top(d) { d.fill((x, y) => (d.face === 'up' ? ['sig', x === (d.w >> 1) || x === (d.w >> 1) - 1 ? 5 : x === 0 || x === d.w - 1 ? 5 : 6] : ['sig', 3])); },
+  }, flat);
+  // the brow ridge: carries the dark lids on its front, shades the eyes from its underside
+  const brow = mat('sig', {
+    north: grid(['oKKooKKo']),
+    side(d) { if (d.face !== 'north') d.fill(() => ['sig', 4]); },
+    top(d) { d.fill((x, y) => (d.face === 'up' ? ['sig', x === 3 || x === 4 || x === 0 || x === d.w - 1 ? 4 : 5] : ['sig', 1])); },
+  }, flat);
+  // the back of the skull: a 1-px inset cap so the back is stepped, not flat
+  const nape = mat('sig', { side(d) { fur('sig', 5)(d); }, top(d) { d.fill(() => ['sig', d.face === 'up' ? 5 : 3]); } }, flat);
+  // the jaw under the face: the cream mask, inset one step
+  const chin = mat('ivory', {
+    side(d) { d.fill((x, y) => ['ivory', d.face === 'north' ? (x === 0 || x === d.w - 1 ? 5 : 6) : 4]); },
+    top(d) { d.fill((x) => ['ivory', d.face === 'up' ? 5 : x % 2 ? 4 : 3]); },
   }, flat);
   const lens = mat('enamel', { north: grid(LENS), side(d) { if (d.face !== 'north') d.fill((x, y) => ['enamel', y === 0 ? 4 : 3]); }, top(d) { d.fill(() => ['enamel', 3]); } }, flat);
   const muzzle = mat('ivory', {
@@ -185,27 +199,32 @@ export function build(b) {
       }, [0, 0, -10]);
       b.group('neck', [0, H + 3, -2], () => {
         b.group('head', [0, H + 3, -3], () => {
-          b.box('head_box', [-5, H + 3, -6.5], [5, H + 11, -0.5], head);
+          // stepped skull: an 8 x 6 x 4 core, a narrower crown, an inset jaw and nape, a brow ridge over the eyes
+          b.box('head_box', [-4, H + 4, -6], [4, H + 10, -2], head);
+          b.box('crown', [-3, H + 10, -5], [3, H + 11, -2.5], crown);
+          b.box('brow', [-4, H + 9, -7], [4, H + 10, -6], brow);
+          b.box('nape', [-3, H + 5, -2], [3, H + 9, -1], nape);
+          b.box('chin', [-3, H + 3, -6], [3, H + 4, -2.5], chin);
           // a snout that sticks out 2 px with the nose on its tip
-          b.box('muzzle', [-1, H + 3, -8.5], [1, H + 5, -6.5], muzzle);
-          // cheek ruffs stick out 2 px past the head
-          b.box('cheek_left', [5, H + 3, -6.5], [7, H + 5, -4.5], cheek);
-          b.box('cheek_right', [-7, H + 3, -6.5], [-5, H + 5, -4.5], cheek);
-          b.box('cheek_tuft_left', [5, H + 5, -6.5], [6, H + 6, -4.5], cheek);
-          b.box('cheek_tuft_right', [-6, H + 5, -6.5], [-5, H + 6, -4.5], cheek);
-          b.group('eyes', [0, H + 7, -6.5], () => {
-            b.box('lens_left', [1, H + 5, -6.51], [4, H + 9, -5.51], lens);
-            b.box('lens_right', [-4, H + 5, -6.51], [-1, H + 9, -5.51], lens);
+          b.box('muzzle', [-1, H + 3, -8], [1, H + 5, -6], muzzle);
+          // cheek ruffs widen the lower head in two steps
+          b.box('cheek_left', [4, H + 3, -6], [6, H + 6, -3], cheek);
+          b.box('cheek_right', [-6, H + 3, -6], [-4, H + 6, -3], cheek);
+          b.box('cheek_tuft_left', [6, H + 3, -5.5], [7, H + 5, -3.5], cheek);
+          b.box('cheek_tuft_right', [-7, H + 3, -5.5], [-6, H + 5, -3.5], cheek);
+          b.group('eyes', [0, H + 7, -6], () => {
+            b.box('lens_left', [1, H + 5, -6.01], [4, H + 9, -5.01], lens);
+            b.box('lens_right', [-4, H + 5, -6.01], [-1, H + 9, -5.01], lens);
           });
-          b.group('ear_left', [3, H + 11, -3.5], () => {
-            b.box('ear_left_base', [1, H + 11, -4.5], [5, H + 13, -2.5], ear);
-            b.box('ear_left_tip', [2, H + 13, -4.5], [4, H + 14, -2.5], ear);
-            b.box('ear_left_cap', [2, H + 14, -4], [4, H + 15, -3], earCap);
+          b.group('ear_left', [2.5, H + 10, -4], () => {
+            b.box('ear_left_base', [0.5, H + 10, -5], [4.5, H + 12, -3], ear);
+            b.box('ear_left_tip', [1.5, H + 12, -5], [3.5, H + 13, -3], ear);
+            b.box('ear_left_cap', [1.5, H + 13, -4.5], [3.5, H + 14, -3.5], earCap);
           }, [0, 0, -6]);
-          b.group('ear_right', [-3, H + 11, -3.5], () => {
-            b.box('ear_right_base', [-5, H + 11, -4.5], [-1, H + 13, -2.5], ear);
-            b.box('ear_right_tip', [-4, H + 13, -4.5], [-2, H + 14, -2.5], ear);
-            b.box('ear_right_cap', [-4, H + 14, -4], [-2, H + 15, -3], earCap);
+          b.group('ear_right', [-2.5, H + 10, -4], () => {
+            b.box('ear_right_base', [-4.5, H + 10, -5], [-0.5, H + 12, -3], ear);
+            b.box('ear_right_tip', [-3.5, H + 12, -5], [-1.5, H + 13, -3], ear);
+            b.box('ear_right_cap', [-3.5, H + 13, -4.5], [-1.5, H + 14, -3.5], earCap);
           }, [0, 0, 6]);
         });
       });
