@@ -1,0 +1,7 @@
+{
+ "A": {"tier": "Pylône treillis à anneaux", "era": "A1 + anneaux de B6", "hint": "Le treillis de A1 sur trois jambes, avec les anneaux lumineux de B6. Chaque image essaie d'autres couleurs que l'orange et le cyan."},
+ "B": {"tier": "Éléments en lévitation", "era": "L'idée de D2", "hint": "Anneaux en segments flottants, couronne au-dessus du sommet, capsules en orbite, plaques qui tournent autour du moyeu."},
+ "C": {"tier": "Lancement", "era": "La capsule traverse les anneaux", "hint": "Les anneaux s'allument l'un après l'autre pendant que la capsule monte."},
+ "D": {"tier": "Grandit à chaque palier", "era": "L'idée de E3", "hint": "La même tour à plusieurs paliers côte à côte : plus haute et plus d'anneaux à chaque palier ouvert."},
+ "E": {"tier": "Vues d'ensemble", "era": "Pied et paysage", "hint": "Le sas d'injection au pied de la tour, et la tour dans son paysage."}
+}
