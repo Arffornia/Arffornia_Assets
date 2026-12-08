@@ -43,6 +43,11 @@ select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid
 .card .text { padding: 14px 16px; display: grid; gap: 6px }
 .card .kind { color: var(--muted); font-size: 14px }
 .card p { margin: 0 }
+.concept-group { max-width: 1240px; margin: 0 0 22px } .concept-group h3 { margin: 0 0 4px } .concept-group .why { color: var(--muted); margin: 0 0 10px; font-size: 14px }
+.concept-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px }
+.concept-row figure { margin: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; background: #e9e9e7 }
+.concept-row figure.pick { border-color: var(--orange) } .concept-row img { width: 100%; display: block }
+.concept-row figcaption { font-size: 12px; padding: 4px 6px; color: #2a2a2a } .concept-row figure.pick figcaption { font-weight: 700 }
 .card .compare { margin: 0 0 12px } .card .compare figcaption { font-size: 13px; color: var(--muted); margin-bottom: 6px } .card .compare img { width: 100%; display: block; border-radius: 4px }
 .card details { font-size: 14px; color: var(--muted) } .card details img { width: 100%; margin-top: 8px; border-radius: 4px }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px }
@@ -77,6 +82,12 @@ td.s { text-align: center; white-space: nowrap } .ok { color: var(--teal) } .war
       <p class="ability" id="ability"></p>
     </div>
   </div>
+</section>
+
+<section class="band" aria-labelledby="concepts-h">
+  <h2 id="concepts-h">Les concepts</h2>
+  <p style="color: var(--muted); max-width: 70ch">Chaque objet part d'une série d'images de concept (7 par sujet). Le choix est encadré, avec sa raison ; le modèle reprend sa silhouette, ses proportions et ses couleurs.</p>
+  <div id="concepts"></div>
 </section>
 
 <section class="band" aria-labelledby="items-h">
@@ -180,7 +191,8 @@ function render() {
     <div class="text"><h3>${esc(e.title)}</h3><div class="kind">${e.kind === 'pet' ? 'Compagnon' : `Cosmétique, slot ${esc(e.slot === 'head' ? 'tête' : e.slot === 'back' ? 'dos' : e.slot)}`} · ${esc(e.earn)}</div>
     <p>${esc(e.note)}</p>${e.abilityText ? `<p class="ability">${esc(e.abilityText)}</p>` : ''}
     <div class="chips">${chips(e)}</div>
-    ${e.compare ? `<figure class="compare"><figcaption>Avant (v1, en haut) et après (v2, en bas), mêmes vues et même lumière</figcaption><img src="${esc(e.compare)}" alt="${esc(e.title)} : version 1 au-dessus, version 2 en dessous" loading="lazy"></figure>` : ''}
+    ${e.conceptBoard ? `<figure class="compare"><figcaption>Le concept choisi (à gauche) et le modèle (gros plans, lumière du jeu)</figcaption><img src="${esc(e.conceptBoard)}" alt="${esc(e.title)} : concept à gauche, modèle à droite" loading="lazy"></figure>` : ''}
+    ${e.compare ? `<details><summary>Historique : v1 et v2 de l'objet remplacé, puis v3</summary><figure class="compare"><figcaption>De haut en bas : v1 (lumière studio de l'époque), v2, v3 (lumière du jeu)</figcaption><img src="${esc(e.compare)}" alt="${esc(e.title)} : versions 1, 2 et 3 de haut en bas" loading="lazy"></figure></details>` : ''}
     <details><summary>Planche de poses${e.anims.length > 1 ? ' et autres animations' : ''}</summary><img src="${esc(e.sheet)}" alt="Planche de poses de ${esc(e.title)}" loading="lazy">${e.anims.slice(1).map((a) => `<img src="${esc(a.file)}" alt="${esc(a.name)}" loading="lazy">`).join('')}</details></div></article>`).join('');
   const names = Object.keys(CHECK_FR);
   const mark = { ok: ['ok', 'OK'], warn: ['warn', 'à revoir'], error: ['error', 'échec'], na: ['na', '–'] };
@@ -200,6 +212,12 @@ toggle('walk', () => walking, (v) => { walking = v; });
   try {
     items = await (await fetch('items.json')).json();
     render();
+    try {
+      const rounds = await (await fetch('concepts.json')).json();
+      $('concepts').innerHTML = rounds.map((r) => r.groups.map((g) => `<div class="concept-group"><h3>${esc(g.label)} <small>(${esc(r.round)})</small></h3>
+        ${g.pick ? `<p class="why">Choix : ${esc(g.pick.pick)}. ${esc(g.pick.whyFr || g.pick.why)}</p>` : `<p class="why">${esc(g.hint)}</p>`}
+        <div class="concept-row">${g.imgs.map((c) => `<figure class="${c.pick ? 'pick' : ''}"><img src="${esc(c.file)}" alt="${esc(c.ref)} : ${esc(c.title)}" loading="lazy" width="512" height="512"><figcaption>${esc(c.ref)}${c.pick ? ' · choisi' : ''} · ${esc(c.title)}</figcaption></figure>`).join('')}</div></div>`).join('')).join('');
+    } catch { $('concepts').textContent = 'Pas de série de concepts.'; }
     let saved = null; try { saved = JSON.parse(localStorage.getItem('wardrobe-fit') || 'null'); } catch {}
     const first = (sel, pick) => { const ok = [...$(sel).options].some((o) => o.value === pick); $(sel).value = ok ? pick : ($(sel).options[1] || $(sel).options[0]).value; };
     first('head', saved?.head); first('back', saved?.back); first('pet', saved?.pet);

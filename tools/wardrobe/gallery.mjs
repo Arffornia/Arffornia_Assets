@@ -3,8 +3,8 @@
 // shares with the render stage, every item of concepts/wardrobe with its renders and a fresh lint.
 //   node tools/wardrobe/gallery.mjs            (run tools/wardrobe/build.mjs --all first: it makes the renders)
 // Publish out/wardrobe/gallery/index.html with the files listed in out/wardrobe/gallery/files.json.
-// Before and after: when out/wardrobe/before/<id>.png (a strip from tools/wardrobe/bench/render.mjs, copied there
-// before a rework) and out/wardrobe/bench/<id>.png (the current strip) both exist, the card shows them stacked.
+// History: an item with meta.replaces shows v1 and v2 of the item it replaced above its own strip (see below).
+// Concepts: rounds with a picks file are shown with every image and the pick (concepts.json).
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -49,11 +49,19 @@ for (const m of discoverWardrobe()) {
   execFileSync('magick', [path.join(renders, 'sheet.png'), '-quality', '86', path.join(img, 'sheet.jpg')]);
   fs.copyFileSync(path.join(renders, 'turntable.gif'), path.join(img, 'turntable.gif'));
   files.push(`img/${m.id}/sheet.jpg`, `img/${m.id}/turntable.gif`);
-  const before = path.join(ROOT, 'out/wardrobe/before', `${m.id}.png`), after = path.join(ROOT, 'out/wardrobe/bench', `${m.id}.png`);
+  // history: v1 and v2 of the item this one replaces (out/wardrobe/history/<old>_v1.png, _v2.png, strips from
+  // tools/wardrobe/bench/render.mjs saved before the rework) above the current strip (out/wardrobe/bench/<id>.png)
   let compare = null;
-  if (fs.existsSync(before) && fs.existsSync(after)) {
-    execFileSync('magick', [before, after, '-append', '-quality', '86', path.join(img, 'compare.jpg')]);
+  const hist = meta.replaces ? ['v1', 'v2'].map((v) => path.join(ROOT, 'out/wardrobe/history', `${meta.replaces}_${v}.png`)) : [];
+  const now = path.join(ROOT, 'out/wardrobe/bench', `${m.id}.png`);
+  if (hist.length && hist.every((f) => fs.existsSync(f)) && fs.existsSync(now)) {
+    execFileSync('magick', [...hist, now, '-append', '-quality', '86', path.join(img, 'compare.jpg')]);
     compare = `img/${m.id}/compare.jpg`; files.push(compare);
+  }
+  let conceptBoard = null;
+  if (fs.existsSync(path.join(renders, 'concept_vs_model.jpg'))) {
+    fs.copyFileSync(path.join(renders, 'concept_vs_model.jpg'), path.join(img, 'concept_vs_model.jpg'));
+    conceptBoard = `img/${m.id}/concept_vs_model.jpg`; files.push(conceptBoard);
   }
   const anims = (json.animations || []).map((a) => a.name).filter((n) => fs.existsSync(path.join(renders, `${n}.gif`)))
     .sort((a, b) => (b === (meta.gait || {}).anim) - (a === (meta.gait || {}).anim)) // a walk first: it is what a pet does most
@@ -66,7 +74,7 @@ for (const m of discoverWardrobe()) {
   items.push({
     id: m.id, title: fr.title || meta.title, kind: meta.kind, slot: meta.kind === 'pet' ? 'pet' : meta.slot, note: fr.note || meta.note, earn: fr.earn || meta.earn || '',
     abilityText: meta.ability ? (fr.ability || meta.ability.fits) : '', model: `models/${m.id}.bbmodel`, glow: `models/${m.id}_glowmask.png`,
-    turntable: `img/${m.id}/turntable.gif`, sheet: `img/${m.id}/sheet.jpg`, compare, anims, checks, built,
+    turntable: `img/${m.id}/turntable.gif`, sheet: `img/${m.id}/sheet.jpg`, compare, conceptBoard, replaces: meta.replaces || null, anims, checks, built,
     lint: { pass: r.pass, errors: r.errors, warnings: r.warnings, stats: r.stats, findings: r.findings.map((f) => ({ check: f.check, level: f.level, msg: f.msg })) },
   });
 }
@@ -74,5 +82,27 @@ for (const m of discoverWardrobe()) {
 const order = { head: 0, back: 1, aura: 2, pet: 3 };
 items.sort((a, b) => order[a.slot] - order[b.slot] || a.title.localeCompare(b.title));
 fs.writeFileSync(path.join(OUT, 'items.json'), JSON.stringify(items, null, 1) + '\n');
+
+// concept rounds: every image of each round that has a picks file (tools/pix/rounds/<round>.picks.json), with the
+// pick and its reason, so the gallery shows where each model came from
+const rounds = [];
+for (const f of fs.readdirSync(path.join(ROOT, 'tools/pix/rounds')).filter((x) => x.endsWith('.picks.json')).sort()) {
+  const round = f.replace('.picks.json', ''), picks = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pix/rounds', f), 'utf8'));
+  const groups = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pix/rounds', `${round}.groups.json`), 'utf8'));
+  const rows = fs.readFileSync(path.join(ROOT, 'tools/pix/rounds', `${round}.tsv`), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t'));
+  const dir = path.join(OUT, 'img/concepts', round); fs.mkdirSync(dir, { recursive: true });
+  const out = [];
+  for (const [g, info] of Object.entries(groups)) {
+    const imgs = [];
+    for (const [grp, ref, title] of rows.filter((r) => r[0] === g)) {
+      const src = path.join(ROOT, 'out/concepts', round, `${ref}.png`); if (!fs.existsSync(src)) continue;
+      execFileSync('magick', [src, '-resize', '512x512', '-quality', '84', path.join(dir, `${ref}.jpg`)]);
+      files.push(`img/concepts/${round}/${ref}.jpg`); imgs.push({ ref, title, file: `img/concepts/${round}/${ref}.jpg`, pick: (picks[g] || {}).pick === ref });
+    }
+    out.push({ group: g, label: info.tier, hint: info.hint, pick: picks[g] || null, imgs });
+  }
+  rounds.push({ round, groups: out });
+}
+fs.writeFileSync(path.join(OUT, 'concepts.json'), JSON.stringify(rounds, null, 1) + '\n'); files.push('concepts.json');
 fs.writeFileSync(path.join(OUT, 'files.json'), JSON.stringify(files, null, 1) + '\n');
 console.log(`gallery: ${items.length} items, ${files.length + 1} files in ${path.relative(ROOT, OUT)}/ (index.html + files.json)`);

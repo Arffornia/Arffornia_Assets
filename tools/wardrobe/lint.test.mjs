@@ -239,7 +239,7 @@ test('every example cosmetic and pet passes the lint', async () => {
 });
 
 test('the walking example keeps its feet planted, and fails at the wrong speed', async () => {
-  const { bbmodel } = await buildItem('capsule_pup');
+  const { bbmodel } = await buildItem('robot_fox');
   const wrong = structuredClone(bbmodel); wrong.arffornia.gait.speed *= 1.5;
   assert.ok(!checks(lintWearable(bbmodel)).includes('gait'));
   assert.ok(checks(lintWearable(wrong)).includes('gait'));

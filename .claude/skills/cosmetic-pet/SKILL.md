@@ -23,15 +23,22 @@ lint's `detail` floors and the perf budget) and look at `out/wardrobe/bench/shee
 
 1. **Brief**: slot (head, back, aura) or pet; the Arffornia idea (orbital factory, space elevator, smelters,
    arcane branch); how it is earned (`earn`); for a pet the animal or shape and the ability it suggests.
-2. **Fit sheet** `tools/pix/cosmetics/<id>.fit.md` or `tools/pix/pets/<id>.fit.md` (copy an existing one): anchor,
+2. **Concept first**: model from a picked concept, not from text. Run a round of 6 to 8 images per subject with
+   `THEME=wardrobe tools/pix/round.sh <round>` (rows in `tools/pix/rounds/<round>.tsv`, groups in
+   `<round>.groups.json`), look at every image, and record the pick and why in `<round>.picks.json` (the gallery
+   shows the round). Set `meta.concept` and, when an item replaces another, `meta.replaces` (the gallery then shows
+   v1/v2 of the old item above the new strip from `out/wardrobe/history/`). Compare as you model with
+   `node tools/wardrobe/closeup.mjs <id> out/concepts/<round>/<ref>.png` (concept next to two close-ups).
+3. **Fit sheet** `tools/pix/cosmetics/<id>.fit.md` or `tools/pix/pets/<id>.fit.md` (copy an existing one): anchor,
    envelope, helmet rule, motions and triggers, dangles, gait or flight, ability, budget. Validate it yourself
    (3 loops at most, then ask Brian with two or three directions).
-3. **Model** `tools/pix/cosmetics/<id>.mjs` or `tools/pix/pets/<id>.mjs`: `export const meta` and
+4. **Model** `tools/pix/cosmetics/<id>.mjs` or `tools/pix/pets/<id>.mjs`: `export const meta` and
    `export function build(b, P)`. Start from the closest example:
-   - `tether_crown` (head, spinner, a capsule that respawns hidden),
-   - `cargo_frame` (back, a dangling parcel),
-   - `capsule_pup` (walker, IK legs),
-   - `bip_drone` (flier, counter-rotating rotors, an eye and a visor that move).
+   - `hard_hat` (head: crossed-box shell, a hinged part, glow lens),
+   - `brass_jetpack` (back: octagonal tanks, the y 12 to 22 band, flicker on free joints),
+   - `robot_fox` (walker, IK legs, blink, a spinning key),
+   - `puff_sparrow` (flier, hover that only rises, a whole-body twirl on a free joint).
+   The four earlier items (tether_crown, cargo_frame, capsule_pup, bip_drone) are in git history.
    Paint with `mat(ramp, design, o)` from `tools/wardrobe/paint.mjs` and the 8-tone house ramps only: `plum`,
    `sig`, `enamel`, `brass`, `gun`, `ivory`, `leather`, `copper`, glow `lamp` and `hot` (5 tones). The base shades
    every face; `design.side/top/north...` add the details (`seamH`, `rivets`, `panel`, `plate`, `glass`, `gem`,
@@ -40,15 +47,15 @@ lint's `detail` floors and the perf budget) and look at `out/wardrobe/bench/shee
    idle quirks; `waveTrack(axis, amp, period, { length })` repeats a short wave over a longer animation.
    Set `atlasMin` (32 or 64) so the texture fits the budget. Fill `meta.fr` (title, note, earn,
    ability) for the catalogue.
-4. **Build**: `CHROME_PATH=/etc/profiles/per-user/brian/bin/google-chrome-stable node tools/wardrobe/build.mjs <id>`
+5. **Build**: `CHROME_PATH=/etc/profiles/per-user/brian/bin/google-chrome-stable node tools/wardrobe/build.mjs <id>`
    (unset `DISPLAY` and `WAYLAND_DISPLAY`: never open a window). It writes the model, lints, exports GeckoLib and
    renders. `--no-render` while iterating on the lint. `--all` also checks head + back outfits together.
-5. **Fix until 0 errors** (`detail` fails a flat-coloured item). A warning is a decision: fix it or write why in the fit sheet.
-6. **Look**: open `out/wardrobe/<id>/sheet.png` and read it as Brian would. Silhouette readable at 1 block? Theme
+6. **Fix until 0 errors** (`detail` fails a flat-coloured item). A warning is a decision: fix it or write why in the fit sheet.
+7. **Look**: open `out/wardrobe/<id>/sheet.png` and read it as Brian would. Silhouette readable at 1 block? Theme
    obvious? Glow tasteful? A walking pet's GIF: do the feet stay put on the scrolling floor?
-7. **Gallery**: `node tools/wardrobe/gallery.mjs`, then hand `out/wardrobe/gallery/` (index.html plus the files in
+8. **Gallery**: `node tools/wardrobe/gallery.mjs`, then hand `out/wardrobe/gallery/` (index.html plus the files in
    `files.json`) to whoever publishes the Wardrobe artifact.
-8. **Tests**: `node --test tools/wardrobe/lint.test.mjs` (it also builds every example and requires 0 errors).
+9. **Tests**: `node --test tools/wardrobe/lint.test.mjs` (it also builds every example and requires 0 errors).
    A finding that the lint missed becomes a new rule with a test that fails without it.
 
 ## Conventions the lint enforces
@@ -66,8 +73,11 @@ lint's `detail` floors and the perf budget) and look at `out/wardrobe/bench/shee
 - Pets: `gait: { anim: 'walk', speed, feet }` with keys from `gaitTracks` (two-link IK, bind pose from
   `standAngles`), or `gait: { flies: true }` with 4 px clearance. `ability: { id, ...params, fits }` from
   `rules.json` `abilities`.
-- Back items stay under y 22 and within x ±3: the head covers the top of the body and sweeps behind the neck when
-  looking up; sprinting arms swing behind the body at x 4 to 8.
+- Back items stay between y 12 and 22 and within x ±3.5: the head covers the top of the body and sweeps behind the
+  neck when looking up; sprinting arms swing behind the body at x 4 to 8 (`arms_back`); sprinting legs swing back
+  80° and reach z 14 behind the hips, so nothing hangs below y 12 (flames, tails, parcels).
+- The render stage uses Minecraft entity lighting by default (`look: 'mc'`: flat ambient plus two top lights, no tone
+  mapping). On `sig`, tone 5 is the saturated orange; 6 and up read peach, keep them for highlights.
 - Head items: `fit.helmet` `hide` or `over`; the eyes-to-chin zone stays clear.
 
 ## Iteration loop with Brian

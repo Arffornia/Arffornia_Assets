@@ -31,7 +31,11 @@ export async function init(o) {
   const canvas = document.getElementById('c'); canvas.width = w; canvas.height = h;
   R = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
   R.setPixelRatio(1); R.setSize(w, h, false); R.outputColorSpace = THREE.SRGBColorSpace;
-  R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1.3; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  // look 'mc' (default): what a player sees in game. Minecraft draws an entity texture times a fixed light (ambient
+  // 0.4 plus two 0.6 lights from above, no tone mapping; three.js divides diffuse by pi, hence the factor); the 'studio' look (AgX, exposure 1.3, coloured lights)
+  // washed the house orange out to peach and made the v2 textures read as mud.
+  const mc = (o.look || 'mc') === 'mc';
+  R.toneMapping = mc ? THREE.NoToneMapping : THREE.AgXToneMapping; R.toneMappingExposure = mc ? 1 : 1.3; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); scene.background = new THREE.Color(o.bg || '#1d2228');
 
   if (o.rig) { rig = buildRig(o.rig); scene.add(rig.root); setPose(rig, o.pose || 'idle'); }
@@ -59,16 +63,22 @@ export async function init(o) {
   if (o.targetDy) target.y += o.targetDy;
 
   camera = new THREE.PerspectiveCamera(30, w / h, 0.02, 200); place(o.yaw ?? 215);
-  scene.add(new THREE.HemisphereLight('#c8d4e0', '#3a3530', 1.2));
-  const key = new THREE.DirectionalLight('#ffe7cf', 3.0); key.position.set(target.x - 3, target.y + 6, target.z + 4); key.target.position.copy(target);
-  key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01;
-  Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.1, far: 20 }); scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight('#8fc8ff', 1.5); rim.position.set(target.x + 4, target.y + 2, target.z - 4); scene.add(rim);
-  const fillL = new THREE.DirectionalLight('#ffffff', 0.6); fillL.position.set(target.x + 4, target.y + 1, target.z + 3); scene.add(fillL);
-
+  if (mc) {
+    scene.add(new THREE.AmbientLight('#ffffff', 0.4 * Math.PI));
+    for (const dir of [[0.2, 1, -0.7], [-0.2, 1, 0.7]]) {
+      const l = new THREE.DirectionalLight('#ffffff', 0.6 * Math.PI); l.position.set(target.x + dir[0] * 5, target.y + dir[1] * 5, target.z + dir[2] * 5); l.target.position.copy(target); scene.add(l, l.target);
+    }
+  } else {
+    scene.add(new THREE.HemisphereLight('#c8d4e0', '#3a3530', 1.2));
+    const key = new THREE.DirectionalLight('#ffe7cf', 3.0); key.position.set(target.x - 3, target.y + 6, target.z + 4); key.target.position.copy(target);
+    key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01;
+    Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.1, far: 20 }); scene.add(key, key.target);
+    const rim = new THREE.DirectionalLight('#8fc8ff', 1.5); rim.position.set(target.x + 4, target.y + 2, target.z - 4); scene.add(rim);
+    const fillL = new THREE.DirectionalLight('#ffffff', 0.6); fillL.position.set(target.x + 4, target.y + 1, target.z + 3); scene.add(fillL);
+  }
   composer = new EffectComposer(R); composer.setPixelRatio(1); composer.setSize(w, h);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), o.bloom ?? 0.45, 0.4, 0.85));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(w, h), o.bloom ?? (mc ? 0.25 : 0.45), 0.4, 0.85));
   composer.addPass(new OutputPass());
   composer.addPass(new SMAAPass(w, h));
   return { radius, target: target.toArray() };

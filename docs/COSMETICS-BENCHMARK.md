@@ -118,6 +118,13 @@ The perf budget is about the most detailed reference of each slot. Twenty player
 | bip_drone (pet, flier) | 14 / 14 / 3.5 / 0.47 / 0.17 | 37 / 29 / 11.5 / 0.46 / 0.18 / 2 |
 | capsule_pup (pet) | 18 / 15 / 3.5 / 0.40 / 0.21 | 26 / 34 / 10 / 0.51 / 0.09 / 3 |
 
+v3 (2026-12-08) replaced all four with items modelled from picked concepts (round `c1-wardrobe`, 28 images):
+`hard_hat` replaces tether_crown, `brass_jetpack` replaces cargo_frame, `robot_fox` replaces capsule_pup and
+`puff_sparrow` replaces bip_drone. Two findings drove it: v2 was modelled from text, so no one had judged a shape
+before modelling it; and the stage's tone-mapped studio light washed the house orange to peach, so v2 was judged
+under a light the game does not use. The stage now defaults to Minecraft entity lighting, and the bench strips
+were re-rendered under it (v2 strips under the old light are kept in `out/wardrobe/history/`).
+
 The cause of v1's flat look was structural. The old palette had 5 tones per ramp and at most 4 ramps, which capped
 an item at about 20 colours. It also had no shading painter. v2 uses 8-tone ramps (`tools/wardrobe/palette.mjs`)
 and the wardrobe painter (`tools/wardrobe/paint.mjs`). The painter applies rules 1 to 4 to every face: gradient,

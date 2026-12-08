@@ -1,0 +1,6 @@
+{
+ "H": {"tier": "Casque", "era": "Tête", "hint": "Un casque d'ingénieur que tout le monde veut porter."},
+ "J": {"tier": "Dos", "era": "Dos", "hint": "Jetpack ou sac à dos, compact, lisible de loin."},
+ "F": {"tier": "Renard robot", "era": "Familier", "hint": "Un visage, de la personnalité."},
+ "O": {"tier": "Oiseau mécanique", "era": "Familier volant", "hint": "Rond, mignon, expressif."}
+}

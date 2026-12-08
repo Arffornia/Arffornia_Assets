@@ -1,0 +1,29 @@
+#group	ref	title	tier	mechanism	predict
+H	H1	Engineer hard hat	0	a rounded signal-orange hard hat with a raised centre ridge and a short front brim, a round brass headlamp with a warm glowing lens on the front, teal-lensed brass goggles strapped on the brim, worn on a Minecraft player's head	y
+H	H2	Foreman helmet with lamp	0	a chunky signal-orange safety helmet with a wide rim all around, a big brass-framed lamp on top front with a cable running to the back, scuffed paint and rivets on the rim, shown worn on a Minecraft player's head	n
+H	H3	Welder cap and goggles	0	a soft brown leather aviator-style cap with ear flaps, big round brass goggles with teal glass pushed up on the forehead, a small orange badge with a hex emblem, worn on a Minecraft player's head	y
+H	H4	Miner helmet	0	a dark gunmetal miner helmet with a signal-orange stripe band, a large round headlamp in a brass housing at the front, a little brass crank on the side, worn on a Minecraft player's head	n
+H	H5	Tinkerer hard hat with magnifier	0	a signal-orange hard hat with a flip-down brass magnifying loupe over one eye on a hinged arm, a small teal gauge on the side, worn on a Minecraft player's head	y
+H	H6	Station crew cap	0	a plum peaked cap with a brass badge of a space elevator, a short orange visor, teal goggles resting on the visor, worn on a Minecraft player's head	n
+H	H7	Hard hat with headlamp and ear defenders	0	an orange hard hat with brass trim, a round lamp at the front, chunky gunmetal ear defenders on a headband over the sides, worn on a Minecraft player's head	n
+J	J1	Compact brass jetpack	0	a small jetpack worn on a Minecraft player's back: two rounded brass fuel tanks side by side with signal-orange caps, a gunmetal frame with leather straps, short nozzles at the bottom with orange flame	y
+J	J2	Riveted rocket pack	0	a single fat signal-orange rocket cylinder with brass riveted bands, small fins at the bottom, a nozzle with a teal glow, leather harness, worn on a Minecraft player's back	n
+J	J3	Twin tank jetpack with dials	0	a jetpack worn on a Minecraft player's back with two teal enamel tanks held by a brass frame, a little pressure gauge between them, gunmetal nozzles with blue flames, brown leather straps	y
+J	J4	Engineer backpack with antenna	0	a chunky riveted canvas-and-brass backpack worn on a Minecraft player's back, a signal-orange flap with a buckle, a bedroll on top, a little bent antenna with a glowing tip, tools hanging on the sides	y
+J	J5	Steam jetpack with fan	0	a backpack-sized boiler worn on a Minecraft player's back with a small brass chimney, two little side propeller fans in orange cages, pipes and valves	n
+J	J6	Toolbox backpack	0	a sturdy signal-orange metal toolbox worn as a backpack on a Minecraft player's back, brass corners, a wrench and hammer strapped on the side, a little lantern hanging below	n
+J	J7	Satchel with capsule	0	a leather satchel worn on a Minecraft player's back carrying a small glass capsule with a teal glowing core, brass clasps, orange stitched patch	n
+F	F1	Robot fox pet	0	a small cute robot fox standing on four legs, a big head with large expressive teal glowing eyes, pointed ears, a fluffy-looking segmented tail, signal-orange painted plates with cream belly and muzzle, brass joints	y
+F	F2	Clockwork fox kit	0	a tiny chibi clockwork fox sitting, oversized head, big round eyes with white highlights, orange plates, a brass wind-up key on its back, cream chest, big bushy tail	y
+F	F3	Mechanical fennec	0	a small mechanical fennec fox with huge ears, big dark eyes with highlights, signal-orange and cream body, a little teal light on its collar, brass paws, curled tail	n
+F	F4	Robot cat pet	0	a small cute robot cat standing, big head with large green-teal eyes, triangle ears, a long tail with a brass tip, orange and cream plates, gunmetal joints	n
+F	F5	Fox in a little suit	0	a small fox creature with real orange fur pixel texture, a cream chest, big dark eyes, wearing tiny brass engineer goggles on its forehead and a leather tool belt	y
+F	F6	Tin fox pup	0	a boxy tin-toy fox puppy with rivets, a big square head, round brass eyes, orange paint chipped, little wheels hidden in its paws, a bushy tail of layered plates	n
+F	F7	Lantern fox	0	a small orange robot fox carrying a tiny glowing lantern in its mouth, big expressive eyes, cream chest, brass ear tips	n
+O	O1	Round mechanical owl	0	a round chubby mechanical owl pet hovering, a big round body, huge round eyes with brass rims and teal glowing irises, small ear tufts, short flapping wings of brass feathers, orange chest plate	y
+O	O2	Drone bird	0	a round hovering drone-bird pet, egg-shaped orange body, one big teal eye lens, small propeller on top, tiny wings, little legs tucked under	y
+O	O3	Brass owlet	0	a tiny owlet made of brass and plum enamel, oversized head with big round eyes, fluffy chest of cream plates, little wings, perched pose	n
+O	O4	Puffball sparrow bot	0	a round puffy sparrow robot, mostly a ball, orange top cream belly, two big dark eyes with highlights, a little brass beak, tiny flapping wings, small antenna	y
+O	O5	Lamp owl	0	a mechanical owl with a glowing lantern belly, gunmetal body, brass feathers, big teal eyes, ear tufts, wings spread	n
+O	O6	Clockwork penguin bot	0	a small round penguin robot, plum and cream, big eyes, little orange feet and beak, a wind-up key on its back	n
+O	O7	Hover owl with propellers	0	a cube-shaped cute owl robot with two small rotors on its ear tufts, big round eyes, orange and cream feathers painted as plates	n
