@@ -1,17 +1,18 @@
-// Ember, the robot fox kit (pet, walker), from concept c1-wardrobe F1: a chibi fox with a big head, large teal lens
-// eyes with a highlight, cream cheeks, muzzle and chest, tall ears with gunmetal tips, a fluffy tail with a cream
-// tip, gunmetal socks and a brass collar with a teal tag. Fur is painted as short staggered strokes, not noise.
-// Legs are solved by IK (gait.mjs) so planted feet do not slide. Personality: it looks around, blinks, flicks an
-// ear and sways its tail; `happy` tilts its head with squinted eyes and wags hard. Ability: night vision, a fox's
-// eyes in the dark. Fit sheet: robot_fox.fit.md.
+// Ember, the robot fox kit (pet, walker), from concept c1-wardrobe F1: a chibi fox whose head is as big as its body,
+// large teal eyes with a white highlight and a dark lid line, a cream snout with the nose on its tip, cream cheek
+// ruffs, stepped ears with cream insides and brass caps, a cream chest bib, a tail that swells and tapers to a cream
+// tip, gunmetal boots with brass cuffs, brass shoulder plates and a brass collar. The face is a hand-drawn pixel grid.
+// Every material uses two or three tones placed by form: lit top rows, darker edges and bottom rows. Legs are solved
+// by IK (gait.mjs) so planted feet do not slide. Personality: it looks around, blinks, flicks an ear and sways its
+// tail; `happy` tilts its head with squinted eyes and wags hard. Ability: night vision. Fit sheet: robot_fox.fit.md.
 import { mat } from '../../wardrobe/paint.mjs';
-import { gaitTracks, spinTrack, standAngles, waveTrack } from '../../wardrobe/gait.mjs';
+import { gaitTracks, standAngles, waveTrack } from '../../wardrobe/gait.mjs';
 
 const H = 4, L1 = 2, L2 = 2.5; // hip height, thigh, shin (px)
 const SPEED = 16, CYCLE = 0.4;
 const LEGS = [
-  { id: 'fl', x: 1.5, z: -1.5, phase: 0 }, { id: 'br', x: -1.5, z: 2.5, phase: 0 },
-  { id: 'fr', x: -1.5, z: -1.5, phase: 0.5 }, { id: 'bl', x: 1.5, z: 2.5, phase: 0.5 },
+  { id: 'fl', x: 2.5, z: -0.5, phase: 0 }, { id: 'br', x: -2.5, z: 3.5, phase: 0 },
+  { id: 'fr', x: -2.5, z: -0.5, phase: 0.5 }, { id: 'bl', x: 2.5, z: 3.5, phase: 0.5 },
 ];
 
 export const meta = {
@@ -27,182 +28,194 @@ export const meta = {
     eyes: { type: 'free', why: 'blink and squint: the lenses scale on y, like eyelids closing' },
     ear_left: { type: 'revolute', axis: 'z', min: -30, max: 30 },
     ear_right: { type: 'revolute', axis: 'z', min: -30, max: 30 },
-    tail: { type: 'revolute', axis: 'y', min: -35, max: 35 },
-    key: { type: 'free', why: 'a wind-up key turns round and round on its stem' },
+    tail: { type: 'revolute', axis: 'z', min: -35, max: 35 },
     ...Object.fromEntries(LEGS.flatMap((l) => [[`thigh_${l.id}`, { type: 'revolute', axis: 'x', min: -60, max: 60 }], [`shin_${l.id}`, { type: 'revolute', axis: 'x', min: -70, max: 70 }]])),
   },
 };
 
-// Fur: a top-lit gradient in clean bands; no strokes or flecks, which read as spots at game distance
-const fur = (ramp, lo, hi, o = {}) => (d) => {
-  d.fill((x, y) => {
-    const t = d.h > 1 ? y / (d.h - 1) : 0.5;
-    const k = d.side ? Math.round(hi - (hi - lo) * t) : d.face === 'up' ? hi : lo;
-    return [ramp, k];
-  });
-  // a clean lit rim on the top row and a shadow row at the bottom of side faces
-  if (d.side && d.h >= 4) d.fill((x, y) => (y === 0 ? [ramp, hi + 1] : y === d.h - 1 ? [ramp, lo - 1] : null));
+// one letter per texel, '_' cuts the texel out, '.' keeps what is under it
+const PAL = {
+  L: ['sig', 6], O: ['sig', 5], o: ['sig', 4], d: ['sig', 3], R: ['sig', 2], K: ['sig', 1], N: ['sig', 0],
+  W: ['ivory', 7], C: ['ivory', 6], c: ['ivory', 5], s: ['ivory', 4],
+  E: ['enamel', 6], T: ['enamel', 5], t: ['enamel', 3], P: ['enamel', 1],
+  B: ['brass', 6], b: ['brass', 5], r: ['brass', 3],
+  G: ['gun', 5], g: ['gun', 3], k: ['gun', 1],
 };
+const grid = (rows) => (d) => {
+  for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) {
+    const ch = rows[Math.min(y, rows.length - 1)][Math.min(x, rows[0].length - 1)];
+    if (ch === '_') d.cut(x, y); else if (ch !== '.') d.px(x, y, ...PAL[ch]);
+  }
+};
+const flat = { noise: 0, rim: 'none' };
+
+// The face, 10 x 8, seen from the front. Under each lens a dark closed-lid line shows when the eyes blink.
+const FACE = [
+  'oOOOooOOOo',
+  'oKKKooKKKo',
+  'oOOOooOOOo',
+  'oOOOOOOOOo',
+  'oKKKOOKKKo',
+  'cOOOooOOOc',
+  'CCCCCCCCCC',
+  'cCCCCCCCCc',
+];
+// a lens, 3 x 4: highlight top left on both eyes (one light), a tall dark pupil, a bright lower rim
+const LENS = ['WTT', 'TPT', 'TPT', 'EEE'];
+
+// Fur in two clean tones placed by form: a lit top row, darker side edges and bottom row so each face reads rounded,
+// and the lower rows of a tall face one tone down (the side in shade). No strokes or specks.
+const fur = (ramp, k) => (d) => {
+  d.fill((x, y) => {
+    if (d.h >= 3 && y === 0) return [ramp, k + 1];
+    if (d.h >= 2 && y === d.h - 1) return [ramp, k - 1];
+    if (d.w >= 4 && (x === 0 || x === d.w - 1)) return [ramp, k - 1];
+    return [ramp, d.side && d.h >= 6 && y >= d.h - 3 ? k - 1 : k];
+  });
+};
+const furTop = (ramp, k) => (d) => { if (d.face === 'up') fur(ramp, k)(d); else d.fill((x, y) => [ramp, x === 0 || x === d.w - 1 || y === 0 || y === d.h - 1 ? k - 3 : k - 2]); };
+const formTop = (ramp, k) => (d) => d.fill((x, y) => { const rim = d.w >= 2 && d.h >= 2 && (x === 0 || x === d.w - 1 || y === d.h - 1); return [ramp, d.face === 'up' ? (rim ? k : k + 1) : rim ? k - 3 : k - 2]; });
 
 export function build(b) {
-  const body = mat('sig', {
+  const head = mat('sig', {
+    north: grid(FACE),
     side(d) {
-      fur('sig', 4, 5)(d);
-      // the cream chest blaze on the front, and a darker saddle along the back seen from the sides
-      if (d.face === 'north') d.fill((x, y) => (x > 0 && x < d.w - 1 && y >= 1 ? ['ivory', y === 1 ? 7 : 6 - (y > 3 ? 1 : 0)] : null));
-      if (d.face === 'east' || d.face === 'west') {
-        d.fill((x, y) => (y === d.h - 1 ? ['ivory', 5] : null));
-        // a shoulder plate seam behind the front leg, with one brass rivet
-        const sx = d.face === 'east' ? 2 : d.w - 3;
-        d.vline(sx, 1, d.h - 3, 'sig', 3); d.px(sx, 1, 'brass', 6);
+      if (d.face === 'north') return;
+      fur('sig', 5)(d);
+      d.fill((x, y) => (y === d.h - 2 ? ['sig', 4] : null));
+      if (d.face === 'south') {
+        // plain fur, the nape in shadow where the head meets the neck
+        d.fill((x, y) => (y === d.h - 1 ? ['sig', 3] : null));
+        return;
       }
+      // east and west: the cream cheek wraps round from the face over the front three columns
+      const fx = (x) => (d.face === 'east' ? d.w - 1 - x : x);
+      d.fill((x, y) => { const f = fx(x); return f < 3 && (y >= d.h - 2 || (y === d.h - 3 && f < 2)) ? ['ivory', y === d.h - 1 ? 5 : 6] : null; });
+      d.fill((x, y) => (fx(x) === d.w - 1 && y > 0 && y < d.h - 2 ? ['sig', 4] : null));
+      // the jaw line behind the cheek ruff
+      d.fill((x, y) => (fx(x) === 3 && y >= d.h - 3 && y < d.h - 1 ? ['sig', 3] : fx(x) === 2 && y === d.h - 3 ? ['sig', 3] : null));
     },
-    top(d) {
-      if (d.face === 'up') d.fill((x, y) => ['sig', x === 0 || x === d.w - 1 ? 4 : (y % 3 === 1 && x === (d.w >> 1)) ? 4 : 5]);
-      else d.fill((x) => ['ivory', x % 2 ? 4 : 5]);
-    },
-  }, { noise: 0, rim: 'none' });
-  const headMat = mat('sig', {
-    north(d) {
-      // forehead fur, a cream lower face (cheeks and muzzle base), dark eyelid lines under the lenses: when the
-      // lenses scale down to blink, these show
-      fur('sig', 4, 5)(d);
-      d.fill((x, y) => (y >= d.h - 2 || (y === d.h - 3 && x % 2 === 0 && (x < 3 || x > d.w - 4)) ? ['ivory', y === d.h - 1 ? 5 : 6] : null));
-      d.px(0, d.h - 3, 'ivory', 6); d.px(d.w - 1, d.h - 3, 'ivory', 6);
-      d.px(d.w >> 1, 0, 'sig', 6); d.px((d.w >> 1) - 1, 0, 'sig', 6);
-    },
-    side(d) {
-      if (d.face === 'north') return;
-      fur('sig', 4, 5)(d);
-      if (d.face === 'east' || d.face === 'west') d.fill((x, y) => (y >= d.h - 2 || (y === d.h - 3 && x % 2 === 1) ? ['ivory', 5 + (y === d.h - 1 ? 0 : 1)] : null));
-      if (d.face === 'east') d.px(1, 2, 'brass', 6);
-      if (d.face === 'west') d.px(d.w - 2, 2, 'brass', 6);
-    },
-    top(d) {
-      if (d.face === 'up') d.fill((x, y) => ['sig', y === 0 || x === 0 ? 6 : 5]);
-      else d.fill((x) => ['ivory', x % 2 ? 4 : 5]);
-    },
-  }, { noise: 0, rim: 'none' });
+    top(d) { if (d.face === 'up') { fur('sig', 5)(d); d.fill((x, y) => { const c = Math.abs(x - (d.w - 1) / 2); return y >= 1 && y < d.h - 1 && c < 0.5 + (y - 1) / 2 && c < 2 ? ['sig', 4] : null; }); } else { fur('ivory', 4)(d); d.fill((x, y) => (x === 0 || x === d.w - 1 ? ['sig', 3] : y === 0 && x > 0 && x < d.w - 1 ? ['ivory', x % 2 ? 6 : 4] : null)); } },
+  }, flat);
+  const lens = mat('enamel', { north: grid(LENS), side(d) { if (d.face !== 'north') d.fill((x, y) => ['enamel', y === 0 ? 4 : 3]); }, top(d) { d.fill(() => ['enamel', 3]); } }, flat);
   const muzzle = mat('ivory', {
-    north(d) { d.fill((x, y) => ['ivory', y === 0 ? 7 : 6]); d.rect((d.w >> 1) - 1, 0, 2, 1, 'plum', 0); d.px((d.w >> 1) - 1, 0, 'plum', 2); d.px(d.w >> 1, d.h - 1, 'ivory', 4); },
-    side(d) { if (d.face !== 'north') d.fill((x, y) => ['ivory', y === 0 ? 6 : 4]); },
-    top(d) { d.fill((x, y) => (d.face === 'up' ? ['sig', y === 0 ? 5 : 6] : ['ivory', 3])); },
-  }, { noise: 0, rim: 'none' });
-  const lens = mat('enamel', {
-    north(d) {
-      // a big teal lens: shadowed under the lid, bright in the middle, a dark pupil low on the inner side and a
-      // white highlight high on the outer side
-      const left = d.name.includes('left'), inner = left ? 0 : d.w - 1, outer = d.w - 1 - inner;
-      d.fill((x, y) => ['enamel', y === d.h - 1 ? 5 : 6]);
-      d.px(inner, d.h - 1, 'enamel', 1); d.px(inner, d.h - 2, 'enamel', 2); d.px(1, d.h - 1, 'enamel', 3);
-      d.px(outer, 0, 'ivory', 7);
-    },
-  }, { noise: 0, rim: 'none' });
-  // ears are stepped: a 3-wide base, a 2-wide middle and a 1-wide tip on the outside, plum inside
-  const ear = mat('sig', {
-    north(d) {
-      const left = d.name.includes('left');
-      d.fill((x, y) => { const outer = left ? d.w - 1 - x : x; return outer === 0 || d.w === 1 ? ['sig', 5] : ['plum', y === 0 ? 2 : 3]; });
-      if (d.name.includes('tip')) d.fill(() => ['plum', 1]);
-    },
+    north: grid(['NN', 'CC']),
     side(d) {
       if (d.face === 'north') return;
-      d.fill((x, y) => ['sig', y === 0 ? 5 : 4]);
-      if (d.name.includes('tip')) d.fill(() => ['plum', 1]);
+      const front = (x) => (d.face === 'east' ? x === d.w - 1 : d.face === 'west' ? x === 0 : false);
+      d.fill((x, y) => (front(x) && y === 0 ? ['sig', 0] : ['ivory', y === 0 ? 6 : 4]));
     },
-    top(d) { d.fill(() => (d.name.includes('tip') ? ['plum', 2] : ['sig', d.face === 'up' ? 5 : 3])); },
-  }, { noise: 0, rim: 'none' });
+    top(d) { d.fill((x, y) => (d.face === 'up' ? (y === 0 ? ['sig', 0] : ['ivory', 6]) : ['ivory', 3])); },
+  }, flat);
+  const cheek = mat('ivory', {
+    // ruff tufts: lit tips on the top row, a shaded root below
+    side(d) { d.fill((x, y) => ['ivory', y === 0 ? (x % 2 ? 6 : 7) : y === d.h - 1 ? 4 : 5]); },
+    top: formTop('ivory', 6),
+  }, flat);
+  // ears: a 4 x 2 base and a 2 x 1 tip under a brass cap (the clockwork fox's ear hinge), cream fur inside
+  const ear = mat('sig', {
+    north(d) { grid(d.w >= 4 ? ['OccO', 'OCCO'] : ['OO'])(d); },
+    side(d) { if (d.face !== 'north') d.fill((x, y) => ['sig', d.face === 'south' ? 4 : d.h >= 2 && y === d.h - 1 ? 4 : 5]); },
+    top(d) { d.fill((x, y) => ['sig', d.face === 'up' ? (d.h >= 2 && y === d.h - 1 ? 4 : 5) : 3]); },
+  }, flat);
+  const earCap = mat('brass', { side(d) { d.fill((x) => ['brass', d.face === 'south' ? 4 : x === 0 ? 6 : 5]); }, top: formTop('brass', 5) }, flat);
+  const torsoSide = (d) => {
+    fur('sig', 5)(d);
+    // the cream belly meets the orange flank in a ragged line of tufts
+    d.fill((x, y) => (y === d.h - 1 || (y === d.h - 2 && x % 3 === 1) ? ['ivory', y === d.h - 1 ? 5 : 6] : null));
+  };
+  const torso = mat('sig', {
+    side: torsoSide,
+    top(d) {
+      // a darker saddle down the spine
+      if (d.face === 'up') { fur('sig', 5)(d); d.fill((x, y) => (x > 1 && x < d.w - 2 && y > 0 && y < d.h - 1 ? ['sig', x === d.w >> 1 ? 3 : 4] : null)); }
+      else { fur('ivory', 5)(d); d.fill((x, y) => (y === 0 && x > 0 && x < d.w - 1 ? ['ivory', x % 2 ? 6 : 4] : null)); }
+    },
+  }, flat);
   const bib = mat('ivory', {
-    side(d) { d.fill((x, y) => ['ivory', y === 0 ? 7 : x === 0 ? 6 : y === d.h - 1 ? 4 : 5]); if (d.face === 'north') d.px(d.w >> 1, d.h - 1, 'ivory', 6); },
-    top(d) { d.fill(() => ['ivory', d.face === 'up' ? 6 : 4]); },
-  }, { noise: 0, rim: 'none' });
-  const keyMat = mat('brass', {
-    side(d) { d.fill((x, y) => ['brass', y === 0 ? 6 : x === 0 ? 5 : 3]); },
-    top(d) { d.fill((x, y) => ['brass', d.face === 'up' ? (x === 0 || y === 0 ? 6 : 5) : 2]); },
-  }, { noise: 0, rim: 'none' });
-  // the key's bow: a brass loop with a hole, lit on top
-  const keyBow = mat('brass', {
-    side(d) {
-      if (d.face === 'east' || d.face === 'west') { d.fill((x, y) => ['brass', y === 0 ? 6 : x === 0 ? 5 : y === d.h - 1 || x === d.w - 1 ? 3 : 4]); d.rect(1, 1, d.w - 2, 1, 'gun', 1); d.cut(0, 0); d.cut(d.w - 1, 0); }
-      else d.fill((x, y) => ['brass', y === 0 ? 6 : 4]);
-    },
-    top(d) { d.fill((x) => ['brass', d.face === 'up' ? (x === 0 ? 7 : 6) : 3]); },
-  }, { noise: 0, rim: 'none' });
+    north: grid(['cCWCc', 'CCCCC', 'cCCCc', '_cCc_']),
+    side(d) { if (d.face !== 'north') { d.fill((x, y) => ['ivory', y === 0 ? 6 : 5]); d.cut(0, d.h - 1); } },
+    top: formTop('ivory', 6),
+  }, flat);
   const collar = mat('brass', {
-    side(d) { d.fill((x, y) => ['brass', y === 0 ? 6 : 4]); for (let x = 1; x < d.w; x += 3) d.px(x, d.h - 1, 'brass', 2); },
-    top(d) { d.fill((x) => ['brass', d.face === 'up' ? 5 : 2]); },
-  }, { noise: 0, rim: 'none' });
-  const tag = mat('enamel', { all(d) { d.fill((x, y) => ['enamel', y === 0 ? 6 : 4]); d.px(0, 0, 'ivory', 7); } }, { noise: 0, rim: 'none' });
+    side(d) { d.fill((x) => ['brass', x % 3 === 1 ? 6 : 5]); },
+    top: formTop('brass', 5),
+  }, flat);
+  const tag = mat('brass', { all(d) { d.fill(() => ['brass', 4]); }, north(d) { d.px(0, 0, 'brass', 7); } }, flat);
+  // a brass shoulder plate on each side, two rivets: the robot hint on the body
+  const shoulder = mat('brass', {
+    side(d) { d.fill((x, y) => ['brass', y === 0 ? 6 : y === d.h - 1 ? 3 : 5]); if (d.face === 'east' || d.face === 'west') { d.px(0, 1, 'brass', 7); d.px(d.w - 1, 1, 'brass', 7); } },
+    top: formTop('brass', 5),
+  }, flat);
+  // the brush: cream tufts from the tip spill over its top row
   const tailMat = mat('sig', {
-    side(d) {
-      fur('sig', 4, 5)(d);
-      // the brush turns cream towards the tip in a ragged edge (the tip end is the last column on east/west faces)
-      if (d.name === 'tail_brush' && (d.face === 'east' || d.face === 'west')) { const tx = d.face === 'east' ? 0 : d.w - 1; d.fill((x, y) => (x === tx && y % 2 === 0 ? ['ivory', 6] : null)); }
-    },
-    top(d) { fur('sig', 4, 5)(d); if (d.face === 'down') d.fill((x) => ['ivory', x % 2 ? 4 : 5]); },
-  }, { noise: 0, rim: 'none' });
-  const tailTip = mat('ivory', {
-    side(d) { d.fill((x, y) => ['ivory', y === 0 ? 6 : y === d.h - 1 ? 4 : 5]); },
-    top(d) { d.fill((x, y) => ['ivory', d.face === 'down' ? 4 : x === 0 || y === 0 ? 6 : 5]); },
-  }, { noise: 0, rim: 'none' });
-  const thigh = mat('sig', {
-    side(d) { d.fill((x, y) => ['sig', y === 0 ? 6 : x === 0 ? 5 : 4]); d.px(d.w >> 1, d.h - 1, 'brass', 5); },
-    top(d) { d.fill(() => ['sig', d.face === 'up' ? 6 : 3]); },
-  }, { noise: 0, rim: 'none' });
-  const sock = mat('gun', {
-    side(d) { d.fill((x, y) => ['gun', y === 0 ? 5 : x === 0 ? 4 : 3]); },
-    top(d) { d.fill((x, y) => ['gun', d.face === 'up' ? 5 : 1]); },
-  }, { noise: 0, rim: 'none' });
-  const paw = mat('gun', {
-    side(d) { d.fill((x, y) => ['gun', x === 0 ? 4 : 2]); if (d.face === 'north') { d.px(0, 0, 'gun', 5); d.px(d.w - 1, 0, 'gun', 5); } },
-    top(d) { d.fill((x, y) => ['gun', d.face === 'up' ? (y === 0 ? 5 : 4) : 1]); },
-  }, { noise: 0, rim: 'none' });
+    side(d) { fur('sig', 5)(d); if (d.name === 'tail_brush') d.fill((x, y) => (y === 0 && x % 2 === 1 ? ['ivory', 6] : null)); },
+    top: furTop('sig', 5),
+  }, flat);
+  // the upper tail: orange low, turning cream, so brush and tip read as one tail
+  const tailUpper = mat('ivory', {
+    side(d) { d.fill((x, y) => (y === d.h - 1 ? ['sig', 5] : y === d.h - 2 ? (x % 2 ? ['ivory', 5] : ['sig', 6]) : ['ivory', y === 0 ? 7 : 6])); },
+    top: formTop('ivory', 6),
+  }, flat);
+  const thigh = mat('sig', { side: fur('sig', 5), top: formTop('sig', 5) }, flat);
+  const boot = mat('gun', {
+    // a brass cuff on top and a bolt on each side of the boot
+    side(d) { d.fill((x, y) => (y === 0 ? ['brass', x === 0 ? 6 : 5] : ['gun', x === 0 ? 5 : 4])); if ((d.face === 'east' || d.face === 'west') && d.h >= 2) d.px(d.w >> 1, 1, 'brass', 6); },
+    top(d) { d.fill((x) => (d.face === 'up' ? ['brass', x === 0 || x === d.w - 1 ? 4 : 5] : ['gun', x === 0 || x === d.w - 1 ? 0 : 1])); },
+  }, flat);
+  // the paw's front shows two toes split by a dark line
+  const paw = mat('gun', { side(d) { d.fill((x) => ['gun', d.face === 'north' ? (x === d.w >> 1 ? 1 : 4) : 3]); }, top: formTop('gun', 4) }, flat);
 
   const legs = [];
   b.group('pet_root', [0, 0, 0], () => {
     b.group('body', [0, H, 0], () => {
-      b.box('torso', [-2.5, H, -3], [2.5, H + 5, 4], body);
-      b.box('bib', [-2, H + 1, -4], [2, H + 4, -3], bib);
-      // a wind-up key on the back: it is a clockwork fox
-      b.box('key_socket', [-1, H + 5, 0], [1, H + 6, 2], keyMat);
-      b.group('key', [0, H + 6, 1], () => {
-        b.box('key_stem', [-0.5, H + 6, 0.5], [0.5, H + 7, 1.5], keyMat);
-        b.box('key_bow', [-0.5, H + 7, -1], [0.5, H + 10, 3], keyBow);
-      });
-      b.group('tail', [0, H + 4, 4], () => {
-        b.box('tail_root', [-1, H + 3, 3.5], [1, H + 5, 5], tailMat);
-        b.box('tail_brush', [-2, H + 2.5, 5], [2, H + 6.5, 9], tailMat);
-        b.box('tail_tip', [-1.5, H + 3, 9], [1.5, H + 6, 11], tailTip);
-      }, [-62, 0, 0]);
-      b.group('neck', [0, H + 4, -3], () => {
-        b.box('collar', [-2.5, H + 3, -4], [2.5, H + 4, -2.5], collar);
-        b.box('collar_tag', [-0.5, H + 2, -4.5], [0.5, H + 3, -3.5], tag);
-        b.group('head', [0, H + 4, -3.5], () => {
-          b.box('head_box', [-4, H + 3, -7.5], [4, H + 9, -2.5], headMat);
-          b.box('muzzle', [-1.5, H + 3, -8.5], [1.5, H + 5, -7.5], muzzle);
-          b.group('eyes', [0, H + 5.5, -7.5], () => {
-            b.box('lens_left', [1, H + 4, -7.51], [4, H + 7, -6.51], lens);
-            b.box('lens_right', [-4, H + 4, -7.51], [-1, H + 7, -6.51], lens);
+      b.box('torso', [-3.5, H, -2], [3.5, H + 5, 5], torso);
+      b.box('bib', [-2.5, H - 0.5, -4], [2.5, H + 3.5, -2], bib);
+      b.box('collar', [-4, H + 2, -2.5], [4, H + 3, 0.5], collar);
+      b.box('collar_tag', [-0.5, H + 1, -4.5], [0.5, H + 2, -3.5], tag);
+      b.box('shoulder_left', [3.5, H + 2, -1.5], [4.5, H + 5, 1.5], shoulder);
+      b.box('shoulder_right', [-4.5, H + 2, -1.5], [-3.5, H + 5, 1.5], shoulder);
+      // the tail swells then tapers (2, 3, 4 then 3 px wide), each segment stepping out to one side and up, so it
+      // sweeps and curls as in the concept's back view; the cream tip caps the last segment
+      b.group('tail', [0, H + 3, 5], () => {
+        b.box('tail_root', [-1, H + 2, 4.5], [1, H + 4, 6.5], tailMat);
+        b.box('tail_mid', [-1, H + 3, 5.5], [2, H + 6, 8.5], tailMat);
+        b.box('tail_brush', [0, H + 5, 5], [4, H + 9, 9], tailMat);
+        b.box('tail_tip', [1, H + 9, 5.5], [4, H + 11, 8.5], tailUpper);
+      }, [0, 0, -10]);
+      b.group('neck', [0, H + 3, -2], () => {
+        b.group('head', [0, H + 3, -3], () => {
+          b.box('head_box', [-5, H + 3, -6.5], [5, H + 11, -0.5], head);
+          // a snout that sticks out 2 px with the nose on its tip
+          b.box('muzzle', [-1, H + 3, -8.5], [1, H + 5, -6.5], muzzle);
+          // cheek ruffs stick out 2 px past the head
+          b.box('cheek_left', [5, H + 3, -6.5], [7, H + 5, -4.5], cheek);
+          b.box('cheek_right', [-7, H + 3, -6.5], [-5, H + 5, -4.5], cheek);
+          b.box('cheek_tuft_left', [5, H + 5, -6.5], [6, H + 6, -4.5], cheek);
+          b.box('cheek_tuft_right', [-6, H + 5, -6.5], [-5, H + 6, -4.5], cheek);
+          b.group('eyes', [0, H + 7, -6.5], () => {
+            b.box('lens_left', [1, H + 5, -6.51], [4, H + 9, -5.51], lens);
+            b.box('lens_right', [-4, H + 5, -6.51], [-1, H + 9, -5.51], lens);
           });
-          b.group('ear_left', [2.5, H + 9, -5], () => {
-            b.box('ear_left_base', [1, H + 9, -6], [4, H + 11, -4], ear);
-            b.box('ear_left_mid', [2, H + 11, -6], [4, H + 12, -4], ear);
-            b.box('ear_left_tip', [3, H + 12, -5.5], [4, H + 13, -4.5], ear);
-          }, [0, 0, -8]);
-          b.group('ear_right', [-2.5, H + 9, -5], () => {
-            b.box('ear_right_base', [-4, H + 9, -6], [-1, H + 11, -4], ear);
-            b.box('ear_right_mid', [-4, H + 11, -6], [-2, H + 12, -4], ear);
-            b.box('ear_right_tip', [-4, H + 12, -5.5], [-3, H + 13, -4.5], ear);
-          }, [0, 0, 8]);
+          b.group('ear_left', [3, H + 11, -3.5], () => {
+            b.box('ear_left_base', [1, H + 11, -4.5], [5, H + 13, -2.5], ear);
+            b.box('ear_left_tip', [2, H + 13, -4.5], [4, H + 14, -2.5], ear);
+            b.box('ear_left_cap', [2, H + 14, -4], [4, H + 15, -3], earCap);
+          }, [0, 0, -6]);
+          b.group('ear_right', [-3, H + 11, -3.5], () => {
+            b.box('ear_right_base', [-5, H + 11, -4.5], [-1, H + 13, -2.5], ear);
+            b.box('ear_right_tip', [-4, H + 13, -4.5], [-2, H + 14, -2.5], ear);
+            b.box('ear_right_cap', [-4, H + 14, -4], [-2, H + 15, -3], earCap);
+          }, [0, 0, 6]);
         });
       });
       for (const l of LEGS) {
         const knee = 'back', rest = standAngles(H, L1, L2, knee);
         b.group(`thigh_${l.id}`, [l.x, H, l.z], () => {
-          b.box(`thigh_${l.id}_box`, [l.x - 1, H - L1, l.z - 1], [l.x + 1, H + 1, l.z + 1], thigh);
+          b.box(`thigh_${l.id}_box`, [l.x - 1.5, H - L1, l.z - 1], [l.x + 1.5, H + 1, l.z + 1], thigh);
           b.group(`shin_${l.id}`, [l.x, H - L1, l.z], () => {
-            b.box(`shin_${l.id}_box`, [l.x - 1, H - L1 - L2 + 1, l.z - 1], [l.x + 1, H - L1, l.z + 1], sock);
-            b.box(`foot_${l.id}`, [l.x - 1, H - L1 - L2, l.z - 0.5], [l.x + 1, H - L1 - L2 + 1, l.z + 0.5], paw);
+            b.box(`shin_${l.id}_box`, [l.x - 2, H - L1 - L2 + 1, l.z - 1], [l.x + 2, H - L1, l.z + 1], boot);
+            b.box(`foot_${l.id}`, [l.x - 2, H - L1 - L2, l.z - 0.5], [l.x + 2, H - L1 - L2 + 1, l.z + 0.5], paw);
           }, [rest.shin, 0, 0]);
         }, [rest.thigh, 0, 0]);
         legs.push({ thigh: `thigh_${l.id}`, shin: `shin_${l.id}`, H, L1, L2, phase: l.phase, knee });
@@ -214,22 +227,21 @@ export function build(b) {
   b.anim('idle', 4, {
     head: { rotation: [[0, [0, 0, 0]], [0.6, [0, 0, 0]], [1.1, [0, 12, 0]], [1.9, [0, 12, 0]], [2.4, [0, -12, 0]], [3.2, [0, -12, 0]], [3.7, [0, 0, 0]], [4, [0, 0, 0]]] },
     eyes: blink(2.0, 4),
-    key: spinTrack('y', 1, 4),
     ear_left: { rotation: [[0, [0, 0, 0]], [1.2, [0, 0, 0]], [1.28, [0, 0, -20]], [1.36, [0, 0, 6]], [1.46, [0, 0, -8]], [1.6, [0, 0, 0]], [4, [0, 0, 0]]] },
     ear_right: waveTrack('z', 3, 4),
-    tail: waveTrack('y', 12, 2, { length: 4 }),
+    tail: waveTrack('z', 6, 2, { length: 4 }),
     neck: waveTrack('z', 3, 4, { phase: 0.25 }),
   });
   b.anim('walk', CYCLE, {
     ...gaitTracks(legs, { speed: SPEED, cycle: CYCLE, duty: 0.6, lift: 1 }),
-    tail: waveTrack('y', 16, CYCLE, { phase: 0.25 }),
+    tail: waveTrack('z', 10, CYCLE, { phase: 0.25 }),
     ear_left: waveTrack('z', 6, CYCLE), ear_right: waveTrack('z', 6, CYCLE, { phase: 0.5 }),
     neck: waveTrack('z', 3, CYCLE),
   });
   b.anim('happy', 2, {
-    neck: { rotation: [[0, [0, 0, 0]], [0.25, [0, 0, 15]], [1.6, [0, 0, 15]], [1.9, [0, 0, 0]], [2, [0, 0, 0]]] },
+    neck: { rotation: [[0, [0, 0, 0]], [0.25, [0, 0, 8]], [1.6, [0, 0, 8]], [1.9, [0, 0, 0]], [2, [0, 0, 0]]] },
     eyes: { scale: [[0, [1, 1, 1]], [0.2, [1, 0.5, 1]], [1.7, [1, 0.5, 1]], [1.9, [1, 1, 1]], [2, [1, 1, 1]]] },
-    ear_left: waveTrack('z', 12, 0.5, { length: 2 }), ear_right: waveTrack('z', 12, 0.5, { phase: 0.5, length: 2 }),
-    tail: waveTrack('y', 30, 0.4, { length: 2 }),
+    ear_left: waveTrack('z', 3, 0.5, { length: 2 }), ear_right: waveTrack('z', 3, 0.5, { phase: 0.5, length: 2 }),
+    tail: waveTrack('z', 14, 0.4, { length: 2 }),
   });
 }
