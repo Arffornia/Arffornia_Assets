@@ -1,0 +1,73 @@
+{
+ "id": "hard_hat",
+ "kind": "cosmetic",
+ "standard": "docs/MODEL-PHASES.md",
+ "phases": {
+  "P1": {
+   "name": "blockout",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 3,
+   "maxLoops": 3,
+   "scores": [
+    4,
+    6,
+    7
+   ],
+   "score": 7,
+   "notes": "loop 3 pass: two clean tiers, goggles inside the shell, lamp flush with the brim; for P2: shell reads a bit tall and square, lamp too weak between the goggles (make it 3x3, 1 px proud)",
+   "build": "21604583d1",
+   "date": "2026-12-08T20:29:59.227Z"
+  },
+  "P2": {
+   "name": "shape",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 3,
+   "maxLoops": 3,
+   "scores": [
+    6,
+    6,
+    7
+   ],
+   "score": 7,
+   "notes": "loop 3 pass: stepped side profile, brim lip reads, ridge strips left to paint; for later: tiers read a bit pyramidal, goggles do not change the front silhouette",
+   "build": "a70afd6b90",
+   "date": "2026-12-08T20:46:27.210Z"
+  },
+  "P3": {
+   "name": "texture",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 2,
+   "maxLoops": 3,
+   "scores": [
+    6,
+    7
+   ],
+   "score": 7,
+   "notes": "loop 2 pass: brass lamp, teal lenses, saturated shell; leftovers: strap still near black on the back, ridge strip reads dashed from the back, upper tier tops a touch light",
+   "build": "26d4ed4fa5",
+   "date": "2026-12-08T20:52:08.453Z"
+  },
+  "P4": {
+   "name": "rig and animation",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 2,
+   "maxLoops": 3,
+   "scores": [
+    6,
+    7
+   ],
+   "score": 7,
+   "notes": "loop 2 pass: eased 18 deg lift reads, hinge on the strap line, nothing passes through; leftovers: the 0.15 s drop may flick, the gesture fires every 4 s (consider an 8 s loop)",
+   "build": "9fd7d3e77c",
+   "date": "2026-12-08T20:57:11.670Z"
+  }
+ }
+}

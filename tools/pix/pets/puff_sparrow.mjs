@@ -108,38 +108,44 @@ export function build(b) {
     side(d) { d.fill((x, y) => ['brass', x === 0 || y === 0 ? 6 : 4]); d.px(d.w >> 1, 0, 'brass', 7); },
     top(d) { d.fill((x, y) => ['brass', d.face === 'up' ? 6 : 3]); },
   }, { noise: 0, rim: 'none' });
-  const socket = mat('brass', {
-    side(d) { d.fill((x, y) => ['brass', y === 0 ? 6 : x === 0 ? 5 : 3]); },
-    top(d) { d.fill((x, y) => ['brass', d.face === 'up' ? (x === 0 || y === 0 ? 6 : 5) : 2]); },
-  }, { noise: 0, rim: 'none' });
 
   b.group('pet_root', [0, 0, 0], () => {
     b.group('hover', [0, 9, 0], () => {
       b.group('twirl', [0, 9, 0], () => {
-        // the ball: two crossed boxes give an octagonal section; a crown on top and a teal ring below round it off
-        b.box('body#1', [-4, 6, -3], [4, 14, 3], body);
-        b.box('body#2', [-3, 6, -4], [3, 14, 4], body, { hide: ['up', 'down'] });
-        b.box('crown', [-3, 14, -3], [3, 15, 3], crown, { hide: ['down'] });
-        b.box('base_ring', [-3, 5, -3], [3, 6, 3], base, { hide: ['up'] });
-        b.box('tail', [-1.5, 7, 4], [1.5, 10, 5], tailMat);
-        b.box('foot_left', [0.5, 4, -2.5], [2.5, 5, -0.5], foot);
-        b.box('foot_right', [-2.5, 4, -2.5], [-0.5, 5, -0.5], foot);
-        b.box('beak', [-1, 8, -5], [1, 10, -4], beak);
+        // the ball, stepped 4-6-8-6 px so it reads round from every side: a crossed-box core (octagonal section),
+        // a tier and a crown above, the teal ring below as wide as the tier above, so the bottom stays full
+        b.box('body#1', [-4, 7, -3], [4, 13, 3], body);
+        b.box('body#2', [-3, 7, -4], [3, 13, 4], body, { hide: ['up', 'down'] });
+        b.box('cap_tier', [-3, 13, -3], [3, 14, 3], body, { hide: ['down'] });
+        b.box('crown', [-2, 14, -2], [2, 15, 2], crown, { hide: ['down'] });
+        b.box('base_ring', [-3, 6, -3], [3, 7, 3], base, { hide: ['up'] });
+        b.box('tail', [-1.5, 9, 4], [1.5, 12, 5], tailMat);
+        // stubby legs on two forward toes each, the toes 4 px above the ground at the lowest hover
+        for (const [side, s] of [['left', 1], ['right', -1]]) {
+          const X = (a, c) => (s > 0 ? [a, c] : [-c, -a]);
+          const [l0, l1] = X(1.5, 2.5), [i0, i1] = X(0.5, 1.5), [o0, o1] = X(2.5, 3.5);
+          b.box(`leg_${side}`, [l0, 5, -0.5], [l1, 6, 0.5], foot);
+          b.box(`toe_${side}_inner`, [i0, 4, -2.5], [i1, 5, 0.5], foot);
+          b.box(`toe_${side}_outer`, [o0, 4, -2.5], [o1, 5, 0.5], foot);
+        }
+        b.box('beak', [-1, 8, -6], [1, 10, -4], beak);
         b.group('eyes', [0, 11, -4], () => {
-          b.box('eye_left', [1, 10, -4.01], [3, 12, -3.01], eye);
-          b.box('eye_right', [-3, 10, -4.01], [-1, 12, -3.01], eye);
+          b.box('eye_left', [0.99, 10, -4.01], [2.99, 12, -3.01], eye);
+          b.box('eye_right', [-2.99, 10, -4.01], [-0.99, 12, -3.01], eye);
         });
-        b.group('wing_left', [4, 11, 0.5], () => {
-          b.box('wing_left_box', [4, 7, -1], [5, 11, 2.5], wing);
-        });
-        b.group('wing_right', [-4, 11, 0.5], () => {
-          b.box('wing_right_box', [-5, 7, -1], [-4, 11, 2.5], wing);
-        });
-        b.box('antenna_socket', [-1, 15, -1], [1, 16, 1], socket);
-        b.group('antenna', [0, 16, 0], () => {
-          b.box('antenna_rod', [-0.5, 16, -0.5], [0.5, 18, 0.5], rod);
-          b.box('antenna_tip', [-1, 18, -0.5], [1, 19, 0.5], tip);
-        });
+        // short wings hinged at the shoulder, held out 20 degrees so the tips stand off the flanks
+        b.group('wing_left', [4, 11, 1], () => {
+          b.box('wing_left_box', [4, 7, -0.5], [5, 11, 2.5], wing);
+        }, [0, 0, 20]);
+        b.group('wing_right', [-4, 11, 1], () => {
+          b.box('wing_right_box', [-5, 7, -0.5], [-4, 11, 2.5], wing);
+        }, [0, 0, -20]);
+        // a brass stalk leaning forward-left with a plus-shaped tip, as in the concept
+        b.group('antenna', [0, 15, 0], () => {
+          b.box('antenna_rod', [-0.5, 15, -0.5], [0.5, 16, 0.5], rod);
+          b.box('antenna_tip#1', [-0.5, 16, -0.5], [0.5, 19, 0.5], tip);
+          b.box('antenna_tip#2', [-1.5, 17, -0.5], [1.5, 18, 0.5], tip);
+        }, [0, 0, 15]);
       });
     });
   });
@@ -153,7 +159,7 @@ export function build(b) {
     antenna: waveTrack('z', 8, 1, { length: 2, phase: 0.25 }),
   });
   b.anim('twirl', 1.5, {
-    hover: { position: [[0, [0, 0, 0]], [0.3, [0, 0.8, 0]], [1.2, [0, 0.8, 0]], [1.5, [0, 0, 0]]] },
+    hover: { position: [[0, [0, 0, 0]], [0.3, [0, 0.6, 0]], [1.2, [0, 0.6, 0]], [1.5, [0, 0, 0]]] },
     twirl: spinTrack('y', 1, 1.5),
     wing_left: waveTrack('z', 35, 0.125, { length: 1.5 }),
     wing_right: waveTrack('z', -35, 0.125, { length: 1.5 }),

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Size | 8 x 8 px body (two crossed boxes, a crown above, a teal ring below, a tail tab), antenna to 19 px |
+| Size | body stepped 6-8-6-4 px (teal ring, crossed-box core, cap tier, crown), 9 px tall; stubby legs on two forward toes each, toes at y 4; wings hinged at the shoulder and held out 20°; antenna leaning 15° with a plus tip, to 19 px |
 | Flight | hovers at the owner's shoulder; `hover` is prismatic y and only rises (0 to 0.8 px) so the feet keep 4 px of ground clearance in every pose |
 | Follow states | `idle` 2 s (bob, blink, wing flutter, antenna sway), `twirl` 1.5 s (one turn about y on a free joint, fast wingbeats) |
 | Ability | `slow_falling`, amplifier 0, cooldown 20 s: a bird glides |

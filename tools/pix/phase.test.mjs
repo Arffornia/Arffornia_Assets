@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gateOf, statusOf, PASS_SCORE, MAX_LOOPS } from './phase.mjs';
+import { gateOf, statusOf, keepPhysics, PASS_SCORE, MAX_LOOPS } from './phase.mjs';
 
 const phase = (errors, reviews = [], build = 'b1') => ({ build, checks: { errors }, reviews });
 const review = (score, build = 'b1') => ({ score, pass: score >= PASS_SCORE, build });
@@ -43,4 +43,33 @@ test('statusOf: the phase is blocked after the last allowed loop fails', () => {
 test('statusOf: extra loops granted on escalation reopen a blocked phase', () => {
   const low = Array.from({ length: MAX_LOOPS }, () => review(PASS_SCORE - 1, 'old'));
   assert.equal(statusOf({ ...phase(0, low), maxLoops: MAX_LOOPS + 2 }), 'awaiting-review');
+});
+
+test('keepPhysics: a worn item moving as one is not reported as coming loose', () => {
+  // Arrange
+  const hat = ['shell', 'goggles'];
+  const findings = [
+    { check: 'floating', level: 'error', msg: 'not connected to the ground', parts: hat },
+    { check: 'sweep', level: 'error', msg: 'idle: shell, goggles come loose at 0.00 s', parts: [...hat].reverse() },
+  ];
+
+  // Act
+  const kept = keepPhysics(findings, new Set(['sweep']));
+
+  // Assert
+  assert.deepEqual(kept, []);
+});
+
+test('keepPhysics: a part that leaves the item while animating is still reported', () => {
+  // Arrange
+  const findings = [
+    { check: 'floating', level: 'error', msg: 'not connected to the ground', parts: ['shell', 'goggles'] },
+    { check: 'sweep', level: 'error', msg: 'idle: goggles come loose at 1.00 s', parts: ['goggles'] },
+  ];
+
+  // Act
+  const kept = keepPhysics(findings, new Set(['sweep']));
+
+  // Assert
+  assert.equal(kept.length, 1);
 });

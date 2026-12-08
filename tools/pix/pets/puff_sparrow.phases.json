@@ -1,0 +1,24 @@
+{
+ "id": "puff_sparrow",
+ "kind": "pet",
+ "standard": "docs/MODEL-PHASES.md",
+ "phases": {
+  "P1": {
+   "name": "blockout",
+   "status": "blocked",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 3,
+   "maxLoops": 3,
+   "scores": [
+    4,
+    5,
+    6
+   ],
+   "score": 6,
+   "notes": "loop 3: antenna fixed; wings splay but read as flippers (want ~45 deg, shorter, stepped tip); four toe bars read as a comb, want two legs with 3-toe feet pointing forward of the body; body corners square, want a bottom step and the widest point lower. Blocked: same organic-silhouette wall as the fox",
+   "build": "0b0162851d",
+   "date": "2026-12-08T20:30:26.723Z"
+  }
+ }
+}

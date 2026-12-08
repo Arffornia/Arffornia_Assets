@@ -51,7 +51,17 @@ function wearablePhysics(bbmodel) {
   const keep = new Set(['overlap', 'sweep', 'zfight', ...(walker ? ['floating', 'stability'] : [])]);
   const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lint/rules.json'), 'utf8'));
   const res = lintModel(bbmodel, rules, { id: meta.id || bbmodel.name });
-  return (res.findings || res).filter((f) => keep.has(f.check) || (f.check === 'meta' && /waiver/.test(f.msg))).map((f) => ({ ...f, source: 'physics' }));
+  return keepPhysics(res.findings || res, keep).map((f) => ({ ...f, source: 'physics' }));
+}
+
+// A worn item or a flier hangs from the player or the air, never the ground, so the lint sees it as one floating
+// group at rest. "Coming loose" while animating then means a group that differs from a floating group at rest; the
+// whole item moving as one is not a detach.
+export function keepPhysics(findings, keep) {
+  const key = (parts) => [...parts].sort().join('|');
+  const atRest = new Set(findings.filter((f) => f.check === 'floating').map((f) => key(f.parts || [])));
+  const wholeItem = (f) => f.check === 'sweep' && /come loose/.test(f.msg) && atRest.has(key(f.parts || []));
+  return findings.filter((f) => (keep.has(f.check) && !wholeItem(f)) || (f.check === 'meta' && /waiver/.test(f.msg)));
 }
 
 async function build(kind, id) {
@@ -148,7 +158,7 @@ async function renderPhase(n, kind, id, built, dir, opt) {
     for (const an of built.bbmodel.animations) {
       const k = 6, times = Array.from({ length: k }, (_, i) => ({ t: (an.length * i) / k }));
       const walk = walker && an.name === meta.gait.anim;
-      const o = machine ? S({ anim: an.name, yaw: 38, pitch: 24 }) : S({ anim: an.name, yaw: walk ? 270 : 215, pitch: walk ? 6 : 16, walk: walk ? meta.gait.speed : 0 });
+      const o = machine ? S({ anim: an.name, yaw: 38, pitch: 24 }) : S({ anim: an.name, yaw: walk ? 270 : meta.slot === 'back' ? 35 : 215, pitch: walk ? 6 : 16, walk: walk ? meta.gait.speed : 0 });
       tiles.push({ o, frames: times, labels: times.map((f) => `${an.name} ${f.t.toFixed(2)} s`) });
     }
   } else if (n === 5) {
