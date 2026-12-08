@@ -4,10 +4,10 @@
 name: lint
 on:
   pull_request:
-    paths: ['models/**', 'concepts/**', 'tools/lint/**', 'tools/da/**', 'tools/view/**', 'tools/concepts/**', 'tools/pix/**', 'tools/scenes/**', 'scenes/**', 'render/bbmodel.js']
+    paths: ['models/**', 'concepts/**', 'tools/lint/**', 'tools/da/**', 'tools/view/**', 'tools/concepts/**', 'tools/pix/**', 'tools/scenes/**', 'tools/wardrobe/**', 'scenes/**', 'render/bbmodel.js']
   push:
     branches: [main]
-    paths: ['models/**', 'concepts/**', 'tools/lint/**', 'tools/da/**', 'tools/view/**', 'tools/concepts/**', 'tools/pix/**', 'tools/scenes/**', 'scenes/**', 'render/bbmodel.js']
+    paths: ['models/**', 'concepts/**', 'tools/lint/**', 'tools/da/**', 'tools/view/**', 'tools/concepts/**', 'tools/pix/**', 'tools/scenes/**', 'tools/wardrobe/**', 'scenes/**', 'render/bbmodel.js']
   workflow_dispatch:
 permissions:
   contents: read

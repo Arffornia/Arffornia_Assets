@@ -110,10 +110,11 @@ export class Model {
     // shelf packing, tallest first; 1 texel gutter
     islands.sort((a, b) => b.h - a.h || b.w - a.w);
     const area = islands.reduce((s, q) => s + (q.w + 1) * (q.h + 1), 0);
-    let W = 256; while (W * W < area * 1.25) W *= 2;
+    // small items (cosmetics, pets) set meta.atlasMin to get a texture sized to them instead of 256 wide
+    let W = this.meta.atlasMin || 256; while (W * W < area * 1.25) W *= 2;
     let x = 0, y = 0, rowH = 0;
     for (const q of islands) { if (x + q.w + 1 > W) { x = 0; y += rowH + 1; rowH = 0; } q.x = x; q.y = y; x += q.w + 1; rowH = Math.max(rowH, q.h); }
-    let H = 64; while (H < y + rowH + 1) H *= 2;
+    let H = this.meta.atlasMin ? 16 : 64; while (H < y + rowH + 1) H *= 2;
     const tex = new Uint8Array(W * H * 4), glow = new Uint8Array(W * H * 4);
     for (const q of islands) {
       const el = q.el;

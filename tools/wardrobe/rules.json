@@ -1,0 +1,51 @@
+{
+  "$comment": "Thresholds for the cosmetics and pets lint (tools/wardrobe/lint.mjs). Reasons: docs/COSMETICS-PIPELINE.md section 3. Budgets and envelopes are first guesses, to tune on the first ten items; say why in the PR when you change one.",
+  "texelsPerBlock": 16,
+  "texelErr": 0.25,
+  "texelMinFacePx": 2,
+  "minElementPx": 1,
+  "maxBoneDepth": 6,
+  "bonePattern": "^[a-z][a-z0-9_]*$",
+  "jointTolDeg": 0.5,
+  "jointTolPx": 0.25,
+  "jointPivotTolPx": 1.5,
+  "spinAxisTolPx": 0.5,
+  "scaleTol": 0.05,
+  "sweepHz": 80,
+  "maxJumpPx": 2,
+  "loopSeamPx": 0.5,
+  "fitTolPx": 0.5,
+  "fitSamples": 6,
+  "helmetInflatePx": 1,
+  "faceCoverMax": { "head": 0.1, "back": 0.0, "aura": 0.15 },
+  "paletteDist": 18,
+  "paletteOffMax": 0.005,
+  "maxRamps": 4,
+  "glowShareMax": 0.15,
+  "envelopes": {
+    "$comment": "px, in player space (feet at 0, face towards -z), at rest and over the item's own animations",
+    "head": { "min": [-7, 22, -7], "max": [7, 42, 7] },
+    "back": { "min": [-8, 8, -3], "max": [8, 30, 10] },
+    "aura": { "min": [-12, 0, -12], "max": [12, 40, 12] },
+    "pet": { "min": [-8, -0.5, -9], "max": [8, 20, 9] }
+  },
+  "budgets": {
+    "head": { "elements": 60, "animatedBones": 4, "bones": 12, "texturePx": 4096 },
+    "back": { "elements": 120, "animatedBones": 6, "bones": 16, "texturePx": 8192 },
+    "aura": { "elements": 80, "animatedBones": 6, "bones": 12, "texturePx": 4096 },
+    "pet": { "elements": 200, "animatedBones": 12, "bones": 24, "texturePx": 16384 }
+  },
+  "dangle": { "hz": 60, "settleS": 1.5, "settleDeg": 1, "gravity": 512 },
+  "gait": { "contactPx": 0.35, "slipPx": 0.5, "groundTolPx": 0.5, "flierClearancePx": 4 },
+  "abilities": {
+    "$comment": "Pets only, one each, never OP (Brian 2026-12-08). Effects are refreshed short potions, applied server-side while the pet is out.",
+    "speed": { "effect": "minecraft:speed", "maxAmplifier": 0 },
+    "jump_boost": { "effect": "minecraft:jump_boost", "maxAmplifier": 0 },
+    "night_vision": { "effect": "minecraft:night_vision", "maxAmplifier": 0 },
+    "water_breathing": { "effect": "minecraft:water_breathing", "maxAmplifier": 0 },
+    "haste": { "effect": "minecraft:haste", "maxAmplifier": 0 },
+    "slow_falling": { "effect": "minecraft:slow_falling", "maxAmplifier": 0, "minCooldownS": 20 },
+    "soft_landing": { "maxBlocks": 12, "minCooldownS": 20 },
+    "magnet": { "maxRadius": 4, "minIntervalS": 1 }
+  }
+}
