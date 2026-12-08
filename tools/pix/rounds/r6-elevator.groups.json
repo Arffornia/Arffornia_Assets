@@ -1,0 +1,8 @@
+{
+ "A": {"tier": "Socle de pierre et mât en treillis", "era": "Premier grand chantier", "hint": "Base en pierre, mât en fer léger. La pierre en bas, le fer en haut. Laquelle lit le mieux de loin ?"},
+ "B": {"tier": "Industriel façon Satisfactory", "era": "Premier grand chantier", "hint": "Grosse plateforme, convoyeurs, tour en tôles. Le plus proche de la référence Satisfactory."},
+ "C": {"tier": "Maçonnerie monumentale", "era": "Premier grand chantier", "hint": "Surtout de la pierre, le fer en rails et en cerclages. Un monument plus qu'une machine."},
+ "D": {"tier": "Câble et contrepoids", "era": "Premier grand chantier", "hint": "Le vrai ascenseur spatial : une ancre au sol et un câble seul vers le ciel."},
+ "E": {"tier": "Sections empilées par palier", "era": "Grandit à chaque palier", "hint": "Une section de plus par palier, le haut toujours en chantier."},
+ "F": {"tier": "Jokers", "era": "Pistes libres", "hint": "Idées hors familles. Une seule peut suffire à ouvrir une piste."}
+}

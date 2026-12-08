@@ -2,6 +2,7 @@
 # Generate a concept round from a TSV (group, ref, title, tier, mechanism, predict) into out/concepts/<round>/<ref>.png.
 #   tools/pix/round.sh tools/pix/rounds/r4-smelter.tsv [only-refs-regex]
 #   THEME=magic tools/pix/round.sh tools/pix/rounds/r6-magic.tsv   (arcane branch prompts)
+#   THEME=landmark tools/pix/round.sh tools/pix/rounds/r6-elevator.tsv   (giant multiblocks in a landscape, portrait)
 # Existing images are skipped, so the script can be re-run after an interruption.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -23,7 +24,14 @@ if [ "$THEME" = magic ]; then
     esac
   }
 fi
-[ "$THEME" = magic ] || era() {
+SUBJECT="The machine"
+if [ "$THEME" = landmark ]; then
+  STYLE="A giant multiblock landmark built in modded Minecraft, in the spirit of the Create and Immersive Engineering mods: blocky voxel geometry made of whole cubes, crisp 16x16 pixel-art block textures. It is a Space Elevator, a very tall tower that lifts cargo capsules into the sky, its top reaching the clouds, visible from far away. A tiny Minecraft player, one block wide and two blocks tall, stands next to the base for scale. Simple terrain: flat grass plains with a few blocky trees, clear blue sky. The whole structure in frame from base to top, three-quarter view from a distance, no text, no UI."
+  SUBJECT="The structure"
+  export LAB_W=${LAB_W:-896} LAB_H=${LAB_H:-1184}
+  era() { echo "Early-game materials only: mostly grey stone bricks, cobblestone and light grey iron blocks, warm anthracite riveted iron beams, iron bars and chains, a few signal-orange painted iron plates with rivets, copper trims, warm amber lamps. No diamond, no glass dome, no neon."; }
+fi
+[ "$THEME" = magic ] || [ "$THEME" = landmark ] || era() {
   case $1 in
     0|1) echo "Primitive era: rough stone, clay, timber, leather and wrought iron, a few signal-orange painted iron plates with rivets, warm fire glow." ;;
     2|3) echo "Heavy industry era: warm anthracite riveted steel frame, chipped signal-orange painted panels, copper pipes with flanges, amber heat glow, smoke." ;;
@@ -39,7 +47,7 @@ while IFS=$'\t' read -r group ref title tier mech _; do
   seed=$((seed + 1))
   [[ $ref =~ $FILTER ]] || continue
   [ -f "$OUT/$ref.png" ] && continue
-  prompt="$STYLE $(era "$tier") The machine: $title, $mech."
+  prompt="$STYLE $(era "$tier") $SUBJECT: $title, $mech."
   tmp=$(mktemp -d)
   tools/pix/lab.sh "$seed" "$tmp" "$prompt" >/dev/null
   mv "$tmp"/*.png "$OUT/$ref.png"

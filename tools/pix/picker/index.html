@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Arffornia Concept Picker</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +50,7 @@ select { padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; ba
 .card[data-v="maybe"] { border-color: var(--maybe); box-shadow: 0 0 0 2px var(--maybe) }
 .card[data-v="no"] .shot img { opacity: .35; filter: grayscale(1) }
 .shot { position: relative; background: var(--img); aspect-ratio: 1; max-width: 100%; border: 0; padding: 0; cursor: zoom-in; display: block; width: 100% }
-.shot img { width: 100%; height: 100%; object-fit: cover; display: block }
+.shot img { width: 100%; height: 100%; object-fit: contain; display: block }
 .ref { position: absolute; top: 8px; left: 8px; font-family: var(--mono); font-weight: 600; font-size: 1.15rem; background: var(--orange); color: var(--orange-ink); padding: 1px 8px; border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,.35) }
 .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1 }
 .title { font-weight: 600; margin: 0 }
