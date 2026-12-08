@@ -1,0 +1,84 @@
+---
+name: cosmetic-pet
+description: Design and build an Arffornia cosmetic (head, back or aura slot) or pet as a GeckoLib model written in code, proven by the wardrobe lint (fit on the player rig, loops, dangles, gait, palette, budgets, pet ability caps), rendered headless and shown to Brian in the Wardrobe gallery. Use when asked to add, change, animate or review a hat, backpack, aura, pet or companion, or to give a pet an ability.
+---
+
+# Cosmetic or pet
+
+Pipeline and reasons for every rule: `docs/COSMETICS-PIPELINE.md`. Mod and website side: `docs/COSMETICS-GAME-DESIGN.md`.
+Modelling craft (pixel-art faces, ramps, `mat`, `surface`, bevels) is the machine skill's: read
+`.claude/skills/machine-model/SKILL.md` sections on painting before your first item.
+
+## Rules from Brian (2026-12-08)
+
+- Our own cosmetics and pets only. No pack asset is copied or retextured.
+- Every pet has **one small ability matching its animal or shape** (speed, jump, soft landing, night vision, item
+  magnet...), never OP. Cosmetics have none.
+- Everything is earnable free to play; supporters get a few exclusives, also given at events.
+- No capes or cape look-alikes; nothing hides another player's face.
+- Nothing reaches Brian untested: lint at 0 errors, renders looked at by you first.
+
+## Add an item
+
+1. **Brief**: slot (head, back, aura) or pet; the Arffornia idea (orbital factory, space elevator, smelters,
+   arcane branch); how it is earned (`earn`); for a pet the animal or shape and the ability it suggests.
+2. **Fit sheet** `tools/pix/cosmetics/<id>.fit.md` or `tools/pix/pets/<id>.fit.md` (copy an existing one): anchor,
+   envelope, helmet rule, motions and triggers, dangles, gait or flight, ability, budget. Validate it yourself
+   (3 loops at most, then ask Brian with two or three directions).
+3. **Model** `tools/pix/cosmetics/<id>.mjs` or `tools/pix/pets/<id>.mjs`: `export const meta` and
+   `export function build(b, P)`. Start from the closest example:
+   - `tether_crown` (head, spinner, a capsule that respawns hidden),
+   - `cargo_frame` (back, a dangling crate),
+   - `capsule_pup` (walker, IK legs),
+   - `bip_drone` (flier, rotors, a dangling crate).
+   Call `registerHouse(P)` and paint with the house ramps only: `plum`, `sig`, `enamel`, `brass`, `gun`, glow
+   `lamp` and `hot`. Set `atlasMin` (32 or 64) so the texture fits the budget. Fill `meta.fr` (title, note, earn,
+   ability) for the catalogue.
+4. **Build**: `CHROME_PATH=/etc/profiles/per-user/brian/bin/google-chrome-stable node tools/wardrobe/build.mjs <id>`
+   (unset `DISPLAY` and `WAYLAND_DISPLAY`: never open a window). It writes the model, lints, exports GeckoLib and
+   renders. `--no-render` while iterating on the lint. `--all` also checks head + back outfits together.
+5. **Fix until 0 errors.** A warning is a decision: fix it or write why in the fit sheet.
+6. **Look**: open `out/wardrobe/<id>/sheet.png` and read it as Brian would. Silhouette readable at 1 block? Theme
+   obvious? Glow tasteful? A walking pet's GIF: do the feet stay put on the scrolling floor?
+7. **Gallery**: `node tools/wardrobe/gallery.mjs`, then hand `out/wardrobe/gallery/` (index.html plus the files in
+   `files.json`) to whoever publishes the Wardrobe artifact.
+8. **Tests**: `node --test tools/wardrobe/lint.test.mjs` (it also builds every example and requires 0 errors).
+   A finding that the lint missed becomes a new rule with a test that fails without it.
+
+## Conventions the lint enforces
+
+- Player space, px, feet at 0, the face looks to -z. Head [-4, 24, -4] to [4, 32, 4]; body [-4, 12, -2] to
+  [4, 24, 2]; arms at x 4 to 8 (slim 4 to 7). Model the item where it sits on a standing player.
+- One root group: `head_root` or `back_root` with pivot [0, 24, 0], `aura_root` or `pet_root` at [0, 0, 0].
+  Snake_case unique bone names, every cube in a group, depth 6 at most.
+- Sizes in whole pixels (no element under 1 px); 16 px per block; no rotated UVs.
+- Every animated bone in `meta.joints` (`revolute` with axis and limits, `prismatic`, `free` with a `why` and
+  `respawn: true` for a piece that vanishes and reappears while scaled under 5%). Spinners: `spin: true`, keys from
+  `spinTrack` (whole turns), centre of mass on the axis.
+- Dangles: `meta.dangles: [{ bone, axis, length, stiffness, damping, min, max, restitution }]`, never keyframed.
+  Rough tuning for a free pendulum (no spring, no stop): damping about sqrt(512 / length) x 1.2 settles within 1.5 s; stops and a spring let it go lower. Put the stops where the part would touch the body.
+- Pets: `gait: { anim: 'walk', speed, feet }` with keys from `gaitTracks` (two-link IK, bind pose from
+  `standAngles`), or `gait: { flies: true }` with 4 px clearance. `ability: { id, ...params, fits }` from
+  `rules.json` `abilities`.
+- Back items stay under y 22 and within x ±3: the head covers the top of the body and sweeps behind the neck when
+  looking up; sprinting arms swing behind the body at x 4 to 8.
+- Head items: `fit.helmet` `hide` or `over`; the eyes-to-chin zone stays clear.
+
+## Iteration loop with Brian
+
+- Concept rounds as for machines (`tools/pix/round.sh`, lab, Concept Picker) with a `slot` column; prompts say
+  "worn on a Minecraft player, blocky, 16 px per block" and the palette. The image lab needs the GPU: check it is
+  free first.
+- Batch: show Brian several items at once in the Wardrobe gallery (cards, live fitting, check matrix), never one at
+  a time. Record his keep, maybe, no per item and each remark; a remark that generalises becomes a lint rule or a
+  line in this skill.
+- Track per round: items kept, review loops before a keep, lint findings on old items when a rule is added.
+
+## Do not
+
+- Tune a threshold in `rules.json` to make your item pass without saying why in the PR (a threshold change is a
+  design decision, like the machine rules).
+- Add an ability outside the allowlist, raise a cap, or give a cosmetic an ability.
+- Copy models or textures from pack mods (Tiny Dragons, Familiars, Mekanism...): assets are ARR or bought.
+- Run the game for a preview unless strictly needed; then
+  `timeout 25m flock /home/brian/Documents/arffornia/ops/night-2026-12-08/mc.lock nix develop -c <cmd>` in Arffornia_Mods.
