@@ -39,3 +39,8 @@ test('statusOf: the phase is blocked after the last allowed loop fails', () => {
   const low = Array.from({ length: MAX_LOOPS }, () => review(PASS_SCORE - 1));
   assert.equal(statusOf(phase(0, low)), 'blocked');
 });
+
+test('statusOf: extra loops granted on escalation reopen a blocked phase', () => {
+  const low = Array.from({ length: MAX_LOOPS }, () => review(PASS_SCORE - 1, 'old'));
+  assert.equal(statusOf({ ...phase(0, low), maxLoops: MAX_LOOPS + 2 }), 'awaiting-review');
+});

@@ -5,6 +5,7 @@
 // A ledger of every phase's status is kept next to the source (<id>.phases.json) so progress shows in git.
 //   node tools/pix/phase.mjs <machine|cosmetic|pet> <id> <P0..P6> [--concept <png>] [--ingame <png>]
 //   node tools/pix/phase.mjs <kind> <id> <Pn> --review <score 0-10 | keep | maybe | no> --by <who> --notes "..."
+//   node tools/pix/phase.mjs <kind> <id> <Pn> --extend <loops> --by <who> --notes "why"   (reopen a blocked phase)
 // Renders are headless (SwiftShader Chromium): set CHROME_PATH on NixOS, never open a window.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -129,12 +130,14 @@ async function renderPhase(n, kind, id, built, dir, opt) {
     fs.copyFileSync(concept, path.join(dir, 'sheet.png'));
     return images;
   }
+  const cv = machine ? [[38, 24], [218, 24]] : pet ? [[215, 16], [35, 20]] : meta.slot === 'back' ? [[35, 10], [325, 14]] : [[215, 12], [35, 16]];
+  const sil = machine ? { mode: 'silhouette', bg: ['#ffffff', '#ffffff'] } : { clay: 'silhouette', bg: LIGHT_BG };
   if (n === 1) {
     for (const [label, yaw, pitch] of views) tiles.push({ label: `clay, ${label}`, o: S({ ...clay, yaw, pitch }), t: 0 });
+    // the silhouette in the concept's own two views, next to the concept: the first thing a blockout must match
+    for (const [yaw, pitch] of cv) tiles.push({ label: `silhouette at the concept's view (${yaw}°)`, o: S({ ...sil, yaw, pitch }), t: 0 });
   } else if (n === 2) {
-    const cv = machine ? [[38, 24], [218, 24]] : pet ? [[215, 16], [35, 20]] : meta.slot === 'back' ? [[35, 10], [325, 14]] : [[215, 12], [35, 16]];
     for (const [yaw, pitch] of cv) tiles.push({ label: `clay at the concept's view (${yaw}°)`, o: S({ ...clay, yaw, pitch, bg: LIGHT_BG }), t: 0 });
-    const sil = machine ? { mode: 'silhouette', bg: ['#ffffff', '#ffffff'] } : { clay: 'silhouette', bg: LIGHT_BG };
     for (const [label, yaw, pitch] of views.filter(([l]) => /^(front|side|back|top|south-east|north-west)$/.test(l))) tiles.push({ label: `silhouette, ${label}`, o: S({ ...sil, yaw, pitch }), t: 0 });
   } else if (n === 3) {
     for (const [label, yaw, pitch] of views) tiles.push({ label, o: S({ yaw, pitch, ...(built.look || {}) }), t: 0 });
@@ -159,7 +162,7 @@ async function renderPhase(n, kind, id, built, dir, opt) {
   } else if (n === 6) {
     for (const p of ['P3', 'P4', 'P5']) { const f = path.join(dir, '..', p, 'sheet.png'); if (fs.existsSync(f)) extra.push(f); }
   }
-  if (n === 2 || n === 3) { const c = conceptTile(); if (c) tiles.unshift({ pre: c }); }
+  if (n === 1 || n === 2 || n === 3) { const c = conceptTile(); if (c) tiles.unshift({ pre: c }); }
 
   const tmp = path.join(dir, '.tiles'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   try {
@@ -205,8 +208,9 @@ export function statusOf(p) {
   if (p.checks.errors > 0) return 'fail';
   const reviews = p.reviews || [], last = reviews[reviews.length - 1];
   // a review holds for the build it saw; a rebuild after a failed review is the next loop
-  if (last && last.build === p.build) return last.pass ? 'pass' : reviews.length >= MAX_LOOPS ? 'blocked' : 'revise';
-  return reviews.length >= MAX_LOOPS ? 'blocked' : 'awaiting-review';
+  const max = p.maxLoops ?? MAX_LOOPS;
+  if (last && last.build === p.build) return last.pass ? 'pass' : reviews.length >= max ? 'blocked' : 'revise';
+  return reviews.length >= max ? 'blocked' : 'awaiting-review';
 }
 function parseReview(v, by, notes) {
   const word = { keep: 10, maybe: 5, no: 0 }[v];
@@ -219,7 +223,7 @@ function writeLedger(kind, id, phase, p) {
   const f = path.join(ROOT, 'tools/pix', SRC[kind], `${id}.phases.json`);
   const L = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { id, kind, standard: 'docs/MODEL-PHASES.md', phases: {} };
   const last = (p.reviews || []).at(-1);
-  L.phases[phase] = { name: p.name, status: p.status, errors: p.checks.errors, warnings: p.checks.warnings, loops: (p.reviews || []).length, scores: (p.reviews || []).map((r) => r.score), score: last ? last.score : null, notes: last ? last.notes : null, build: p.build, date: p.date };
+  L.phases[phase] = { name: p.name, status: p.status, errors: p.checks.errors, warnings: p.checks.warnings, loops: (p.reviews || []).length, maxLoops: p.maxLoops ?? MAX_LOOPS, scores: (p.reviews || []).map((r) => r.score), score: last ? last.score : null, notes: last ? last.notes : null, build: p.build, date: p.date };
   L.phases = Object.fromEntries(Object.entries(L.phases).sort(([a], [b]) => a.localeCompare(b)));
   fs.writeFileSync(f, JSON.stringify(L, null, 1) + '\n');
 }
@@ -232,6 +236,15 @@ export async function runPhase(kind, id, phase, opt = {}) {
   const file = path.join(dir, 'phase.json');
   const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
 
+  // a blocked phase reopened by whoever it escalated to: more loops, recorded with who and why
+  if (opt.extend !== undefined) {
+    if (!prev) throw new Error(`run ${phase} before extending it`);
+    const n = Number(opt.extend); if (!(n > 0)) throw new Error('--extend takes a number of extra loops');
+    prev.extensions = [...(prev.extensions || []), { loops: n, by: opt.by || 'coordinator', notes: opt.notes || '', date: new Date().toISOString() }];
+    prev.maxLoops = (prev.maxLoops ?? MAX_LOOPS) + n; prev.status = statusOf(prev);
+    fs.writeFileSync(file, JSON.stringify(prev, null, 1) + '\n'); writeLedger(kind, id, phase, prev);
+    return prev;
+  }
   if (opt.review !== undefined) {
     if (!prev) throw new Error(`run ${phase} before reviewing it`);
     prev.reviews = [...(prev.reviews || []), { ...parseReview(opt.review, opt.by, opt.notes), build: prev.build }];
@@ -262,7 +275,7 @@ export async function runPhase(kind, id, phase, opt = {}) {
   const p = {
     kind, id, phase, name: PHASES[phase].name, reviewer: PHASES[phase].reviewer, standard: 'docs/MODEL-PHASES.md',
     date: new Date().toISOString(), build: hash, bbmodel: `${id}.bbmodel`, images, stats: built.stats, checks,
-    passScore: PASS_SCORE, maxLoops: MAX_LOOPS, reviews: prev ? prev.reviews || [] : [],
+    passScore: PASS_SCORE, maxLoops: prev?.maxLoops ?? MAX_LOOPS, extensions: prev?.extensions || [], reviews: prev ? prev.reviews || [] : [],
   };
   p.status = statusOf(p);
   fs.writeFileSync(file, JSON.stringify(p, null, 1) + '\n'); writeLedger(kind, id, phase, p);
@@ -274,7 +287,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
   const [kind, id, phase] = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
   if (!kind || !id || !phase) { console.error('usage: phase.mjs <machine|cosmetic|pet> <id> <P0..P6> [--review <score> --by <who> --notes "..."] [--concept <png>] [--ingame <png>] [--no-render]'); process.exit(2); }
-  const p = await runPhase(kind, id, phase.toUpperCase(), { review: opt('--review'), by: opt('--by'), notes: opt('--notes'), concept: opt('--concept'), ingame: opt('--ingame'), render: !args.includes('--no-render') });
+  const p = await runPhase(kind, id, phase.toUpperCase(), { review: opt('--review'), extend: opt('--extend'), by: opt('--by'), notes: opt('--notes'), concept: opt('--concept'), ingame: opt('--ingame'), render: !args.includes('--no-render') });
   console.log(`${kind}/${id} ${p.phase} ${p.name}: ${p.status} (${p.checks.errors} errors, ${p.checks.warnings} warnings, ${p.reviews.length} review(s)${p.reviews.length ? `, last ${p.reviews.at(-1).score}/10` : ''})`);
   for (const f of p.checks.findings) console.log(`  ${f.level} ${f.check}${f.source === 'physics' ? ' (physics)' : ''}: ${f.msg}`);
   if (p.checks.deferred.length) console.log(`  deferred to later phases: ${p.checks.deferred.map((d) => `${d.check} (${d.errors} errors, ${d.gatesAt})`).join(', ')}`);

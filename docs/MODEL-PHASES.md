@@ -32,7 +32,9 @@ not failed for its flat colours.
 - With 0 errors the phase **awaits review**. The reviewer is a fresh agent each loop (no memory of the previous
   verdict), given only the images and the brief below. A score of **7/10 or more passes** the phase.
 - Below 7, fix the top defects and run the phase again: that is one loop. After **3 loops** below 7 the phase is
-  **blocked**: stop and report to Brian what blocks, with two or three directions to choose from.
+  **blocked**: stop and report to Brian what blocks, with two or three directions to choose from. Whoever the
+  phase escalated to may grant more loops with `--extend <n> --by <who> --notes "<why>"`; the extension is recorded
+  in phase.json (`extensions`, `maxLoops`).
 - A phase passes for one build of the model (`build` in phase.json is a hash of the .bbmodel). If an earlier phase's
   shapes change later, re-run that phase's checks; a change of silhouette at P3 or later goes back through P1 and P2.
 
