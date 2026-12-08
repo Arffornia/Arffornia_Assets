@@ -1,0 +1,55 @@
+{
+ "id": "space_elevator",
+ "kind": "machine",
+ "standard": "docs/MODEL-PHASES.md",
+ "phases": {
+  "P0": {
+   "name": "concept",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 1,
+   "maxLoops": 3,
+   "scores": [
+    10
+   ],
+   "score": 10,
+   "notes": "2026-12-08: A3 as the first iteration; later stages add floating lit rings (C1, C3, C4) that light up bottom to top; a launch animation",
+   "build": "7057fb7eb7",
+   "date": "2026-12-08T21:08:06.651Z"
+  },
+  "P1": {
+   "name": "blockout",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 3,
+   "maxLoops": 3,
+   "scores": [
+    5,
+    6,
+    7
+   ],
+   "score": 7,
+   "notes": "pass; fix early in P2: legs still thin (widen ~10 px at hub, ~16 px at foot, +6 px depth), bay reads closed (recess the south face ~10 px with frame and lintel, cradle inside, console flush, merge loose cubes), coil rings hidden in clay (push 2-3 px out, 2 px taller)",
+   "build": "39bb2b5957",
+   "date": "2026-12-08T21:19:56.491Z"
+  },
+  "P2": {
+   "name": "shape",
+   "status": "revise",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 2,
+   "maxLoops": 3,
+   "scores": [
+    6,
+    6
+   ],
+   "score": 6,
+   "notes": "loop 2: hub and knee fixed; legs too steep (feet ~1.6x hub, want ~3x: feet out to ~112 px); mast thin and stepped (taper smoothly, one cap); coil rings read as collars (wider), floating rings sit too close to coils (keep 3 blocks clear), lowest halo over the hub outline",
+   "build": "f0e6df40dc",
+   "date": "2026-12-08T21:44:26.829Z"
+  }
+ }
+}

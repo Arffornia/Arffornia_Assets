@@ -47,6 +47,7 @@ function poseFx(t) {
 }
 
 function grad(cols) {
+  if (typeof cols === 'string') cols = [cols, cols]; // a flat background (the phase runner's light clay tiles)
   const c = document.createElement('canvas'); c.width = 4; c.height = 512; const x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, 512); cols.forEach((col, i) => g.addColorStop(i / (cols.length - 1), col)); x.fillStyle = g; x.fillRect(0, 0, 4, 512);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -79,7 +80,7 @@ export async function init(o) {
   scene = new THREE.Scene();
   const bg = o.bg || (mode === 'hero' ? ['#2a3038', '#1d2228', '#15181c'] : ['#ffffff', '#ffffff']);
   if (!o.transparent) scene.background = grad(bg);
-  if (mode === 'hero') scene.fog = new THREE.Fog(bg[bg.length - 1], 30, 90);
+  if (mode === 'hero') scene.fog = new THREE.Fog([].concat(bg).at(-1), 30, 90);
 
   model = await buildModel(o.model, { emissive: false, material: { roughness: 0.78, metalness: 0.0 } });
   const glow = o.glowmask ? await loadImage(o.glowmask) : null;
@@ -146,6 +147,8 @@ export async function init(o) {
     const fov = o.fov || 30; camera = new THREE.PerspectiveCamera(fov, w / h, 0.1, 400);
     const dist = (radius * (o.zoom || 0.98)) / Math.sin(THREE.MathUtils.degToRad(fov / 2)) * (w < h ? h / w : 1);
     camera.position.copy(target).addScaledVector(dir, dist); camera.lookAt(target);
+    // a landmark tens of blocks tall stands farther than the fixed fog: push the fog out with the camera
+    if (scene.fog && dist > 45) { scene.fog.near = dist; scene.fog.far = dist * 2.5; }
   } else {
     const H = radius * 2 * (o.zoom || 1.08), W = H * w / h; camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 400);
     camera.position.copy(target).addScaledVector(dir, radius * 6); camera.lookAt(target);
@@ -163,6 +166,8 @@ export async function init(o) {
 }
 
 export function frame(t) {
+  // the phase runner passes { t } like the wardrobe stage; a bare object would pose every animated bone at NaN
+  if (t && typeof t === 'object') t = t.t;
   if (t !== undefined) { pose(model, t, opts.anim); poseFx(t); }
   composer.render();
   return document.getElementById('c').toDataURL('image/png');

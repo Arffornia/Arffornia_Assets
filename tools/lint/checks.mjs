@@ -84,7 +84,10 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     const groups = new Map(); O.forEach((_, i) => { if (!ok.has(f(i))) { const r = f(i); groups.set(r, [...(groups.get(r) || []), O[i].name]); } });
     return [...groups.values()];
   };
-  for (const grp0 of components(rest, boxes)) { const grp = solid(grp0); if (!grp.length) continue; add('floating', 'error', `not connected to the ground: ${grp.slice(0, 6).join(', ')}${grp.length > 6 ? ` (+${grp.length - 6})` : ''}. Add a support, bracket or mount.`, grp); }
+  // levitating parts (a ring held by a field) are declared one by one: { a: 'halo_*', check: 'floating', why }. A group
+  // with any undeclared part still fails, so a declaration never hides a missing bracket elsewhere.
+  const levitating = (grp) => grp.every((nm) => waivers.some((w) => w.check === 'floating' && w.ra.test(nm) && ++w.used));
+  for (const grp0 of components(rest, boxes)) { const grp = solid(grp0); if (!grp.length || levitating(grp)) continue; add('floating', 'error', `not connected to the ground: ${grp.slice(0, 6).join(', ')}${grp.length > 6 ? ` (+${grp.length - 6})` : ''}. Add a support, bracket or mount.`, grp); }
 
   // 4. stability: the centre of mass must sit over the ground contact
   const base = []; let M = 0, cx = 0, cz = 0;
@@ -139,7 +142,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
         if (!h || pen > h.pen) hits.set(key, { a, b, pen, t, first: h ? h.first : t });
       }
       if (Math.abs(t * rules.detachHz - Math.round(t * rules.detachHz)) < 1e-6) {
-        for (const grp0 of components(O, B)) { const grp = solid(grp0); if (grp.length && grp.some((nm) => sk.elements.find((e) => e.name === nm)?.mover)) {
+        for (const grp0 of components(O, B)) { const grp = solid(grp0); if (grp.length && !levitating(grp) && grp.some((nm) => sk.elements.find((e) => e.name === nm)?.mover)) {
           const key = `detach|${grp.join(',')}`;
           if (!hits.has(key)) hits.set(key, { detach: grp, t });
         } }

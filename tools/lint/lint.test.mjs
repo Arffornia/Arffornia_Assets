@@ -47,6 +47,14 @@ test('floating parts and tipping', () => {
   assert.ok(checks(lintModel(model(leaning), rules)).includes('stability'));
 });
 
+test('floating: a declared levitating part needs no support, an undeclared one still does', () => {
+  const ring = cube('halo#1', [-12, 10, -12], [12, 12, 12]);
+  const allow = (a) => ({ meta: { lint: { allow: [{ a, check: 'floating', why: 'held by the field' }] } } });
+  assert.ok(!checks(lintModel(model([base(), ring], allow('halo#*')), rules)).includes('floating'));
+  const lamp = cube('lamp', [-2, 14, -2], [2, 16, 2]);
+  assert.ok(checks(lintModel(model([base(), ring, lamp], allow('halo#*')), rules)).includes('floating'));
+});
+
 test('parts outside the block grid', () => {
   assert.ok(checks(lintModel(model([cube('base', [-17, 0, -16], [16, 4, 16])]), rules)).includes('footprint'));
   assert.ok(checks(lintModel(model([base(), cube('mast', [-1, 4, -1], [1, 40, 1])]), rules)).includes('footprint'));
