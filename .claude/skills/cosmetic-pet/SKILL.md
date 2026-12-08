@@ -19,6 +19,19 @@ lint's `detail` floors and the perf budget) and look at `out/wardrobe/bench/shee
 - No capes or cape look-alikes; nothing hides another player's face.
 - Nothing reaches Brian untested: lint at 0 errors, renders looked at by you first.
 
+## Phases
+
+Every item goes through the shared model phases in `docs/MODEL-PHASES.md`, the same as machines: P0 concept (Brian
+picks), P1 blockout (clay: silhouette, fit and physics), P2 shape (proportions against the concept), P3 texture,
+P4 rig and animation, P5 in game (GeckoLib export, true-size renders, perf budget), P6 Brian review. Run each with
+`node tools/pix/phase.mjs <pet|cosmetic> <id> P<n>`; it writes `out/<kind>/<id>/P<n>/` (sheet, phase.json, .bbmodel to
+open in Blockbench) and the ledger `tools/pix/<pets|cosmetics>/<id>.phases.json`. A phase passes with 0 errors and a
+fresh reviewer's 7/10 or more (brief in the standard), 3 loops at most, then stop and ask Brian. Beyond the wardrobe
+lint, the runner applies the machine physics to wearables: parts interpenetrating at rest or passing through each
+other while animating, and for a walking pet that it stands (connected, centre of mass over its feet). Declare
+joints that seat one part in another in `meta.lint.allow` with a reason, like a machine hinge. Steps 1 to 3 below are
+P0, step 4 is P1 to P4 (shape first in clay, then paint, then motion), step 8 is P6.
+
 ## Add an item
 
 1. **Brief**: slot (head, back, aura) or pet; the Arffornia idea (orbital factory, space elevator, smelters,
@@ -47,7 +60,7 @@ lint's `detail` floors and the perf budget) and look at `out/wardrobe/bench/shee
    idle quirks; `waveTrack(axis, amp, period, { length })` repeats a short wave over a longer animation.
    Set `atlasMin` (32 or 64) so the texture fits the budget. Fill `meta.fr` (title, note, earn,
    ability) for the catalogue.
-5. **Build**: `CHROME_PATH=/etc/profiles/per-user/brian/bin/google-chrome-stable node tools/wardrobe/build.mjs <id>`
+5. **Build** (the quick inner loop inside a phase; `phase.mjs` gates it): `CHROME_PATH=/etc/profiles/per-user/brian/bin/google-chrome-stable node tools/wardrobe/build.mjs <id>`
    (unset `DISPLAY` and `WAYLAND_DISPLAY`: never open a window). It writes the model, lints, exports GeckoLib and
    renders. `--no-render` while iterating on the lint. `--all` also checks head + back outfits together.
 6. **Fix until 0 errors** (`detail` fails a flat-coloured item). A warning is a decision: fix it or write why in the fit sheet.

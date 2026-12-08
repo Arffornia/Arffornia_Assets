@@ -1,7 +1,8 @@
 // Headless render stage for cosmetics and pets, driven by tools/wardrobe/render.mjs through tools/view/driver.mjs.
 // window.VIEW.init(o) builds the scene; window.VIEW.frame(f) poses it at f = { t, yaw, pose } and returns a PNG.
 //   o: { size, items: [{ model (bbmodel json), glowmask }], rig: 'wide'|'slim'|null, pose, yaw, pitch, t,
-//        walk (px/s: the floor scrolls under a walking pet), petAt (px), zoom, frame: 'player'|'item' }
+//        walk (px/s: the floor scrolls under a walking pet), petAt (px), zoom, frame: 'player'|'item',
+//        clay: true (items untextured, one grey: a blockout is judged on its shape) | 'silhouette' (items flat black) }
 // Yaw 180 looks at the player's face, 0 at the back.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -40,7 +41,8 @@ export async function init(o) {
 
   if (o.rig) { rig = buildRig(o.rig); scene.add(rig.root); setPose(rig, o.pose || 'idle'); }
   for (const it of o.items || []) {
-    const item = await loadItem(it.model, it.glowmask, { glow: it.glow });
+    const item = await loadItem(it.model, o.clay ? null : it.glowmask, { glow: it.glow });
+    if (o.clay) item.model.root.traverse((n) => { if (n.isMesh) n.material = o.clay === 'silhouette' ? new THREE.MeshBasicMaterial({ color: '#101215' }) : new THREE.MeshStandardMaterial({ color: '#b9b2a6', roughness: 0.9 }); });
     item.anim = it.anim || item.anim;
     if (rig) mount(rig, item, { petAt: o.petAt || [16, 0, 6], petYaw: o.petYaw || 0, scene });
     else { item.holder.rotation.y = THREE.MathUtils.degToRad(o.petYaw || 0); scene.add(item.holder); }
