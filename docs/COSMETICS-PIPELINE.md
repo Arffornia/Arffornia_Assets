@@ -87,7 +87,10 @@ Outputs: `concepts/wardrobe/<id>/` (committed: `.bbmodel`, texture, glowmask), `
 - **One root group per item**: `head_root` and `back_root` with their pivot on the part's pivot [0, 24, 0],
   `aura_root` and `pet_root` at [0, 0, 0]. Pets face -z, their origin on the ground under them.
 - **16 px per block**, power-of-two textures sized to the item (`meta.atlasMin`), house ramps only
-  (`tools/wardrobe/palette.mjs`: plum, signal orange, teal enamel, brass, gunmetal, and the glow ramps lamp and hot).
+  (`tools/wardrobe/palette.mjs`: 8-tone plum, signal orange, teal enamel, brass, gunmetal, ivory, leather, copper,
+  and the glow ramps lamp and hot). Paint faces with the wardrobe painter (`tools/wardrobe/paint.mjs`, `mat(ramp,
+  design, o)`): it shades every face (gradient, bevel, clusters, wear) the way the references in
+  `docs/COSMETICS-BENCHMARK.md` do, then runs the item's designed details.
 - **Joints** declared for every moving bone (`meta.joints`, the machine format, plus `spin: true` for whole turns).
   **Dangles** (`meta.dangles`) are simulated, never keyframed. **Gait** (`meta.gait`): `{ anim, speed, feet }` or
   `{ flies: true }`. **Ability** (`meta.ability`) for pets only.
@@ -120,7 +123,7 @@ CI gates them with the machines.
 | `export` | the GeckoLib export succeeds (no rotated face UVs, only linear or catmullrom keys, no duplicate bones) | what fails to export never reaches the game |
 | `mixel` | no element under 1 px; inflate 0.5 px at most | half-pixel parts next to 1 px texels |
 | `texel`, `texture` | 16 px per block within 25%; UVs inside; power-of-two texture | the skin's density; other densities read as pasted on |
-| `palette` | texels within 18 RGB of a house ramp (0.5% tolerance); 4 material ramps at most; glow on 15% of texels at most | thirty cosmetics read as one family; no walking lamps at night |
+| `palette` | texels within 18 RGB of a house ramp (0.5% tolerance); 6 material ramps at most; glow on 15% of texels at most | thirty cosmetics read as one family; no walking lamps at night |
 | `kinematics`, `loop` | every animated bone has a joint; hinges turn about their axis within limits; loops close within 0.5 px; no jump over 2 px in 1/80 s except a hidden respawn; idle and walk loop | the machine kinematics, reused unchanged |
 | `pivot` | a spinner's centre of mass lies within 0.5 px of its axis, and it makes whole turns per loop | a wobbling rotor or a seam at the loop |
 | `dangle` | a damped pendulum per dangling bone, driven by sprint start and stop, jump, strafe, walking back (60 Hz, hard stops): no blow-up, settled 1.5 s after the motion, no repeated knocks against a stop; its pivot on a hook | soft parts must be proven like mechanics; the mod runs the same integrator |
@@ -130,7 +133,8 @@ CI gates them with the machines.
 | `face` | rays from the eyes-to-chin zone: at most 10% covered for a head item, 15% for an aura | players must see each other's faces |
 | `gait` | walkers: in the bind pose feet on the ground; during stance a foot moves with the ground within 0.5 px per step at the declared speed; a foot is always down (unless `airborne`); nothing 0.5 px under the ground. Fliers: 4 px clearance | sliding feet and floating bodies make a pet look cheap |
 | `ability` | pets have one, from the allowlist, within caps (Speed I, Jump Boost I, magnet 4 blocks, soft landing 12 blocks and 20 s cooldown...), with a sentence on why it fits; cosmetics have none | never OP; new abilities are a design decision |
-| `budget` | per slot: elements, bones, animated bones, texture pixels (head 60 / 12 / 4 / 64x64; back 120 / 16 / 6; pet 200 / 24 / 12 / 128x128) | twenty players on screen multiply every cost |
+| `detail` | the benchmark's quality bar per slot: distinct colours, tones per material ramp, neighbour variation, share of flat one-colour faces; pets ship idle, their gait and a personality animation (`rules.json` `quality`) | good cosmetic and pet mods shade every face; flat colours read as placeholders (`docs/COSMETICS-BENCHMARK.md`) |
+| `budget` | per slot: elements, bones, animated bones, texture pixels (head and back 48 / 12 / 4-6 / 64x64; pet 64 / 24 / 16 / 128x64), about the most detailed reference of the slot | twenty players on screen multiply every cost |
 | `outfit` (build `--all`) | a head item and a back item together, in every pose: warning if they meet | a brim and a tall backpack meet when the player looks up |
 
 What it does not check yet: self-collision inside an item; the follower's steering (a Java unit test, mod side);

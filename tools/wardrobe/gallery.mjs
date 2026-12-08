@@ -3,6 +3,8 @@
 // shares with the render stage, every item of concepts/wardrobe with its renders and a fresh lint.
 //   node tools/wardrobe/gallery.mjs            (run tools/wardrobe/build.mjs --all first: it makes the renders)
 // Publish out/wardrobe/gallery/index.html with the files listed in out/wardrobe/gallery/files.json.
+// Before and after: when out/wardrobe/before/<id>.png (a strip from tools/wardrobe/bench/render.mjs, copied there
+// before a rework) and out/wardrobe/bench/<id>.png (the current strip) both exist, the card shows them stacked.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -11,7 +13,7 @@ import { lintWearable, RULES, discoverWardrobe } from './lint.mjs';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const OUT = path.join(ROOT, 'out/wardrobe/gallery');
 const CDN = 'https://cdn.jsdelivr.net/npm/three@0.180.0/+esm';
-const CHECKS = ['bones', 'export', 'mixel', 'texel', 'texture', 'palette', 'loop', 'kinematics', 'pivot', 'dangle', 'envelope', 'fit', 'helmet', 'face', 'gait', 'ability', 'budget'];
+const CHECKS = ['bones', 'export', 'mixel', 'texel', 'texture', 'palette', 'loop', 'kinematics', 'pivot', 'dangle', 'envelope', 'fit', 'helmet', 'face', 'gait', 'ability', 'detail', 'budget'];
 
 function applies(check, json) {
   const m = json.arffornia, pet = m.kind === 'pet';
@@ -47,6 +49,12 @@ for (const m of discoverWardrobe()) {
   execFileSync('magick', [path.join(renders, 'sheet.png'), '-quality', '86', path.join(img, 'sheet.jpg')]);
   fs.copyFileSync(path.join(renders, 'turntable.gif'), path.join(img, 'turntable.gif'));
   files.push(`img/${m.id}/sheet.jpg`, `img/${m.id}/turntable.gif`);
+  const before = path.join(ROOT, 'out/wardrobe/before', `${m.id}.png`), after = path.join(ROOT, 'out/wardrobe/bench', `${m.id}.png`);
+  let compare = null;
+  if (fs.existsSync(before) && fs.existsSync(after)) {
+    execFileSync('magick', [before, after, '-append', '-quality', '86', path.join(img, 'compare.jpg')]);
+    compare = `img/${m.id}/compare.jpg`; files.push(compare);
+  }
   const anims = (json.animations || []).map((a) => a.name).filter((n) => fs.existsSync(path.join(renders, `${n}.gif`)))
     .sort((a, b) => (b === (meta.gait || {}).anim) - (a === (meta.gait || {}).anim)) // a walk first: it is what a pet does most
     .map((n) => { fs.copyFileSync(path.join(renders, `${n}.gif`), path.join(img, `${n}.gif`)); files.push(`img/${m.id}/${n}.gif`); return { name: n, file: `img/${m.id}/${n}.gif` }; });
@@ -58,7 +66,7 @@ for (const m of discoverWardrobe()) {
   items.push({
     id: m.id, title: fr.title || meta.title, kind: meta.kind, slot: meta.kind === 'pet' ? 'pet' : meta.slot, note: fr.note || meta.note, earn: fr.earn || meta.earn || '',
     abilityText: meta.ability ? (fr.ability || meta.ability.fits) : '', model: `models/${m.id}.bbmodel`, glow: `models/${m.id}_glowmask.png`,
-    turntable: `img/${m.id}/turntable.gif`, sheet: `img/${m.id}/sheet.jpg`, anims, checks, built,
+    turntable: `img/${m.id}/turntable.gif`, sheet: `img/${m.id}/sheet.jpg`, compare, anims, checks, built,
     lint: { pass: r.pass, errors: r.errors, warnings: r.warnings, stats: r.stats, findings: r.findings.map((f) => ({ check: f.check, level: f.level, msg: f.msg })) },
   });
 }

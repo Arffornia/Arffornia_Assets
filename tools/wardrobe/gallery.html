@@ -43,6 +43,7 @@ select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid
 .card .text { padding: 14px 16px; display: grid; gap: 6px }
 .card .kind { color: var(--muted); font-size: 14px }
 .card p { margin: 0 }
+.card .compare { margin: 0 0 12px } .card .compare figcaption { font-size: 13px; color: var(--muted); margin-bottom: 6px } .card .compare img { width: 100%; display: block; border-radius: 4px }
 .card details { font-size: 14px; color: var(--muted) } .card details img { width: 100%; margin-top: 8px; border-radius: 4px }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px }
 .chip { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; white-space: nowrap }
@@ -103,7 +104,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const POSE_FR = { idle: 'debout', sneak: 'accroupi', sneak_look_down: 'accroupi, regarde en bas', look_up: 'regarde en haut (extrême)', look_up_45: 'regarde en haut 45°', look_down: 'regarde en bas', look_left: 'tourne la tête à gauche', look_right: 'tourne la tête à droite', look_up_left: 'en haut à gauche (extrême)', aim: 'vise à l’arc', aim_up: 'vise en l’air', aim_down: 'vise en bas', swing: 'frappe', sit: 'assis', arms_up: 'bras levés (emote)', arms_back: 'bras en arrière' };
 const poseLabel = (p) => (p.startsWith('sprint_') ? `sprint, phase ${Number(p.slice(7)) + 1}/8` : POSE_FR[p] || p);
-const CHECK_FR = { bones: 'Os et pivots GeckoLib', export: 'Export GeckoLib', mixel: 'Pas de demi-pixel', texel: '16 px par bloc', texture: 'Texture (puissance de 2, UV)', palette: 'Palette maison et lueur', loop: 'Boucles fermées, pas de saut', kinematics: 'Articulations déclarées', pivot: 'Hélices centrées', dangle: 'Pièces pendantes (physique)', envelope: 'Encombrement du slot', fit: 'Pas de traversée du joueur (24 poses x 2 bras)', helmet: 'Avec un casque', face: 'Visage visible', gait: 'Pattes posées / vol', ability: 'Capacité plafonnée', budget: 'Budget (cubes, os, texture)' };
+const CHECK_FR = { bones: 'Os et pivots GeckoLib', export: 'Export GeckoLib', mixel: 'Pas de demi-pixel', texel: '16 px par bloc', texture: 'Texture (puissance de 2, UV)', palette: 'Palette maison et lueur', loop: 'Boucles fermées, pas de saut', kinematics: 'Articulations déclarées', pivot: 'Hélices centrées', dangle: 'Pièces pendantes (physique)', envelope: 'Encombrement du slot', fit: 'Pas de traversée du joueur (24 poses x 2 bras)', helmet: 'Avec un casque', face: 'Visage visible', gait: 'Pattes posées / vol', ability: 'Capacité plafonnée', detail: 'Niveau de détail (barre du benchmark)', budget: 'Budget (cubes, os, texture)' };
 
 let items = [];
 const canvas = $('c'), stage = $('stage');
@@ -179,6 +180,7 @@ function render() {
     <div class="text"><h3>${esc(e.title)}</h3><div class="kind">${e.kind === 'pet' ? 'Compagnon' : `Cosmétique, slot ${esc(e.slot === 'head' ? 'tête' : e.slot === 'back' ? 'dos' : e.slot)}`} · ${esc(e.earn)}</div>
     <p>${esc(e.note)}</p>${e.abilityText ? `<p class="ability">${esc(e.abilityText)}</p>` : ''}
     <div class="chips">${chips(e)}</div>
+    ${e.compare ? `<figure class="compare"><figcaption>Avant (v1, en haut) et après (v2, en bas), mêmes vues et même lumière</figcaption><img src="${esc(e.compare)}" alt="${esc(e.title)} : version 1 au-dessus, version 2 en dessous" loading="lazy"></figure>` : ''}
     <details><summary>Planche de poses${e.anims.length > 1 ? ' et autres animations' : ''}</summary><img src="${esc(e.sheet)}" alt="Planche de poses de ${esc(e.title)}" loading="lazy">${e.anims.slice(1).map((a) => `<img src="${esc(a.file)}" alt="${esc(a.name)}" loading="lazy">`).join('')}</details></div></article>`).join('');
   const names = Object.keys(CHECK_FR);
   const mark = { ok: ['ok', 'OK'], warn: ['warn', 'à revoir'], error: ['error', 'échec'], na: ['na', '–'] };

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { Model } from '../da/kit.mjs';
 import * as P from '../pix/pix.mjs';
 import { registerHouse } from './palette.mjs';
+import { mat } from './paint.mjs';
 import { lintWearable, lintOutfit, RULES } from './lint.mjs';
 import { simulate, TRACES } from './dangle.mjs';
 import { buildItem, sources } from './build.mjs';
@@ -21,7 +22,9 @@ function make(meta, fn, anims) {
   const { bbmodel, glowPng } = b.build();
   return { json: bbmodel, glowPng };
 }
-const lint = ({ json, glowPng }, rules = RULES) => lintWearable(json, rules, { glowPng });
+// the fixtures are flat-coloured on purpose: every check but `detail` runs without the benchmark's quality bar
+const FIT_ONLY = { ...RULES, quality: {} };
+const lint = ({ json, glowPng }, rules = FIT_ONLY) => lintWearable(json, rules, { glowPng });
 const checks = (r, level = 'error') => r.findings.filter((f) => f.level === level).map((f) => f.check);
 const HAT = { kind: 'cosmetic', slot: 'head', title: 'Test hat', fit: { helmet: 'hide' } };
 const hat = (extra = () => {}, meta = {}, anims) => make({ ...HAT, ...meta }, (b) => b.group('head_root', [0, 24, 0], () => { b.box('cap', [-2, 32, -2], [2, 34, 2], plum); extra(b); }), anims);
@@ -153,7 +156,7 @@ test('ability: a cosmetic with an ability fails, abilities are for pets', () => 
 });
 
 const PET = { kind: 'pet', title: 'Test pet', gait: { flies: true }, ability: { id: 'night_vision', fits: 'an owl sees in the dark' } };
-const flier = (low, meta = {}) => make({ ...PET, ...meta }, (b) => b.group('pet_root', [0, 0, 0], () => b.box('blob', [-2, low, -2], [2, low + 4, 2], plum)), (b) => b.anim('idle', 1, {}));
+const flier = (low, meta = {}, anims = (b) => b.anim('idle', 1, {})) => make({ ...PET, ...meta }, (b) => b.group('pet_root', [0, 0, 0], () => b.box('blob', [-2, low, -2], [2, low + 4, 2], plum)), anims);
 
 test('gait: a flier hanging lower than the clearance fails', () => {
   assert.ok(checks(lint(flier(1))).includes('gait'));
@@ -173,6 +176,30 @@ test('ability: an amplifier over the cap fails', () => {
 test('ability: an id outside the allowlist fails', () => {
   const m = flier(6, { ability: { id: 'flight', fits: 'a drone lets you fly around' } });
   assert.ok(lint(m).findings.some((f) => f.check === 'ability' && /allowlist/.test(f.msg)));
+});
+
+test('detail: a flat-coloured hat fails the benchmark bar', () => {
+  // Arrange
+  const m = hat();
+
+  // Act
+  const r = lint(m, RULES);
+
+  // Assert
+  assert.ok(checks(r).includes('detail'));
+});
+
+test('detail: a hat shaded with the wardrobe painter passes the benchmark bar', () => {
+  const brass = mat('brass', { side(d) { d.hline(0, 0, d.w, 'brass', 6); d.rivets(1, 1, d.w - 1, { step: 3 }); } }, { wear: 0.3 });
+  const plumBand = mat('plum', { side(d) { d.gem(1, 0, 2, 2, 'enamel'); d.gem(5, 0, 2, 2, 'sig'); } });
+  const trim = mat('gun', { side(d) { d.px(0, 0, 'ivory', 6); } });
+  const m = make(HAT, (b) => b.group('head_root', [0, 24, 0], () => { b.box('crown', [-4, 32, -4], [4, 35, 4], brass); b.box('band', [-4, 35, -4], [4, 37, 4], plumBand); b.box('trim', [-3, 37, -3], [3, 38, 3], trim); }));
+  assert.ok(!checks(lint(m, RULES)).includes('detail'), lint(m, RULES).findings.map((f) => f.msg).join(' | '));
+});
+
+test('detail: a pet with only its idle and its gait has no personality', () => {
+  const m = flier(6, {}, (b) => b.anim('idle', 1, {}));
+  assert.ok(lint(m, RULES).findings.some((f) => f.check === 'detail' && /personality/.test(f.msg)));
 });
 
 test('dangle: a weakly damped pendulum is still swinging after the stop', () => {

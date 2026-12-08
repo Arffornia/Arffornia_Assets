@@ -43,10 +43,11 @@ export function gaitTracks(legs, { speed, cycle, duty = 0.6, lift = 1.5, samples
   return tracks;
 }
 
-// a smooth closed loop for one channel: value(t) = amp * sin(2 pi (t / period + phase)), sampled
-export function waveTrack(axis, amp, period, { phase = 0, samples = 24, channel = 'rotation', offset = 0 } = {}) {
-  const k = { x: 0, y: 1, z: 2 }[axis], keys = [];
-  for (let i = 0; i <= samples; i++) { const t = (period * i) / samples, v = [0, 0, 0]; v[k] = +(offset + amp * Math.sin(2 * Math.PI * (i / samples + phase))).toFixed(3); keys.push([+t.toFixed(4), v]); }
+// a smooth closed loop for one channel: value(t) = amp * sin(2 pi (t / period + phase)), sampled; `length` repeats
+// it over a longer animation (a whole number of periods, or the loop would not close)
+export function waveTrack(axis, amp, period, { phase = 0, samples = 24, channel = 'rotation', offset = 0, length = period } = {}) {
+  const k = { x: 0, y: 1, z: 2 }[axis], keys = [], n = Math.round((samples * length) / period);
+  for (let i = 0; i <= n; i++) { const t = (period * i) / samples, v = [0, 0, 0]; v[k] = +(offset + amp * Math.sin(2 * Math.PI * (i / samples + phase))).toFixed(3); keys.push([+t.toFixed(4), v]); }
   return { [channel]: keys };
 }
 

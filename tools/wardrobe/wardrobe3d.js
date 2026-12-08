@@ -61,7 +61,7 @@ export function setPose(rig, name) {
 
 // a cosmetic or pet from its .bbmodel json and glowmask (data URL or path)
 export async function loadItem(json, glowSrc, o = {}) {
-  const model = await buildModel(json, { emissive: false, material: { roughness: 0.72, metalness: 0.0 } });
+  const model = await buildModel(json, { emissive: false, material: { roughness: 0.72, metalness: 0.0, alphaTest: 0.5 } });
   const glow = glowSrc ? await loadImage(glowSrc) : null;
   model.root.traverse((n) => {
     if (!n.isMesh) return; n.castShadow = true; n.receiveShadow = true;

@@ -20,7 +20,7 @@
   "faceCoverMax": { "head": 0.1, "back": 0.0, "aura": 0.15 },
   "paletteDist": 18,
   "paletteOffMax": 0.005,
-  "maxRamps": 4,
+  "maxRamps": 6,
   "glowShareMax": 0.15,
   "envelopes": {
     "$comment": "px, in player space (feet at 0, face towards -z), at rest and over the item's own animations",
@@ -30,10 +30,18 @@
     "pet": { "min": [-8, -0.5, -9], "max": [8, 20, 9] }
   },
   "budgets": {
-    "head": { "elements": 60, "animatedBones": 4, "bones": 12, "texturePx": 4096 },
-    "back": { "elements": 120, "animatedBones": 6, "bones": 16, "texturePx": 8192 },
-    "aura": { "elements": 80, "animatedBones": 6, "bones": 12, "texturePx": 4096 },
-    "pet": { "elements": 200, "animatedBones": 12, "bones": 24, "texturePx": 16384 }
+    "$comment": "From the benchmark (docs/COSMETICS-BENCHMARK.md section 3): about the most detailed reference of each slot, so an item can match the good mods but not exceed them.",
+    "head": { "elements": 48, "animatedBones": 4, "bones": 12, "texturePx": 4096 },
+    "back": { "elements": 48, "animatedBones": 6, "bones": 12, "texturePx": 4096 },
+    "aura": { "elements": 48, "animatedBones": 6, "bones": 12, "texturePx": 4096 },
+    "pet": { "elements": 64, "animatedBones": 16, "bones": 24, "texturePx": 8192 }
+  },
+  "quality": {
+    "$comment": "The benchmark's quality bar (docs/COSMETICS-BENCHMARK.md section 3), measured by tools/wardrobe/texstats.mjs on the texels the faces use. Floors sit near the references' lower quartile, so an item cannot regress to flat colours.",
+    "head": { "minColours": 20, "minSteps": 5, "minStepsEach": 3, "minVariation": 0.3, "maxFlatShare": 0.3 },
+    "back": { "minColours": 20, "minSteps": 5, "minStepsEach": 3, "minVariation": 0.45, "maxFlatShare": 0.3 },
+    "aura": { "minColours": 16, "minSteps": 4, "minStepsEach": 3, "minVariation": 0.3, "maxFlatShare": 0.4 },
+    "pet": { "minColours": 18, "minSteps": 5, "minStepsEach": 3, "minVariation": 0.4, "maxFlatShare": 0.3, "minAnimations": 3 }
   },
   "dangle": { "hz": 60, "settleS": 1.5, "settleDeg": 1, "gravity": 512 },
   "gait": { "contactPx": 0.35, "slipPx": 0.5, "groundTolPx": 0.5, "flierClearancePx": 4 },

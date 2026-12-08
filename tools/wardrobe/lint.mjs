@@ -16,6 +16,7 @@ import { toGeckoLib } from '../pix/geckolib.mjs';
 import { parts as rigParts, posed, ANCHORS, VARIANTS, POSE_NAMES, EXTREME } from './rig.mjs';
 import { HOUSE, GLOW_RAMPS, hexRgb } from './palette.mjs';
 import { decodePng } from './png.mjs';
+import { textureStats } from './texstats.mjs';
 import { checkDangle } from './dangle.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -159,6 +160,32 @@ export function lintWearable(json, rules = RULES, { id = json.name, glowPng } = 
     if (ramps.length > rules.maxRamps) add('palette', 'warn', `${ramps.length} material ramps (${ramps.join(', ')}); at most ${rules.maxRamps} keep a small item readable.`);
     if (glow && total && glowing / total > rules.glowShareMax) add('palette', 'error', `${(100 * glowing / total).toFixed(0)}% of the texels glow (max ${rules.glowShareMax * 100}%): at night the item becomes a lamp.`);
   } else add('texture', 'error', 'no embedded texture.');
+
+  // ---------------------------------------------------------------- detail: the benchmark's quality bar (docs/COSMETICS-BENCHMARK.md)
+  const Q = (rules.quality || {})[slot];
+  let detail = null;
+  if (Q && tex && tex.source) {
+    const img = decodePng(tex.source);
+    const faces = [];
+    for (const x of sk.elements) for (const f of Object.values(x.el.faces || {})) {
+      if (!f || f.texture === null || f.texture === undefined || !f.uv) continue;
+      const [a, b2] = [f.uv[0], f.uv[2]].sort((p, q) => p - q), [c, e] = [f.uv[1], f.uv[3]].sort((p, q) => p - q);
+      faces.push({ x0: Math.floor(a), y0: Math.floor(c), x1: Math.ceil(b2), y1: Math.ceil(e) });
+    }
+    detail = textureStats(img, faces, { glow: glowPng ? decodePng(glowPng) : null });
+    const low = [];
+    if (detail.colours < Q.minColours) low.push(`${detail.colours} distinct colours (at least ${Q.minColours})`);
+    if (detail.stepsMedian < Q.minSteps) low.push(`${detail.stepsMedian} tones per material ramp (at least ${Q.minSteps})`);
+    if (detail.variation < Q.minVariation) low.push(`neighbour variation ${detail.variation} (at least ${Q.minVariation})`);
+    if (detail.flatShare > Q.maxFlatShare) low.push(`${Math.round(100 * detail.flatShare)}% of the faces of 2x2 texels or more are one flat colour (at most ${Math.round(100 * Q.maxFlatShare)}%)`);
+    if (low.length) add('detail', 'error', `below the benchmark's ${slot} bar: ${low.join('; ')}. Shade every face with a ramp (gradient, bevel, clusters), then add designed details; tools/wardrobe/paint.mjs does both.`);
+    if (detail.stepsMin < Q.minStepsEach) add('detail', 'warn', `one material uses only ${detail.stepsMin} tones (each main ramp should show ${Q.minStepsEach} or more).`);
+  }
+  if (kind === 'pet' && Q && Q.minAnimations) {
+    const moves = anims.filter((a) => a.name !== 'idle' && a.name !== (meta.gait || {}).anim);
+    const need = (meta.gait || {}).flies ? Q.minAnimations - 1 : Q.minAnimations;
+    if (anims.length < need || !moves.length) add('detail', 'error', `a pet needs idle, its gait and at least one personality animation (a look, a trick, a reaction): ${anims.map((a) => a.name).join(', ') || 'none'}. Good pet mods ship 2 to 7.`);
+  }
 
   // ---------------------------------------------------------------- joints, loops, jumps (the machine kinematics, unchanged)
   checkKinematics({ sk, json, meta, rules, add, anims });
@@ -345,7 +372,8 @@ export function lintWearable(json, rules = RULES, { id = json.name, glowPng } = 
   const animatedBones = new Set([...sk.animated, ...(meta.dangles || []).map((d) => d.bone)]);
   const texPx = (json.textures || []).reduce((s, t) => s + (t.width || res.width) * (t.height || res.height), 0);
   const tris = sk.elements.reduce((s, x) => s + Object.values(x.el.faces || {}).filter((f) => f && f.texture !== null && f.texture !== undefined).length * 2, 0);
-  const stats = { elements: sk.elements.length, tris, bones: sk.bones.size, animatedBones: animatedBones.size, texturePx: texPx, animations: anims.length, texelMedian: +med.toFixed(1), size: [0, 1, 2].map((k) => +((hi[k] - lo[k]) / 16).toFixed(3)), slot };
+  const stats = { elements: sk.elements.length, tris, bones: sk.bones.size, animatedBones: animatedBones.size, texturePx: texPx, animations: anims.length, texelMedian: +med.toFixed(1), size: [0, 1, 2].map((k) => +((hi[k] - lo[k]) / 16).toFixed(3)), slot,
+    ...(detail ? { colours: detail.colours, rampSteps: detail.stepsMedian, variation: detail.variation, flatShare: detail.flatShare } : {}) };
   if (B) {
     const over = (v, max, what) => { if (v > max) add('budget', 'error', `${what} ${v} over the ${slot} budget (${max}); twenty players on screen multiply it.`); else if (v > 0.8 * max) add('budget', 'warn', `${what} ${v} above 80% of the ${slot} budget (${max}).`); };
     over(stats.elements, B.elements, 'elements'); over(stats.animatedBones, B.animatedBones, 'animated bones'); over(stats.bones, B.bones, 'bones'); over(texPx, B.texturePx, 'texture pixels');

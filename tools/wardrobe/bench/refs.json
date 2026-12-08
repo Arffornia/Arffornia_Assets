@@ -1,0 +1,248 @@
+{
+ "$comment": "Benchmark references for cosmetics and pets (docs/COSMETICS-BENCHMARK.md). Assets are the mods' own (mostly ARR): fetched into a cache outside the repo, measured and rendered for comparison only, never copied into Arffornia items. src is a jar URL from the pack lock or a raw GitHub base. Tinted (dyeable, greyscale) models are left out: their colours are not the artist's.",
+ "refs": [
+  {
+   "id": "ars_starbuncle",
+   "slot": "pet",
+   "mod": "Ars Nouveau",
+   "src": "https://edge.forgecdn.net/files/6533/780/ars_nouveau-1.21.1-5.8.3-all.jar",
+   "geo": "assets/ars_nouveau/geo/starbuncle.geo.json",
+   "tex": "assets/ars_nouveau/textures/entity/starbuncle_orange.png",
+   "glow": null,
+   "anim": "assets/ars_nouveau/animations/starbuncle_animations.json"
+  },
+  {
+   "id": "ars_wixie",
+   "slot": "pet",
+   "mod": "Ars Nouveau",
+   "src": "https://edge.forgecdn.net/files/6533/780/ars_nouveau-1.21.1-5.8.3-all.jar",
+   "geo": "assets/ars_nouveau/geo/wixie.geo.json",
+   "tex": "assets/ars_nouveau/textures/entity/wixie_blue.png",
+   "glow": null,
+   "anim": "assets/ars_nouveau/animations/wixie_animations.json"
+  },
+  {
+   "id": "ars_drygmy",
+   "slot": "pet",
+   "mod": "Ars Nouveau",
+   "src": "https://edge.forgecdn.net/files/6533/780/ars_nouveau-1.21.1-5.8.3-all.jar",
+   "geo": "assets/ars_nouveau/geo/drygmy.geo.json",
+   "tex": "assets/ars_nouveau/textures/entity/drygmy_brown.png",
+   "glow": null,
+   "anim": "assets/ars_nouveau/animations/drygmy_animations.json"
+  },
+  {
+   "id": "ars_whirlisprig",
+   "slot": "pet",
+   "mod": "Ars Nouveau",
+   "src": "https://edge.forgecdn.net/files/6533/780/ars_nouveau-1.21.1-5.8.3-all.jar",
+   "geo": "assets/ars_nouveau/geo/whirlisprig.geo.json",
+   "tex": "assets/ars_nouveau/textures/entity/whirlisprig_summer.png",
+   "glow": null,
+   "anim": "assets/ars_nouveau/animations/whirlisprig_animations.json"
+  },
+  {
+   "id": "ars_book_wyrm",
+   "slot": "pet",
+   "mod": "Ars Nouveau",
+   "src": "https://edge.forgecdn.net/files/6533/780/ars_nouveau-1.21.1-5.8.3-all.jar",
+   "geo": "assets/ars_nouveau/geo/book_wyrm.geo.json",
+   "tex": "assets/ars_nouveau/textures/entity/book_wyrm_blue.png",
+   "glow": null,
+   "anim": "assets/ars_nouveau/animations/book_wyrm_animation.json"
+  },
+  {
+   "id": "tinydragon",
+   "slot": "pet",
+   "mod": "RPG Companions: Tiny Dragons",
+   "src": "https://edge.forgecdn.net/files/6219/375/rpg_companions_tiny_dragons-0.0.5-neoforge-1.21.1.jar",
+   "geo": "assets/rpg_companions_tiny_dragons/geo/tinydragon.geo.json",
+   "tex": "assets/rpg_companions_tiny_dragons/textures/entities/tinydragon-01.png",
+   "glow": "assets/rpg_companions_tiny_dragons/textures/entities/tinydragon-01-glow.png",
+   "anim": "assets/rpg_companions_tiny_dragons/animations/tinydragon.animation.json"
+  },
+  {
+   "id": "fam_mage_pet",
+   "slot": "pet",
+   "mod": "Alshanex's Familiars",
+   "src": "https://edge.forgecdn.net/files/6825/732/alshanex_familiars-1.21.1_v3.0.jar",
+   "geo": "assets/alshanex_familiars/geo/mage_pet.geo.json",
+   "tex": "assets/alshanex_familiars/textures/entity/mage_pet.png",
+   "glow": "assets/alshanex_familiars/textures/entity/mage_pet_glowmask.png",
+   "anim": "assets/alshanex_familiars/animations/mage_pet_animations.json"
+  },
+  {
+   "id": "fam_blue_bird",
+   "slot": "pet",
+   "mod": "Alshanex's Familiars",
+   "src": "https://edge.forgecdn.net/files/6825/732/alshanex_familiars-1.21.1_v3.0.jar",
+   "geo": "assets/alshanex_familiars/geo/blue_bird.geo.json",
+   "tex": "assets/alshanex_familiars/textures/entity/blue_bird.png",
+   "glow": "assets/alshanex_familiars/textures/entity/blue_bird_glowmask.png",
+   "anim": "assets/alshanex_familiars/animations/blue_bird_animations.json"
+  },
+  {
+   "id": "fam_cleric_pet",
+   "slot": "pet",
+   "mod": "Alshanex's Familiars",
+   "src": "https://edge.forgecdn.net/files/6825/732/alshanex_familiars-1.21.1_v3.0.jar",
+   "geo": "assets/alshanex_familiars/geo/cleric_pet.geo.json",
+   "tex": "assets/alshanex_familiars/textures/entity/cleric_pet.png",
+   "glow": "assets/alshanex_familiars/textures/entity/cleric_pet_glowmask.png",
+   "anim": "assets/alshanex_familiars/animations/cleric_pet_animations.json"
+  },
+  {
+   "id": "occ_familiar_devil",
+   "slot": "pet",
+   "mod": "Occultism",
+   "src": "https://edge.forgecdn.net/files/6543/406/occultism-1.21.1-neoforge-1.180.0.jar",
+   "geo": "assets/occultism/geo/entity/familiar_devil.geo.json",
+   "tex": "assets/occultism/textures/entity/familiar_devil.png",
+   "glow": null,
+   "anim": "assets/occultism/animations/entity/familiar_devil.animation.json"
+  },
+  {
+   "id": "ars_witch_hat",
+   "slot": "head",
+   "mod": "Ars Nouveau",
+   "src": "https://edge.forgecdn.net/files/6533/780/ars_nouveau-1.21.1-5.8.3-all.jar",
+   "geo": "assets/ars_nouveau/geo/witch_hat.geo.json",
+   "tex": "assets/ars_nouveau/textures/item/witch_hat.png",
+   "glow": null,
+   "anim": null
+  },
+  {
+   "id": "sh_astronaut",
+   "slot": "head",
+   "mod": "SimpleHats",
+   "src": "https://raw.githubusercontent.com/fonnymunkey/SimpleHats/Forge-1.18.2/src/main/resources/assets/simplehats/",
+   "json": "models/item/astronaut.json",
+   "tex": "textures/item/hats/astronaut.png"
+  },
+  {
+   "id": "sh_minerhat",
+   "slot": "head",
+   "mod": "SimpleHats",
+   "src": "https://raw.githubusercontent.com/fonnymunkey/SimpleHats/Forge-1.18.2/src/main/resources/assets/simplehats/",
+   "json": "models/item/minerhat.json",
+   "tex": "textures/item/hats/minerhat.png"
+  },
+  {
+   "id": "sh_propelhat",
+   "slot": "head",
+   "mod": "SimpleHats",
+   "src": "https://raw.githubusercontent.com/fonnymunkey/SimpleHats/Forge-1.18.2/src/main/resources/assets/simplehats/",
+   "json": "models/item/propelhat.json",
+   "tex": "textures/item/hats/propelhat.png"
+  },
+  {
+   "id": "sh_camera",
+   "slot": "head",
+   "mod": "SimpleHats",
+   "src": "https://raw.githubusercontent.com/fonnymunkey/SimpleHats/Forge-1.18.2/src/main/resources/assets/simplehats/",
+   "json": "models/item/camera.json",
+   "tex": "textures/item/hats/camera.png"
+  },
+  {
+   "id": "sh_crown",
+   "slot": "head",
+   "mod": "SimpleHats",
+   "src": "https://raw.githubusercontent.com/fonnymunkey/SimpleHats/Forge-1.18.2/src/main/resources/assets/simplehats/",
+   "json": "models/item/crown.json",
+   "tex": "textures/item/hats/crown.png"
+  },
+  {
+   "id": "sh_antlers",
+   "slot": "head",
+   "mod": "SimpleHats",
+   "src": "https://raw.githubusercontent.com/fonnymunkey/SimpleHats/Forge-1.18.2/src/main/resources/assets/simplehats/",
+   "json": "models/item/antlers.json",
+   "tex": "textures/item/hats/antlers.png"
+  },
+  {
+   "id": "sh_bicorne",
+   "slot": "head",
+   "mod": "SimpleHats",
+   "src": "https://raw.githubusercontent.com/fonnymunkey/SimpleHats/Forge-1.18.2/src/main/resources/assets/simplehats/",
+   "json": "models/item/bicorne.json",
+   "tex": "textures/item/hats/bicorne.png"
+  },
+  {
+   "id": "bp_rocket",
+   "slot": "back",
+   "mod": "Backpacked",
+   "src": "https://raw.githubusercontent.com/MrCrayfish/Backpacked/multiloader/26.1.2/common/src/main/resources/assets/backpacked/",
+   "json": [
+    "models/backpacked/rocket.json",
+    "models/backpacked/rocket_straps.json"
+   ],
+   "tex": "textures/backpack/rocket.png"
+  },
+  {
+   "id": "bp_cogwheel",
+   "slot": "back",
+   "mod": "Backpacked",
+   "src": "https://raw.githubusercontent.com/MrCrayfish/Backpacked/multiloader/26.1.2/common/src/main/resources/assets/backpacked/",
+   "json": [
+    "models/backpacked/cogwheel.json",
+    "models/backpacked/cogwheel_straps.json",
+    "models/backpacked/cogwheel_wheel.json"
+   ],
+   "tex": "textures/backpack/cogwheel.png"
+  },
+  {
+   "id": "bp_honey_jar",
+   "slot": "back",
+   "mod": "Backpacked",
+   "src": "https://raw.githubusercontent.com/MrCrayfish/Backpacked/multiloader/26.1.2/common/src/main/resources/assets/backpacked/",
+   "json": [
+    "models/backpacked/honey_jar.json",
+    "models/backpacked/honey_jar_straps.json"
+   ],
+   "tex": "textures/backpack/honey_jar.png"
+  },
+  {
+   "id": "bp_standard",
+   "slot": "back",
+   "mod": "Backpacked",
+   "src": "https://raw.githubusercontent.com/MrCrayfish/Backpacked/multiloader/26.1.2/common/src/main/resources/assets/backpacked/",
+   "json": [
+    "models/backpacked/standard.json",
+    "models/backpacked/standard_straps.json"
+   ],
+   "tex": "textures/backpack/standard.png"
+  },
+  {
+   "id": "bp_mini_chest",
+   "slot": "back",
+   "mod": "Backpacked",
+   "src": "https://raw.githubusercontent.com/MrCrayfish/Backpacked/multiloader/26.1.2/common/src/main/resources/assets/backpacked/",
+   "json": [
+    "models/backpacked/mini_chest.json",
+    "models/backpacked/mini_chest_straps.json"
+   ],
+   "tex": "textures/backpack/mini_chest.png"
+  },
+  {
+   "id": "bp_end_crystal",
+   "slot": "back",
+   "mod": "Backpacked",
+   "src": "https://raw.githubusercontent.com/MrCrayfish/Backpacked/multiloader/26.1.2/common/src/main/resources/assets/backpacked/",
+   "json": [
+    "models/backpacked/end_crystal.json",
+    "models/backpacked/end_crystal_frame.json",
+    "models/backpacked/end_crystal_inner.json",
+    "models/backpacked/end_crystal_straps.json"
+   ],
+   "tex": "textures/backpack/end_crystal.png"
+  },
+  {
+   "id": "create_backtank",
+   "slot": "back",
+   "mod": "Create",
+   "src": "https://edge.forgecdn.net/files/6641/610/create-1.21.1-6.0.6.jar",
+   "json": "assets/create/models/block/copper_backtank/block.json",
+   "tex": "assets/create/textures/block/copper_backtank.png"
+  }
+ ]
+}

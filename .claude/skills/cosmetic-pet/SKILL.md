@@ -6,8 +6,9 @@ description: Design and build an Arffornia cosmetic (head, back or aura slot) or
 # Cosmetic or pet
 
 Pipeline and reasons for every rule: `docs/COSMETICS-PIPELINE.md`. Mod and website side: `docs/COSMETICS-GAME-DESIGN.md`.
-Modelling craft (pixel-art faces, ramps, `mat`, `surface`, bevels) is the machine skill's: read
-`.claude/skills/machine-model/SKILL.md` sections on painting before your first item.
+The quality bar comes from real mods: read `docs/COSMETICS-BENCHMARK.md` (measured references, visual rules, the
+lint's `detail` floors and the perf budget) and look at `out/wardrobe/bench/sheet_*.png`
+(`node tools/wardrobe/bench/render.mjs`) before your first item.
 
 ## Rules from Brian (2026-12-08)
 
@@ -28,16 +29,21 @@ Modelling craft (pixel-art faces, ramps, `mat`, `surface`, bevels) is the machin
 3. **Model** `tools/pix/cosmetics/<id>.mjs` or `tools/pix/pets/<id>.mjs`: `export const meta` and
    `export function build(b, P)`. Start from the closest example:
    - `tether_crown` (head, spinner, a capsule that respawns hidden),
-   - `cargo_frame` (back, a dangling crate),
+   - `cargo_frame` (back, a dangling parcel),
    - `capsule_pup` (walker, IK legs),
-   - `bip_drone` (flier, rotors, a dangling crate).
-   Call `registerHouse(P)` and paint with the house ramps only: `plum`, `sig`, `enamel`, `brass`, `gun`, glow
-   `lamp` and `hot`. Set `atlasMin` (32 or 64) so the texture fits the budget. Fill `meta.fr` (title, note, earn,
+   - `bip_drone` (flier, counter-rotating rotors, an eye and a visor that move).
+   Paint with `mat(ramp, design, o)` from `tools/wardrobe/paint.mjs` and the 8-tone house ramps only: `plum`,
+   `sig`, `enamel`, `brass`, `gun`, `ivory`, `leather`, `copper`, glow `lamp` and `hot` (5 tones). The base shades
+   every face; `design.side/top/north...` add the details (`seamH`, `rivets`, `panel`, `plate`, `glass`, `gem`,
+   `eye`, `cells`, `stripes`, `cut` for shaped faces). Keep 2 or 3 main ramps plus accents, glow as an accent,
+   and remove detail that competes at game distance. Pets need a face (2x2 eyes with a highlight, a big head) and
+   idle quirks; `waveTrack(axis, amp, period, { length })` repeats a short wave over a longer animation.
+   Set `atlasMin` (32 or 64) so the texture fits the budget. Fill `meta.fr` (title, note, earn,
    ability) for the catalogue.
 4. **Build**: `CHROME_PATH=/etc/profiles/per-user/brian/bin/google-chrome-stable node tools/wardrobe/build.mjs <id>`
    (unset `DISPLAY` and `WAYLAND_DISPLAY`: never open a window). It writes the model, lints, exports GeckoLib and
    renders. `--no-render` while iterating on the lint. `--all` also checks head + back outfits together.
-5. **Fix until 0 errors.** A warning is a decision: fix it or write why in the fit sheet.
+5. **Fix until 0 errors** (`detail` fails a flat-coloured item). A warning is a decision: fix it or write why in the fit sheet.
 6. **Look**: open `out/wardrobe/<id>/sheet.png` and read it as Brian would. Silhouette readable at 1 block? Theme
    obvious? Glow tasteful? A walking pet's GIF: do the feet stay put on the scrolling floor?
 7. **Gallery**: `node tools/wardrobe/gallery.mjs`, then hand `out/wardrobe/gallery/` (index.html plus the files in
