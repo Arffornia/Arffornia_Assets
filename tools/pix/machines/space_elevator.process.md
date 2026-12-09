@@ -16,7 +16,7 @@ The process parts are listed in `meta.process` and must read on the reviewer's s
 | Transfer | inside the mast base, the capsule steps forward through the open south bay into the climber | transfer airlock | the lowest south bay of the mast has no braces; the `climber` parked on the twin rails two blocks above the deck, its window shows the capsule | `launch` 4.6-5.2 s |
 | Climb | the climber carries the capsule up the twin rails on the south face, through the slim coil hoops | rack or linear-motor climber on a tower rail (the hoops are its coils) | `rail_south*` (5 x 4 px, dark), the climber, `ring_1..8` with their lit bands (`glow_1..8`); guide rails on the other three faces | `launch` 5.3-11.3 s: each hoop flashes as the climber passes |
 | Release | under the crown the climber releases the capsule into the field; the beacon on the spire flashes | payload release at the top station | crown deck, banded spire, `burst` (beacon on the tip) | `launch` 11.3-12.3 s: capsule fades in the climber, beacon flash; the climber comes back down (12-15.2 s), a new capsule appears in the bay |
-| Upgrade | each opened stage adds a floating field ring around the mast | stacked field coils, levitated (C1, C3, C4) | `halo_2..halo_5`: every third slot of the twelve evenly spaced hoop slots, 4 px outside the coil hoops | `stage_up_<n>`: the ring descends, spins in and lights |
+| Upgrade | each opened stage adds a floating field ring around the mast | stacked field coils, levitated (C1, C3, C4) | `halo_2..halo_5`: every third slot of the twelve evenly spaced hoop slots, 4 px outside the coil hoops | `stage_up_<n>`: the ring descends lit and spins in |
 
 Checks:
 - The player follows the capsule from the ports to the sky: trough, bay, core, deck, climber, rails, hoops, spire.
@@ -34,8 +34,14 @@ Checks:
     16 px/block, which the lattice hides at game distance.
   - `budget`: 20 animated bones, the huge budget's limit (2 hoop rotors, 8 lit bands, 2 arc rings, 4 halos, capsule, climber, beacon, portal); triangles and elements above 80%. The elevator is one per team; the
     mod draws the static parts as a baked model and only these bones each frame (Mods#209).
+  - `thin` on `portal` (the violet field sheet, 1 px) and `climber_drive#1..2` (1 px housings): they move as one
+    piece with what carries them and drive nothing; the sheet is a field, the housings are covers.
 
 ## P4: detail, lights and animation (Brian, 2026-12-09: "a very, very good base")
+
+Brian reviewed the P3 build in the interactive viewer and asked for this pass directly, so P4 starts with P3
+awaiting a ledger score and with the silhouette grown by the two rotor rims. His viewer pass is the gate here.
+
 
 - Hoops: the four orange accent hoops stay; the 2nd and 4th of them from the bottom (`ring_3`, `ring_7`) carry a
   rotor rim: twelve spokes from the flange out to a 4 px rim 22 px tall with orange lips and a blue lit strip. They
@@ -48,10 +54,13 @@ Checks:
 - Base: bevelled plinths, bolted plates and stiffener ribs on the four foot pads, a hydraulic line strapped down
   each side of every leg, knee struts from the core under the deck, a bevelled apron with bollards at the bay.
 - Animations:
-  - `unpowered`: still; every lit band folded into its hoop (the mod also turns the glow layer off).
+  - `unpowered`: still; the hoop bands dimmed into their hoops. The halos, beacon, portal and small lamps keep their
+    glow texels: the mod hides them by skipping the glow layer while unpowered (proposed on Mods#209). Switching
+    from `idle` to another animation brings the hoops back to 0 deg; the mod blends the transition (Mods#209).
   - `idle` (powered, 20 s loop): the hoops turn a full turn, neighbours in opposite senses; the violet and blue
     bands breathe in a wave that climbs the mast; the halos turn and bob.
   - `launch` (18 s, once): as before, plus the hoops spin up two turns and wind down, lightning strikes round
     each rotor rim as the climber passes it and again at the release, and at the release a surge of light runs up
     the hoops from the deck to the crown.
-  - `ring_sweep`, `stage_up_<n>`: unchanged, with the lightning folded away.
+  - `ring_sweep`: unchanged, with the lightning folded away. `stage_up_<n>`: the halo's lit band now moves with
+    the halo (one bone, for the budget), so the ring arrives lit instead of lighting after it settles.

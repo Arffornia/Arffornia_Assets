@@ -39,7 +39,7 @@ export const RINGS = SLOTS.filter((_, k) => k % 3 !== 2).map((y) => [y, Math.rou
 export const HALOS = Object.fromEntries(SLOTS.filter((_, k) => k % 3 === 2).map((y, i) => [i + 2, [y, Math.round(mastHalf(y) * Math.SQRT2 + 18.5)]]));
 const RING_T = 2, RING_H = 8, HALO_T = 2, HALO_H = 6;
 // the second and fourth accent hoops from the bottom carry a wide rotor rim (Brian, 2026-12-09: the motif of the
-// tower, repeated in its light and motion): spokes from the flange lip out to a rim RIM_R px past the hoop
+// tower, repeated in its light and motion): SPOKE px of spokes from the flange out to the rim
 const BIG = new Set([2, 6]), SPOKE = 10, RIM_T = 4, RIM_H = 22;
 // the climber: twin rails (5 x 4 px) on the south face; it parks two blocks above the deck, the capsule rides inside it
 const RAIL_X = 12, RAIL_W = 5, RAIL_D = 4, CL_Y = DECK_TOP + 32, CL_H = 50, CL_W = RAIL_X + RAIL_W + 3, CL_D = 14, CL_TOP_Y = MAST_TOP - 9 - CL_H;
@@ -52,21 +52,18 @@ export const meta = {
   ports: [{ id: 'capsule', kind: 'item', face: 'west', cell: [9, 0] }, { id: 'noyau', kind: 'item', face: 'east', cell: [9, 0] }],
   // the parts that tell the process: they must read on the reviewer's sheet (tools/pix/visibility.mjs)
   process: [{ name: 'rails', parts: ['rail_south*'] }, { name: 'climber', parts: ['climber*'] }, { name: 'capsule', parts: ['pod#*'] }, { name: 'ports', parts: ['port_*', 'duct_*'] }],
-  // the hoops are driven by the field coils they carry: no shaft, no motor
-  sources: [{ bone: 'rotor_cw', why: 'field-driven hoops: their own coils turn them on the bearing shoes' }, { bone: 'rotor_ccw', why: 'field-driven hoops: their own coils turn them on the bearing shoes' }],
   joints: {
     ...Object.fromEntries(RINGS.map((_, k) => [`glow_${k + 1}`, { type: 'free', light: true, why: 'the lit band of a coil hoop: it dims, breathes and flashes (scale only)' }])),
     ...Object.fromEntries(Object.keys(HALOS).map((n) => [`halo_${n}`, { type: 'free', why: 'a levitating field ring: it turns about the mast axis, bobs, and condenses into place when its stage opens' }])),
     pod: { type: 'free', respawn: true, why: 'the capsule: lifted up the core, handed to the climber, released into the field at the top of the rails; a new one is loaded in the bay while hidden' },
     climber: { type: 'free', why: 'the climber rides the twin rails up the tapered south face (it follows the face as it leans in) and comes back down' },
     ...Object.fromEntries(['rotor_cw', 'rotor_ccw'].map((r) => [r, { type: 'free', why: 'one set of slewing hoops: they turn about the mast axis on their bearing shoes (rotation about y only); the axis is the hollow mast, not a pin' }])),
-    ...Object.fromEntries(RINGS.map((_, k) => [`arc_${k + 1}`, { type: 'free', light: true, why: 'launch lightning round a rotor rim: folded flat when it does not strike (scale only)' }]).filter((_, k) => BIG.has(k))),
+    ...Object.fromEntries(RINGS.map((_, k) => [`arc_${k + 1}`, { type: 'free', light: true, why: 'launch lightning round a rotor rim: folded flat when it does not strike (scale only)' }]).filter((_, k) => VARIANT.accents && BIG.has(k))),
     burst: { type: 'free', light: true, why: 'the beacon on the spire tip, blown into a release flash' },
     portal: { type: 'free', light: true, why: 'the violet field at the back of the bay flares for the lift' },
   },
   lint: { allow: [
     { a: 'halo_*', check: 'floating', why: 'the field rings levitate around the mast (C1, C3, C4): the field holds them, nothing touches them' },
-    { a: 'arc_*', check: 'floating', why: 'the launch arcs are lightning jumping around the rotor rims: drawn only while they strike' },
     { a: 'pod#*', check: 'floating', why: 'the capsule rides the lift field up the core (maglev): it touches nothing between the bay and the climber' },
     { a: 'leg_*', b: 'deck#*', check: 'overlap', why: 'the leg heads are socketed into the deck band' },
   ] },
@@ -237,7 +234,6 @@ export function build(b, { mat }) {
   [['leg_se', 45, 1, 1], ['leg_ne', 135, 1, -1], ['leg_nw', -135, -1, -1], ['leg_sw', -45, -1, 1]].forEach(([name, yaw, sx, sz]) => {
     const cx = sx * PAD_C, cz = sz * PAD_C;
     b.group(`${name}_pad`, [cx, 0, cz], () => {
-      // layered footing: a bevelled plinth, a bolted plate, the orange shoe with a stiffener rib on each face
       b.chamfer(`${name}_plinth`, [cx - PAD - 3, 0, cz - PAD - 3], [cx + PAD + 3, 3, cz + PAD + 3], G, 6);
       b.box(next(name), [cx - PAD, 3, cz - PAD], [cx + PAD, 7, cz + PAD], hubMat);
       b.box(next(name), [cx - PAD + 3, 7, cz - PAD + 3], [cx + PAD - 3, PAD_TOP, cz + PAD - 3], S);
@@ -256,7 +252,7 @@ export function build(b, { mat }) {
         b.box(next(name), [-hu + 4, y0 + a + 4, zc + hw], [hu - 4, y0 + e - 4, zc + hw + 1], legPanel);
         for (const s of [-1, 1]) b.box(next(name), [s > 0 ? hu : -hu - 1, y0 + a + 5, zc - hw + 4], [s > 0 ? hu + 1 : -hu, y0 + e - 5, zc + hw - 4], legPanel);
       });
-      // a hydraulic line down each side, seated on the wide collars and strapped to the hip collar
+      // the hydraulic lines are seated on the two widest collars only: the sections between are narrower
       for (const s of [-1, 1]) {
         b.box(next(`${name}_line`), [s > 0 ? 18.5 : -21.5, y0 + 8, zc - 1.5], [s > 0 ? 21.5 : -18.5, y0 + 186, zc + 1.5], T);
         b.box(next(`${name}_line`), [s > 0 ? 16.5 : -19, y0 + 185, zc - 2.5], [s > 0 ? 19 : -16.5, y0 + 189, zc + 2.5], clamp);
@@ -289,7 +285,6 @@ export function build(b, { mat }) {
   b.group('bay', [0, 0, 0], () => {
     b.chamfer('bay_plinth', [-73, 0, -47], [73, 3, 53], G, 6);
     b.box(next('bay'), [-70, 3, -44], [70, 6, 50], hubMat);
-    // bollards at the front corners of the apron
     for (const s of [-1, 1]) b.box(next('bay_bollard'), [s * 64 - 2, 6, 44], [s * 64 + 2, 13, 48], S);
     b.box(next('bay'), [-BAY_W, 6, -36], [BAY_W, ROOF_Y, -30], bayWall);
     b.box(next('bay'), [-BAY_W, 6.01, -30], [-BAY_W + 6, ROOF_Y, 28], bayWall);
@@ -391,13 +386,13 @@ export function build(b, { mat }) {
         hoop(`ring_${k + 1}_rim`, y, rim, RIM_T, RIM_H, 12, VD, 15);
         for (const dy of [-1, 1]) hoop(`ring_${k + 1}_rimlip`, y + dy * (RIM_H / 2 - 2), rim + RIM_T, 2, 4, 12, orangeGirt, 15);
       }
-      // the lit bands: one band round a plain hoop, a band above and below the flange of an accent hoop
       b.group(`glow_${k + 1}`, [0, y, 0], () => {
         if (accent) for (const dy of [-4.5, 4.5]) hoop(`glow_${k + 1}`, y + dy, rIn + t, 1, 3, 12, lamp, 15);
         else hoop(`glow_${k + 1}`, y, rIn + t, 1, RING_H - 2, 12, lamp, 15);
         if (big) hoop(`glow_${k + 1}_rim`, y, rim + RIM_T, 1, RIM_H - 10, 12, C, 15);
       });
-      // the launch arcs: a square-wave of lightning just outside the rim, folded flat (scale y) when idle
+      // the launch arcs: lightning just outside the rim, full size at rest; every animation folds it flat (scale y)
+      // unless it strikes, and the mod always plays one
       if (big) b.group(`arc_${k + 1}`, [0, y, 0], () => {
         const rA = rim + RIM_T + 3, half = rA * Math.tan(Math.PI / 12), rV = rA / Math.cos(Math.PI / 12);
         range(12).forEach((i) => {
@@ -459,7 +454,8 @@ export function build(b, { mat }) {
   // the lightning stays folded away unless an animation strikes it
   const quiet = (L) => Object.fromEntries(arcs.map(({ bone }) => [bone, { scale: [[0, FOLD], [L, FOLD]] }]));
 
-  // unpowered: everything still, every light folded into its ring
+  // unpowered: everything still, the hoop bands dimmed into their hoops; the halos, beacon, portal and lamps keep
+  // their glow texels, which the mod hides by skipping the glow layer while unpowered (Mods#209)
   {
     const L = 2, tracks = quiet(L);
     for (const { bone } of lit) tracks[bone] = { scale: [[0, DIM], [L, DIM]] };
@@ -503,7 +499,7 @@ export function build(b, { mat }) {
     };
     // each hoop flashes as the climber passes, then at the release a surge of light runs up the hoops from the deck
     // to the crown
-    lit.forEach(({ bone, y }, i) => { tracks[bone] = { scale: sorted([[0, ON], [0.6, DIM], ...flash(r3(climbAt(y)), L, DIM), [r3(tR + 0.05 + 0.08 * i), DIM], ...flash(r3(tR + 0.2 + 0.08 * i), L, DIM).slice(1), [L, ON]]) }; });
+    lit.forEach(({ bone, y }, i) => { tracks[bone] = { scale: sorted([[0, ON], [0.6, DIM], ...flash(r3(climbAt(y)), L, DIM), [r3(tR + 0.08 * i), ON], [r3(tR + 0.05 + 0.08 * i), DIM], ...flash(r3(tR + 0.2 + 0.08 * i), L, DIM).slice(1), [L, ON]]) }; });
     // the hoops spin up and wind down (two turns); lightning strikes round each rotor rim as the climber passes and
     // again at the release
     for (const { bone, dir } of rotors) tracks[bone] = { rotation: tween(0, L, 36, (e) => [0, r3(dir * 720 * e), 0]) };
@@ -512,7 +508,7 @@ export function build(b, { mat }) {
     b.anim('launch', L, tracks); b.anims.at(-1).loop = 'once';
   }
   // stage_up_<n>: the stage's field ring condenses from a wide, flat haze above its place, turns half a turn as it
-  // settles, then lights; the coil rings answer with a quick sweep
+  // settles (its lit band comes with it); the coil rings answer with a quick sweep
   for (const n of Object.keys(HALOS)) {
     const L = 4, S = 2.8, tracks = quiet(L);
     tracks[`halo_${n}`] = {

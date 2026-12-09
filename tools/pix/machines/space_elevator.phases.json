@@ -90,7 +90,7 @@
    "name": "rig and animation",
    "status": "awaiting-review",
    "errors": 0,
-   "warnings": 21,
+   "warnings": 20,
    "loops": 1,
    "maxLoops": 3,
    "scores": [
@@ -98,8 +98,8 @@
    ],
    "score": 5,
    "notes": "base no longer boxy (met); big rims glow but spokes hard to see; unpowered thin hoops still lilac; launch arcs read as a line on the rim, release surge faint. Fixed after: hoop body violet line no longer glows, arcs twice as tall and thicker. Last build not re-scored",
-   "build": "8bf4e6afd0",
-   "date": "2026-12-09T20:25:56.333Z",
+   "build": "0fe4e8767b",
+   "date": "2026-12-09T21:14:18.708Z",
    "extensions": []
   }
  }
