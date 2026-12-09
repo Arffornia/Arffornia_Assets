@@ -214,7 +214,7 @@ export function build(b, { mat: plainMat }) {
   const hole = (side, turn, y0, name, r0, r1, half, h, m) => b.box(name, [r0, y0, -half], [r1, y0 + h, half], m, turn ? { origin: [0, y0, 0], rotation: [0, turn, 0] } : {});
   for (const [side, turn, y0] of HOLES) {
     const t = turn === 180 ? 0 : turn, flip = turn === 180 ? -1 : 1;
-    const [r0, r1] = flip > 0 ? [15.4, 16.4] : [-16.4, -15.4];
+    const [r0, r1] = flip > 0 ? [15.4, 16.45] : [-16.45, -15.4]; // just proud of the hoops (16.4)
     hole(side, t, y0, `firehole_${side}#1`, r0, r1, 3.5, 8, fireholeMat);
   }
   // the fire, the melt in the mouth, and the heat seam round the drum light together (one bone: the budget is 10)
@@ -223,7 +223,7 @@ export function build(b, { mat: plainMat }) {
     b.prism('seam', [0, 35.08, 0], 6.6, 0.1, 'y', amberMat, 12, { hide: ['down'] });
     for (const [side, turn, y0] of HOLES) {
       const t = turn === 180 ? 0 : turn, flip = turn === 180 ? -1 : 1;
-      const [r0, r1] = flip > 0 ? [16.4, 16.5] : [-16.5, -16.4];
+      const [r0, r1] = flip > 0 ? [16.45, 16.55] : [-16.55, -16.45];
       hole(side, t, y0 + 1.5, `firehole_${side}#2`, r0, r1, 2.25, 5, flameMat);
     }
     b.prism('heat', [0, 12.5, 0], 16.06, 1, 'y', amberMat, 12, { hide: ['up', 'down'] });

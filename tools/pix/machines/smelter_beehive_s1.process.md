@@ -23,7 +23,7 @@ Idle: no glow anywhere (window dark glass, fire holes dark, mouth dark, lamp off
 Checks: the material path reads from outside (hopper, bucket, mouth, tap, mould, port); power enters through its own
 port from a separate block; molten metal only touches iron and stone and flows downhill; tier 0 is one unit.
 
-Lint warnings kept: `texel` (97 of 974 face axes off by more than 10%) comes from the prisms of the dome, hoops and
+Lint warnings kept: `texel` (91 of 972 face axes off by more than 10%) comes from the prisms of the dome, hoops and
 dial, whose faces cannot all map at 32 px/block; `budget` (10 animated bones, the medium limit) is the crane, bucket,
 ore, stream, ingot, drip, needle, coils, melt and lamp, each one a step of the process.
 
