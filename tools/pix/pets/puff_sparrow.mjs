@@ -68,7 +68,7 @@ export function build(b) {
           d.hline(0, d.h - 1, d.w, 'plum', 3);
         }
       }
-      if (d.face === 'south' && d.name === 'body#1') {
+      if (d.face === 'south' && d.name === 'body#2') {
         // a riveted service panel on the back of the hood
         d.hline(1, 0, d.w - 2, 'sig', 3); d.hline(1, d.h - 1, d.w - 2, 'sig', 3);
         for (const [x, y] of [[1, 0], [d.w - 2, 0], [1, d.h - 1], [d.w - 2, d.h - 1]]) d.px(x, y, 'brass', 5);
@@ -167,7 +167,7 @@ export function build(b) {
         b.group('antenna', [0, 16, 0], () => {
           b.box('antenna_rod', [-0.5, 16, -0.5], [0.5, 17, 0.5], rod);
           b.box('antenna_tip#1', [-0.5, 17, -0.5], [0.5, 19, 0.5], tip);
-          b.box('antenna_tip#2', [-1.5, 17.5, -0.5], [1.5, 18.5, 0.5], tip, { hide: ['north', 'south'] });
+          b.box('antenna_tip#2', [-1.5, 17.5, -0.5], [1.5, 18.5, 0.5], tip);
         }, [0, 0, 15]);
       });
     });

@@ -16821,18 +16821,18 @@
   "atlasMin": 64,
   "concept": "c1-wardrobe/F1",
   "replaces": "capsule_pup",
-  "note": "A clockwork fox kit with big teal lens eyes. It trots at your heels and wags when you come back.",
+  "note": "A clockwork fox kit with bright eyes. It trots at your heels and wags when you come back.",
   "earn": "Smelt 1000 ingots.",
   "fr": {
    "title": "Braise, le renard mécanique",
-   "note": "Un renardeau mécanique aux grands yeux-lentilles turquoise. Il trotte dans tes pas et remue la queue quand tu reviens.",
+   "note": "Un renardeau mécanique aux yeux brillants. Il trotte dans tes pas et remue la queue quand tu reviens.",
    "earn": "Fondre 1000 lingots.",
    "ability": "Vision nocturne : tant que Braise est sorti, tu vois dans le noir comme un renard."
   },
   "ability": {
    "id": "night_vision",
    "amplifier": 0,
-   "fits": "A fox hunts at dusk and Ember's lens eyes gather light: its owner sees in the dark."
+   "fits": "A fox hunts at dusk: while Ember is out, its owner sees in the dark."
   },
   "gait": {
    "anim": "walk",
@@ -16859,7 +16859,7 @@
    },
    "eyes": {
     "type": "free",
-    "why": "blink and squint: the lenses scale on y, like eyelids closing"
+    "why": "blink and squint: the eyes scale on y, like eyelids closing"
    },
    "ear_left": {
     "type": "revolute",
