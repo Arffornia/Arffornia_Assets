@@ -1,0 +1,73 @@
+{
+ "id": "brass_jetpack",
+ "kind": "cosmetic",
+ "standard": "docs/MODEL-PHASES.md",
+ "phases": {
+  "P1": {
+   "name": "blockout",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 3,
+   "maxLoops": 3,
+   "scores": [
+    5,
+    6,
+    7
+   ],
+   "score": 7,
+   "notes": "loop 3 pass: collar-throat-bell nozzles and stepped shoulders read; for P2: back pad tops the silhouette above the shoulders, tanks still square, no band wrapping both tanks under the gauge",
+   "build": "8f111a0702",
+   "date": "2026-12-08T20:30:10.771Z"
+  },
+  "P2": {
+   "name": "shape",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 3,
+   "maxLoops": 3,
+   "scores": [
+    6,
+    6,
+    7
+   ],
+   "score": 7,
+   "notes": "loop 3 pass: gap open above and below the bridge, band at mid height, gauge shows in the side silhouette; for later: bells narrower than the tanks, valves small",
+   "build": "87cb9f4f61",
+   "date": "2026-12-08T20:47:07.414Z"
+  },
+  "P3": {
+   "name": "texture",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 3,
+   "maxLoops": 3,
+   "scores": [
+    6,
+    6,
+    7
+   ],
+   "score": 7,
+   "notes": "loop 3 pass: bell rims glow, dial with a needle, brass shaded; leftovers: dial a bit large and pale, throats vanish between band and bell, tank side bands a little stripy",
+   "build": "593575f029",
+   "date": "2026-12-08T20:54:52.261Z"
+  },
+  "P4": {
+   "name": "rig and animation",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 1,
+   "maxLoops": 3,
+   "scores": [
+    7
+   ],
+   "score": 7,
+   "notes": "loop 1 pass: only the flames move, loop closes, calm and clear of the legs; leftovers: flicker barely shows (use short dips), flames are plain cubes, a dashed seam on the right tank's outer edge to check",
+   "build": "8929b042b7",
+   "date": "2026-12-08T20:58:52.686Z"
+  }
+ }
+}

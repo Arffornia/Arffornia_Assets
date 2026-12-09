@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arffornia Wardrobe</title>
+<meta name="claude:search" content="A dark 3D wardrobe gallery for Minecraft cosmetics and pets: a blocky player on a turntable wears hats and backpacks, with pets beside or walking around. Pick items, poses and arm width, then read each item's card with turntable animations, pose sheet and the automated check results. Resembles a game's cosmetic shop preview or a character customizer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a studio proof sheet for a game art review, precise and calm.
+   IDEA: a wardrobe fitting room on the orbital station: a mannequin on a turntable under studio light.
+   PICTURE: the live 3D fitting (player, worn items, pet walking around), large, at the top.
+   COLOUR and TYPE: night plum ground, signal orange accent, teal enamel for passes; Barlow Condensed titles, IBM Plex Sans text.
+   LAYOUT: stage left with the fitting controls in a side column, then item cards, then the check matrix. */
+:root { color-scheme: dark; --bg: #1a1422; --panel: #261d31; --raised: #3d2f4e; --line: #54456a; --ink: #ece6f5; --muted: #b3a7c2; --orange: #e57c32; --teal: #3cc4b4; --bad: #e5484d; --warn: #f2c230;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif; --body: "IBM Plex Sans", system-ui, sans-serif }
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); overflow-x: clip }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; margin: 0; text-wrap: balance }
+h1 { font-size: clamp(32px, 4vw, 44px) } h2 { font-size: 32px; margin-bottom: 14px } h3 { font-size: 24px }
+h1 span { color: var(--orange) }
+.band { padding: clamp(20px, 3vw, 40px) max(4vw, 16px) }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; padding-bottom: 0 }
+.top p { margin: 0; color: var(--muted); max-width: 70ch }
+.fitting { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; max-width: 1240px }
+.stage { position: relative; height: min(68vh, 620px); min-height: 360px; background: #1d2228; border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none }
+.status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted) }
+.hint { position: absolute; right: 12px; bottom: 10px; font-size: 13px; color: var(--muted) }
+.controls { display: grid; gap: 12px; align-content: start; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px }
+label { display: grid; gap: 4px; font-size: 14px; color: var(--muted) }
+select, button { font: inherit; font-size: 16px; min-height: 44px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer }
+button[aria-pressed="true"] { background: var(--orange); color: #1a1422; border-color: var(--orange) }
+select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px }
+.row { display: flex; gap: 8px; flex-wrap: wrap } .row button { flex: 1 }
+.ability { font-size: 14px; color: var(--ink); background: var(--raised); border-radius: 6px; padding: 10px 12px; margin: 0 }
+.ability:empty { display: none }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 18px; max-width: 1240px }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: grid }
+.card .media { display: grid; grid-template-columns: 1fr 1fr; background: #1d2228 }
+.card .media img { width: 100%; height: auto; display: block; image-rendering: auto }
+.card .text { padding: 14px 16px; display: grid; gap: 6px }
+.card .kind { color: var(--muted); font-size: 14px }
+.card p { margin: 0 }
+.concept-group { max-width: 1240px; margin: 0 0 22px } .concept-group h3 { margin: 0 0 4px } .concept-group .why { color: var(--muted); margin: 0 0 10px; font-size: 14px }
+.concept-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px }
+.concept-row figure { margin: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; background: #e9e9e7 }
+.concept-row figure.pick { border-color: var(--orange) } .concept-row img { width: 100%; display: block }
+.concept-row figcaption { font-size: 12px; padding: 4px 6px; color: #2a2a2a } .concept-row figure.pick figcaption { font-weight: 700 }
+.card .compare { margin: 0 0 12px } .card .compare figcaption { font-size: 13px; color: var(--muted); margin-bottom: 6px } .card .compare img { width: 100%; display: block; border-radius: 4px }
+.card details { font-size: 14px; color: var(--muted) } .card details img { width: 100%; margin-top: 8px; border-radius: 4px }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; white-space: nowrap }
+.chip.pass { border-color: var(--teal); color: var(--teal) } .chip.fail { border-color: var(--bad); color: var(--bad) }
+.scroll { overflow-x: auto; max-width: 1240px }
+table { border-collapse: collapse; width: 100%; font-size: 15px }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-weight: 600; color: var(--muted) }
+td.s { text-align: center; white-space: nowrap } .ok { color: var(--teal) } .warn { color: var(--warn) } .error { color: var(--bad) } .na { color: var(--line) }
+.foot { color: var(--muted); font-size: 14px }
+@media (max-width: 860px) { .fitting { grid-template-columns: minmax(0, 1fr) } .stage { height: 58vh } }
+@media (prefers-reduced-motion: reduce) { .hint { display: none } }
+</style>
+</head>
+<body>
+<header class="band top">
+  <h1>Arffornia <span>Wardrobe</span></h1>
+  <p>Cosmétiques et compagnons sortis du pipeline : chaque objet ci-dessous a passé les contrôles automatiques avant ce rendu. Rendus de concept, pas des captures en jeu.</p>
+</header>
+
+<section class="band" aria-label="Essayage">
+  <div class="fitting">
+    <div class="stage" id="stage"><canvas id="c"></canvas><div class="status" id="status">Chargement…</div><div class="hint">Glisser : tourner · Molette : zoom</div></div>
+    <div class="controls">
+      <label for="head">Tête <select id="head"></select></label>
+      <label for="back">Dos <select id="back"></select></label>
+      <label for="pet">Compagnon <select id="pet"></select></label>
+      <label for="pose">Pose <select id="pose"></select></label>
+      <label for="arms">Bras <select id="arms"><option value="wide">larges (Steve)</option><option value="slim">fins (Alex)</option></select></label>
+      <div class="row"><button id="play" aria-pressed="true">Pause</button><button id="spin" aria-pressed="false">Plateau</button><button id="walk" aria-pressed="true">Marche</button></div>
+      <p class="ability" id="ability"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="concepts-h">
+  <h2 id="concepts-h">Les concepts</h2>
+  <p style="color: var(--muted); max-width: 70ch">Chaque objet part d'une série d'images de concept (7 par sujet). Le choix est encadré, avec sa raison ; le modèle reprend sa silhouette, ses proportions et ses couleurs.</p>
+  <div id="concepts"></div>
+</section>
+
+<section class="band" aria-labelledby="items-h">
+  <h2 id="items-h">Les objets</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="band" aria-labelledby="checks-h">
+  <h2 id="checks-h">Ce que les contrôles ont prouvé</h2>
+  <div class="scroll"><table id="checks"></table></div>
+  <p class="foot" id="foot"></p>
+</section>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/+esm';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js/+esm';
+import { EffectComposer } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/EffectComposer.js/+esm';
+import { RenderPass } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/RenderPass.js/+esm';
+import { UnrealBloomPass } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/UnrealBloomPass.js/+esm';
+import { OutputPass } from 'https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/OutputPass.js/+esm';
+import { buildRig, setPose, loadItem, mount, animate, animLengthOf } from './wardrobe3d.js';
+import { POSE_NAMES } from './rig.js';
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const POSE_FR = { idle: 'debout', sneak: 'accroupi', sneak_look_down: 'accroupi, regarde en bas', look_up: 'regarde en haut (extrême)', look_up_45: 'regarde en haut 45°', look_down: 'regarde en bas', look_left: 'tourne la tête à gauche', look_right: 'tourne la tête à droite', look_up_left: 'en haut à gauche (extrême)', aim: 'vise à l’arc', aim_up: 'vise en l’air', aim_down: 'vise en bas', swing: 'frappe', sit: 'assis', arms_up: 'bras levés (emote)', arms_back: 'bras en arrière' };
+const poseLabel = (p) => (p.startsWith('sprint_') ? `sprint, phase ${Number(p.slice(7)) + 1}/8` : POSE_FR[p] || p);
+const CHECK_FR = { bones: 'Os et pivots GeckoLib', export: 'Export GeckoLib', mixel: 'Pas de demi-pixel', texel: '16 px par bloc', texture: 'Texture (puissance de 2, UV)', palette: 'Palette maison et lueur', loop: 'Boucles fermées, pas de saut', kinematics: 'Articulations déclarées', pivot: 'Hélices centrées', dangle: 'Pièces pendantes (physique)', envelope: 'Encombrement du slot', fit: 'Pas de traversée du joueur (24 poses x 2 bras)', helmet: 'Avec un casque', face: 'Visage visible', gait: 'Pattes posées / vol', ability: 'Capacité plafonnée', detail: 'Niveau de détail (barre du benchmark)', budget: 'Budget (cubes, os, texture)' };
+
+let items = [];
+const canvas = $('c'), stage = $('stage');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true });
+R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1.3;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#1d2228');
+const camera = new THREE.PerspectiveCamera(30, 1, 0.02, 100); camera.position.set(-2.6, 1.9, -4.6);
+const controls = new OrbitControls(camera, canvas); controls.target.set(0.3, 0.95, 0); controls.enableDamping = true; controls.minDistance = 1; controls.maxDistance = 9;
+scene.add(new THREE.HemisphereLight('#c8d4e0', '#3a3530', 1.2));
+const key = new THREE.DirectionalLight('#ffe7cf', 3.0); key.position.set(-3, 6, -4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01;
+Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.1, far: 20 }); scene.add(key);
+const rim = new THREE.DirectionalLight('#8fc8ff', 1.4); rim.position.set(4, 3, 4); scene.add(rim);
+const fillL = new THREE.DirectionalLight('#ffffff', 0.5); fillL.position.set(4, 2, -3); scene.add(fillL);
+const ft = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#3b4048'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#4a5059'; x.fillRect(0, 0, 64, 2); x.fillRect(0, 0, 2, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 30); return t; })();
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.95 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const composer = new EffectComposer(R); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.45, 0.4, 0.85)); composer.addPass(new OutputPass());
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; R.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage);
+
+let rig = null, worn = [], pet = null, t = 0, playing = true, spinning = false, walking = true;
+const cache = new Map();
+async function itemFor(id) {
+  // a fresh three.js object per fitting (an object has one parent), json fetched once
+  if (!cache.has(id)) { const e = items.find((x) => x.id === id); cache.set(id, { e, json: await (await fetch(e.model)).json() }); }
+  const { e, json } = cache.get(id); return loadItem(json, e.glow);
+}
+async function dress() {
+  $('status').hidden = false;
+  try {
+    if (rig) scene.remove(rig.root); if (pet) scene.remove(pet.holder);
+    rig = buildRig($('arms').value); scene.add(rig.root); setPose(rig, $('pose').value); worn = []; pet = null;
+    for (const slot of ['head', 'back']) if ($(slot).value) { const it = await itemFor($(slot).value); mount(rig, it); worn.push(it); }
+    if ($('pet').value) { pet = await itemFor($('pet').value); scene.add(pet.holder); }
+    const e = items.find((x) => x.id === $('pet').value);
+    $('ability').textContent = e ? `${e.title} : ${e.abilityText}` : '';
+    $('status').hidden = true;
+    try { localStorage.setItem('wardrobe-fit', JSON.stringify({ head: $('head').value, back: $('back').value, pet: $('pet').value, pose: $('pose').value, arms: $('arms').value })); } catch {}
+  } catch (err) { $('status').textContent = `Impossible de charger : ${err.message}`; }
+}
+
+const clock = new THREE.Clock();
+function frame() {
+  const dt = Math.min(0.1, clock.getDelta()); if (playing) t += dt;
+  for (const it of worn) animate(it, t % animLengthOf(it));
+  if (pet) {
+    const g = pet.meta.gait || {}, walker = walking && !g.flies && g.anim;
+    if (walking) {
+      // a circle of 1.6 blocks around the player at the pet's nominal speed (the mod scales playback the same way)
+      const r = 1.6, speed = (g.speed || 24) / 16, a = (t * speed) / r;
+      pet.holder.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); pet.holder.rotation.y = Math.PI - a; // its nose (-z) along the circle
+      animate(pet, t % animLengthOf(pet, walker ? g.anim : undefined), walker ? g.anim : undefined);
+    } else { pet.holder.position.set(1.0, 0, -0.4); pet.holder.rotation.y = 0; animate(pet, t % animLengthOf(pet)); }
+  }
+  if (spinning && rig) rig.root.rotation.y += dt * 0.6; else if (rig) rig.root.rotation.y = 0;
+  controls.update(); composer.render(); requestAnimationFrame(frame);
+}
+
+function chips(e) {
+  const l = e.lint;
+  return `<span class="chip ${l.pass ? 'pass' : 'fail'}">${l.pass ? 'contrôles OK' : `${l.errors} erreur(s)`}</span>`
+    + `<span class="chip">${l.stats.elements} cubes</span><span class="chip">${l.stats.bones} os, ${l.stats.animatedBones} animés</span><span class="chip">${l.stats.texelMedian} px/bloc</span>`
+    + (l.warnings ? `<span class="chip">${l.warnings} avertissement(s)</span>` : '');
+}
+function render() {
+  const opt = (list, none) => [`<option value="">${none}</option>`, ...list.map((e) => `<option value="${esc(e.id)}">${esc(e.title)}</option>`)].join('');
+  $('head').innerHTML = opt(items.filter((e) => e.slot === 'head'), 'rien');
+  $('back').innerHTML = opt(items.filter((e) => e.slot === 'back'), 'rien');
+  $('pet').innerHTML = opt(items.filter((e) => e.kind === 'pet'), 'aucun');
+  $('pose').innerHTML = POSE_NAMES.map((p) => `<option value="${esc(p)}">${esc(poseLabel(p))}</option>`).join('');
+  $('cards').innerHTML = items.map((e) => `<article class="card" id="${esc(e.id)}">
+    <div class="media"><img src="${esc(e.turntable)}" alt="${esc(e.title)} en rotation" loading="lazy" width="480" height="480"><img src="${esc(e.anims[0]?.file || e.turntable)}" alt="${esc(e.title)} : animation ${esc(e.anims[0]?.name || '')}" loading="lazy" width="480" height="480"></div>
+    <div class="text"><h3>${esc(e.title)}</h3><div class="kind">${e.kind === 'pet' ? 'Compagnon' : `Cosmétique, slot ${esc(e.slot === 'head' ? 'tête' : e.slot === 'back' ? 'dos' : e.slot)}`} · ${esc(e.earn)}</div>
+    <p>${esc(e.note)}</p>${e.abilityText ? `<p class="ability">${esc(e.abilityText)}</p>` : ''}
+    <div class="chips">${chips(e)}</div>
+    ${e.conceptBoard ? `<figure class="compare"><figcaption>Le concept choisi (à gauche) et le modèle (gros plans, lumière du jeu)</figcaption><img src="${esc(e.conceptBoard)}" alt="${esc(e.title)} : concept à gauche, modèle à droite" loading="lazy"></figure>` : ''}
+    ${e.compare ? `<details><summary>Historique : v1 et v2 de l'objet remplacé, puis v3</summary><figure class="compare"><figcaption>De haut en bas : v1 (lumière studio de l'époque), v2, v3 (lumière du jeu)</figcaption><img src="${esc(e.compare)}" alt="${esc(e.title)} : versions 1, 2 et 3 de haut en bas" loading="lazy"></figure></details>` : ''}
+    <details><summary>Planche de poses${e.anims.length > 1 ? ' et autres animations' : ''}</summary><img src="${esc(e.sheet)}" alt="Planche de poses de ${esc(e.title)}" loading="lazy">${e.anims.slice(1).map((a) => `<img src="${esc(a.file)}" alt="${esc(a.name)}" loading="lazy">`).join('')}</details></div></article>`).join('');
+  const names = Object.keys(CHECK_FR);
+  const mark = { ok: ['ok', 'OK'], warn: ['warn', 'à revoir'], error: ['error', 'échec'], na: ['na', '–'] };
+  $('checks').innerHTML = `<thead><tr><th>Contrôle</th>${items.map((e) => `<th>${esc(e.title)}</th>`).join('')}</tr></thead><tbody>`
+    + names.map((c) => `<tr><td>${esc(CHECK_FR[c])}</td>${items.map((e) => { const [cls, txt] = mark[e.checks[c] || 'na']; return `<td class="s ${cls}">${txt}</td>`; }).join('')}</tr>`).join('') + '</tbody>';
+  $('foot').textContent = `Généré le ${items[0]?.built || ''} par tools/wardrobe/gallery.mjs. Les messages détaillés sont dans out/wardrobe/<id>/lint.json.`;
+}
+
+for (const id of ['head', 'back', 'pet', 'arms']) $(id).addEventListener('change', dress);
+$('pose').addEventListener('change', () => { if (rig) setPose(rig, $('pose').value); });
+const toggle = (id, get, set, on, off) => $(id).addEventListener('click', () => { set(!get()); $(id).setAttribute('aria-pressed', String(get())); if (on) $(id).textContent = get() ? on : off; });
+toggle('play', () => playing, (v) => { playing = v; }, 'Pause', 'Lecture');
+toggle('spin', () => spinning, (v) => { spinning = v; });
+toggle('walk', () => walking, (v) => { walking = v; });
+
+(async () => {
+  try {
+    items = await (await fetch('items.json')).json();
+    render();
+    try {
+      const rounds = await (await fetch('concepts.json')).json();
+      $('concepts').innerHTML = rounds.map((r) => r.groups.map((g) => `<div class="concept-group"><h3>${esc(g.label)} <small>(${esc(r.round)})</small></h3>
+        ${g.pick ? `<p class="why">Choix : ${esc(g.pick.pick)}. ${esc(g.pick.whyFr || g.pick.why)}</p>` : `<p class="why">${esc(g.hint)}</p>`}
+        <div class="concept-row">${g.imgs.map((c) => `<figure class="${c.pick ? 'pick' : ''}"><img src="${esc(c.file)}" alt="${esc(c.ref)} : ${esc(c.title)}" loading="lazy" width="512" height="512"><figcaption>${esc(c.ref)}${c.pick ? ' · choisi' : ''} · ${esc(c.title)}</figcaption></figure>`).join('')}</div></div>`).join('')).join('');
+    } catch { $('concepts').textContent = 'Pas de série de concepts.'; }
+    let saved = null; try { saved = JSON.parse(localStorage.getItem('wardrobe-fit') || 'null'); } catch {}
+    const first = (sel, pick) => { const ok = [...$(sel).options].some((o) => o.value === pick); $(sel).value = ok ? pick : ($(sel).options[1] || $(sel).options[0]).value; };
+    first('head', saved?.head); first('back', saved?.back); first('pet', saved?.pet);
+    if (saved?.pose && POSE_NAMES.includes(saved.pose)) $('pose').value = saved.pose; if (saved?.arms) $('arms').value = saved.arms;
+    resize(); await dress(); frame();
+  } catch (err) { $('status').textContent = `Impossible de charger la galerie : ${err.message}`; }
+})();
+}
+</script>
+</body>
+</html>

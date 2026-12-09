@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { lintModel } from './checks.mjs';
+import { lintWearable, isWearable, RULES as WEAR_RULES } from '../wardrobe/lint.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const OUT = path.join(ROOT, 'out/lint');
@@ -62,7 +63,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const results = [];
   for (const m of list) {
     const json = JSON.parse(fs.readFileSync(m.file, 'utf8'));
-    const r = lintModel(json, rules, { id: m.id });
+    // cosmetics and pets (concepts/wardrobe) have their own rules: tools/wardrobe/lint.mjs
+    const glow = m.file.replace(/\.bbmodel$/, '_glowmask.png');
+    const r = isWearable(json) ? lintWearable(json, WEAR_RULES, { id: m.id, glowPng: fs.existsSync(glow) ? fs.readFileSync(glow) : undefined }) : lintModel(json, rules, { id: m.id });
     if (flag('--strict')) r.gating = true;
     results.push(r);
     fs.mkdirSync(path.dirname(path.join(OUT, m.id)), { recursive: true });

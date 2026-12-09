@@ -7,6 +7,12 @@ description: Design and build an Arffornia machine (a Minecraft multiblock) as a
 
 The whole pipeline, A to Z, with diagrams: `docs/MACHINE-PIPELINE.md`.
 
+**Phases.** Every machine goes through the shared model phases in `docs/MODEL-PHASES.md` (the same as cosmetics and
+pets): P0 concept, P1 blockout, P2 shape, P3 texture, P4 rig and animation, P5 in game, P6 Brian review. Run each with
+`node tools/pix/phase.mjs machine <id> P<n>`; it writes `out/machine/<id>/P<n>/` (sheet, phase.json, .bbmodel) and the
+ledger `tools/pix/machines/<id>.phases.json`. A phase passes with 0 errors and a fresh reviewer's 7/10 or more,
+3 loops at most, then stop and ask Brian. The workflow below says what to do inside each phase.
+
 You are the 3D artist. The bar is a machine from Oritech, Create or Immersive Engineering, seen in game.
 Below that bar, the model is not finished, however clean the lint is.
 
@@ -257,33 +263,40 @@ Then check it, and fix the machine, not the wording:
 - Tier 0 is one simple unit. Doubling, mixing and chains come at the next tiers, and each unlocks
   from an earlier machine (twin kilns are the tier 1 alloy branch of the tier 0 kiln).
 
-## Workflow
+## Workflow, by phase (`docs/MODEL-PHASES.md`)
 
-1. **Process sheet** (see the section below). Claude writes and validates it alone; Brian does not
+1. **P0, process sheet** (see the section above). Claude writes and validates it alone; Brian does not
    review sheets, he reviews 3D models. Every concept prompt is derived from a sheet, never from a
    mechanism name alone. Loop at most 3 times: write, check the four rules, fix the machine (or try
    a variant process). The sheet passes when all four checks pass. If it still fails after 3 loops,
    stop and ask Brian, with the failing check and two or three directions to choose from.
    Also escalate when Brian rejects every model built from a sheet: the sheet is the suspect.
-2. **Concepts.** Generate 6–10 images with the lab. Most stay in the DA, two or three are risks.
+2. **P0, concepts.** Generate 6–10 images with the lab. Most stay in the DA, two or three are risks.
    Vary the silhouette, the mechanism and the era, not just the colours. Prompt the Minecraft-mod
    style directly ("a modded Minecraft machine made in Blockbench, Oritech style, crisp 16x16
    pixel-art textures…") and describe the mechanism explicitly. Otherwise the model draws a crate.
    Look at them yourself (a contact sheet costs about 2k tokens) and drop near-duplicates.
-   Brian picks.
-3. **Part plan.** Before any code, list the parts in a table: name, size in px, ramp, which faces carry
-   which motifs, and which bone moves. Aim for 25–50 cubes. Each part earns its place in the
-   silhouette, or becomes texture.
-4. **Silhouette pass.** Build the parts with plain `mat(ramp)`. Render. The machine must not read as
-   a cube with things on it. Break the volume: step the height, cut corners, expose the
-   mechanism, let one hero element dominate (a crucible, a flywheel, a column).
-5. **Face pass.** Design every visible face. A large flat area with no motif is a bug. Avoid
-   repeating the same motif on all four sides: front, service side and back differ.
-6. **Mechanism and animation.** One bone per moving part, joints in `meta.joints`, a closed loop for
-   `working`. From tier 2, add `packaged` and `deploy` (see `docs/PIPELINE.md`).
-7. **Build, lint, render.** `node tools/pix/build.mjs <id>`. Lint errors block. Then look at the sheet.
-8. **Self-critique against a reference.** Render an Oritech machine of similar size next to yours
-   and answer the checklist below honestly. Iterate at least twice before showing Brian.
+   Brian picks. Set `meta.concept` (`<round>/<ref>`) so later phases put the concept on their sheets.
+3. **P1, part plan and blockout.** Before any code, list the parts in a table: name, size in px, ramp, which faces
+   carry which motifs, and which bone moves. Aim for 25–50 cubes. Each part earns its place in the
+   silhouette, or becomes texture. Build the parts with plain `mat(ramp)`, joints and ports declared, and run
+   `phase.mjs machine <id> P1`: the clay sheet must not read as a cube with things on it. Break the volume: step
+   the height, cut corners, expose the mechanism, let one hero element dominate (a crucible, a flywheel, a column).
+   The P1 gate is the structure lint (overlap, floating, stability, footprint, ports, cantilever) plus the reviewer.
+4. **P2, shape.** `phase.mjs machine <id> P2` puts the concept next to clay views and silhouettes; fix proportions
+   before any texture work.
+5. **P3, face pass.** Design every visible face. A large flat area with no motif is a bug. Avoid
+   repeating the same motif on all four sides: front, service side and back differ. The gate adds texel density,
+   z-fighting and the bare share (0.55 at most); self-critique against an Oritech reference (checklist below).
+6. **P4, mechanism and animation.** One bone per moving part, joints in `meta.joints`, a closed loop for
+   `working`. From tier 2, add `packaged` and `deploy` (see `docs/PIPELINE.md`). The gate adds the sweep, gears,
+   belts, drivetrain, thin moving parts and loops; the sheet shows 6 frames of each animation, plus the GIFs.
+7. **P5, in game.** GeckoLib export and a true-size render at 5, 10 and 20 m; an in-game screenshot with
+   `--ingame` once the block exists in the mod.
+8. **P6, Brian.** Show the batch in the Concept Picker's model rounds; record his verdict with `--review keep|maybe|no`.
+
+`node tools/pix/build.mjs <id>` stays the quick inner loop (lint, bare share, two hero views) while iterating
+inside a phase.
 
 ## Bench (improving this skill)
 

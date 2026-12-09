@@ -1,0 +1,26 @@
+{
+ "id": "robot_fox",
+ "kind": "pet",
+ "standard": "docs/MODEL-PHASES.md",
+ "phases": {
+  "P1": {
+   "name": "blockout",
+   "status": "blocked",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 5,
+   "maxLoops": 5,
+   "scores": [
+    5,
+    6,
+    6,
+    5,
+    6
+   ],
+   "score": 6,
+   "notes": "loop 5 (extension 2): front reads as a chibi fox and the 215 deg silhouette matches the concept; side still an upright column, no rounded rump or haunch mass over the hind feet; tail base too big, reads as a crate in the 35 deg view; snout and inner ear step barely visible from the front",
+   "build": "5f4aef95b7",
+   "date": "2026-12-08T20:01:05.757Z"
+  }
+ }
+}

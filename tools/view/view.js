@@ -89,6 +89,7 @@ export async function init(o) {
     if (!n.isMesh) return;
     n.castShadow = !/^glass/i.test(n.name); n.receiveShadow = true;
     if (mode === 'silhouette') { n.material = new THREE.MeshBasicMaterial({ color: '#101215' }); return; }
+    if (o.clay) { n.material = new THREE.MeshStandardMaterial({ color: '#b9b2a6', roughness: 0.9 }); return; }
     if (mode === 'lint') {
       const bad = hl.get(n.name);
       n.material = new THREE.MeshStandardMaterial({ color: bad || '#b7bec6', emissive: bad || '#000', emissiveIntensity: bad ? 0.35 : 0, roughness: 0.9, transparent: !bad, opacity: bad ? 1 : 0.45, depthWrite: !!bad });

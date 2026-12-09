@@ -2,6 +2,7 @@
 # Generate a concept round from a TSV (group, ref, title, tier, mechanism, predict) into out/concepts/<round>/<ref>.png.
 #   tools/pix/round.sh tools/pix/rounds/r4-smelter.tsv [only-refs-regex]
 #   THEME=magic tools/pix/round.sh tools/pix/rounds/r6-magic.tsv   (arcane branch prompts)
+#   THEME=wardrobe tools/pix/round.sh tools/pix/rounds/c1-wardrobe.tsv   (cosmetics and pets; tier unused)
 # Existing images are skipped, so the script can be re-run after an interruption.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -23,7 +24,11 @@ if [ "$THEME" = magic ]; then
     esac
   }
 fi
-[ "$THEME" = magic ] || era() {
+if [ "$THEME" = wardrobe ]; then
+  STYLE="A Minecraft cosmetic or pet made in Blockbench for a modded server, blocky cube geometry like the vanilla mobs, crisp hand-painted 16x16 pixel-art textures with clear shading, cute and instantly readable, a character turnaround sheet showing the same item from the front three-quarter view and from the back three-quarter view side by side, plain light grey background, no text."
+  era() { echo "Palette: warm signal-orange paint, polished brass, teal enamel and glass, dark gunmetal steel, deep plum accents, natural brown leather and cream ivory; a cosy industrial space-elevator factory theme."; }
+fi
+[ "$THEME" = magic ] || [ "$THEME" = wardrobe ] || era() {
   case $1 in
     0|1) echo "Primitive era: rough stone, clay, timber, leather and wrought iron, a few signal-orange painted iron plates with rivets, warm fire glow." ;;
     2|3) echo "Heavy industry era: warm anthracite riveted steel frame, chipped signal-orange painted panels, copper pipes with flanges, amber heat glow, smoke." ;;
@@ -39,7 +44,8 @@ while IFS=$'\t' read -r group ref title tier mech _; do
   seed=$((seed + 1))
   [[ $ref =~ $FILTER ]] || continue
   [ -f "$OUT/$ref.png" ] && continue
-  prompt="$STYLE $(era "$tier") The machine: $title, $mech."
+  subject="The machine"; [ "$THEME" = wardrobe ] && subject="The subject"
+  prompt="$STYLE $(era "$tier") $subject: $title, $mech."
   tmp=$(mktemp -d)
   tools/pix/lab.sh "$seed" "$tmp" "$prompt" >/dev/null
   mv "$tmp"/*.png "$OUT/$ref.png"
