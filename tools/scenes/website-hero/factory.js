@@ -94,7 +94,7 @@
         walls: { back: 'minecraft_smooth_sandstone', alt: 'minecraft_cut_sandstone', pillar: 'minecraft_stripped_oak_log', lamp: 'minecraft_glass' } },
       walls: { back: 'minecraft_mud_bricks', alt: 'minecraft_deepslate_bricks', h: 3, lamps: [[5, -1, 2], [12, -1, 2], [-1, 5, 2]], pillars: [[0, -1], [8, -1], [13, -1], [-1, 2]] },
       machine: { seq: 'beehive', model: 'concepts/pix/smelter_beehive_s1/smelter_beehive_s1.bbmodel', yaw: 0, box: [4, 2, 7, 5], height: 46 / 16, center: [5.5, 3.5],
-        glow: [[5.5, 5.1, 0.35, 0.9]], smoke: [{ at: [5.5, 2.65625, 2.875], w: 0.375, chimney: 'chimney#2' }] },
+        glow: [[5.5, 5.1, 0.35, 0.9]], smoke: [{ at: [6.0, 2.8125, 2.875], w: 0.375, chimney: 'chimney#2' }] },
       blocks: [
         { at: [11, 1], block: 'minecraft_chest' }, { at: [12, 1], block: 'minecraft_barrel' },
         { at: [5, 7], block: 'minecraft_barrel' }, { at: [6, 7], block: 'minecraft_barrel' },

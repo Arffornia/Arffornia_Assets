@@ -228,8 +228,8 @@ the kiln's coal screw had nothing to drive it, so it became a gravity chute.
 - **Chains and belts**: declare them in `meta.belts` so the lint checks tangency and rim speed; a chain that
   "runs" can slide by one link and snap back, which reads as motion.
 - **Loops**: every rotating bone must make whole 360° turns over the loop, not just an angle that looks the same.
-- **Levitating parts** cannot be waived out of the floating check yet: give them a believable contact (a beam,
-  a field emitter touching them) and say so in the model.
+- **Levitating parts** (a ring held by a field) are waived one by one: `{ a: 'halo#*', check: 'floating', why }`.
+  A floating group with any undeclared part still fails, so prefer a believable contact when one exists.
 - Pieces that appear during an animation (an arc, a pour) are scaled from near zero on a `free` joint with a reason.
 - Side-face port `cell` is `[the other horizontal axis, y]` in blocks from the face's left as seen from outside.
 - `b.group(name, pivot, fn, rotation)` takes an optional rest rotation as a 4th argument (a tilted drum).

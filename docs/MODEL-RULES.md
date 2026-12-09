@@ -18,7 +18,7 @@ Every other status gates. `--strict` makes mocks gate too.
 | `overlap` | Two parts may touch, or one may sit at most **1 px** into another (a seat or a weld). Deeper overlap is an error unless the two are one compound (`name#n`) or a waiver gives the reason. | Parts that pass through each other are what Brian saw. A 1 px seat is how real parts are mounted. |
 | `hidden` (warn) | A part entirely inside another one (unless the outer part is `glass*`). | It is invisible and costs triangles. |
 | `zfight` | Two drawn faces that are coplanar, point the same way and overlap. Bottom faces lying on the ground are exempt. | They flicker in game. |
-| `floating` | Every part must connect, through touching or seated parts, to something on the ground (y = 0). | Floating parts are the "not physical" problem. |
+| `floating` | Every part must connect, through touching or seated parts, to something on the ground (y = 0). | Floating parts are the "not physical" problem. A levitating part (a ring held by a field) is waived by name with `check: 'floating'`; a group with any undeclared part still fails. |
 | `stability` | The centre of mass (by volume) must sit over the ground contact hull. | A machine that would tip over looks wrong even when every part is connected. |
 | `footprint` | Everything stays inside the claimed block grid (`arffornia.footprint` × `height`), at rest **and** at every animation sample. | Multiblocks are placed on the grid. A part that leaves it clips into the neighbour. |
 | `sweep` | Animations are sampled at 80 Hz. Two parts that move relative to each other must never interpenetrate by more than the seat, and nothing may come loose at any 20 Hz tick. The report gives the time. | Arms through housings and pistons through lids happen only in motion. A static check cannot see them. |
@@ -29,6 +29,8 @@ Every other status gates. `--strict` makes mocks gate too.
 | `ports` | Each port in `arffornia.ports` (`id`, `kind`, `face`, `cell`) has a collar element `port_<id>`. The collar is flush with the boundary, centred on the block cell within 1 px, and 6–16 px across. | Belts and pipes from the next block must meet the machine. Same-size collars read at a glance. |
 | `texel` | Every face is mapped at **32 px per block** (D5, chosen by Brian). An error past ±25% of that density, a warning past ±10%. | Mixed texel density is the first thing that makes a model look cheap. |
 | `budget` | Triangles, elements, animated bones and texture pixels per size class (`tools/lint/rules.json`). A warning at 80%. | A factory has dozens of each machine on screen. |
+| `relief` (warn, error from P2) | A face wider than 8 px may not run more than **48 px** with nothing on it or in front of it (a band, rib, step, bracket, pipe or panel). | Long bare walls read as unfinished at game distance. |
+| `process` (render, from P2) | Each group in `arffornia.process` must show in at least one concept view at the sheet's tile size: 3 px thick over 120 px, with a luminance step of 12 against the clay around it (`tools/pix/visibility.mjs`). | A step of the process that exists in the model but cannot be seen on the sheet does not tell the player anything. |
 | `meta` | The footprint is declared, every waiver has a reason, and no waiver is unused. | Waivers must stay honest. |
 
 ## Conventions the checks rely on
