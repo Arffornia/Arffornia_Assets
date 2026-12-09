@@ -4,6 +4,9 @@ Concept: round r8-elevator, **A3** (Brian, 2026-12-08), with the floating lit ri
 opened stage. One Elevator per team; it is the delivery point for milestones (spec 025), not a processing machine.
 P2 loop 4 (2026-12-09, option B): the base is traced from A3, and a climber on rails carries the capsule up the mast.
 P2 loop 5: slim single hoops, visible rails and climber, wide open bay, solid core shaft, port end blocks, spire.
+P2 loop 6 (Brian, 2026-12-09): the tower is 55 blocks (was 41), the same twelve hoop slots spread over the longer
+mast, and every third slot an accent hoop (thicker, stepped orange flange) marking the sections. P3: A3 palette
+(graphite legs with white panels, white lattice, orange at joints and feet only, saturated violet bands).
 The process parts are listed in `meta.process` and must read on the reviewer's sheet (`tools/pix/visibility.mjs`).
 
 | Step | What happens | Real-world basis | Part in the model | Animation |

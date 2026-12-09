@@ -7,6 +7,8 @@
 import { addRamp, hsh } from '../pix.mjs';
 
 addRamp('wht', ['#5f6368', '#9a9fa5', '#c9cdd1', '#e3e6e8', '#f7f8f9'], { clusters: 0.03, chips: 0.06 });
+// the leg panels face the key light: one step duller than the ceramic so they do not bloom
+addRamp('whp', ['#5b5f64', '#8f949a', '#b8bcc1', '#d2d5d8', '#e4e6e8'], { clusters: 0.03, chips: 0.06 });
 addRamp('gph', ['#0c0d10', '#181a1f', '#252830', '#353943', '#4b505b'], { clusters: 0.015, streaks: 0.02, chips: 0.04 });
 addRamp('sig', ['#4f1c0b', '#a63d12', '#e0661c', '#f78c2f', '#ffbd5e'], { clusters: 0.03, chips: 0.1 });
 addRamp('viod', ['#120819', '#201033', '#331a52', '#4a2873', '#653a96']);
@@ -19,26 +21,30 @@ const HALF = 152, PAD = 22, PAD_C = 127, PAD_TOP = 14;
 const DECK_Y0 = 220, DECK_TOP = 256, DECK_H = 54, DECK_C = 17;
 const FOOT_R = PAD_C * Math.SQRT2, LEG_TOP_R = 50, LEG_TOP_Y = DECK_Y0 + 6;
 const LEG_SPLAY = Math.atan2(FOOT_R - LEG_TOP_R, LEG_TOP_Y - PAD_TOP), LEG_LEN = Math.hypot(FOOT_R - LEG_TOP_R, LEG_TOP_Y - PAD_TOP);
-const BAY_W = 46, OPEN = 30, OPEN_TOP = 68, ROOF_Y = 86, BAY_TOP = 98, CORE = 24, LIFT = 10;
-const MAST_TOP = 606;
+const BAY_W = 46, OPEN = 30, OPEN_TOP = 68, ROOF_Y = 86, BAY_TOP = 98, CORE = 24, LIFT = 12;
+// the tower is 55 blocks: A3's proportions at this footprint (Brian, 2026-12-09: a third taller than the first 41)
+const MAST_TOP = 828, TIP = MAST_TOP + 46;
 // the mast lattice tapers evenly from a half-width of 28 px on the deck to 19 px under the crown
 const MAST_Y0 = DECK_TOP, MAST_M0 = 28, MAST_M1 = 19, mastHalf = (y) => MAST_M0 - ((MAST_M0 - MAST_M1) * (y - MAST_Y0)) / (MAST_TOP - MAST_Y0);
 // twelve slim hoops evenly spaced up the mast (A3's single rings): eight coil hoops, and in every third slot the
 // floating field ring of a stage (C1, C3, C4), so stages light up bottom to top without bunching the rhythm
-const SLOTS = range(12).map((k) => 330 + 23 * k);
+const SLOTS = range(12).map((k) => 350 + 40 * k);
+// accent hoops (thicker, a flange in the house colour) open each section of three slots, so the mast is not one
+// regular stack (Brian, 2026-12-09); the variant without them is kept for the side-by-side
+export const VARIANT = { accents: true };
 // coil hoops: [height, inner radius], 12 px outside the corner posts so the climber passes inside them
 export const RINGS = SLOTS.filter((_, k) => k % 3 !== 2).map((y) => [y, Math.round(mastHalf(y) * Math.SQRT2 + 12.5)]);
 // field rings: [height, inner radius], 4 px outside the coil hoops
 export const HALOS = Object.fromEntries(SLOTS.filter((_, k) => k % 3 === 2).map((y, i) => [i + 2, [y, Math.round(mastHalf(y) * Math.SQRT2 + 18.5)]]));
 const RING_T = 2, RING_H = 8, HALO_T = 2, HALO_H = 6;
 // the climber: twin rails (5 x 4 px) on the south face; it parks two blocks above the deck, the capsule rides inside it
-const RAIL_X = 9, RAIL_W = 5, RAIL_D = 4, CL_Y = DECK_TOP + 32, CL_H = 40, CL_W = RAIL_X + RAIL_W + 3, CL_D = 14, CL_TOP_Y = MAST_TOP - 9 - CL_H;
-const POD = { w: 8, h: 32, d: 5, y: 9, z: 20 };
+const RAIL_X = 12, RAIL_W = 5, RAIL_D = 4, CL_Y = DECK_TOP + 32, CL_H = 50, CL_W = RAIL_X + RAIL_W + 3, CL_D = 14, CL_TOP_Y = MAST_TOP - 9 - CL_H;
+const POD = { w: 11, h: 40, d: 5, y: 9, z: 20 };
 const deg = (r) => (r * 180) / Math.PI;
 
 export const meta = {
   title: 'Space Elevator', note: 'Milestone delivery tower: a capsule lifted from the bay through the deck and carried up the mast by a climber through slim coil hoops; one floating field ring per opened stage.',
-  concept: 'r8-elevator/A3', conceptView: [-18, -12.5], footprint: [19, 19], height: 41, tier: 1,
+  concept: 'r8-elevator/A3', conceptView: [-18, -12.5], footprint: [19, 19], height: 55, tier: 1,
   ports: [{ id: 'capsule', kind: 'item', face: 'west', cell: [9, 0] }, { id: 'noyau', kind: 'item', face: 'east', cell: [9, 0] }],
   // the parts that tell the process: they must read on the reviewer's sheet (tools/pix/visibility.mjs)
   process: [{ name: 'rails', parts: ['rail_south*'] }, { name: 'climber', parts: ['climber*'] }, { name: 'capsule', parts: ['pod#*'] }, { name: 'ports', parts: ['port_*', 'duct_*'] }],
@@ -57,7 +63,7 @@ export const meta = {
     { a: 'leg_*', b: 'deck#*', check: 'overlap', why: 'the leg heads are socketed into the deck band' },
   ] },
 };
-export const look = { glow: 1.2 };
+export const look = { glow: 1.0 };
 
 export function build(b, { mat }) {
   // ---------------------------------------------------------------- materials (A3: white ceramic and graphite, orange trims, violet field)
@@ -67,7 +73,7 @@ export function build(b, { mat }) {
   const shadeFill = (d, ramp, fn) => d.fill((x, y) => { const k = fn(x, y); return k === null ? null : [ramp, k]; });
   // tier 8-9 finish (machine DA): clean ceramic and enamel, light grain on the graphite only
   const G0 = (ramp, design, o = {}) => mat(ramp, design, ramp === 'gph' ? o : { clean: true, ...o });
-  // white panelled posts: a joint every 8 px of height (aligned across posts), bolts at the joints, an orange band
+  // white panelled posts: a joint every 8 px of height (aligned across posts), bolts at the joints, a graphite band
   // every 48 px, a violet conduit line down wide faces
   const W = G0('wht', {
     side(d) {
@@ -75,7 +81,7 @@ export function build(b, { mat }) {
         const h = wy(d, y);
         if (h % 8 === 0) { d.hline(0, y, d.w, 'gph', 2); if (d.w >= 4) { d.px(1, y - 1, 'wht', 1); d.px(d.w - 2, y - 1, 'wht', 1); } }
         else if (h % 8 === 7) d.hline(0, y, d.w, 'wht', 4);
-        if (h % 48 >= 22 && h % 48 < 25) d.hline(0, y, d.w, 'sig', h % 48 === 22 ? 3 : 2);
+        if (h % 48 >= 22 && h % 48 < 25) d.hline(0, y, d.w, 'gph', h % 48 === 22 ? 3 : 2);
       }
       if (d.w >= 6) for (let y = 0; y < d.h; y++) if (wy(d, y) % 8 > 1 && wy(d, y) % 8 < 6) d.px(Math.floor(d.w / 2), y, 'wht', 1);
       if (d.w >= 14 && d.h >= 14) { d.rings(0, 0, d.w, d.h, [['wht', 1], ['wht', 4]]); d.rect(2, d.h - 4, d.w - 4, 2, 'sig', 2); d.vent(Math.floor(d.w / 2) - 3, 3, 6, Math.min(9, d.h - 9), 'gph'); }
@@ -95,14 +101,21 @@ export function build(b, { mat }) {
     for (let y = 0; y < d.h; y++) if (wy(d, y) % 16 === 4) for (let x = 4; x + 4 < d.w; x += 12) if (hsh(x, wy(d, y), d.seed) < 0.25) d.rect(x, y, 4, 1, 'sig', 2);
   };
   const G = G0('gph', { side(d) { if (d.w >= 8 && d.h >= 8) plates(d); else shadeFill(d, 'gph', (x, y) => ((x + y) % 5 === 0 ? 4 : y === 0 ? 3 : null)); }, top(d) { if (d.w >= 8 && d.h >= 8) d.checker(1, 1, d.w - 2, d.h - 2, 'gph', 2, 1, 2); } });
-  // the lattice: girts with a lit top edge and rivets; braces with rivets and a dark core line
-  const girt = G0('gph', { all(d) { d.fill((x, y) => ['gph', y === 0 ? 4 : y === d.h - 1 ? 0 : x % 4 === 1 ? 3 : 2]); for (let x = 2; x < d.w - 1; x += 8) d.px(x, Math.floor(d.h / 2), 'sig', 3); } });
-  const brace = G0('gph', { all(d) { d.fill((x, y) => ['gph', x === 0 ? 3 : x === d.w - 1 ? 0 : y % 7 === 3 ? 4 : 2]); } }, { clean: true });
-  const orangeGirt = G0('sig', { all(d) { d.fill((x, y) => ['sig', y === 0 ? 4 : y === d.h - 1 ? 1 : x % 6 === 0 ? 1 : 2]); } });
+  // the lattice (A3: white posts over a dark core): graphite girts with a lit top edge and steel rivets; graphite
+  // braces with a shaded edge and a lit rivet every 8 px
+  const girt = G0('gph', { all(d) { d.fill((x, y) => ['gph', y === 0 ? 4 : y === d.h - 1 ? 0 : x % 4 === 1 ? 3 : 2]); for (let x = 2; x < d.w - 1; x += 8) d.px(x, Math.floor(d.h / 2), 'wht', 2); } });
+  const brace = G0('gph', { all(d) { d.fill((x) => ['gph', x === 0 ? 3 : x === d.w - 1 ? 0 : 1]); for (let y = 3; y < d.h; y += 8) d.px(Math.floor(d.w / 2), y, 'gph', 4); } }, { clean: true });
+  // accent flanges: an orange band on the rim, graphite on the flat faces, so the orange stays a line
+  const orangeGirt = G0('sig', { side(d) { d.fill((x, y) => ['sig', y === 0 ? 4 : y === d.h - 1 ? 1 : x % 6 === 0 ? 1 : 2]); }, top(d) { d.fill((x, y) => ['gph', x % 6 === 0 ? 1 : (x + y) % 5 === 0 ? 3 : 2]); } });
   // orange trims and collars: lit top, bolt row, dark joint every 10 px
   const S = G0('sig', {
     side(d) { shadeFill(d, 'sig', (x, y) => (y === 0 ? 4 : y === d.h - 1 ? 0 : x % 10 === 0 ? 1 : null)); if (d.h >= 4) for (let x = 3; x < d.w - 2; x += 5) d.bolt(x, Math.floor(d.h / 2) - 1, 'sig'); if (d.h >= 9) d.stripes(1, d.h - 4, d.w - 2, 2, ['gph', 1], ['sig', 3], { width: 2 }); },
     top(d) { shadeFill(d, 'sig', (x, y) => (x === 0 || y === 0 ? 4 : (x + y) % 7 === 0 ? 1 : null)); for (let x = 3; x < d.w - 2; x += 6) for (let y = 3; y < d.h - 2; y += 6) d.bolt(x, y, 'sig'); },
+  });
+  // steel trims (A3 keeps orange to joints and feet): white steel with a lit top, a dark joint every 10 px and bolts
+  const T = G0('wht', {
+    side(d) { shadeFill(d, 'wht', (x, y) => (y === 0 ? 4 : y === d.h - 1 ? 0 : x % 10 === 0 ? 1 : (x + y) % 6 === 0 ? 3 : 2)); if (d.h >= 4) for (let x = 3; x < d.w - 2; x += 6) d.px(x, Math.floor(d.h / 2), 'gph', 2); },
+    top(d) { shadeFill(d, 'wht', (x, y) => (x === 0 || y === 0 ? 4 : (x + y) % 7 === 0 ? 1 : 2)); for (let x = 3; x < d.w - 2; x += 6) for (let y = 3; y < d.h - 2; y += 6) d.px(x, y, 'gph', 2); },
   });
   // the hub band: plates, a row of violet field windows, an orange line
   const hubMat = G0('gph', {
@@ -112,24 +125,25 @@ export function build(b, { mat }) {
     },
     top(d) { d.checker(0, 0, d.w, d.h, 'gph', 2, 1, 2); d.fill((x, y) => (x % 12 === 0 || y % 12 === 0 ? ['gph', 0] : null)); for (let x = 6; x < d.w; x += 12) for (let y = 6; y < d.h; y += 12) d.bolt(x, y, 'gph'); },
   });
-  // white panels on the legs: framed, a vent, an orange stripe, numbered rivets
-  const legPanel = G0('wht', {
+  // white panels on the legs (A3: graphite legs, big white panels, orange only at the joints and feet): framed, a
+  // vent, a recessed service strip, rivets
+  const legPanel = G0('whp', {
     all(d) {
-      d.rings(0, 0, d.w, d.h, [['wht', 1], ['wht', 4]]);
-      for (let y = 10; y < d.h - 4; y += 10) { d.hline(2, y, d.w - 4, 'wht', 1); d.hline(2, y + 1, d.w - 4, 'wht', 4); }
-      if (d.w >= 12 && d.h >= 24) { d.vent(3, 4, d.w - 6, 6, 'gph'); d.stripes(2, d.h - 8, d.w - 4, 4, ['sig', 2], ['gph', 1], { width: 2 }); }
-      for (let y = 4; y < d.h - 2; y += 6) { d.px(1, y, 'wht', 0); d.px(d.w - 2, y, 'wht', 0); }
+      d.rings(0, 0, d.w, d.h, [['whp', 1], ['whp', 4]]);
+      for (let y = 10; y < d.h - 4; y += 10) { d.hline(2, y, d.w - 4, 'whp', 1); d.hline(2, y + 1, d.w - 4, 'whp', 4); }
+      if (d.w >= 12 && d.h >= 24) { d.vent(3, 4, d.w - 6, 6, 'gph'); d.inset(2, d.h - 8, d.w - 4, 4, 'whp'); d.hline(3, d.h - 6, d.w - 6, 'gph', 2); }
+      for (let y = 4; y < d.h - 2; y += 6) { d.px(1, y, 'whp', 0); d.px(d.w - 2, y, 'whp', 0); }
     },
   });
   // coil rings: dark violet bodies with a lit lip; the clamps are white
   const VD = G0('viod', { all(d) { d.fill((x, y) => ['viod', y === 0 ? 4 : y === d.h - 1 ? 0 : x % 6 === 0 ? 1 : (x + y) % 9 === 0 ? 3 : 2]); if (d.h >= 6) d.hline(0, 1, d.w, 'vio', 1); } }, { clean: true });
   const clamp = G0('wht', { all(d) { shadeFill(d, 'wht', (x, y) => (y === 0 ? 4 : y === d.h - 1 ? 1 : x === 0 ? 3 : null)); d.px(Math.floor(d.w / 2), Math.floor(d.h / 2), 'sig', 3); } });
   // lit bands (glow): a bright core line, dithered edges, sparks
-  const V = mat('vio', { all(d) { d.fill((x, y) => { const mid = Math.abs(y - (d.h - 1) / 2); return ['vio', mid < 0.6 ? ((x % 5) ? 3 : 4) : mid < 1.6 ? 2 : (x + y) % 4 === 0 ? 2 : 1]; }); } }, { clean: true });
-  // the field rings: white rims, graphite core, violet emitter dots
+  const V = mat('vio', { all(d) { d.fill((x, y) => { const mid = Math.abs(y - (d.h - 1) / 2); return ['vio', mid < 0.6 ? ((x % 5) ? 2 : 3) : mid < 1.6 ? 2 : (x + y) % 4 === 0 ? 1 : 0]; }); } }, { clean: true });
+  // the field rings: dark violet bodies, graphite rims, violet emitter dots (one ring family with the coil hoops)
   const haloMat = G0('gph', {
-    side(d) { d.fill((x, y) => (y === 0 || y === d.h - 1 ? ['wht', y === 0 ? 4 : 2] : y === 1 ? ['wht', 3] : x % 8 === 4 ? ['gph', 4] : null)); for (let x = 2; x < d.w; x += 8) d.px(x, Math.floor(d.h / 2), 'vio', 3); },
-    top(d) { d.fill((x, y) => ['wht', y === 0 || y === d.h - 1 ? 1 : x % 10 === 0 ? 1 : (x + y) % 7 === 0 ? 4 : 3]); for (let x = 5; x < d.w; x += 10) d.px(x, Math.floor(d.h / 2), 'vio', 4); },
+    side(d) { d.fill((x, y) => (y === 0 ? ['gph', 4] : y === d.h - 1 ? ['gph', 0] : x % 8 === 4 ? ['gph', 3] : ['viod', 3])); for (let x = 2; x < d.w; x += 8) d.px(x, Math.floor(d.h / 2), 'vio', 2); },
+    top(d) { d.fill((x, y) => ['viod', y === 0 || y === d.h - 1 ? 1 : x % 10 === 0 ? 1 : (x + y) % 7 === 0 ? 4 : 3]); for (let x = 5; x < d.w; x += 10) d.px(x, Math.floor(d.h / 2), 'vio', 2); },
   });
   const node = G0('wht', { all(d) { d.rings(0, 0, d.w, d.h, [['wht', 1], ['wht', 4]]); d.rect(Math.max(1, Math.floor(d.w / 2) - 1), Math.max(1, Math.floor(d.h / 2) - 1), 2, 2, 'vio', 4); } });
   // the bay: graphite walls in plates with vents; white recess jambs with house warning stripes; the lintel carries the brand
@@ -137,13 +151,12 @@ export function build(b, { mat }) {
   const jamb = G0('wht', { all(d) { d.rings(0, 0, d.w, d.h, [['wht', 1], ['wht', 4]]); for (let y = 6; y < d.h - 6; y += 12) d.hline(1, y, d.w - 2, 'wht', 1); if (d.w >= 6) d.stripes(1, d.h - 8, d.w - 2, 6, ['sig', 2], ['gph', 1], { width: 2 }); for (let y = 3; y < d.h; y += 6) d.px(Math.floor(d.w / 2), y, 'wht', 0); } });
   const lintel = G0('sig', { all(d) { d.fill((x, y) => ['sig', y === 0 ? 4 : y === d.h - 1 ? 0 : 2]); if (d.face === 'south' && d.w >= 12) { d.rect(Math.floor(d.w / 2) - 6, 1, 12, d.h - 2, 'gph', 1); d.hexMark(Math.floor(d.w / 2) - 4, Math.max(1, Math.floor((d.h - 8) / 2)), { rim: ['sig', 3], faces: [['wht', 4], ['wht', 2], ['sig', 2]] }); } else for (let x = 2; x < d.w; x += 4) d.bolt(x, 2, 'sig'); } });
   // the portal: a violet field with a bright core and slow rings
-  const portal = mat('vio', { all(d) { d.radial((r) => ['vio', r < 2 ? 3 : Math.floor(r) % 6 === 0 ? 3 : r > Math.min(d.w, d.h) / 2 ? 1 : 2]); } }, { clean: true });
-  const rail = G0('sig', { top(d) { d.fill((x, y) => ['sig', y % 6 === 0 ? 0 : x === 0 ? 4 : 3]); }, side(d) { d.fill((x, y) => ['sig', y === 0 ? 4 : x % 6 === 0 ? 0 : 1]); } });
+  const portal = mat('vio', { all(d) { d.radial((r) => ['vio', r < 4 ? 4 : Math.floor(r) % 5 === 0 ? 3 : r > Math.min(d.w, d.h) / 2 + 2 ? 1 : 2]); } }, { clean: true });
   const portFace = (d) => { d.rings(0, 0, d.w, d.h, [['sig', 3], ['gph', 0]]); d.rect(2, 2, d.w - 4, d.h - 4, 'gph', 1); d.rect(4, 4, d.w - 8, d.h - 8, 'gph', 0); d.px(2, 2, 'vio', 3); };
   const port = G0('sig', { west: portFace, east: portFace, side(d) { d.fill((x, y) => ['sig', y === 0 ? 4 : y === d.h - 1 ? 1 : 2]); } });
   const crate = G0('sig', { all(d) { d.rings(0, 0, d.w, d.h, [['gph', 1], ['gph', 3]]); d.fill((x, y) => (x === y || x === d.w - 1 - y ? ['sig', 1] : null)); d.rings(0, 0, d.w, d.h, [['gph', 1]]); } });
-  // the capsule: white shell with panel lines, an orange band, a violet window facing out
-  const podMat = mat('wht', { all(d) { shadeFill(d, 'wht', (x, y) => (y === 0 ? 4 : y === d.h - 1 ? 1 : x === 0 ? 3 : x === Math.floor(d.w / 2) ? 2 : null)); if (d.side) { d.rect(3, 6, d.w - 6, 3, 'gph', 0); d.rect(4, 7, d.w - 8, 1, 'vio', 4); } else d.rings(1, 1, d.w - 2, d.h - 2, [['wht', 1]]); } }, { clean: true });
+  // the capsule: white shell with panel lines, a tall violet window on each side, an orange skid band
+  const podMat = mat('wht', { all(d) { shadeFill(d, 'wht', (x, y) => (y === 0 ? 4 : y === d.h - 1 ? 1 : x === 0 ? 3 : x === Math.floor(d.w / 2) ? 2 : null)); if (d.side) { for (let y = 10; y < d.h - 2; y += 10) d.hline(1, y, d.w - 2, 'wht', 1); if (d.w >= 8 && d.h >= 20) { d.rect(Math.floor(d.w / 2) - 3, 3, 6, d.h - 12, 'gph', 0); d.rect(Math.floor(d.w / 2) - 2, 4, 4, d.h - 14, 'vio', 2); d.px(Math.floor(d.w / 2) - 1, 5, 'vio', 4); } d.rect(1, d.h - 4, d.w - 2, 2, 'sig', 2); } else d.rings(1, 1, d.w - 2, d.h - 2, [['wht', 1]]); } }, { clean: true });
   const podBand = mat('sig', { all(d) { d.fill((x, y) => ['sig', y === 0 ? 4 : x % 3 === 0 ? 1 : 2]); } }, { clean: true });
 
   const count = {};
@@ -221,7 +234,7 @@ export function build(b, { mat }) {
     b.group(name, [0, 0, 0], () => b.group(`${name}_beam`, [0, PAD_TOP, FOOT_R], () => {
       const y0 = PAD_TOP - 1, zc = FOOT_R;
       SECTIONS.forEach(([a, e, hu, hw], k) => {
-        b.box(next(name), [-hu, y0 + a, zc - hw], [hu, y0 + e, zc + hw], k === 3 || k === 7 || k === 9 ? S : G);
+        b.box(next(name), [-hu, y0 + a, zc - hw], [hu, y0 + e, zc + hw], k === 9 ? S : k === 3 || k === 7 ? hubMat : G);
         if (!PANELS.has(k)) return;
         // white cladding on the outer face and both sides of every panelled section
         b.box(next(name), [-hu + 4, y0 + a + 4, zc + hw], [hu - 4, y0 + e - 4, zc + hw + 1], legPanel);
@@ -239,12 +252,12 @@ export function build(b, { mat }) {
     // on each of the four main faces: two ribs and a pipe run on brackets, with flanges
     for (const yaw of [0, 90, 180, 270]) b.group(`deck_face_${yaw}`, [0, DECK_Y0, 0], () => {
       const span = DECK_H - DECK_C;
-      for (const u of [-span + 8, span - 11]) b.box(next('deck_rib'), [u, DECK_Y0 + 6, DECK_H], [u + 3, DECK_TOP - 10, DECK_H + 2], S);
-      b.box(next('deck_pipe'), [-span + 2, DECK_Y0 + 9, DECK_H + 2], [span - 2, DECK_Y0 + 13, DECK_H + 5], S);
-      for (const u of [-span + 5, -12, 10, span - 7]) b.box(next('deck_pipe'), [u, DECK_Y0 + 8, DECK_H - 0.5], [u + 2, DECK_Y0 + 14, DECK_H + 5.5], S);
+      for (const u of [-span + 8, span - 11]) b.box(next('deck_rib'), [u, DECK_Y0 + 6, DECK_H], [u + 3, DECK_TOP - 10, DECK_H + 2], T);
+      b.box(next('deck_pipe'), [-span + 2, DECK_Y0 + 9, DECK_H + 2], [span - 2, DECK_Y0 + 13, DECK_H + 5], T);
+      for (const u of [-span + 5, -12, 10, span - 7]) b.box(next('deck_pipe'), [u, DECK_Y0 + 8, DECK_H - 0.5], [u + 2, DECK_Y0 + 14, DECK_H + 5.5], T);
       // railing: posts along the deck edge and a top rail
-      for (const u of [-span, -span / 2, 0, span / 2, span]) b.box(next('rail_post'), [u - 1, DECK_TOP, DECK_H - 5], [u + 1, DECK_TOP + 9, DECK_H - 3], S);
-      b.box(next('rail_bar'), [-span - 1, DECK_TOP + 9, DECK_H - 5], [span + 1, DECK_TOP + 10.5, DECK_H - 3], S);
+      for (const u of [-span, -span / 2, 0, span / 2, span]) b.box(next('rail_post'), [u - 1, DECK_TOP, DECK_H - 5], [u + 1, DECK_TOP + 9, DECK_H - 3], T);
+      b.box(next('rail_bar'), [-span - 1, DECK_TOP + 9, DECK_H - 5], [span + 1, DECK_TOP + 10.5, DECK_H - 3], T);
     }, [0, yaw, 0]);
   });
 
@@ -258,18 +271,18 @@ export function build(b, { mat }) {
     b.box(next('bay'), [OPEN, 6, 28], [BAY_W, ROOF_Y, 34], jamb);
     b.box(next('bay'), [-OPEN, OPEN_TOP, 28], [OPEN, ROOF_Y, 34], lintel);
     // the frame proud of the opening, and two pilasters on the back wall
-    b.box(next('bay_frame'), [-OPEN - 3, 6, 34], [-OPEN, OPEN_TOP + 3, 36.5], S);
-    b.box(next('bay_frame'), [OPEN, 6, 34], [OPEN + 3, OPEN_TOP + 3, 36.5], S);
-    b.box('bay_frame_top', [-OPEN, OPEN_TOP, 34], [OPEN, OPEN_TOP + 3, 36.5], S);
-    b.box(next('bay_trim'), [-OPEN + 2, OPEN_TOP + 4, 26.5], [OPEN - 2, OPEN_TOP + 7, 28], S);
-    for (const x of [-18, 14]) b.box(next('bay_pilaster'), [x, 6, -39], [x + 4, ROOF_Y, -36], S);
+    b.box(next('bay_frame'), [-OPEN - 3, 6, 34], [-OPEN, OPEN_TOP + 3, 36.5], T);
+    b.box(next('bay_frame'), [OPEN, 6, 34], [OPEN + 3, OPEN_TOP + 3, 36.5], T);
+    b.box('bay_frame_top', [-OPEN, OPEN_TOP, 34], [OPEN, OPEN_TOP + 3, 36.5], T);
+    b.box(next('bay_trim'), [-OPEN + 2, OPEN_TOP + 4, 26.5], [OPEN - 2, OPEN_TOP + 7, 28], T);
+    for (const x of [-18, 14]) b.box(next('bay_pilaster'), [x, 6, -39], [x + 4, ROOF_Y, -36], T);
     // the roof steps in to the core shaft; both slabs are open over the lift
-    slabHole('roof', ROOF_Y, ROOF_Y + 6, -BAY_W - 3, BAY_W + 3, -39, 37, LIFT, S);
+    slabHole('roof', ROOF_Y, ROOF_Y + 6, -BAY_W - 3, BAY_W + 3, -39, 37, LIFT, T);
     slabHole('roof', ROOF_Y + 6, BAY_TOP, -CORE - 6, CORE + 6, -CORE - 6, CORE + 6, LIFT, G);
     // the lift guides beside the portal, a conduit and the inlet of each port line on the inner side walls, the cradle
-    for (const s of [-1, 1]) b.box(next('bay_guide'), [s * 22, 6, -30], [s * 24, ROOF_Y, -28], S);
-    for (const s of [-1, 1]) b.box(next('bay_conduit'), [s * (BAY_W - 6), 52, -28], [s * (BAY_W - 8), 56, 26], S);
-    for (const s of [-1, 1]) b.box(next('bay_inlet'), [s * (BAY_W - 6), 10, -8], [s * (BAY_W - 10), 24, 8], S);
+    for (const s of [-1, 1]) b.box(next('bay_guide'), [s * 22, 6, -30], [s * 24, ROOF_Y, -28], T);
+    for (const s of [-1, 1]) b.box(next('bay_conduit'), [s * (BAY_W - 6), 52, -28], [s * (BAY_W - 8), 56, 26], T);
+    for (const s of [-1, 1]) b.box(next('bay_inlet'), [s * (BAY_W - 6), 10, -8], [s * (BAY_W - 10), 24, 8], T);
     b.box(next('bay'), [-11, 6, POD.z - 8], [11, POD.y, POD.z + 8], clamp);
   });
   b.group('portal', [0, 36, -29.5], () => b.box('portal', [-20, 10, -30], [20, 62, -29], portal));
@@ -280,7 +293,7 @@ export function build(b, { mat }) {
     b.box(`port_${id}`, [s * HALF, 0, -8], [s * outer, 16, 8], port);
     b.box(next(`duct_${side}`), [s * outer, 4, -7], [s * inner, 14, 7], G);
     for (let x = outer - 10; x > inner + 6; x -= 22) {
-      b.box(next(`duct_${side}`), [s * x, 3, -8], [s * (x - 2), 15, 8], S);
+      b.box(next(`duct_${side}`), [s * x, 3, -8], [s * (x - 2), 15, 8], T);
       b.box(next(`duct_${side}`), [s * (x - 9), 0, -5], [s * (x - 13), 4, 5], G);
     }
     b.box(next(`annex_${side}`), [s * BAY_W, 6, -18], [s * annex, side === 'west' ? 42 : 32, 18], bayWall);
@@ -299,42 +312,46 @@ export function build(b, { mat }) {
     b.box(next('core'), [-CORE, BAY_TOP + 0.01, -CORE + t], [-CORE + t, DECK_Y0 - 0.01, CORE - t], G);
     b.box(next('core'), [CORE - t, BAY_TOP + 0.01, -CORE + t], [CORE, DECK_Y0 - 0.01, CORE - t], G);
     // the lift guides inside the shaft
-    for (const sx of [-1, 1]) b.box(next('core_guide'), [sx > 0 ? CORE - t - 2 : -CORE + t, BAY_TOP, -2], [sx > 0 ? CORE - t : -CORE + t + 2, DECK_Y0, 2], S);
+    for (const sx of [-1, 1]) b.box(next('core_guide'), [sx > 0 ? CORE - t - 2 : -CORE + t, BAY_TOP, -2], [sx > 0 ? CORE - t : -CORE + t + 2, DECK_Y0, 2], T);
     // corner ribs and three bands
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(next('core_rib'), [sx > 0 ? CORE : -CORE - 3, BAY_TOP, sz > 0 ? CORE - 3 : -CORE], [sx > 0 ? CORE + 3 : -CORE, DECK_Y0, sz > 0 ? CORE : -CORE + 3], S);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(next('core_rib'), [sx > 0 ? CORE : -CORE - 3, BAY_TOP, sz > 0 ? CORE - 3 : -CORE], [sx > 0 ? CORE + 3 : -CORE, DECK_Y0, sz > 0 ? CORE : -CORE + 3], T);
     for (const y of [128, 160, 192]) {
-      b.box(next('core_band'), [-CORE, y, CORE], [CORE, y + 4, CORE + 2], S); b.box(next('core_band'), [-CORE, y, -CORE - 2], [CORE, y + 4, -CORE], S);
-      b.box(next('core_band'), [CORE, y, -CORE + 3], [CORE + 2, y + 4, CORE - 3], S); b.box(next('core_band'), [-CORE - 2, y, -CORE + 3], [-CORE, y + 4, CORE - 3], S);
+      b.box(next('core_band'), [-CORE, y, CORE], [CORE, y + 4, CORE + 2], T); b.box(next('core_band'), [-CORE, y, -CORE - 2], [CORE, y + 4, -CORE], T);
+      b.box(next('core_band'), [CORE, y, -CORE + 3], [CORE + 2, y + 4, CORE - 3], T); b.box(next('core_band'), [-CORE - 2, y, -CORE + 3], [-CORE, y + 4, CORE - 3], T);
     }
     // two pipe runs down the south face, with flanges
     for (const x of [-14, 10]) {
-      b.box(next('core_pipe'), [x, BAY_TOP, CORE + 2], [x + 4, DECK_Y0, CORE + 6], S);
-      for (let y = BAY_TOP + 12; y < DECK_Y0 - 6; y += 32) b.box(next('core_pipe'), [x - 1, y, CORE + 1.99], [x + 5, y + 2, CORE + 7], S);
+      b.box(next('core_pipe'), [x, BAY_TOP, CORE + 2], [x + 4, DECK_Y0, CORE + 6], T);
+      for (let y = BAY_TOP + 12; y < DECK_Y0 - 6; y += 32) b.box(next('core_pipe'), [x - 1, y, CORE + 1.99], [x + 5, y + 2, CORE + 7], T);
     }
   });
 
   // ---------------------------------------------------------------- the mast (tapered lattice), its rails, the crown
   b.group('mast', [0, DECK_TOP, 0], () => {
-    octHole('mast', DECK_TOP, DECK_TOP + 6, MAST_M0 + 4, 10, LIFT, S);
-    taper('mast', DECK_TOP + 0.05, MAST_TOP, [DECK_TOP + 6, ...RINGS.map(([y]) => y), MAST_TOP - 4], 7, { post: W, girt, brace });
+    octHole('mast', DECK_TOP, DECK_TOP + 6, MAST_M0 + 4, 10, LIFT, T);
+    taper('mast', DECK_TOP + 0.05, MAST_TOP, [DECK_TOP + 6, ...SLOTS, MAST_TOP - 4], 7, { post: W, girt, brace });
   });
   faceRail('rail_south', 0, -RAIL_X - RAIL_W, -RAIL_X, RAIL_D, G);
   b.group('rail_south_b', [0, 0, 0], () => faceRail('rail_south_r', 0, RAIL_X, RAIL_X + RAIL_W, RAIL_D, G));
-  for (const [nm, yaw] of [['rail_east', 90], ['rail_north', 180], ['rail_west', 270]]) faceRail(nm, yaw, -2, 2, 3, rail);
+  for (const [nm, yaw] of [['rail_east', 90], ['rail_north', 180], ['rail_west', 270]]) faceRail(nm, yaw, -2, 2, 3, G);
   // the crown deck and a tapering spire, banded, up to the beacon
   b.group('crown', [0, MAST_TOP, 0], () => {
     b.chamfer('crown', [-MAST_M1 - 6, MAST_TOP, -MAST_M1 - 6], [MAST_M1 + 6, MAST_TOP + 8, MAST_M1 + 6], hubMat, 8);
-    [[MAST_TOP + 8, 624, 15, 5, W], [624, 627, 17, 5, S], [627, 637, 11, 4, W], [637, 646, 7, 2, W], [646, 648, 8.5, 2, S], [648, 652, 3, 0, W]].forEach(([y0, y1, h, c, m], k) => b.chamfer(`spire_${k + 1}`, [-h, y0, -h], [h, y1, h], m, c));
+    [[MAST_TOP + 8, TIP - 28, 15, 5, W], [TIP - 28, TIP - 25, 17, 5, S], [TIP - 25, TIP - 15, 11, 4, W], [TIP - 15, TIP - 6, 7, 2, W], [TIP - 6, TIP - 4, 8.5, 2, S], [TIP - 4, TIP, 3, 0, W]].forEach(([y0, y1, h, c, m], k) => b.chamfer(`spire_${k + 1}`, [-h, y0, -h], [h, y1, h], m, c));
   });
 
   // ---------------------------------------------------------------- coil hoops on the mast (A3), bracketed to the corner posts, and their lit bands
   RINGS.forEach(([y, rIn], k) => {
     const post = mastHalf(y) * Math.SQRT2;
+    const accent = VARIANT.accents && k % 2 === 0;
     b.group(`ring_${k + 1}`, [0, y, 0], () => {
-      hoop(`ring_${k + 1}`, y, rIn, RING_T, RING_H, 12, VD, 15);
-      range(4).forEach((i) => b.box(next(`ring_${k + 1}`), [post - 0.5, y - 5, -2.5], [rIn + 0.8, y + 5, 2.5], clamp, { origin: [0, y, 0], rotation: [0, 45 + i * 90, 0] }));
+      hoop(`ring_${k + 1}`, y, rIn, accent ? RING_T + 1 : RING_T, accent ? RING_H + 4 : RING_H, 12, VD, 15);
+      // the accent flange steps out in two lips, so it reads in shape as well as in colour
+      if (accent) { hoop(`ring_${k + 1}_flange`, y, rIn + RING_T + 2, 2, 6, 12, orangeGirt, 15); hoop(`ring_${k + 1}_lip`, y, rIn + RING_T + 4, 2, 3, 12, orangeGirt, 15); }
+      const bh = accent ? 14 : 5, bw = 2.5;
+      range(4).forEach((i) => b.box(next(`ring_${k + 1}`), [post - 0.5, y - bh, -bw], [rIn + 0.8, y + bh, bw], clamp, { origin: [0, y, 0], rotation: [0, 45 + i * 90, 0] }));
     });
-    b.group(`glow_${k + 1}`, [0, y, 0], () => hoop(`glow_${k + 1}`, y, rIn + RING_T, 1, RING_H - 2, 12, V, 15));
+    b.group(`glow_${k + 1}`, [0, y, 0], () => hoop(`glow_${k + 1}`, y, rIn + (accent ? RING_T + 1 : RING_T), 1, RING_H - 2, 12, V, 15));
   });
   // ---------------------------------------------------------------- floating field rings, one per opened stage (C1, C3, C4)
   for (const [n, [y, rIn]] of Object.entries(HALOS)) b.group(`halo_${n}`, [0, y, 0], () => {
@@ -347,16 +364,16 @@ export function build(b, { mat }) {
   // the rails, an open back for the capsule, a framed window in front, a stepped cap and a beacon
   const CM = mastHalf(CL_Y), CT = CL_Y + CL_H, IN = RAIL_X;
   b.group('climber', [0, CL_Y, CM], () => {
-    for (const s of [-1, 1]) b.box(next('climber'), [s * (RAIL_X + RAIL_W), CL_Y, CM + 0.5], [s * CL_W, CT, CM + CL_D], podMat);
+    for (const s of [-1, 1]) b.box(next('climber'), [s * (RAIL_X + RAIL_W), CL_Y, CM + RAIL_D + 1], [s * CL_W, CT, CM + CL_D], podMat);
     b.box(next('climber'), [-IN, CL_Y, CM], [IN, CL_Y + 3, CM + CL_D - 0.02], podBand);
     b.box(next('climber'), [-CL_W + 3, CL_Y, CM + RAIL_D], [-IN, CL_Y + 3, CM + CL_D - 0.02], podBand);
     b.box(next('climber'), [IN, CL_Y, CM + RAIL_D], [CL_W - 3, CL_Y + 3, CM + CL_D - 0.02], podBand);
     b.box(next('climber'), [-CL_W + 3, CT - 4, CM + RAIL_D], [CL_W - 3, CT, CM + CL_D - 0.02], podBand);
     b.box(next('climber'), [-IN, CT - 4, CM], [IN, CT - 0.01, CM + RAIL_D], podBand);
-    // the window frame: sill, head and two stiles in front, the window 18 x 20 px
+    // the window frame: sill, head and two stiles in front, the window 24 x 30 px
     b.box(next('climber'), [-CL_W + 3, CL_Y + 3, CM + CL_D - 2], [CL_W - 3, CL_Y + 8, CM + CL_D - 0.02], podMat);
-    b.box(next('climber'), [-CL_W + 3, CL_Y + 28, CM + CL_D - 2], [CL_W - 3, CT - 4, CM + CL_D - 0.02], podMat);
-    for (const s of [-1, 1]) b.box(next('climber'), [s * IN, CL_Y + 8, CM + CL_D - 2], [s * (CL_W - 3), CL_Y + 28, CM + CL_D - 0.02], podMat);
+    b.box(next('climber'), [-CL_W + 3, CL_Y + 38, CM + CL_D - 2], [CL_W - 3, CT - 4, CM + CL_D - 0.02], podMat);
+    for (const s of [-1, 1]) b.box(next('climber'), [s * IN, CL_Y + 8, CM + CL_D - 2], [s * (CL_W - 3), CL_Y + 38, CM + CL_D - 0.02], podMat);
     b.box(next('climber'), [-10, CT, CM + 3], [10, CT + 4, CM + CL_D - 2], podBand);
     b.box(next('climber'), [-3, CT + 4, CM + 6], [3, CT + 7, CM + 10], V);
   });
@@ -366,8 +383,8 @@ export function build(b, { mat }) {
     b.box(next('pod'), [-POD.w - 0.5, POD.y + 6, POD.z - POD.d - 0.5], [POD.w + 0.5, POD.y + 9, POD.z + POD.d + 0.5], podBand);
   });
   // the beacon on the spire tip
-  b.group('burst', [0, 653, 0], () => {
-    b.box(next('burst'), [-1.5, 652, -1.5], [1.5, 654, 1.5], V);
+  b.group('burst', [0, TIP + 1, 0], () => {
+    b.box(next('burst'), [-1.5, TIP, -1.5], [1.5, TIP + 2, 1.5], V);
   });
 
   // ---------------------------------------------------------------- animations (world sense)
@@ -399,16 +416,16 @@ export function build(b, { mat }) {
   // hoop flashes as it passes) and releases it into the field under the crown with a flash of the beacon; the climber
   // comes back down and a new capsule is loaded in the bay
   {
-    const L = 15.5, T = { back: [0.8, 1.4], lift: [1.5, 4.5], fwd: [4.6, 5.2], climb: [5.3, 11.3], down: [12, 15.2] };
+    const L = 18, T = { back: [0.8, 1.4], lift: [1.5, 4.5], fwd: [4.6, 5.2], climb: [5.3, 11.3], down: [12, 17.2] };
     const yLift = CL_Y + 3.5 - POD.y, zIn = CM + POD.d + 0.5, dyClimb = CL_TOP_Y - CL_Y, dzClimb = mastHalf(CL_TOP_Y) - mastHalf(CL_Y), tR = T.climb[1];
-    const climber = [[0, [0, 0, 0]], ...tween(...T.climb, 20, (e) => [0, r3(dyClimb * e), r3(dzClimb * e)]), ...tween(...T.down, 12, (e) => [0, r3(dyClimb * (1 - e)), r3(dzClimb * (1 - e))]), [L, [0, 0, 0]]];
+    const climber = [[0, [0, 0, 0]], ...tween(...T.climb, 20, (e) => [0, r3(dyClimb * e), r3(dzClimb * e)]), ...tween(...T.down, 20, (e) => [0, r3(dyClimb * (1 - e)), r3(dzClimb * (1 - e))]), [L, [0, 0, 0]]];
     const top = [0, r3(yLift + dyClimb), r3(zIn - POD.z + dzClimb)];
     const pod = [[0, [0, 0, 0]], ...tween(...T.back, 4, (e) => [0, 0, r3(-POD.z * e)]), ...tween(...T.lift, 12, (e) => [0, r3(yLift * e), -POD.z]), ...tween(...T.fwd, 4, (e) => [0, yLift, r3(-POD.z + zIn * e)]),
       ...tween(...T.climb, 20, (e) => [0, r3(yLift + dyClimb * e), r3(zIn - POD.z + dzClimb * e)]), [r3(tR + 0.5), top], [r3(tR + 0.51), [0, top[1] + 8, top[2]]], [r3(tR + 0.52), [0, top[1] + 8, -POD.z]], [r3(tR + 0.54), [0, 0, -POD.z]], [r3(tR + 0.55), [0, 0, 0]], [L, [0, 0, 0]]];
     const climbAt = (y) => T.climb[0] + (T.climb[1] - T.climb[0]) * Math.min(1, Math.max(0, (y - CL_Y - CL_H / 2) / dyClimb));
     const tracks = {
       climber: { position: sorted(climber) },
-      pod: { position: sorted(pod), scale: sorted([[0, ON], [r3(tR + 0.05), ON], [r3(tR + 0.45), GONE], [14.4, GONE], [15.1, ON], [L, ON]]) },
+      pod: { position: sorted(pod), scale: sorted([[0, ON], [r3(tR + 0.05), ON], [r3(tR + 0.45), GONE], [16.6, GONE], [17.3, ON], [L, ON]]) },
       portal: { scale: [[0, ON], [0.5, [1.08, 1.05, 1]], [4.3, [1.08, 1.05, 1]], [4.8, ON], [L, ON]] },
       burst: { scale: [[0, ON], [r3(tR + 0.1), ON], [r3(tR + 0.25), [4, 1.5, 4]], [r3(tR + 0.7), [6, 1, 6]], [r3(tR + 1), ON], [L, ON]] },
     };
