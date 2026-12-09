@@ -6,7 +6,7 @@
 // a jib crane dips its bucket in, swings over the crown and empties it into the mouth. The tap spout on the east
 // pours into an iron mould on a timber-and-iron rack where the cold ingots wait at the output port. Slag runs off
 // into a pot on the south-east corner. Idle: nothing glows, the crane is parked, the dial reads cold.
-import { addRamp, hsh } from '../pix.mjs';
+import { addRamp, hsh, RAMPS, GLOW } from '../pix.mjs';
 
 addRamp('gun', ['#16130f', '#27221d', '#39332c', '#524a41', '#736a5c'], { clusters: 0.035, streaks: 0.05, chips: 0.1, grime: 0.5 });
 addRamp('sig', ['#4f1c0b', '#a63d12', '#e0661c', '#f78c2f', '#ffbd5e'], { clusters: 0.03, chips: 0.12, grime: 0.5 });
@@ -46,6 +46,7 @@ export const meta = {
     { name: 'heat window', parts: ['window#*', 'dial#*'] },
     { name: 'output rack', parts: ['mould', 'rack_ingot#*', 'rack#*', 'port_out', 'bench#*'] },
     { name: 'slag pot', parts: ['slag_pot', 'slag#*', 'slag_spout'] },
+    { name: 'fire holes', parts: ['firehole_w#*', 'firehole_e#*', 'firehole_n#*'] },
   ],
   joints: {
     jib: { type: 'revolute', axis: 'y' },
@@ -53,7 +54,7 @@ export const meta = {
     needle: { type: 'revolute', axis: 'z' },
     bucket_ore: { type: 'free', respawn: true, why: 'the load: filled at the hopper, emptied over the mouth' },
     coils: { type: 'free', light: true, why: 'the heater glow behind the window' },
-    melt: { type: 'free', light: true, why: 'the melt glowing in the mouth' },
+    melt: { type: 'free', light: true, why: 'the fire: the melt in the mouth, the fire holes and the heat in the drum joint' },
     lamp: { type: 'free', light: true, why: 'the power lamp' },
     stream: { type: 'free', light: true, why: 'the metal stream from the tap' },
     ingot_hot: { type: 'free', respawn: true, why: 'a fresh cast ingot glows in the mould, then is taken by the port' },
@@ -77,6 +78,7 @@ export const meta = {
     { a: 'needle', b: 'needle', check: 'thin', why: 'a gauge needle, it drives nothing' },
     { a: 'stream', b: 'stream', check: 'thin', why: 'a stream of metal, not a driving part' },
     { a: 'slag_drip', b: 'slag_drip', check: 'thin', why: 'a dribble of slag' },
+    { a: 'firehole_*#2', b: 'firehole_*#2', check: 'thin', why: 'the fire seen in a stoke hole, not a part' },
   ] },
 };
 meta.fx = [
@@ -85,8 +87,30 @@ meta.fx = [
 ];
 export const look = { glow: 1.3 };
 
+// the Refinery's finish (tools/da/kit.mjs M.paint), in ramp shades: a 1-texel bevel lit on the top and left edges and
+// shaded on the bottom and right, and bare metal showing where the paint chipped off the edges
+const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+let shadeOf;
+const lookup = () => shadeOf ||= new Map(Object.entries(RAMPS).filter(([n]) => !GLOW.has(n)).flatMap(([n, sh]) => sh.map((h, i) => [hexRgb(h).join(), [n, i]])).reverse());
+const CHIPPED = new Set(['gun', 'ironbar', 'verd', 'stone']);
+function finish(c) {
+  if (c.w < 4 || c.h < 4) return;
+  const at = (x, y) => lookup().get(c.get(x, y).slice(0, 3).join());
+  const set = (x, y, n, i) => c.put(x, y, hexRgb(RAMPS[n][Math.max(0, Math.min(4, i))]));
+  for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+    const m = at(x, y); if (!m) continue;
+    const [n, i] = m, edge = Math.min(x, y, c.w - 1 - x, c.h - 1 - y);
+    if (edge === 0 && CHIPPED.has(n) && hsh(x, y, c.seed + 41) < 0.14) set(x, y, n, 4);
+    else if (y === 0 || x === 0) set(x, y, n, i + 1);
+    else if (y === c.h - 1 || x === c.w - 1) set(x, y, n, i - 1);
+  }
+}
+
 export function build(b, { mat: plainMat }) {
-  const mat = (ramp, design, o = {}) => plainMat(ramp, design, { weather: 1, ...o });
+  const mat = (ramp, design, o = {}) => {
+    const m = plainMat(ramp, design, { weather: 1, ...o });
+    return o.clean || o.flat || GLOW.has(ramp) ? m : { paint(c) { m.paint(c); finish(c); } };
+  };
 
   // ---------------------------------------------------------------- materials
   const bricks = (d, ramp = 'redbrick', ch = 3, cw = 6) => {
@@ -170,6 +194,12 @@ export function build(b, { mat: plainMat }) {
     side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); },
   });
   const potMat = mat('gun', { side(d) { d.fill((x, y) => ['gun', y < 2 ? 3 : (hsh(x, y, 3) < 0.15 ? 1 : 2)]); d.fill((x, y) => (y < 3 && hsh(x, 2, d.seed) < 0.4 ? ['crust', 1] : null)); d.hline(0, 0, d.w, 'gun', 4); }, top(d) { d.fill(() => ['gun', 1]); } });
+  // a fire hole: a stoke hole in the brick under a lighter brick arch, soot-black when idle (no iron frame: it must
+  // not read as one more port), the fire shows in it when the kiln works
+  const fireholeMat = mat('redbrick', {
+    side(d) { d.fill((x, y) => ['redbrick', y < 2 ? 4 : 1]); d.rect(1, 2, d.w - 2, d.h - 3, 'slag', 0); d.fill((x, y) => (y === 2 && x > 0 && x < d.w - 1 ? ['slag', 2] : null)); for (let x = 1; x < d.w - 1; x += 2) d.px(x, 1, 'redbrick', 2); },
+  });
+  const flameMat = mat('amber', { all(d) { d.fill((x, y) => { const t = y / Math.max(1, d.h - 1), w = Math.abs(x - (d.w - 1) / 2) / ((d.w + 1) / 2); return ['amber', w > 1 - t * 0.9 ? 1 : t > 0.7 ? 4 : t > 0.35 ? 3 : 2]; }); } }, { clean: true });
   const crustMat = mat('crust', { all(d) { d.fill((x, y) => { const h = hsh(x, y, d.seed + 2); return ['crust', h < 0.2 ? 0 : h < 0.45 ? 1 : h < 0.85 ? 2 : 4]; }); } });
 
   // ---------------------------------------------------------------- plinth, kiln body, buttresses
@@ -179,7 +209,25 @@ export function build(b, { mat: plainMat }) {
   HOOPS.forEach(([y, r], i) => b.prism(`hoop_${i + 1}`, [0, y + 0.6, 0], r, 1.2, 'y', hoopMat, 12));
   b.prism('mouth', [0, TOP + 0.2, 0], 4.4, 0.4, 'y', mat('slag', { all(d) { d.fill((x, y) => ['slag', hsh(x, y, 2) < 0.3 ? 2 : 0]); } }), 12);
   // the melt in the mouth and the heat seam under the crown light together (one bone: the budget is 10)
-  b.group('melt', [0, TOP, 0], () => { b.prism('melt', [0, TOP + 0.65, 0], 4, 0.5, 'y', amberMat, 12); b.prism('seam', [0, 35.08, 0], 6.6, 0.1, 'y', amberMat, 12, { hide: ['down'] }); });
+  // fire holes on the west, east and north-east faces of the drum, so the fire reads from every side
+  const HOLES = [['w', 180, 6.5], ['e', 0, 10.5], ['n', 60, 6.5]]; // [side, y turn of the +x face, sill height]
+  const hole = (side, turn, y0, name, r0, r1, half, h, m) => b.box(name, [r0, y0, -half], [r1, y0 + h, half], m, turn ? { origin: [0, y0, 0], rotation: [0, turn, 0] } : {});
+  for (const [side, turn, y0] of HOLES) {
+    const t = turn === 180 ? 0 : turn, flip = turn === 180 ? -1 : 1;
+    const [r0, r1] = flip > 0 ? [15.4, 16.4] : [-16.4, -15.4];
+    hole(side, t, y0, `firehole_${side}#1`, r0, r1, 3.5, 8, fireholeMat);
+  }
+  // the fire, the melt in the mouth, and the heat seam round the drum light together (one bone: the budget is 10)
+  b.group('melt', [0, TOP, 0], () => {
+    b.prism('melt', [0, TOP + 0.65, 0], 4, 0.5, 'y', amberMat, 12);
+    b.prism('seam', [0, 35.08, 0], 6.6, 0.1, 'y', amberMat, 12, { hide: ['down'] });
+    for (const [side, turn, y0] of HOLES) {
+      const t = turn === 180 ? 0 : turn, flip = turn === 180 ? -1 : 1;
+      const [r0, r1] = flip > 0 ? [16.4, 16.5] : [-16.5, -16.4];
+      hole(side, t, y0 + 1.5, `firehole_${side}#2`, r0, r1, 2.25, 5, flameMat);
+    }
+    b.prism('heat', [0, 12.5, 0], 16.06, 1, 'y', amberMat, 12, { hide: ['up', 'down'] });
+  });
   for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
     const x0 = sx > 0 ? 11.5 : -16.5, z0 = sz > 0 ? 11.5 : -16.5;
     b.box(`buttress_${sx > 0 ? 'e' : 'w'}${sz > 0 ? 's' : 'n'}#1`, [x0, 3, z0], [x0 + 5, 15, z0 + 5], buttressMat);
@@ -279,14 +327,15 @@ export function build(b, { mat: plainMat }) {
   b.box('port_out', [23.2, 20, -4], [24, 28, 4], outPort);
 
   // ---------------------------------------------------------------- SOUTH-EAST: slag spout and pot
-  b.box('slag_spout', [10.8, 18.5, 11], [19.5, 20, 13.5], mat('gun', { up(d) { d.fill((x, y) => ['crust', y === 0 || y === d.h - 1 ? 2 : 0]); }, side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); } }));
-  b.box('slag_pot', [16.5, 3, 10.5], [23, 10, 17], potMat);
-  b.box('slag#1', [16.9, 10, 10.9], [22.6, 11.5, 16.6], crustMat);
-  b.box('slag#2', [17.8, 11.5, 11.8], [21.6, 13, 15.6], crustMat);
-  b.box('slag#3', [18.4, 13, 12.2], [21, 14.8, 14.8], crustMat);
-  b.box('slag#5', [22.9, 6, 12], [23.3, 10.5, 14], crustMat);
-  b.box('slag#4', [16.1, 5, 12.5], [16.49, 10, 14.5], crustMat);
-  b.group('slag_drip', [19.1, 18.5, 12.2], () => b.box('slag_drip', [18.6, 14, 11.7], [19.6, 18.5, 12.7], crustMat));
+  // the pot stands in front of the drum, right of the porthole, where the front view sees it
+  b.box('slag_spout', [9.5, 14.3, 12.6], [12, 15.8, 21], mat('gun', { up(d) { d.fill((x, y) => ['crust', x === 0 || x === d.w - 1 ? 2 : 0]); }, side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); } }));
+  b.box('slag_pot', [7.5, 3, 17.5], [14, 9, 23.8], potMat);
+  b.box('slag#1', [7.9, 9, 17.9], [13.6, 10.5, 23.4], crustMat);
+  b.box('slag#2', [8.8, 10.5, 18.8], [12.6, 12, 22.6], crustMat);
+  b.box('slag#3', [9.6, 12, 19.4], [12, 13.5, 21.8], crustMat);
+  b.box('slag#4', [7.11, 4.5, 19.8], [7.49, 9, 21.6], crustMat);
+  b.box('slag#5', [14.01, 5.5, 20.2], [14.39, 9, 22], crustMat);
+  b.group('slag_drip', [10.75, 14.3, 20.6], () => b.box('slag_drip', [10.25, 13.5, 20.1], [11.25, 14.3, 21.1], crustMat));
 
   // ---------------------------------------------------------------- animation
   const L = 8; // divides the website hero's 8 s loop
@@ -302,7 +351,7 @@ export function build(b, { mat: plainMat }) {
   const ingot = { scale: T([[0, hide], [3.3, hide], [4.2, show], [5.6, show], [5.8, hide], [6, hide]]) };
   const drip = { scale: T([[0, hide], [3.2, hide], [3.5, show], [4.3, [1, 0.7, 1]], [4.6, hide], [6, hide]]) };
   const needle = { rotation: T([[0, [0, 0, -118]], [1.5, [0, 0, -122]], [3, [0, 0, -116]], [4.5, [0, 0, -121]], [6, [0, 0, -118]]]) };
-  b.anim('working', L, { jib, bucket, bucket_ore: load, coils: steady(), melt: steady(9), lamp: { scale: [[0, show], [L, show]] }, stream, ingot_hot: ingot, slag_drip: drip, needle });
+  b.anim('working', L, { jib, bucket, bucket_ore: load, coils: steady(), melt: { scale: [[0, show], [L, show]] }, lamp: { scale: [[0, show], [L, show]] }, stream, ingot_hot: ingot, slag_drip: drip, needle });
   // idle in game: nothing glows, the crane is parked off the heap, the dial reads cold
   const off = { scale: [[0, hide], [1, hide]] };
   b.anim('idle', 1, {

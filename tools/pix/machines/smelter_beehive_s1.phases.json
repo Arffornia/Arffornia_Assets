@@ -5,16 +5,16 @@
  "phases": {
   "P4": {
    "name": "rig and animation",
-   "status": "awaiting-review",
-   "errors": 0,
+   "status": "fail",
+   "errors": 3,
    "warnings": 2,
    "loops": 0,
    "maxLoops": 3,
    "scores": [],
    "score": null,
    "notes": null,
-   "build": "4553632ef5",
-   "date": "2026-12-09T07:52:26.539Z"
+   "build": "b00e73bfb6",
+   "date": "2026-12-09T10:40:22.208Z"
   }
  }
 }
