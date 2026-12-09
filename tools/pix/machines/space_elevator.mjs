@@ -14,36 +14,41 @@ addRamp('vio', ['#3a0e66', '#6a22b8', '#a24ef2', '#cf92ff', '#f3e2ff'], null, { 
 
 // the base, traced from A3 (measured against it with tools/pix/concept-compare.mjs): foot pads in the four corners,
 // legs splayed about 31 deg from vertical, a deck 2.25 blocks tall and under 7 wide whose top sits at 16 blocks
+const range = (n) => [...Array(n).keys()];
 const HALF = 152, PAD = 22, PAD_C = 127, PAD_TOP = 14;
 const DECK_Y0 = 220, DECK_TOP = 256, DECK_H = 54, DECK_C = 17;
 const FOOT_R = PAD_C * Math.SQRT2, LEG_TOP_R = 50, LEG_TOP_Y = DECK_Y0 + 6;
 const LEG_SPLAY = Math.atan2(FOOT_R - LEG_TOP_R, LEG_TOP_Y - PAD_TOP), LEG_LEN = Math.hypot(FOOT_R - LEG_TOP_R, LEG_TOP_Y - PAD_TOP);
-const BAY_W = 34, ROOF_Y = 80, BAY_TOP = 92, CORE = 20, LIFT = 8;
-const MAST_TOP = 606, SPIRE = [614, 636, 642];
+const BAY_W = 46, OPEN = 30, OPEN_TOP = 68, ROOF_Y = 86, BAY_TOP = 98, CORE = 24, LIFT = 10;
+const MAST_TOP = 606;
 // the mast lattice tapers evenly from a half-width of 28 px on the deck to 19 px under the crown
 const MAST_Y0 = DECK_TOP, MAST_M0 = 28, MAST_M1 = 19, mastHalf = (y) => MAST_M0 - ((MAST_M0 - MAST_M1) * (y - MAST_Y0)) / (MAST_TOP - MAST_Y0);
-// coil hoops on the mast: [height, inner radius], 5 px clear of the corner posts so the climber passes inside them
-export const RINGS = [300, 339, 378, 417, 456, 495, 534, 573].map((y) => [y, Math.round(mastHalf(y) * Math.SQRT2 + 5)]);
-// the field rings float between coil hoops, 6 px outside them, and step in with the taper (C1): [height, inner radius]
-export const HALOS = Object.fromEntries([[2, 320], [3, 398], [4, 476], [5, 554]].map(([n, y]) => [n, [y, Math.round(mastHalf(y) * Math.SQRT2 + 15)]]));
-const RING_T = 3, RING_H = 12, HALO_T = 3, HALO_H = 10;
-// the climber: twin rails on the south face; it docks on the first girt above the deck, the capsule rides inside it
-const RAIL_X = 9, CL_Y = DECK_TOP + 9, CL_H = 26, CL_W = RAIL_X + 4, CL_D = 8, CL_TOP_Y = 576;
-const POD = { w: 5, h: 16, d: 2.75, y: 9 };
+// twelve slim hoops evenly spaced up the mast (A3's single rings): eight coil hoops, and in every third slot the
+// floating field ring of a stage (C1, C3, C4), so stages light up bottom to top without bunching the rhythm
+const SLOTS = range(12).map((k) => 330 + 23 * k);
+// coil hoops: [height, inner radius], 12 px outside the corner posts so the climber passes inside them
+export const RINGS = SLOTS.filter((_, k) => k % 3 !== 2).map((y) => [y, Math.round(mastHalf(y) * Math.SQRT2 + 12.5)]);
+// field rings: [height, inner radius], 4 px outside the coil hoops
+export const HALOS = Object.fromEntries(SLOTS.filter((_, k) => k % 3 === 2).map((y, i) => [i + 2, [y, Math.round(mastHalf(y) * Math.SQRT2 + 18.5)]]));
+const RING_T = 2, RING_H = 8, HALO_T = 2, HALO_H = 6;
+// the climber: twin rails (5 x 4 px) on the south face; it parks two blocks above the deck, the capsule rides inside it
+const RAIL_X = 9, RAIL_W = 5, RAIL_D = 4, CL_Y = DECK_TOP + 32, CL_H = 40, CL_W = RAIL_X + RAIL_W + 3, CL_D = 14, CL_TOP_Y = MAST_TOP - 9 - CL_H;
+const POD = { w: 8, h: 32, d: 5, y: 9, z: 20 };
 const deg = (r) => (r * 180) / Math.PI;
-const range = (n) => [...Array(n).keys()];
 
 export const meta = {
-  title: 'Space Elevator', note: 'Milestone delivery tower: a capsule lifted from the bay through the deck and carried up the mast by a climber through coil hoops; one floating field ring per opened stage.',
-  concept: 'r8-elevator/A3', footprint: [19, 19], height: 41, tier: 1,
+  title: 'Space Elevator', note: 'Milestone delivery tower: a capsule lifted from the bay through the deck and carried up the mast by a climber through slim coil hoops; one floating field ring per opened stage.',
+  concept: 'r8-elevator/A3', conceptView: [-18, -12.5], footprint: [19, 19], height: 41, tier: 1,
   ports: [{ id: 'capsule', kind: 'item', face: 'west', cell: [9, 0] }, { id: 'noyau', kind: 'item', face: 'east', cell: [9, 0] }],
+  // the parts that tell the process: they must read on the reviewer's sheet (tools/pix/visibility.mjs)
+  process: [{ name: 'rails', parts: ['rail_south*'] }, { name: 'climber', parts: ['climber*'] }, { name: 'capsule', parts: ['pod#*'] }, { name: 'ports', parts: ['port_*', 'duct_*'] }],
   joints: {
     ...Object.fromEntries(RINGS.map((_, k) => [`glow_${k + 1}`, { type: 'free', light: true, why: 'the lit band of a coil hoop: it dims, breathes and flashes (scale only)' }])),
     ...Object.fromEntries(Object.keys(HALOS).map((n) => [`halo_${n}`, { type: 'free', why: 'a levitating field ring: it turns about the mast axis, bobs, and condenses into place when its stage opens' }])),
     ...Object.fromEntries(Object.keys(HALOS).map((n) => [`halo_${n}_lit`, { type: 'free', light: true, why: 'the lit band of a field ring' }])),
-    pod: { type: 'free', respawn: true, why: 'the capsule: lifted up the core, handed to the climber, released through the muzzle; a new one is loaded in the bay while hidden' },
+    pod: { type: 'free', respawn: true, why: 'the capsule: lifted up the core, handed to the climber, released into the field at the top of the rails; a new one is loaded in the bay while hidden' },
     climber: { type: 'free', why: 'the climber rides the twin rails up the tapered south face (it follows the face as it leans in) and comes back down' },
-    burst: { type: 'free', light: true, why: 'the pilot light of the muzzle, blown into a release flash' },
+    burst: { type: 'free', light: true, why: 'the beacon on the spire tip, blown into a release flash' },
     portal: { type: 'free', light: true, why: 'the violet field at the back of the bay flares for the lift' },
   },
   lint: { allow: [
@@ -185,7 +190,7 @@ export function build(b, { mat }) {
     b.box(next(name), [-M, y, -inner], [-M + 3, y + 3, inner], m); b.box(next(name), [M - 3, y, -inner], [M, y + 3, inner], m);
   };
   // the tapered mast: corner posts lean in evenly, girts and braces follow the half-width at their height. The south
-  // face has no braces in the first and last bays: the capsule passes there between the lift and the climber.
+  // face has no braces in the first and last bays: the capsule passes there between the core and the climber.
   const taper = (name, y0, y1, girts, P, m) => {
     const d = mastHalf(y0) - mastHalf(y1), a = deg(Math.atan2(d, y1 - y0)), len = Math.hypot(y1 - y0, d * Math.SQRT2);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
@@ -197,9 +202,9 @@ export function build(b, { mat }) {
   };
   // a rail on one face of the tapered mast, leaning in with it: x across the face, from the girt above the deck to the crown
   const lean = deg(Math.atan2(MAST_M0 - MAST_M1, MAST_TOP - MAST_Y0));
-  const faceRail = (name, yaw, x0, x1) => {
+  const faceRail = (name, yaw, x0, x1, depth, m) => {
     const y0 = MAST_Y0 + 6, y1 = MAST_TOP - 0.5, M = mastHalf(y0), len = Math.hypot(y1 - y0, mastHalf(y0) - mastHalf(y1));
-    b.group(name, [0, y0, 0], () => b.box(next(name), [x0, y0, M], [x1, y0 + len, M + 2], rail, { origin: [0, y0, M], rotation: [-lean, 0, 0] }), [0, yaw, 0]);
+    b.group(name, [0, y0, 0], () => b.box(next(name), [x0, y0, M], [x1, y0 + len, M + depth], m, { origin: [0, y0, M], rotation: [-lean, 0, 0] }), [0, yaw, 0]);
   };
 
   // ---------------------------------------------------------------- four legs: corner pad, stepped clad beam, white panels
@@ -218,9 +223,9 @@ export function build(b, { mat }) {
       SECTIONS.forEach(([a, e, hu, hw], k) => {
         b.box(next(name), [-hu, y0 + a, zc - hw], [hu, y0 + e, zc + hw], k === 3 || k === 7 || k === 9 ? S : G);
         if (!PANELS.has(k)) return;
-        // white cladding: the outer face on every panelled section, the sides on alternate ones
+        // white cladding on the outer face and both sides of every panelled section
         b.box(next(name), [-hu + 4, y0 + a + 4, zc + hw], [hu - 4, y0 + e - 4, zc + hw + 1], legPanel);
-        if (k % 2 === 0) for (const s of [-1, 1]) b.box(next(name), [s > 0 ? hu : -hu - 1, y0 + a + 5, zc - hw + 4], [s > 0 ? hu + 1 : -hu, y0 + e - 5, zc + hw - 4], legPanel);
+        for (const s of [-1, 1]) b.box(next(name), [s > 0 ? hu : -hu - 1, y0 + a + 5, zc - hw + 4], [s > 0 ? hu + 1 : -hu, y0 + e - 5, zc + hw - 4], legPanel);
       });
     }, [-deg(LEG_SPLAY), 0, 0]), [0, yaw, 0]);
   });
@@ -243,70 +248,83 @@ export function build(b, { mat }) {
     }, [0, yaw, 0]);
   });
 
-  // ---------------------------------------------------------------- the bay: pad, walls, an open framed front, roof, the two port lines
+  // ---------------------------------------------------------------- the bay: pad, walls, a wide open front, roof, the two port lines
   b.group('bay', [0, 0, 0], () => {
-    b.box(next('bay'), [-58, 0, -38], [58, 6, 40], G);
-    b.box(next('bay'), [-BAY_W, 6, -32], [BAY_W, ROOF_Y, -26], bayWall);
-    b.box(next('bay'), [-BAY_W, 6.01, -26], [-BAY_W + 6, ROOF_Y, 24], bayWall);
-    b.box(next('bay'), [BAY_W - 6, 6.01, -26], [BAY_W, ROOF_Y, 24], bayWall);
-    b.box(next('bay'), [-BAY_W, 6, 24], [-16, ROOF_Y, 30], jamb);
-    b.box(next('bay'), [16, 6, 24], [BAY_W, ROOF_Y, 30], jamb);
-    b.box(next('bay'), [-16, 52, 24], [16, ROOF_Y, 30], lintel);
+    b.box(next('bay'), [-70, 0, -44], [70, 6, 50], G);
+    b.box(next('bay'), [-BAY_W, 6, -36], [BAY_W, ROOF_Y, -30], bayWall);
+    b.box(next('bay'), [-BAY_W, 6.01, -30], [-BAY_W + 6, ROOF_Y, 28], bayWall);
+    b.box(next('bay'), [BAY_W - 6, 6.01, -30], [BAY_W, ROOF_Y, 28], bayWall);
+    b.box(next('bay'), [-BAY_W, 6, 28], [-OPEN, ROOF_Y, 34], jamb);
+    b.box(next('bay'), [OPEN, 6, 28], [BAY_W, ROOF_Y, 34], jamb);
+    b.box(next('bay'), [-OPEN, OPEN_TOP, 28], [OPEN, ROOF_Y, 34], lintel);
     // the frame proud of the opening, and two pilasters on the back wall
-    b.box(next('bay_frame'), [-19, 6, 30], [-16, 55, 32.5], S);
-    b.box(next('bay_frame'), [16, 6, 30], [19, 55, 32.5], S);
-    b.box('bay_frame_top', [-16, 52, 30], [16, 55, 32.5], S);
-    for (const x of [-14, 10]) b.box(next('bay_pilaster'), [x, 6, -35], [x + 4, ROOF_Y, -32], S);
-    // the roof steps in to the core; both slabs are open over the cradle for the lift
-    slabHole('roof', ROOF_Y, ROOF_Y + 6, -BAY_W - 3, BAY_W + 3, -35, 33, LIFT, S);
-    slabHole('roof', ROOF_Y + 6, BAY_TOP, -26, 26, -26, 26, LIFT, G);
+    b.box(next('bay_frame'), [-OPEN - 3, 6, 34], [-OPEN, OPEN_TOP + 3, 36.5], S);
+    b.box(next('bay_frame'), [OPEN, 6, 34], [OPEN + 3, OPEN_TOP + 3, 36.5], S);
+    b.box('bay_frame_top', [-OPEN, OPEN_TOP, 34], [OPEN, OPEN_TOP + 3, 36.5], S);
+    b.box(next('bay_trim'), [-OPEN + 2, OPEN_TOP + 4, 26.5], [OPEN - 2, OPEN_TOP + 7, 28], S);
+    for (const x of [-18, 14]) b.box(next('bay_pilaster'), [x, 6, -39], [x + 4, ROOF_Y, -36], S);
+    // the roof steps in to the core shaft; both slabs are open over the lift
+    slabHole('roof', ROOF_Y, ROOF_Y + 6, -BAY_W - 3, BAY_W + 3, -39, 37, LIFT, S);
+    slabHole('roof', ROOF_Y + 6, BAY_TOP, -CORE - 6, CORE + 6, -CORE - 6, CORE + 6, LIFT, G);
     // the lift guides beside the portal, a conduit and the inlet of each port line on the inner side walls, the cradle
-    for (const s of [-1, 1]) b.box(next('bay_guide'), [s * 16, 6, -26], [s * 18, ROOF_Y, -24], S);
-    for (const s of [-1, 1]) b.box(next('bay_conduit'), [s * (BAY_W - 6), 48, -24], [s * (BAY_W - 8), 52, 22], S);
-    for (const s of [-1, 1]) b.box(next('bay_inlet'), [s * (BAY_W - 6), 10, -8], [s * (BAY_W - 10), 22, 8], S);
-    b.box(next('bay'), [-8, 6, -6], [8, POD.y, 6], clamp);
+    for (const s of [-1, 1]) b.box(next('bay_guide'), [s * 22, 6, -30], [s * 24, ROOF_Y, -28], S);
+    for (const s of [-1, 1]) b.box(next('bay_conduit'), [s * (BAY_W - 6), 52, -28], [s * (BAY_W - 8), 56, 26], S);
+    for (const s of [-1, 1]) b.box(next('bay_inlet'), [s * (BAY_W - 6), 10, -8], [s * (BAY_W - 10), 24, 8], S);
+    b.box(next('bay'), [-11, 6, POD.z - 8], [11, POD.y, POD.z + 8], clamp);
   });
-  b.group('portal', [0, 30, -25.5], () => b.box('portal', [-14, 10, -26], [14, 50, -25], portal));
-  // the capsule port (west, yellow hatch) and the Noyau port (east, green hopper): a collar on the grid edge, a ribbed
-  // trough on the ground to an annex on the bay wall
+  b.group('portal', [0, 36, -29.5], () => b.box('portal', [-20, 10, -30], [20, 62, -29], portal));
+  // the capsule port (west, yellow hatch) and the Noyau port (east, green hopper): a 16 px end block on the grid edge,
+  // a ribbed trough on short legs to an annex on the bay wall
   for (const [side, s] of [['west', -1], ['east', 1]]) b.group(`line_${side}`, [0, 0, 0], () => {
-    const id = side === 'west' ? 'capsule' : 'noyau', inner = 58, outer = HALF - 2;
-    b.box(`port_${id}`, [s * HALF, 2, -6], [s * outer, 14, 6], port);
-    b.box(next(`duct_${side}`), [s * outer, 0, -5], [s * inner, 10, 5], G);
-    for (let x = outer - 10; x > inner + 4; x -= 22) b.box(next(`duct_${side}`), [s * x, 0, -6], [s * (x - 2), 12, 6], S);
-    b.box(next(`annex_${side}`), [s * BAY_W, 6, -16], [s * inner, side === 'west' ? 38 : 30, 16], bayWall);
-    if (side === 'west') b.box(next('annex_west'), [-inner - 1.5, 12, -9], [-inner, 30, 9], crate);
+    const id = side === 'west' ? 'capsule' : 'noyau', inner = 70, annex = BAY_W + 20, outer = HALF - 8;
+    b.box(`port_${id}`, [s * HALF, 0, -8], [s * outer, 16, 8], port);
+    b.box(next(`duct_${side}`), [s * outer, 4, -7], [s * inner, 14, 7], G);
+    for (let x = outer - 10; x > inner + 6; x -= 22) {
+      b.box(next(`duct_${side}`), [s * x, 3, -8], [s * (x - 2), 15, 8], S);
+      b.box(next(`duct_${side}`), [s * (x - 9), 0, -5], [s * (x - 13), 4, 5], G);
+    }
+    b.box(next(`annex_${side}`), [s * BAY_W, 6, -18], [s * annex, side === 'west' ? 42 : 32, 18], bayWall);
+    if (side === 'west') b.box(next('annex_west'), [-annex - 1.5, 12, -10], [-annex, 34, 10], crate);
     else {
-      b.box(next('annex_east'), [38, 30, -12], [56, 36, 12], crate);
-      b.box(next('annex_east'), [36, 36, -14], [58, 44, 14], crate);
+      b.box(next('annex_east'), [BAY_W + 4, 32, -14], [annex - 2, 38, 14], crate);
+      b.box(next('annex_east'), [BAY_W + 2, 38, -16], [annex, 46, 16], crate);
     }
   });
 
-  // ---------------------------------------------------------------- the core: a lattice from the bay roof to the deck, the lift runs inside it
+  // ---------------------------------------------------------------- the core: a solid shaft from the bay roof to the deck, banded and ribbed; the lift runs inside
   b.group('core', [0, BAY_TOP, 0], () => {
-    const girts = [BAY_TOP, 134, 176, DECK_Y0 - 3];
-    posts('core', BAY_TOP, DECK_Y0, CORE, 5, G);
-    for (const y of girts.slice(1, -1)) girtRing('core', y, CORE, 5, orangeGirt);
-    girts.slice(0, -1).forEach((ya, i) => xBraces('core', ya, girts[i + 1], CORE, 5, brace));
+    const t = 5;
+    b.box(next('core'), [-CORE, BAY_TOP, -CORE], [CORE, DECK_Y0, -CORE + t], G);
+    b.box(next('core'), [-CORE, BAY_TOP, CORE - t], [CORE, DECK_Y0, CORE], G);
+    b.box(next('core'), [-CORE, BAY_TOP + 0.01, -CORE + t], [-CORE + t, DECK_Y0 - 0.01, CORE - t], G);
+    b.box(next('core'), [CORE - t, BAY_TOP + 0.01, -CORE + t], [CORE, DECK_Y0 - 0.01, CORE - t], G);
+    // the lift guides inside the shaft
+    for (const sx of [-1, 1]) b.box(next('core_guide'), [sx > 0 ? CORE - t - 2 : -CORE + t, BAY_TOP, -2], [sx > 0 ? CORE - t : -CORE + t + 2, DECK_Y0, 2], S);
+    // corner ribs and three bands
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(next('core_rib'), [sx > 0 ? CORE : -CORE - 3, BAY_TOP, sz > 0 ? CORE - 3 : -CORE], [sx > 0 ? CORE + 3 : -CORE, DECK_Y0, sz > 0 ? CORE : -CORE + 3], S);
+    for (const y of [128, 160, 192]) {
+      b.box(next('core_band'), [-CORE, y, CORE], [CORE, y + 4, CORE + 2], S); b.box(next('core_band'), [-CORE, y, -CORE - 2], [CORE, y + 4, -CORE], S);
+      b.box(next('core_band'), [CORE, y, -CORE + 3], [CORE + 2, y + 4, CORE - 3], S); b.box(next('core_band'), [-CORE - 2, y, -CORE + 3], [-CORE, y + 4, CORE - 3], S);
+    }
     // two pipe runs down the south face, with flanges
-    for (const x of [-12, 8]) {
-      b.box(next('core_pipe'), [x, BAY_TOP, CORE], [x + 4, DECK_Y0, CORE + 4], S);
-      for (let y = BAY_TOP + 10; y < DECK_Y0 - 6; y += 22) b.box(next('core_pipe'), [x - 1, y, CORE - 0.01], [x + 5, y + 2, CORE + 5], S);
+    for (const x of [-14, 10]) {
+      b.box(next('core_pipe'), [x, BAY_TOP, CORE + 2], [x + 4, DECK_Y0, CORE + 6], S);
+      for (let y = BAY_TOP + 12; y < DECK_Y0 - 6; y += 32) b.box(next('core_pipe'), [x - 1, y, CORE + 1.99], [x + 5, y + 2, CORE + 7], S);
     }
   });
 
   // ---------------------------------------------------------------- the mast (tapered lattice), its rails, the crown
   b.group('mast', [0, DECK_TOP, 0], () => {
-    octHole('mast', DECK_TOP, DECK_TOP + 6, MAST_M0 + 4, 10, 9, S);
+    octHole('mast', DECK_TOP, DECK_TOP + 6, MAST_M0 + 4, 10, LIFT, S);
     taper('mast', DECK_TOP + 0.05, MAST_TOP, [DECK_TOP + 6, ...RINGS.map(([y]) => y), MAST_TOP - 4], 7, { post: W, girt, brace });
   });
-  faceRail('rail_south', 0, -RAIL_X - 1.5, -RAIL_X + 1.5);
-  b.group('rail_south_b', [0, 0, 0], () => faceRail('rail_south_r', 0, RAIL_X - 1.5, RAIL_X + 1.5));
-  for (const [nm, yaw] of [['rail_east', 90], ['rail_north', 180], ['rail_west', 270]]) faceRail(nm, yaw, -2, 2);
+  faceRail('rail_south', 0, -RAIL_X - RAIL_W, -RAIL_X, RAIL_D, G);
+  b.group('rail_south_b', [0, 0, 0], () => faceRail('rail_south_r', 0, RAIL_X, RAIL_X + RAIL_W, RAIL_D, G));
+  for (const [nm, yaw] of [['rail_east', 90], ['rail_north', 180], ['rail_west', 270]]) faceRail(nm, yaw, -2, 2, 3, rail);
+  // the crown deck and a tapering spire, banded, up to the beacon
   b.group('crown', [0, MAST_TOP, 0], () => {
-    octHole('crown', MAST_TOP, SPIRE[0], MAST_M1 + 6, 8, 9, hubMat);
-    octHole('crown', SPIRE[0], SPIRE[1], MAST_M1, 6, 7, W);
-    octHole('crown', SPIRE[1], SPIRE[2], MAST_M1 + 3, 7, 7, S);
+    b.chamfer('crown', [-MAST_M1 - 6, MAST_TOP, -MAST_M1 - 6], [MAST_M1 + 6, MAST_TOP + 8, MAST_M1 + 6], hubMat, 8);
+    [[MAST_TOP + 8, 624, 15, 5, W], [624, 627, 17, 5, S], [627, 637, 11, 4, W], [637, 646, 7, 2, W], [646, 648, 8.5, 2, S], [648, 652, 3, 0, W]].forEach(([y0, y1, h, c, m], k) => b.chamfer(`spire_${k + 1}`, [-h, y0, -h], [h, y1, h], m, c));
   });
 
   // ---------------------------------------------------------------- coil hoops on the mast (A3), bracketed to the corner posts, and their lit bands
@@ -314,36 +332,42 @@ export function build(b, { mat }) {
     const post = mastHalf(y) * Math.SQRT2;
     b.group(`ring_${k + 1}`, [0, y, 0], () => {
       hoop(`ring_${k + 1}`, y, rIn, RING_T, RING_H, 12, VD, 15);
-      range(4).forEach((i) => b.box(next(`ring_${k + 1}`), [post - 0.5, y - 10, -3], [rIn + 0.8, y + 10, 3], clamp, { origin: [0, y, 0], rotation: [0, 45 + i * 90, 0] }));
+      range(4).forEach((i) => b.box(next(`ring_${k + 1}`), [post - 0.5, y - 5, -2.5], [rIn + 0.8, y + 5, 2.5], clamp, { origin: [0, y, 0], rotation: [0, 45 + i * 90, 0] }));
     });
     b.group(`glow_${k + 1}`, [0, y, 0], () => hoop(`glow_${k + 1}`, y, rIn + RING_T, 1, RING_H - 2, 12, V, 15));
   });
   // ---------------------------------------------------------------- floating field rings, one per opened stage (C1, C3, C4)
   for (const [n, [y, rIn]] of Object.entries(HALOS)) b.group(`halo_${n}`, [0, y, 0], () => {
     hoop(`halo_${n}`, y, rIn, HALO_T, HALO_H, 16, haloMat, 0);
-    range(4).forEach((i) => b.box(next(`halo_${n}`), [rIn - 0.5, y - 4.5, -3], [rIn + HALO_T + 0.5, y + 4.5, 3], node, { origin: [0, y, 0], rotation: [0, 45 + i * 90, 0] }));
+    range(4).forEach((i) => b.box(next(`halo_${n}`), [rIn - 0.5, y - 4, -2.5], [rIn + HALO_T + 0.5, y + 4, 2.5], node, { origin: [0, y, 0], rotation: [0, 45 + i * 90, 0] }));
     b.group(`halo_${n}_lit`, [0, y, 0], () => hoop(`halo_${n}_lit`, y, rIn + HALO_T, 1, HALO_H - 2, 16, V, 0));
   });
 
-  // ---------------------------------------------------------------- the climber, docked on the twin rails above the deck: an open-backed cage
-  const CM = mastHalf(CL_Y) + 2;
+  // ---------------------------------------------------------------- the climber, parked on the twin rails two blocks above the deck: clamps on
+  // the rails, an open back for the capsule, a framed window in front, a stepped cap and a beacon
+  const CM = mastHalf(CL_Y), CT = CL_Y + CL_H, IN = RAIL_X;
   b.group('climber', [0, CL_Y, CM], () => {
-    for (const s of [-1, 1]) b.box(next('climber'), [s * (RAIL_X + 1.5), CL_Y, CM - 2], [s * CL_W, CL_Y + CL_H, CM + CL_D], podMat);
-    b.box(next('climber'), [-RAIL_X - 1.5, CL_Y, CM], [RAIL_X + 1.5, CL_Y + 2, CM + CL_D - 0.02], podBand);
-    b.box(next('climber'), [-RAIL_X - 1.5, CL_Y + CL_H - 3, CM], [RAIL_X + 1.5, CL_Y + CL_H, CM + CL_D - 0.02], podBand);
-    b.box(next('climber'), [-RAIL_X - 1.5, CL_Y + 2, CM + CL_D - 2], [RAIL_X + 1.5, CL_Y + CL_H - 3, CM + CL_D - 0.02], podMat);
-    b.box(next('climber'), [-3, CL_Y + CL_H, CM + 3], [3, CL_Y + CL_H + 3, CM + 7], V);
+    for (const s of [-1, 1]) b.box(next('climber'), [s * (RAIL_X + RAIL_W), CL_Y, CM + 0.5], [s * CL_W, CT, CM + CL_D], podMat);
+    b.box(next('climber'), [-IN, CL_Y, CM], [IN, CL_Y + 3, CM + CL_D - 0.02], podBand);
+    b.box(next('climber'), [-CL_W + 3, CL_Y, CM + RAIL_D], [-IN, CL_Y + 3, CM + CL_D - 0.02], podBand);
+    b.box(next('climber'), [IN, CL_Y, CM + RAIL_D], [CL_W - 3, CL_Y + 3, CM + CL_D - 0.02], podBand);
+    b.box(next('climber'), [-CL_W + 3, CT - 4, CM + RAIL_D], [CL_W - 3, CT, CM + CL_D - 0.02], podBand);
+    b.box(next('climber'), [-IN, CT - 4, CM], [IN, CT - 0.01, CM + RAIL_D], podBand);
+    // the window frame: sill, head and two stiles in front, the window 18 x 20 px
+    b.box(next('climber'), [-CL_W + 3, CL_Y + 3, CM + CL_D - 2], [CL_W - 3, CL_Y + 8, CM + CL_D - 0.02], podMat);
+    b.box(next('climber'), [-CL_W + 3, CL_Y + 28, CM + CL_D - 2], [CL_W - 3, CT - 4, CM + CL_D - 0.02], podMat);
+    for (const s of [-1, 1]) b.box(next('climber'), [s * IN, CL_Y + 8, CM + CL_D - 2], [s * (CL_W - 3), CL_Y + 28, CM + CL_D - 0.02], podMat);
+    b.box(next('climber'), [-10, CT, CM + 3], [10, CT + 4, CM + CL_D - 2], podBand);
+    b.box(next('climber'), [-3, CT + 4, CM + 6], [3, CT + 7, CM + 10], V);
   });
-  // the capsule waits on the cradle in the bay
-  b.group('pod', [0, POD.y, 0], () => {
-    b.box(next('pod'), [-POD.w, POD.y, -POD.d], [POD.w, POD.y + POD.h, POD.d], podMat);
-    b.box(next('pod'), [-POD.w - 0.5, POD.y + 4, -POD.d - 0.5], [POD.w + 0.5, POD.y + 6, POD.d + 0.5], podBand);
+  // the capsule waits on the cradle at the bay opening
+  b.group('pod', [0, POD.y, POD.z], () => {
+    b.box(next('pod'), [-POD.w, POD.y, POD.z - POD.d], [POD.w, POD.y + POD.h, POD.z + POD.d], podMat);
+    b.box(next('pod'), [-POD.w - 0.5, POD.y + 6, POD.z - POD.d - 0.5], [POD.w + 0.5, POD.y + 9, POD.z + POD.d + 0.5], podBand);
   });
-  const PL = SPIRE[2] + 1;
-  b.group('burst', [0, PL + 1, 0], () => {
-    b.box(next('burst'), [-3.5, PL, -1], [3.5, PL + 2, 1], V);
-    b.box(next('burst'), [-1, PL + 0.02, -3.5], [1, PL + 2.02, 3.5], V);
-    b.box(next('burst'), [-1.2, PL - 1, -1.2], [1.2, PL + 3, 1.2], V);
+  // the beacon on the spire tip
+  b.group('burst', [0, 653, 0], () => {
+    b.box(next('burst'), [-1.5, 652, -1.5], [1.5, 654, 1.5], V);
   });
 
   // ---------------------------------------------------------------- animations (world sense)
@@ -370,23 +394,23 @@ export function build(b, { mat }) {
     lit.forEach(({ bone }, i) => { const t = 0.25 + i * 0.2; tracks[bone] = { scale: sorted([[0, DIM], [t - 0.01, DIM], [t + 0.15, FLASH], [t + 0.45, ON], [3.4, ON], [3.85, DIM], [L, DIM]]) }; });
     b.anim('ring_sweep', L, tracks);
   }
-  // launch: the portal flares, the lift takes the capsule up the core through the deck into the mast, it steps
-  // forward through the open bay into the climber, the climber carries it up the rails (each hoop flashes as it
-  // passes), it steps back in under the crown and leaves through the muzzle with a burst; the climber comes back
-  // down and a new capsule is loaded in the bay
+  // launch: the portal flares, the capsule slides back under the lift and rises up the core shaft through the deck
+  // into the mast, steps forward through the open bay into the climber, the climber carries it up the rails (each
+  // hoop flashes as it passes) and releases it into the field under the crown with a flash of the beacon; the climber
+  // comes back down and a new capsule is loaded in the bay
   {
-    const L = 15.5, T = { lift: [0.8, 3.4], fwd: [3.5, 4.1], climb: [4.2, 10.4], back: [10.5, 11.1], out: [11.2, 11.8], down: [11.9, 15.1] };
-    const yLift = CL_Y + 2 - POD.y, zIn = CM + CL_D / 2 - 1, dyClimb = CL_TOP_Y - CL_Y, dzClimb = mastHalf(CL_TOP_Y) - mastHalf(CL_Y), yOut = SPIRE[1] - CL_TOP_Y - 2;
+    const L = 15.5, T = { back: [0.8, 1.4], lift: [1.5, 4.5], fwd: [4.6, 5.2], climb: [5.3, 11.3], down: [12, 15.2] };
+    const yLift = CL_Y + 3.5 - POD.y, zIn = CM + POD.d + 0.5, dyClimb = CL_TOP_Y - CL_Y, dzClimb = mastHalf(CL_TOP_Y) - mastHalf(CL_Y), tR = T.climb[1];
     const climber = [[0, [0, 0, 0]], ...tween(...T.climb, 20, (e) => [0, r3(dyClimb * e), r3(dzClimb * e)]), ...tween(...T.down, 12, (e) => [0, r3(dyClimb * (1 - e)), r3(dzClimb * (1 - e))]), [L, [0, 0, 0]]];
-    const pod = [[0, [0, 0, 0]], [T.lift[0], [0, 0, 0]], ...tween(...T.lift, 10, (e) => [0, r3(yLift * e), 0]), ...tween(...T.fwd, 4, (e) => [0, yLift, r3(zIn * e)]),
-      ...tween(...T.climb, 20, (e) => [0, r3(yLift + dyClimb * e), r3(zIn + dzClimb * e)]), ...tween(...T.back, 4, (e) => [0, yLift + dyClimb, r3((zIn + dzClimb) * (1 - e))]),
-      ...tween(...T.out, 4, (e) => [0, r3(yLift + dyClimb + yOut * e), 0]), [r3(T.out[1] + 0.12), [0, r3(yLift + dyClimb + yOut), 0]], [r3(T.out[1] + 0.15), [0, 0, 0]], [L, [0, 0, 0]]];
+    const top = [0, r3(yLift + dyClimb), r3(zIn - POD.z + dzClimb)];
+    const pod = [[0, [0, 0, 0]], ...tween(...T.back, 4, (e) => [0, 0, r3(-POD.z * e)]), ...tween(...T.lift, 12, (e) => [0, r3(yLift * e), -POD.z]), ...tween(...T.fwd, 4, (e) => [0, yLift, r3(-POD.z + zIn * e)]),
+      ...tween(...T.climb, 20, (e) => [0, r3(yLift + dyClimb * e), r3(zIn - POD.z + dzClimb * e)]), [r3(tR + 0.5), top], [r3(tR + 0.51), [0, top[1] + 8, top[2]]], [r3(tR + 0.52), [0, top[1] + 8, -POD.z]], [r3(tR + 0.54), [0, 0, -POD.z]], [r3(tR + 0.55), [0, 0, 0]], [L, [0, 0, 0]]];
     const climbAt = (y) => T.climb[0] + (T.climb[1] - T.climb[0]) * Math.min(1, Math.max(0, (y - CL_Y - CL_H / 2) / dyClimb));
     const tracks = {
       climber: { position: sorted(climber) },
-      pod: { position: sorted(pod), scale: sorted([[0, ON], [r3(T.out[1] - 0.3), ON], [r3(T.out[1] + 0.1), GONE], [14.4, GONE], [15.1, ON], [L, ON]]) },
-      portal: { scale: [[0, ON], [0.5, [1.08, 1.05, 1]], [3.2, [1.08, 1.05, 1]], [3.7, ON], [L, ON]] },
-      burst: { scale: [[0, ON], [r3(T.out[1] - 0.1), ON], [r3(T.out[1] + 0.05), [6, 2.5, 6]], [r3(T.out[1] + 0.5), [9, 1.2, 9]], [r3(T.out[1] + 0.8), ON], [L, ON]] },
+      pod: { position: sorted(pod), scale: sorted([[0, ON], [r3(tR + 0.05), ON], [r3(tR + 0.45), GONE], [14.4, GONE], [15.1, ON], [L, ON]]) },
+      portal: { scale: [[0, ON], [0.5, [1.08, 1.05, 1]], [4.3, [1.08, 1.05, 1]], [4.8, ON], [L, ON]] },
+      burst: { scale: [[0, ON], [r3(tR + 0.1), ON], [r3(tR + 0.25), [4, 1.5, 4]], [r3(tR + 0.7), [6, 1, 6]], [r3(tR + 1), ON], [L, ON]] },
     };
     for (const { bone, y } of lit) tracks[bone] = { scale: sorted([[0, ON], [0.6, DIM], ...flash(r3(climbAt(y)), L, DIM), [L, ON]]) };
     b.anim('launch', L, tracks); b.anims.at(-1).loop = 'once';

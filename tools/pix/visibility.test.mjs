@@ -1,0 +1,52 @@
+// node --test tools/pix/visibility.test.mjs   (the process-visibility decision, on synthetic renders)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { groupStats, processGroups, RULES } from './visibility.mjs';
+
+const W = 120, H = 120;
+// a clay render (uniform shade, with rectangles drawn at other shades) and its mark render (rectangles in magenta)
+function scene(rects) {
+  const clay = new Uint8Array(W * H * 4).fill(180), mark = new Uint8Array(W * H * 4).fill(180);
+  for (const { x, y, w, h, shade, marked = true } of rects) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
+    const k = (j * W + i) * 4;
+    clay[k] = clay[k + 1] = clay[k + 2] = shade;
+    if (marked) { mark[k] = 255; mark[k + 1] = 0; mark[k + 2] = 255; } else mark[k] = mark[k + 1] = mark[k + 2] = 180;
+  }
+  return groupStats(mark, clay, W, H, RULES);
+}
+
+test('process: a rail 2 px wide does not read, however long (space elevator loop 4)', () => {
+  const s = scene([{ x: 50, y: 5, w: 2, h: 110, shade: 90 }]);
+
+  assert.equal(s.pass, false);
+});
+
+test('process: a climber 10 x 10 px does not read: too small to recognise on the sheet (loop 4: 97 px core)', () => {
+  const s = scene([{ x: 40, y: 40, w: 10, h: 10, shade: 90 }]);
+
+  assert.equal(s.pass, false);
+});
+
+test('process: a part flush with clay of the same shade does not read, even when big', () => {
+  const s = scene([{ x: 30, y: 30, w: 30, h: 30, shade: 182 }]);
+
+  assert.equal(s.pass, false);
+});
+
+test('process: a rail 4 px wide standing out from its background reads', () => {
+  const s = scene([{ x: 50, y: 5, w: 4, h: 110, shade: 110 }]);
+
+  assert.equal(s.pass, true);
+});
+
+test('process: a part hidden behind another (not marked where covered) counts only what is visible', () => {
+  const s = scene([{ x: 30, y: 30, w: 20, h: 20, shade: 90 }, { x: 30, y: 30, w: 20, h: 17, shade: 140, marked: false }]);
+
+  assert.equal(s.pass, false);
+});
+
+test('process: groups come from meta.process globs', () => {
+  const [g] = processGroups({ process: [{ name: 'rails', parts: ['rail_south*'] }] });
+
+  assert.equal(g.parts[0].test('rail_south_r#3') && !g.parts[0].test('rail_east#1'), true);
+});

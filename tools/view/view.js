@@ -90,6 +90,8 @@ export async function init(o) {
     if (!n.isMesh) return;
     n.castShadow = !/^glass/i.test(n.name); n.receiveShadow = true;
     if (mode === 'silhouette') { n.material = new THREE.MeshBasicMaterial({ color: '#101215' }); return; }
+    // mark: element names drawn in flat unlit magenta over the clay, so a check can find what is visible of them
+    if (o.mark && o.mark.includes(n.name)) { n.material = new THREE.MeshBasicMaterial({ color: '#ff00ff', toneMapped: false }); return; }
     if (o.clay) { n.material = new THREE.MeshStandardMaterial({ color: '#b9b2a6', roughness: 0.9 }); return; }
     if (mode === 'lint') {
       const bad = hl.get(n.name);
