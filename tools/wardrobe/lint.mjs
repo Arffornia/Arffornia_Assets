@@ -182,7 +182,8 @@ export function lintWearable(json, rules = RULES, { id = json.name, glowPng } = 
     if (detail.stepsMin < Q.minStepsEach) add('detail', 'warn', `one material uses only ${detail.stepsMin} tones (each main ramp should show ${Q.minStepsEach} or more).`);
   }
   if (kind === 'pet' && Q && Q.minAnimations) {
-    const moves = anims.filter((a) => a.name !== 'idle' && a.name !== (meta.gait || {}).anim);
+    const gaitAnim = (meta.gait || {}).anim || ((meta.gait || {}).flies ? 'fly' : 'walk');
+    const moves = anims.filter((a) => a.name !== 'idle' && a.name !== gaitAnim);
     const need = (meta.gait || {}).flies ? Q.minAnimations - 1 : Q.minAnimations;
     if (anims.length < need || !moves.length) add('detail', 'error', `a pet needs idle, its gait and at least one personality animation (a look, a trick, a reaction): ${anims.map((a) => a.name).join(', ') || 'none'}. Good pet mods ship 2 to 7.`);
   }
@@ -325,7 +326,7 @@ export function lintWearable(json, rules = RULES, { id = json.name, glowPng } = 
           const els = sk.elements.filter((x) => x.obj.parent === g); if (!els.length) { add('gait', 'error', `foot bone ${b} holds no cube.`); return null; }
           let best = null;
           for (const x of els) { const p = new THREE.Vector3((x.a[0] + x.b[0]) / 2, Math.min(x.a[1], x.b[1]), (x.a[2] + x.b[2]) / 2); const w = p.clone().applyMatrix4(x.obj.matrixWorld); if (!best || w.y < best.w.y) best = { x, p, w }; }
-          if (Math.abs(best.w.y) > G.contactPx) add('gait', 'error', `foot ${b} is ${px(best.w.y)} px off the ground in the bind pose; a standing pet stands on its feet.`, [b]);
+          if (Math.abs(best.w.y) / PX > G.contactPx) add('gait', 'error', `foot ${b} is ${px(best.w.y)} px off the ground in the bind pose; a standing pet stands on its feet.`, [b]);
           return { bone: b, ...best };
         }).filter(Boolean);
         const L = an.length, k = Math.max(16, Math.ceil(L * rules.sweepHz)), dt = L / k;

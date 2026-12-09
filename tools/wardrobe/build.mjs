@@ -29,18 +29,23 @@ export async function buildItem(id) {
 
   const r = lintWearable(bbmodel, RULES, { id, glowPng });
   const out = path.join(ROOT, 'out/wardrobe', id); fs.mkdirSync(out, { recursive: true });
+  try { exportGeckoLib(bbmodel, id, path.join(out, 'geckolib'), texPng, glowPng); } catch (e) {
+    r.findings.push({ check: 'export', level: 'error', msg: `GeckoLib export failed: ${e.message}`, parts: [] }); r.errors++; r.pass = false;
+  }
   fs.writeFileSync(path.join(out, 'lint.json'), JSON.stringify(r, null, 1) + '\n');
   console.log(`${id} (${r.kind}/${r.slot}): ${r.stats.elements} elements, ${r.stats.bones} bones (${r.stats.animatedBones} animated), atlas ${atlas.join('x')}, texel median ${r.stats.texelMedian}, ${r.errors} errors, ${r.warnings} warnings`);
   for (const f of r.findings) console.log(`  ${f.level} ${f.check}: ${f.msg}`);
-
-  try {
-    const { geo, animation } = toGeckoLib(bbmodel, id);
-    const g = path.join(out, 'geckolib'); fs.mkdirSync(g, { recursive: true });
-    fs.writeFileSync(path.join(g, `${id}.geo.json`), JSON.stringify(geo, null, 1) + '\n');
-    fs.writeFileSync(path.join(g, `${id}.animation.json`), JSON.stringify(animation, null, 1) + '\n');
-    fs.writeFileSync(path.join(g, `${id}.png`), texPng); fs.writeFileSync(path.join(g, `${id}_glowmask.png`), glowPng);
-  } catch (e) { console.log(`  GeckoLib export failed: ${e.message}`); }
   return { id, bbmodel, lint: r };
+}
+
+// a failed export must not leave the previous one for bench/measure.mjs and the mod hand-off to pick up
+export function exportGeckoLib(bbmodel, id, dir, texPng, glowPng) {
+  fs.rmSync(dir, { recursive: true, force: true });
+  const { geo, animation } = toGeckoLib(bbmodel, id);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `${id}.geo.json`), JSON.stringify(geo, null, 1) + '\n');
+  fs.writeFileSync(path.join(dir, `${id}.animation.json`), JSON.stringify(animation, null, 1) + '\n');
+  fs.writeFileSync(path.join(dir, `${id}.png`), texPng); fs.writeFileSync(path.join(dir, `${id}_glowmask.png`), glowPng);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
