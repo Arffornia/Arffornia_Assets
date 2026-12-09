@@ -12,6 +12,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { openViewer } from '../view/driver.mjs';
+import { checkVisibility } from './visibility.mjs';
 import { lintModel } from '../lint/checks.mjs';
 import { toGeckoLib } from './geckolib.mjs';
 
@@ -32,6 +33,7 @@ const SRC = { machine: 'machines', cosmetic: 'cosmetics', pet: 'pets' };
 const GATE = {
   meta: 1, bones: 1, export: 1, mixel: 1, envelope: 1, fit: 1, helmet: 1, face: 1, budget: 1, ability: 1,
   overlap: 1, floating: 1, stability: 1, footprint: 1, ports: 1, hidden: 1, cantilever: 1,
+  relief: 2, process: 2,
   texel: 3, texture: 3, palette: 3, detail: 3, zfight: 3, bare: 3,
   kinematics: 4, loop: 4, pivot: 4, dangle: 4, sweep: 4, thin: 4, belt: 4, drivetrain: 4, deploy: 4, gait: 4,
 };
@@ -68,7 +70,8 @@ async function build(kind, id) {
   if (kind === 'machine') {
     const { buildMachine } = await import('./build.mjs');
     const r = await buildMachine(id);
-    const findings = r.findings.map((f) => ({ ...f, source: 'lint' }));
+    // relief is a warning for the plain lint (older models predate it) and an error once a model goes through P2
+    const findings = r.findings.map((f) => ({ ...f, ...(f.check === 'relief' ? { level: 'error' } : {}), source: 'lint' }));
     if (r.bare.share > 0.55) findings.push({ check: 'bare', level: 'error', source: 'lint', msg: `bare share ${r.bare.share.toFixed(2)} (Oritech 0.30-0.60, max 0.55): flattest ${r.bare.parts.slice(0, 5).map(([n, c]) => `${n} ${c.bare}/${c.tiles}`).join(', ')}.` });
     return { bbmodel: r.bbmodel, texPng: r.texPng, glowPng: r.glowPng, findings, stats: { elements: r.bbmodel.elements.length, bareShare: +r.bare.share.toFixed(2) }, look: r.mod.look || {} };
   }
@@ -106,6 +109,13 @@ async function renderTiles(kind, model, glowmask, tiles) {
   return out;
 }
 
+// the views the concept is compared in; a machine whose concept was drawn from another angle (meta.conceptView:
+// [yaw, pitch], measured with concept-compare.mjs) is shown from that angle first
+function conceptViews(kind, meta) {
+  if (kind === 'machine') return [...(meta.conceptView ? [meta.conceptView] : []), [38, 24], [218, 24]];
+  return meta.kind === 'pet' ? [[215, 16], [35, 20]] : meta.slot === 'back' ? [[35, 10], [325, 14]] : [[215, 12], [35, 16]];
+}
+
 function stageOpts(kind, meta, item, o) {
   const pet = meta.kind === 'pet';
   if (kind === 'machine') return { size: [420, 420], mode: 'hero', model: item.model, glowmask: item.glowmask, anim: (item.model.animations.find((a) => /^(working|idle)$/.test(a.name)) || item.model.animations[0] || {}).name, player: false, ...o };
@@ -140,7 +150,7 @@ async function renderPhase(n, kind, id, built, dir, opt) {
     fs.copyFileSync(concept, path.join(dir, 'sheet.png'));
     return images;
   }
-  const cv = machine ? [[38, 24], [218, 24]] : pet ? [[215, 16], [35, 20]] : meta.slot === 'back' ? [[35, 10], [325, 14]] : [[215, 12], [35, 16]];
+  const cv = conceptViews(kind, meta);
   const sil = machine ? { mode: 'silhouette', bg: ['#ffffff', '#ffffff'] } : { clay: 'silhouette', bg: LIGHT_BG };
   if (n === 1) {
     for (const [label, yaw, pitch] of views) tiles.push({ label: `clay, ${label}`, o: S({ ...clay, yaw, pitch }), t: 0 });
@@ -265,6 +275,15 @@ export async function runPhase(kind, id, phase, opt = {}) {
 
   const built = await build(kind, id);
   fs.writeFileSync(path.join(dir, `${id}.bbmodel`), JSON.stringify(built.bbmodel, null, 1) + '\n');
+  const meta = built.bbmodel.arffornia || {};
+  if (kind === 'machine' && n >= 2 && opt.render !== false && (meta.process || []).length) {
+    const glowmask = `data:image/png;base64,${built.glowPng.toString('base64')}`;
+    const item = { model: built.bbmodel, glowmask };
+    const { anim } = stageOpts(kind, meta, item, {});
+    const vis = await checkVisibility(built.bbmodel, { glowmask, views: conceptViews(kind, meta), stage: { anim, t: 0 } });
+    fs.writeFileSync(path.join(dir, 'visibility.json'), JSON.stringify(vis.stats, null, 1) + '\n');
+    built.findings.push(...vis.findings.map((f) => ({ ...f, source: 'render' })));
+  }
   if (n === 5) {
     const g = path.join(dir, 'geckolib'); fs.mkdirSync(g, { recursive: true });
     const { geo, animation } = toGeckoLib(built.bbmodel, id);

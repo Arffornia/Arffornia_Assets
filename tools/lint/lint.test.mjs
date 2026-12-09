@@ -47,6 +47,14 @@ test('floating parts and tipping', () => {
   assert.ok(checks(lintModel(model(leaning), rules)).includes('stability'));
 });
 
+test('floating: a declared levitating part needs no support, an undeclared one still does', () => {
+  const ring = cube('halo#1', [-12, 10, -12], [12, 12, 12]);
+  const allow = (a) => ({ meta: { lint: { allow: [{ a, check: 'floating', why: 'held by the field' }] } } });
+  assert.ok(!checks(lintModel(model([base(), ring], allow('halo#*')), rules)).includes('floating'));
+  const lamp = cube('lamp', [-2, 14, -2], [2, 16, 2]);
+  assert.ok(checks(lintModel(model([base(), ring, lamp], allow('halo#*')), rules)).includes('floating'));
+});
+
 test('parts outside the block grid', () => {
   assert.ok(checks(lintModel(model([cube('base', [-17, 0, -16], [16, 4, 16])]), rules)).includes('footprint'));
   assert.ok(checks(lintModel(model([base(), cube('mast', [-1, 4, -1], [1, 40, 1])]), rules)).includes('footprint'));
@@ -214,4 +222,13 @@ test('deploy: a multiblock machine from tier 2 needs packaged and deploy (P6)', 
   assert.deepEqual(m({ tier: 5, footprint: [1, 1] }), []);
   assert.ok(m({}).some((f) => f.level === 'warn' && /tier is not set/.test(f.msg)));
   assert.deepEqual(m({ tier: 4, kind: 'scenery' }), []);
+});
+
+test('relief: a long bare face is flagged, a band along it or a short face is not', () => {
+  const wall = cube('wall', [-16, 4, -2], [16, 4 + 60, 2]);
+  const big = model([base(), wall], { meta: { footprint: [2, 2], height: 5 } });
+  assert.ok(checks(lintModel(big, rules), 'warn').includes('relief'));
+  const band = (z) => cube(`band${z}`, [-16, 30, z], [16, 33, z + 1]);
+  assert.ok(!checks(lintModel(model([base(), wall, band(2), band(-3)], { meta: { footprint: [2, 2], height: 5 } }), rules), 'warn').includes('relief'));
+  assert.ok(!checks(lintModel(model([base(), cube('low', [-16, 4, -2], [16, 40, 2])], { meta: { footprint: [2, 2], height: 5 } }), rules), 'warn').includes('relief'));
 });

@@ -84,7 +84,10 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     const groups = new Map(); O.forEach((_, i) => { if (!ok.has(f(i))) { const r = f(i); groups.set(r, [...(groups.get(r) || []), O[i].name]); } });
     return [...groups.values()];
   };
-  for (const grp0 of components(rest, boxes)) { const grp = solid(grp0); if (!grp.length) continue; add('floating', 'error', `not connected to the ground: ${grp.slice(0, 6).join(', ')}${grp.length > 6 ? ` (+${grp.length - 6})` : ''}. Add a support, bracket or mount.`, grp); }
+  // levitating parts (a ring held by a field) are declared one by one: { a: 'halo_*', check: 'floating', why }. A group
+  // with any undeclared part still fails, so a declaration never hides a missing bracket elsewhere.
+  const levitating = (grp) => grp.every((nm) => waivers.some((w) => w.check === 'floating' && w.ra.test(nm) && ++w.used));
+  for (const grp0 of components(rest, boxes)) { const grp = solid(grp0); if (!grp.length || levitating(grp)) continue; add('floating', 'error', `not connected to the ground: ${grp.slice(0, 6).join(', ')}${grp.length > 6 ? ` (+${grp.length - 6})` : ''}. Add a support, bracket or mount.`, grp); }
 
   // 4. stability: the centre of mass must sit over the ground contact
   const base = []; let M = 0, cx = 0, cz = 0;
@@ -117,6 +120,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     });
   };
   checkFoot(rest, boxes, null);
+  checkRelief({ rest, boxes, n, near, lightNames, rules, add, waivedOne });
 
   // 6. animation sweep: moving parts must not pass through anything, nor come loose
   const movers = new Set(sk.elements.map((e) => e.mover).filter(Boolean));
@@ -139,7 +143,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
         if (!h || pen > h.pen) hits.set(key, { a, b, pen, t, first: h ? h.first : t });
       }
       if (Math.abs(t * rules.detachHz - Math.round(t * rules.detachHz)) < 1e-6) {
-        for (const grp0 of components(O, B)) { const grp = solid(grp0); if (grp.length && grp.some((nm) => sk.elements.find((e) => e.name === nm)?.mover)) {
+        for (const grp0 of components(O, B)) { const grp = solid(grp0); if (grp.length && !levitating(grp) && grp.some((nm) => sk.elements.find((e) => e.name === nm)?.mover)) {
           const key = `detach|${grp.join(',')}`;
           if (!hits.has(key)) hits.set(key, { detach: grp, t });
         } }
@@ -253,4 +257,52 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   const gating = meta.status !== 'mock';
   const errors = findings.filter((f) => f.level === 'error').length, warnings = findings.filter((f) => f.level === 'warn').length;
   return { id, title: meta.title || id, status: meta.status || 'unknown', footprint: fp, height: meta.height, gating, pass: errors === 0, errors, warnings, stats, findings };
+}
+
+// Relief: a face of 3 blocks or more that nothing breaks along its length reads as a flat slab in
+// clay, whatever its texture will be (space elevator P2 loop 3: legs, deck and core "with no feature", 4/10). Along
+// each long axis of a drawn face, a stretch is featured where another part sits on the face, stands within a few px
+// of it or covers it; the longest bare stretch must stay under `reliefRunPx`. Faces narrower than `reliefMinFacePx`
+// (posts, braces, rails) are lines, and faces pointing down are rarely seen: both are skipped. A warning here, so models
+// made before the rule keep passing `npm run lint`; the phase runner makes it an error from P2 (tools/pix/phase.mjs).
+export function checkRelief({ rest, boxes, n, near, lightNames, rules, add, waivedOne }) {
+  const RUN = (rules.reliefRunPx ?? 48) * PX, MINW = (rules.reliefMinFacePx ?? 8) * PX, STEP = 2 * PX;
+  const REACH = [0.5, 1.5, 2.5, 3.5].map((v) => v * PX);
+  const inside = (o, p) => { const d = p.clone().sub(o.c); return Math.abs(d.dot(o.u[0])) <= o.e[0] + TOL && Math.abs(d.dot(o.u[1])) <= o.e[1] + TOL && Math.abs(d.dot(o.u[2])) <= o.e[2] + TOL; };
+  const byStem = new Map();
+  for (let i = 0; i < n; i++) {
+    const o = rest[i], el = o.x.el;
+    if (lightNames.has(o.name)) continue;
+    let nb = null;
+    for (const f of faces(o)) {
+      if (f.n.y < -0.7) continue;
+      const fc = el.faces && el.faces[f.name];
+      if (!fc || fc.texture === null || fc.texture === undefined) continue;
+      if (2 * Math.min(f.hu, f.hv) < MINW - TOL || 2 * Math.max(f.hu, f.hv) <= RUN + TOL) continue;
+      nb ||= rest.filter((q, j) => j !== i && !lightNames.has(q.name) && near(i, j, boxes, 4 * PX));
+      for (const [ax, h, ox, oh] of [[f.u, f.hu, f.v, f.hv], [f.v, f.hv, f.u, f.hu]]) {
+        if (2 * h <= RUN + TOL) continue;
+        // samples stay 1 px inside the face: a wider part stacked on its edge (a cap, a band) does not break the run
+        const hi = h - PX, ohi = oh - PX, nu = Math.ceil((2 * hi) / STEP), nv = Math.max(1, Math.ceil((2 * ohi) / STEP));
+        let start = null, worst = 0;
+        for (let a = 0; a <= nu; a++) {
+          const s = -hi + (2 * hi * a) / nu;
+          let hit = false;
+          for (let b = 0; b <= nv && !hit; b++) {
+            const p = f.c.clone().addScaledVector(ax, s).addScaledVector(ox, -ohi + (2 * ohi * b) / nv);
+            hit = REACH.some((r) => { const q = p.clone().addScaledVector(f.n, r); return nb.some((x) => inside(x, q)); });
+          }
+          if (hit) start = null; else { if (start === null) start = s; worst = Math.max(worst, s - start); }
+        }
+        if (worst <= RUN + TOL) continue;
+        const stem = stemOf(o.name), cur = byStem.get(stem);
+        if (!cur || worst > cur.worst) byStem.set(stem, { worst, part: o.name, face: f.name, parts: [...new Set([...(cur ? cur.parts : []), o.name])] });
+        else cur.parts.push(o.name);
+      }
+    }
+  }
+  for (const [stem, r] of byStem) {
+    if (waivedOne(r.part, 'relief')) continue;
+    add('relief', 'warn', `${r.part} ${r.face} face runs ${px(r.worst)} px with nothing on it (max ${rules.reliefRunPx ?? 48} px): break it with a band, rib, step, bracket, pipe or panel${r.parts.length > 1 ? ` (${r.parts.length} parts of ${stem})` : ''}.`, [...new Set(r.parts)].slice(0, 8), { runPx: px(r.worst) });
+  }
 }
