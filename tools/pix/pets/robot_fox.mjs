@@ -9,7 +9,7 @@ import { gaitTracks, standAngles, waveTrack } from '../../wardrobe/gait.mjs';
 
 // Chibi legs: short (1.5 + 1.5 px) and nearly straight under a high hip; the short stride (0.2 s cycle) is what
 // lets the stance leg reach.
-const H = 2.75, L1 = 1.5, L2 = 1.5; // hip height, thigh, shin (px)
+const H = 2.95, L1 = 1.5, L2 = 1.5; // hip height, thigh, shin (px)
 const SPEED = 16, CYCLE = 0.2;
 const LEGS = [
   { id: 'fl', x: 1.5, z: -1.5, phase: 0 }, { id: 'br', x: -2.5, z: 1.5, phase: 0 },
@@ -30,13 +30,12 @@ export const meta = {
     ear_left: { type: 'revolute', axis: 'z', min: -30, max: 30 },
     ear_right: { type: 'revolute', axis: 'z', min: -30, max: 30 },
     tail: { type: 'revolute', axis: 'z', min: -35, max: 35 },
-    ...Object.fromEntries(LEGS.flatMap((l) => [[`thigh_${l.id}`, { type: 'revolute', axis: 'x', min: -60, max: 60 }], [`shin_${l.id}`, { type: 'revolute', axis: 'x', min: -70, max: 70 }]])),
+    ...Object.fromEntries(LEGS.flatMap((l) => [[`thigh_${l.id}`, { type: 'revolute', axis: 'x', min: -60, max: 60 }], [`shin_${l.id}`, { type: 'revolute', axis: 'x', min: -80, max: 80 }]])),
   },
   // physics (the machine lint's overlap and sweep, run by tools/pix/phase.mjs): joints seat one part in the other
   lint: {
     allow: [
       { a: 'thigh_*_box', b: 'torso#*', check: 'overlap', why: 'hip joint: the thigh root turns inside the body like a ball joint' },
-      { a: 'ear_*', b: 'crown', check: 'overlap', why: 'ear hinge: the fin root turns inside the crown, around a pivot shared by both' },
     ],
   },
 };
@@ -51,53 +50,54 @@ export function build(b) {
   const legs = [];
   b.group('pet_root', [0, 0, 0], () => {
     b.group('body', [0, H, 0], () => {
-      // a short pear: a narrow, high chest (5 wide), plump hips (7 wide), a rounded rump, haunches 1 px proud
-      b.box('torso#1', [-3.5, 3, -0.5], [3.5, 7, 2.5], fur);
-      b.box('torso#2', [-2.5, 3.5, -2.5], [2.5, 7.5, 0], fur);
-      b.box('torso#3', [-3, 2.5, 0.5], [3, 6.5, 3], fur);
-      b.box('haunch_left', [3, 2.5, 0], [4.5, 6.5, 3], fur);
-      b.box('haunch_right', [-4.5, 2.5, 0], [-3, 6.5, 3], fur);
-      b.box('bib', [-1.5, 4, -3.5], [1.5, 7, -2.5], cream);
-      // the neck: 4 px wide and 2 px tall, inset under the head and above the chest, a notch from every view
-      b.box('collar', [-2, 7.5, -3], [2, 9.5, -1], brass);
-      // the brush in three masses, growing then shrinking, back and to one side, then up and forward to a separate
-      // tip cube (pet envelope z 11: rules.json)
-      b.group('tail', [0, 5, 2.5], () => {
-        b.box('tail#1', [-1.5, 4, 2.5], [1.5, 7, 4.5], fur);
-        b.box('tail#2', [-1, 3.5, 4], [3, 8, 7], fur);
-        b.box('tail#3', [-0.5, 5, 6], [6.5, 11, 10.5], fur);
-        b.box('tail#4', [1.5, 10.5, 4.5], [5.5, 13.5, 8.5], fur);
-        b.box('tail_tip', [2, 13, 3], [5, 15.5, 6], cream);
+      // a short pear from the side: an upright chest, a back sloping to a rounded rump, haunches over the hind feet
+      b.box('torso#1', [-2.5, 4, -2.5], [2.5, 8, 0.5], fur);
+      b.box('torso#2', [-3, 3, -1], [3, 7, 3], fur);
+      b.box('torso#3', [-2.5, 2.5, 2.5], [2.5, 6, 4], fur);
+      b.box('haunch_left', [2.5, 2.5, 0], [3.5, 5.5, 3.5], fur);
+      b.box('haunch_right', [-3.5, 2.5, 0], [-2.5, 5.5, 3.5], fur);
+      b.box('bib', [-1.5, 4.5, -3.5], [1.5, 7.5, -2.5], cream);
+      b.box('collar', [-2.5, 8, -3], [2.5, 9.5, 0], brass);
+      // the brush: a 2 px root, a plump middle, then shrinking up and forward to a cream tip at head height
+      b.group('tail', [0, 7, 3.5], () => {
+        b.box('tail#1', [-1.5, 6, 3.5], [1.5, 8.5, 5], fur);
+        b.box('tail#2', [-1, 6.5, 4.5], [2.5, 10, 7.5], fur);
+        b.box('tail#3', [0, 8.5, 5.5], [4.5, 12, 9], fur);
+        b.box('tail#5', [0.5, 8, 6], [4, 12.5, 8.5], fur);
+        b.box('tail#4', [1, 12, 4.5], [4.5, 14, 8], fur);
+        b.box('tail_tip', [1.5, 13.5, 4], [4, 16, 6.5], cream);
       });
-      b.group('neck', [0, 8.5, -2], () => {
-        b.group('head', [0, 10.5, -3.5], () => {
-          // the head, clearly wider than the body and about half the height: 10 x 6 x 4, a crown, a nape, a brow
-          b.box('head_box', [-5, 9.5, -6], [5, 15.5, -2], fur);
-          b.box('crown', [-4, 15.5, -5.5], [4, 16.5, -2.5], fur);
-          b.box('nape', [-3.5, 10.5, -2], [3.5, 14.5, -1], fur);
-          b.box('brow', [-5, 14, -7], [5, 15, -6], fur);
-          b.box('chin', [-2, 8.5, -5.5], [2, 9.5, -3.5], cream);
-          // a wedge snout: a 3 x 2 muzzle and a 2 x 1 nose further out
-          b.box('muzzle', [-1.5, 10, -7.5], [1.5, 12, -6], cream);
-          b.box('nose', [-1, 11, -8.5], [1, 12, -7.5], cream);
-          // cheek ruffs flush with the jaw, one step in above
-          b.box('cheek_left#1', [5, 9.5, -5.5], [7, 11.5, -3.5], cream);
-          b.box('cheek_left#2', [5, 11.5, -5], [6, 12.5, -4], cream);
-          b.box('cheek_right#1', [-7, 9.5, -5.5], [-5, 11.5, -3.5], cream);
-          b.box('cheek_right#2', [-6, 11.5, -5], [-5, 12.5, -4], cream);
-          b.group('eyes', [0, 12.5, -6], () => {
-            b.box('lens_left', [1, 11, -6.01], [4, 14, -5.01], lens);
-            b.box('lens_right', [-4, 11, -6.01], [-1, 14, -5.01], lens);
-          });
-          // ears: a tapered outer fin (4, 2, 1 px wide) and an inner fin 1 px in front of it, splayed out 10°
+      b.group('neck', [0, 9, -1.5], () => {
+        b.group('head', [0, 9.5, -1.5], () => {
+          // Brian 2026-12-09: smaller head (8 wide, ruffs to 10) with a domed skull, not a flat square top
+          b.box('head_box#1', [-4, 10, -6], [4, 12.5, -0.5], fur);
+          b.box('head_box#2', [-3.5, 9.5, -5.5], [3.5, 13.5, -1], fur);
+          b.box('crown', [-2.5, 13.5, -4.5], [2.5, 14.5, -1.5], fur);
+          b.box('nape', [-3, 10, -0.5], [3, 12.5, 0.5], fur);
+          b.box('chin', [-2, 8.5, -5], [2, 9.5, -3], cream);
+          // a wedge snout: muzzle, nose further out, a bridge rising to the brow
+          b.box('muzzle', [-1.5, 8.5, -7.5], [1.5, 10, -6], cream);
+          b.box('nose', [-1, 9, -8.5], [1, 10, -7.5], cream);
+          b.box('bridge', [-1, 10, -7], [1, 11, -6], fur);
           for (const [side, s] of [['left', 1], ['right', -1]]) {
             const X = (a, c) => (s > 0 ? [a, c] : [-c, -a]);
-            b.group(`ear_${side}`, [3.5 * s, 15.5, -4], () => {
+            const box = (n, x0, x1, y0, y1, z0, z1, m) => { const [a, c] = X(x0, x1); b.box(n, [a, y0, z0], [c, y1, z1], m); };
+            box(`cheek_${side}#1`, 4, 5, 9.5, 11.5, -5, -2, cream);
+            box(`cheek_${side}#2`, 3, 4.5, 8.5, 9.5, -4.5, -2.5, cream);
+          }
+          b.group('eyes', [0, 12, -6], () => {
+            b.box('lens_left', [1, 10.5, -6.01], [3.5, 12.5, -5.01], lens);
+            b.box('lens_right', [-3.5, 10.5, -6.01], [-1, 12.5, -5.01], lens);
+          });
+          // ears: tapered fins (2.5, 1.5, 1 px wide) on the dome's shoulders, an inner fin in front, splayed 10°
+          for (const [side, s] of [['left', 1], ['right', -1]]) {
+            const X = (a, c) => (s > 0 ? [a, c] : [-c, -a]);
+            b.group(`ear_${side}`, [3 * s, 13.5, -3.5], () => {
               const box = (n, x0, x1, y0, y1, z0, z1, m) => { const [a, c] = X(x0, x1); b.box(`ear_${side}_${n}`, [a, y0, z0], [c, y1, z1], m); };
-              box('fin#1', 1.5, 5.5, 15.5, 17.5, -5, -3, fur);
-              box('fin#2', 2.5, 4.5, 17.5, 18.5, -4.5, -3.5, fur);
-              box('fin#3', 3, 4, 18.5, 19.5, -4.5, -3.5, fur);
-              box('inner', 2.5, 4.5, 16, 17.5, -6, -5, cream);
+              box('fin#1', 1, 4, 13.5, 15.5, -4, -2, fur);
+              box('fin#2', 1.5, 3.5, 15.5, 17, -3.5, -2.5, fur);
+              box('fin#3', 2, 3, 17, 18, -3.5, -2.5, fur);
+              box('inner', 1.5, 3.5, 14, 16, -5.5, -4, cream);
             }, [0, 0, -10 * s]);
           }
         });

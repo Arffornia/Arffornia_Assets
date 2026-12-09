@@ -4,7 +4,7 @@ Rebuilt through the model phases (`docs/MODEL-PHASES.md`); progress in `robot_fo
 
 | Field | Value |
 |---|---|
-| Size | chibi: a 10 x 6 x 4 head (cheek ruffs to 14 px wide) over a short pear body (5 px chest, 7 px hips), split by a 4 px collar; wedge snout; ears tapered fins (4, 2, 1 px) with an inner fin, splayed 10°, to 19.5 px; a three-mass brush tail to one side, to z 10.5 |
+| Size | chibi: an 8 x 5 x 5.5 head with a domed skull (crossed boxes, then a 5 px crown; cheek ruffs to 10 px wide) over a short pear body (5 px chest, 7 px hips, haunches over the hind feet), split by a 5 px collar; wedge snout; ears tapered fins (3, 2, 1 px) with an inner fin, splayed 10°, to 18 px; a brush tail rising from the top of the rump, widest in the middle, to z 9.5 |
 | Face | P3 work: teal lens eyes with a highlight, dark lids on the brow ridge, cream mask, nose on the snout tip |
 | Gait | trot: diagonal pairs, duty 0.6. Nominal speed 16 px/s for one 0.2 s cycle; the mod scales playback by actual speed / 16. The short stride lets short legs stand nearly straight and still reach |
 | Legs | thigh 1.5 px + boot 1.5 px, hip at 2.75 px, knees back; front legs 3 px apart under the chest, hind legs under haunch pads. Keyframes from two-link IK (`tools/wardrobe/gait.mjs`) |
@@ -31,3 +31,8 @@ of the front feet; the front legs moved under the chest and the tail counterweig
   fins. Open: from the side the body is an upright column with no rounded rump or haunch mass; the tail base reads
   as a crate from the back three-quarter; the snout and inner ear step barely show from the front. Next step proposed:
   a human blockout in Blockbench from `out/pet/robot_fox/P1/robot_fox.bbmodel`.
+- 2026-12-09 Brian: the head is too big, too flat and square on top. He does not model by hand: agents own the model.
+  P1 reopened (`--extend 2`): head cut from 10 to 8 px wide (ruffs 14 to 10), domed skull, deeper collar,
+  straighter legs, tail root raised. Reviewer: 6, then 5. **Blocked again.** Met: head size and chibi ratio, the
+  snout wedge from the side. Open: the skull still reads flat between the ears, the tail climbs to ear height and
+  hides the head from behind, the chest is a thin column under the jaw from the side.

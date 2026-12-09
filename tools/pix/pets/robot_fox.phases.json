@@ -8,19 +8,21 @@
    "status": "blocked",
    "errors": 0,
    "warnings": 1,
-   "loops": 5,
-   "maxLoops": 5,
+   "loops": 7,
+   "maxLoops": 7,
    "scores": [
     5,
     6,
     6,
     5,
-    6
+    6,
+    6,
+    5
    ],
-   "score": 6,
-   "notes": "loop 5 (extension 2): front reads as a chibi fox and the 215 deg silhouette matches the concept; side still an upright column, no rounded rump or haunch mass over the hind feet; tail base too big, reads as a crate in the 35 deg view; snout and inner ear step barely visible from the front",
-   "build": "5f4aef95b7",
-   "date": "2026-12-08T20:01:05.757Z"
+   "score": 5,
+   "notes": "loop 7 (extension 4): head size and chibi ratio right, snout clear from the side; skull still flat between the ears (want a 3-step dome); tail too tall, reaches ear height and hides the head from behind (top down 4-5 px, swing 2 px out); chest a thin column under the jaw (2-3 px deeper forward), front feet tilted. Blocked: 2 loops below 7 this session",
+   "build": "5c1ecfc2da",
+   "date": "2026-12-09T08:57:57.984Z"
   }
  }
 }
