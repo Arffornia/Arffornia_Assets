@@ -4,7 +4,7 @@
 // hip satchel with a teal jar, and a brass-tipped antenna. Personality: it bobs, blinks,
 // flutters and sways its antenna; `twirl` spins once on the spot with fast wingbeats. Ability: slow falling, a
 // bird's glide. Fit sheet: puff_sparrow.fit.md.
-import { mat } from '../../wardrobe/paint.mjs';
+import { mat, hsh } from '../../wardrobe/paint.mjs';
 import { spinTrack, waveTrack } from '../../wardrobe/gait.mjs';
 
 export const meta = {
@@ -25,25 +25,28 @@ export const meta = {
 };
 
 // where the orange cap ends, in world y, per face: low at the back, at the eyes on the front
-const CAP = { north: 14, east: 11, west: 11, south: 9 };
+const CAP = { north: 13, east: 10, west: 10, south: 9 };
 
 export function build(b) {
   const body = mat('sig', {
     side(d) {
       const capY = CAP[d.face];
+      // one-texel grain: a few texels one tone off, so the big orange and cream areas are not flat
+      const grain = (x, y) => { const h = hsh(x, y, d.seed); return h < 0.1 ? -1 : h > 0.93 ? 1 : 0; };
       d.fill((x, y) => {
         const wy = d.y1 - ((y + 0.5) / d.h) * (d.y1 - d.y0);
         const u = d.w > 1 ? x / (d.w - 1) : 0.5, edge = u < 0.13 || u > 0.87;
+        const g = grain(x, y);
         // the cap line dips one texel in the middle of the front, like a hood
         const line = capY - (d.face === 'north' && !edge ? 0 : 0);
         if (wy > line && wy < line + 1) return ['sig', x % 2 ? 4 : 5];
         if (wy > line) {
           const t = (wy - line) / (16 - line);
-          return ['sig', (t > 0.7 ? 6 : 5) - (edge ? 1 : 0)];
+          return ['sig', (t > 0.7 ? 6 : 5) - (edge ? 1 : 0) + g];
         }
         if (wy > line - 1 && d.face !== 'north') return ['sig', 3];
         const t = (line - wy) / (line - 7);
-        return ['ivory', (t < 0.25 ? 7 : t < 0.75 ? 6 : 5) - (edge ? 1 : 0)];
+        return ['ivory', (t < 0.25 ? 7 : t < 0.75 ? 6 : 5) - (edge ? 1 : 0) + Math.min(0, g)];
       });
       if (d.face === 'east' || d.face === 'west') {
         // soft breast feathers on the flanks: short pairs one tone down, staggered
@@ -56,8 +59,19 @@ export function build(b) {
       if (d.face === 'north') {
         // closed-eye lines behind the eyes: they show while Pip blinks
         if (d.name === 'body#2') for (const ex of [0, d.w - 2]) d.hline(ex, 2, 2, 'plum', 1);
-          // three little chevrons of breast feathers
-        for (const [cx, cy] of [[(d.w >> 1) - 2, 8], [(d.w >> 1) + 1, 8], [(d.w >> 1) - 1, 10]]) { d.px(cx, cy, 'ivory', 5); d.px(cx + 1, cy + 1, 'ivory', 5); }
+        // dark goggle rings around the eyes: above them on the face, beside them on the core behind
+        if (d.name === 'body#2') for (const x of [0, 1, d.w - 2, d.w - 1]) d.px(x, 0, 'plum', 2);
+        if (d.name === 'body#1') for (const x of [0, d.w - 1]) d.vline(x, 1, d.h - 1, 'plum', 2);
+        // little chevrons of breast feathers, and a gunmetal seam where the belly meets the skirt
+        if (d.name === 'belly#2') {
+          for (const cx of [(d.w >> 1) - 2, (d.w >> 1) + 1]) { d.px(cx, 0, 'ivory', 5); d.px(cx + 1, 1, 'ivory', 5); }
+          d.hline(0, d.h - 1, d.w, 'plum', 3);
+        }
+      }
+      if (d.face === 'south' && d.name === 'body#1') {
+        // a riveted service panel on the back of the hood
+        d.hline(1, 0, d.w - 2, 'sig', 3); d.hline(1, d.h - 1, d.w - 2, 'sig', 3);
+        for (const [x, y] of [[1, 0], [d.w - 2, 0], [1, d.h - 1], [d.w - 2, d.h - 1]]) d.px(x, y, 'brass', 5);
       }
     },
     top(d) {
@@ -96,17 +110,17 @@ export function build(b) {
     top(d) { d.fill((x, y) => ['leather', d.face === 'up' ? 6 : 3]); },
   }, { noise: 0, rim: 'none' });
   const foot = mat('brass', {
-    side(d) { d.fill((x) => ['brass', x === 0 ? 5 : 4]); if (d.face === 'north') for (let x = 0; x < d.w; x += 2) d.px(x, 0, 'brass', 6); },
-    top(d) { d.fill((x, y) => ['brass', d.face === 'up' ? 5 : 2 + ((x + y) & 1)]); },
+    side(d) { d.fill((x) => ['brass', d.face === 'north' ? (x === 0 ? 4 : 3) : 2]); if (d.face === 'north') d.px(0, 0, 'brass', 5); },
+    top(d) { d.fill((x, y) => ['brass', d.face === 'up' ? 4 : 1 + ((x + y) & 1)]); },
   }, { noise: 0, rim: 'none' });
   const tailMat = mat('sig', {
     side(d) { d.fill((x, y) => ['sig', y === 0 ? 5 : 4]); if (d.face === 'south') d.vline(d.w >> 1, 1, d.h - 1, 'sig', 3); },
     top(d) { d.fill((x) => ['sig', d.face === 'up' ? 5 : 3]); },
   }, { noise: 0, rim: 'none' });
-  const rod = mat('enamel', { side(d) { d.fill((x, y) => ['enamel', x === 0 ? 5 : 3]); } }, { noise: 0, rim: 'none' });
+  const rod = mat('plum', { side(d) { d.fill((x) => ['plum', x === 0 ? 4 : 2]); } }, { noise: 0, rim: 'none' });
   const tip = mat('brass', {
-    side(d) { d.fill((x, y) => ['brass', x === 0 || y === 0 ? 6 : 4]); d.px(d.w >> 1, 0, 'brass', 7); },
-    top(d) { d.fill((x, y) => ['brass', d.face === 'up' ? 6 : 3]); },
+    side(d) { d.fill((x, y) => ['brass', x === 0 || y === 0 ? 5 : 3]); d.px(d.w >> 1, 0, 'brass', 6); },
+    top(d) { d.fill((x, y) => ['brass', d.face === 'up' ? 5 : 2]); },
   }, { noise: 0, rim: 'none' });
 
   b.group('pet_root', [0, 0, 0], () => {
@@ -153,7 +167,7 @@ export function build(b) {
         b.group('antenna', [0, 16, 0], () => {
           b.box('antenna_rod', [-0.5, 16, -0.5], [0.5, 17, 0.5], rod);
           b.box('antenna_tip#1', [-0.5, 17, -0.5], [0.5, 19, 0.5], tip);
-          b.box('antenna_tip#2', [-1.5, 17.5, -0.5], [1.5, 18.5, 0.5], tip);
+          b.box('antenna_tip#2', [-1.5, 17.5, -0.5], [1.5, 18.5, 0.5], tip, { hide: ['north', 'south'] });
         }, [0, 0, 15]);
       });
     });

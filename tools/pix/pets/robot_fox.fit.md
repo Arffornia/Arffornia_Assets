@@ -5,7 +5,7 @@ Rebuilt through the model phases (`docs/MODEL-PHASES.md`); progress in `robot_fo
 | Field | Value |
 |---|---|
 | Size | chibi: an 8 x 5 x 5.5 head with a domed skull (crossed boxes, then a 5 px crown; cheek ruffs to 10 px wide) over a short pear body (5 px chest, 7 px hips, haunches over the hind feet), split by a 5 px collar; wedge snout; ears tapered fins (3, 2, 1 px) with an inner fin, splayed 10°, to 18 px; a brush tail rising from the top of the rump, widest in the middle, to z 9.5 |
-| Face | P3 work: teal lens eyes with a highlight, dark lids on the brow ridge, cream mask, nose on the snout tip |
+| Face | four head variants on the same body, picked with `FOX_HEAD=A|B|C|D` (default B) until Brian chooses: A bead eyes and a long muzzle, B rounder with 2x2 eyes and a highlight, C a gunmetal visor with teal LED slits, D a flat vanilla-fox face with square ears. Eyes are flush, never lens cubes. Inner ears are painted into the fin's front face |
 | Gait | trot: diagonal pairs, duty 0.6. Nominal speed 16 px/s for one 0.2 s cycle; the mod scales playback by actual speed / 16. The short stride lets short legs stand nearly straight and still reach |
 | Legs | thigh 1.5 px + boot 1.5 px, hip at 2.8 px (the most that still reaches the 1.92 px stride: sqrt(9 - 0.96²) = 2.84), knees back; front legs 3 px apart under the chest, hind legs under haunch pads. Keyframes from two-link IK (`tools/wardrobe/gait.mjs`) |
 | Follow states | `idle` 4 s (looks around, blinks, ear flick, tail sway), `walk`, `happy` 2 s (head tilt, squint, fast wag) |
@@ -36,3 +36,8 @@ of the front feet; the front legs moved under the chest and the tail counterweig
   straighter legs, tail root raised. Reviewer: 6, then 5. **Blocked again.** Met: head size and chibi ratio, the
   snout wedge from the side. Open: the skull still reads flat between the ears, the tail climbs to ear height and
   hides the head from behind, the chest is a thin column under the jaw from the side.
+- 2026-12-09 Brian, in the 3D viewer: likes the body and the tail; the head is really ugly, the eyes huge and bulging.
+  Four head variants (`HEAD_VARIANTS` in robot_fox.mjs). One evaluator ranking: B 6, D 5, A 4, C 4 (none at 7); it
+  said build on B and taper the ears with the inner ear painted in. Fixes applied after the ranking: same-side eye
+  highlights (B), smaller nose and a bead highlight (A), thinner visor and a cream muzzle (C), no stray mask texels
+  (D), inner-ear cubes replaced by paint, ears 0.5 px taller. Waiting for Brian's pick.
