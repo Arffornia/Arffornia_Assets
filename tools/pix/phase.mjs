@@ -32,6 +32,7 @@ const SRC = { machine: 'machines', cosmetic: 'cosmetics', pet: 'pets' };
 const GATE = {
   meta: 1, bones: 1, export: 1, mixel: 1, envelope: 1, fit: 1, helmet: 1, face: 1, budget: 1, ability: 1,
   overlap: 1, floating: 1, stability: 1, footprint: 1, ports: 1, hidden: 1, cantilever: 1,
+  relief: 2,
   texel: 3, texture: 3, palette: 3, detail: 3, zfight: 3, bare: 3,
   kinematics: 4, loop: 4, pivot: 4, dangle: 4, sweep: 4, thin: 4, belt: 4, drivetrain: 4, deploy: 4, gait: 4,
 };
@@ -68,7 +69,8 @@ async function build(kind, id) {
   if (kind === 'machine') {
     const { buildMachine } = await import('./build.mjs');
     const r = await buildMachine(id);
-    const findings = r.findings.map((f) => ({ ...f, source: 'lint' }));
+    // relief is a warning for the plain lint (older models predate it) and an error once a model goes through P2
+    const findings = r.findings.map((f) => ({ ...f, ...(f.check === 'relief' ? { level: 'error' } : {}), source: 'lint' }));
     if (r.bare.share > 0.55) findings.push({ check: 'bare', level: 'error', source: 'lint', msg: `bare share ${r.bare.share.toFixed(2)} (Oritech 0.30-0.60, max 0.55): flattest ${r.bare.parts.slice(0, 5).map(([n, c]) => `${n} ${c.bare}/${c.tiles}`).join(', ')}.` });
     return { bbmodel: r.bbmodel, texPng: r.texPng, glowPng: r.glowPng, findings, stats: { elements: r.bbmodel.elements.length, bareShare: +r.bare.share.toFixed(2) }, look: r.mod.look || {} };
   }

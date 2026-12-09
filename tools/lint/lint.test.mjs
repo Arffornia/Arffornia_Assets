@@ -223,3 +223,12 @@ test('deploy: a multiblock machine from tier 2 needs packaged and deploy (P6)', 
   assert.ok(m({}).some((f) => f.level === 'warn' && /tier is not set/.test(f.msg)));
   assert.deepEqual(m({ tier: 4, kind: 'scenery' }), []);
 });
+
+test('relief: a long bare face is flagged, a band along it or a short face is not', () => {
+  const wall = cube('wall', [-16, 4, -2], [16, 4 + 60, 2]);
+  const big = model([base(), wall], { meta: { footprint: [2, 2], height: 5 } });
+  assert.ok(checks(lintModel(big, rules), 'warn').includes('relief'));
+  const band = (z) => cube(`band${z}`, [-16, 30, z], [16, 33, z + 1]);
+  assert.ok(!checks(lintModel(model([base(), wall, band(2), band(-3)], { meta: { footprint: [2, 2], height: 5 } }), rules), 'warn').includes('relief'));
+  assert.ok(!checks(lintModel(model([base(), cube('low', [-16, 4, -2], [16, 40, 2])], { meta: { footprint: [2, 2], height: 5 } }), rules), 'warn').includes('relief'));
+});

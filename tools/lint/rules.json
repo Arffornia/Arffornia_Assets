@@ -11,6 +11,8 @@
   "texelErr": 0.25,
   "texelWarn": 0.1,
   "texelMinFacePx": 2,
+  "reliefRunPx": 48,
+  "reliefMinFacePx": 8,
   "cantileverMinPx": 4,
   "cantileverWarn": 6,
   "cantileverMax": 10,
