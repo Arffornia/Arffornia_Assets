@@ -40,12 +40,127 @@ export const meta = {
   },
 };
 
+// Head variants on the same body, for Brian to pick one (2026-12-09: the big bulging lens eyes were "really ugly").
+// FOX_HEAD=A|B|C|D picks one at build time; the others go once he has chosen.
+export const HEAD_VARIANTS = {
+  A: 'Renard, tête A : yeux perles et museau marqué',
+  B: 'Renard, tête B : tout rond, style animé',
+  C: 'Renard, tête C : visière robot à LED',
+  D: 'Renard, tête D : face plate façon renard Minecraft',
+};
+const HEAD = process.env.FOX_HEAD || 'B';
+if (!HEAD_VARIANTS[HEAD]) throw new Error(`FOX_HEAD must be one of ${Object.keys(HEAD_VARIANTS).join(', ')}`);
+
+// cream cheek patches and a darker brow on the face, painted on the front of the head
+const faceMat = (o = {}) => mat('sig', {
+  north(d) {
+    if (!d.name.startsWith('head_box#1')) return;
+    const r = d.h - 1;
+    for (const x of [0, 1, d.w - 2, d.w - 1]) d.px(x, r, 'ivory', 6);
+    if (o.mask) for (const x of [0, d.w - 1]) d.px(x, r - 1, 'ivory', 6);
+    if (o.brow) for (let x = 1; x < d.w - 1; x++) d.shift(x, 0, -1);
+  },
+}, { k: 4.6 });
+const earMat = mat('sig', { north(d) { if (d.w >= 2) d.rect(1, d.h > 2 ? 1 : 0, d.w - 2, d.h - (d.h > 2 ? 1 : 0), 'ivory', 6); } }, { k: 4.6 });
+const noseMat = (ramp, k, w = 2) => mat(ramp, { north(d) { d.hline((d.w - w) >> 1, 0, w, 'plum', 0); } }, { k });
+
+function ears(b, m, shape) {
+  for (const [side, s] of [['left', 1], ['right', -1]]) {
+    const X = (a, c) => (s > 0 ? [a, c] : [-c, -a]);
+    b.group(`ear_${side}`, [3 * s, 13.5, -3.5], () => {
+      const box = (n, x0, x1, y0, y1, z0, z1, mm) => { const [a, c] = X(x0, x1); b.box(`ear_${side}_${n}`, [a, y0, z0], [c, y1, z1], mm); };
+      if (shape === 'square') {
+        box('fin#1', 1, 4, 13.5, 15.5, -4, -2, m.ear);
+        box('fin#2', 1.5, 3.5, 15.5, 16.5, -3.5, -2.5, m.fur);
+      } else {
+        box('fin#1', 1, 4, 13.5, 15.5, -4, -2, m.ear);
+        box('fin#2', 1.5, 3.5, 15.5, 17.5, -3.5, -2.5, m.ear);
+        box('fin#3', 2, 3, 17.5, 18.5, -3.5, -2.5, shape === 'robot' ? m.brass : m.fur);
+      }
+    }, [0, 0, (shape === 'square' ? -5 : -10) * s]);
+  }
+}
+
+function skull(b, fur, o = {}) {
+  b.box('head_box#1', [-4, 10, -6], [4, 13, -0.5], fur);
+  b.box('head_box#2', [-3.5, 9.5, -5.5], [3.5, 13.5, -1], fur);
+  if (o.dome !== false) b.box('crown', [-2.5, 13.5, -4.5], [2.5, 14.5, -1.5], fur);
+  b.box('nape', [-3, 10, -0.5], [3, 12.5, 0.5], fur);
+}
+
+function cheeks(b, cream, w = 1) {
+  for (const [side, s] of [['left', 1], ['right', -1]]) {
+    const X = (a, c) => (s > 0 ? [a, c] : [-c, -a]);
+    const box = (n, x0, x1, y0, y1, z0, z1) => { const [a, c] = X(x0, x1); b.box(n, [a, y0, z0], [c, y1, z1], cream); };
+    box(`cheek_${side}#1`, 4, 4 + w, 9.5, 11.5, -5, -2);
+    box(`cheek_${side}#2`, 3, 3.5 + w, 8.5, 9.5, -4.5, -2.5);
+  }
+}
+
+const HEADS = {
+  // A: small bead eyes and a long, strong muzzle with a dark nose tip
+  A(b, m) {
+    skull(b, faceMat({ brow: true }));
+    cheeks(b, m.cream);
+    b.box('chin', [-2, 8.5, -5], [2, 9.5, -3], m.cream);
+    b.box('muzzle', [-1.5, 9, -8], [1.5, 11, -6], noseMat('ivory', 5.2, 1));
+    b.box('bridge', [-1, 11, -7], [1, 12, -6], m.fur);
+    b.group('eyes', [0, 11.5, -6], () => {
+      const bead = mat('plum', { north(d) { d.fill(() => ['plum', 0]); d.px(0, 0, 'ivory', 7); } }, { noise: 0, rim: 'none' });
+      b.box('eye_left', [1.5, 11.5, -6.01], [2.5, 13, -5.01], bead);
+      b.box('eye_right', [-2.5, 11.5, -6.01], [-1.5, 13, -5.01], bead);
+    });
+    ears(b, m, 'fin');
+  },
+  // B: rounder, softer head (wider cheeks, fuller dome), medium 2x2 eyes with a highlight, a short button snout
+  B(b, m) {
+    skull(b, faceMat({ mask: true }));
+    b.box('crown_top', [-1.5, 14.5, -3.5], [1.5, 15.5, -2.5], m.fur);
+    cheeks(b, m.cream, 1.5);
+    b.box('chin', [-2.5, 8.5, -5], [2.5, 9.5, -3], m.cream);
+    b.box('muzzle', [-1, 9.5, -7], [1, 11, -6], noseMat('ivory', 5.2));
+    const eye = () => mat('plum', { north(d) { d.fill((x, y) => ['plum', y === d.h - 1 ? 1 : 0]); d.px(0, 0, 'ivory', 7); } }, { noise: 0, rim: 'none' });
+    b.group('eyes', [0, 11.5, -6], () => {
+      b.box('eye_left', [1, 10.5, -6.01], [3, 12.5, -5.01], eye());
+      b.box('eye_right', [-3, 10.5, -6.01], [-1, 12.5, -5.01], eye());
+    });
+    ears(b, m, 'fin');
+  },
+  // C: a gunmetal visor across the face with two teal LED slits, a brass muzzle, brass ear tips
+  C(b, m) {
+    skull(b, faceMat());
+    cheeks(b, m.cream);
+    b.box('chin', [-2, 8.5, -5], [2, 9.5, -3], m.cream);
+    b.box('visor', [-3.5, 11.5, -6.5], [3.5, 12.5, -5.5], mat('gun', {}, { k: 2.6 }));
+    b.box('muzzle', [-1.5, 9, -7.5], [1.5, 10.5, -6], noseMat('ivory', 5.2));
+    const led = mat('lamp', { north(d) { d.fill(() => ['lamp', 2]); d.px(0, 0, 'lamp', 3); } }, { noise: 0, rim: 'none' });
+    b.group('eyes', [0, 11.5, -6.5], () => {
+      b.box('eye_left', [1, 11.5, -6.51], [3, 12.5, -5.51], led);
+      b.box('eye_right', [-3, 11.5, -6.51], [-1, 12.5, -5.51], led);
+    });
+    ears(b, m, 'robot');
+  },
+  // D: the vanilla Minecraft fox read, cuter: flat face, no dome, a boxy low snout, square ears, 1x2 eyes
+  D(b, m) {
+    skull(b, faceMat(), { dome: false });
+    b.box('crown', [-3, 13.5, -5], [3, 14.5, -1.5], m.fur);
+    cheeks(b, m.cream, 1.5);
+    b.box('chin', [-2, 8.5, -5], [2, 9.5, -3], m.cream);
+    b.box('muzzle', [-2, 9, -8], [2, 11, -6], noseMat('ivory', 5.2));
+    const eye = () => mat('plum', { north(d) { d.fill(() => ['plum', 0]); d.px(0, 0, 'ivory', 7); } }, { noise: 0, rim: 'none' });
+    b.group('eyes', [0, 11.5, -6], () => {
+      b.box('eye_left', [1.5, 11, -6.01], [2.5, 13, -5.01], eye());
+      b.box('eye_right', [-2.5, 11, -6.01], [-1.5, 13, -5.01], eye());
+    });
+    ears(b, m, 'square');
+  },
+};
+
 export function build(b) {
   const fur = mat('sig', {}, { k: 4.6 });
   const cream = mat('ivory', {}, { k: 5.2 });
   const brass = mat('brass', {}, { k: 4.6 });
   const boot = mat('gun', {}, { k: 3.4 });
-  const lens = mat('enamel', {}, { k: 4.4 });
 
   const legs = [];
   b.group('pet_root', [0, 0, 0], () => {
@@ -67,41 +182,7 @@ export function build(b) {
         b.box('tail#4', [1, 12, 4.5], [4.5, 14, 8], fur);
         b.box('tail_tip', [1.5, 13.5, 4], [4, 16, 6.5], cream);
       });
-      b.group('neck', [0, 9, -1.5], () => {
-        b.group('head', [0, 9.5, -1.5], () => {
-          // Brian 2026-12-09: smaller head (8 wide, ruffs to 10) with a domed skull, not a flat square top
-          b.box('head_box#1', [-4, 10, -6], [4, 12.5, -0.5], fur);
-          b.box('head_box#2', [-3.5, 9.5, -5.5], [3.5, 13.5, -1], fur);
-          b.box('crown', [-2.5, 13.5, -4.5], [2.5, 14.5, -1.5], fur);
-          b.box('nape', [-3, 10, -0.5], [3, 12.5, 0.5], fur);
-          b.box('chin', [-2, 8.5, -5], [2, 9.5, -3], cream);
-          // a wedge snout: muzzle, nose further out, a bridge rising to the brow
-          b.box('muzzle', [-1.5, 8.5, -7.5], [1.5, 10, -6], cream);
-          b.box('nose', [-1, 9, -8.5], [1, 10, -7.5], cream);
-          b.box('bridge', [-1, 10, -7], [1, 11, -6], fur);
-          for (const [side, s] of [['left', 1], ['right', -1]]) {
-            const X = (a, c) => (s > 0 ? [a, c] : [-c, -a]);
-            const box = (n, x0, x1, y0, y1, z0, z1, m) => { const [a, c] = X(x0, x1); b.box(n, [a, y0, z0], [c, y1, z1], m); };
-            box(`cheek_${side}#1`, 4, 5, 9.5, 11.5, -5, -2, cream);
-            box(`cheek_${side}#2`, 3, 4.5, 8.5, 9.5, -4.5, -2.5, cream);
-          }
-          b.group('eyes', [0, 12, -6], () => {
-            b.box('lens_left', [1, 10.5, -6.01], [3.5, 12.5, -5.01], lens);
-            b.box('lens_right', [-3.5, 10.5, -6.01], [-1, 12.5, -5.01], lens);
-          });
-          // ears: tapered fins (2.5, 1.5, 1 px wide) on the dome's shoulders, an inner fin in front, splayed 10°
-          for (const [side, s] of [['left', 1], ['right', -1]]) {
-            const X = (a, c) => (s > 0 ? [a, c] : [-c, -a]);
-            b.group(`ear_${side}`, [3 * s, 13.5, -3.5], () => {
-              const box = (n, x0, x1, y0, y1, z0, z1, m) => { const [a, c] = X(x0, x1); b.box(`ear_${side}_${n}`, [a, y0, z0], [c, y1, z1], m); };
-              box('fin#1', 1, 4, 13.5, 15.5, -4, -2, fur);
-              box('fin#2', 1.5, 3.5, 15.5, 17, -3.5, -2.5, fur);
-              box('fin#3', 2, 3, 17, 18, -3.5, -2.5, fur);
-              box('inner', 1.5, 3.5, 14, 16, -5.5, -4, cream);
-            }, [0, 0, -10 * s]);
-          }
-        });
-      });
+      b.group('neck', [0, 9, -1.5], () => b.group('head', [0, 9.5, -1.5], () => HEADS[HEAD](b, { fur, cream, brass, ear: earMat })));
       for (const l of LEGS) {
         const knee = 'back', rest = standAngles(H, L1, L2, knee);
         b.group(`thigh_${l.id}`, [l.x, H, l.z], () => {
