@@ -232,3 +232,9 @@ test('relief: a long bare face is flagged, a band along it or a short face is no
   assert.ok(!checks(lintModel(model([base(), wall, band(2), band(-3)], { meta: { footprint: [2, 2], height: 5 } }), rules), 'warn').includes('relief'));
   assert.ok(!checks(lintModel(model([base(), cube('low', [-16, 4, -2], [16, 40, 2])], { meta: { footprint: [2, 2], height: 5 } }), rules), 'warn').includes('relief'));
 });
+
+test('relief: the run is measured edge to edge, so a bare 50 px face is over the 48 px limit', () => {
+  const r = lintModel(model([base(), cube('wall', [-16, 4, -2], [16, 54, 2])], { meta: { footprint: [2, 2], height: 5 } }), rules);
+
+  assert.match(r.findings.find((f) => f.check === 'relief').msg, /runs 50 px/);
+});

@@ -37,33 +37,39 @@
   },
   "P2": {
    "name": "shape",
-   "status": "awaiting-review",
+   "status": "blocked",
    "errors": 0,
    "warnings": 10,
-   "loops": 3,
-   "maxLoops": 4,
+   "loops": 6,
+   "maxLoops": 6,
    "scores": [
     6,
     6,
-    4
+    4,
+    5,
+    6,
+    6
    ],
-   "score": 4,
-   "notes": "loop 3 (independent evaluator, EVAL-loop3.md): narrow stilt stance, legs well inside the 19x19 plate, flat slab legs/deck/core, no climber or rail, rings read as flat saucers, ground core a plain box",
-   "build": "898406944a",
-   "date": "2026-12-09T09:11:47.480Z"
+   "score": 6,
+   "notes": "loop 6 (55 blocks): ring variants A 5/10, B (accent rings) 6/10, B picked; asks for A3 palette and side/back views",
+   "build": "b0b8570409",
+   "date": "2026-12-09T11:19:04.200Z"
   },
   "P3": {
    "name": "texture",
-   "status": "awaiting-review",
+   "status": "revise",
    "errors": 0,
    "warnings": 11,
-   "loops": 0,
+   "loops": 2,
    "maxLoops": 3,
-   "scores": [],
-   "score": null,
-   "notes": null,
-   "build": "ce3d9b163b",
-   "date": "2026-12-09T10:56:36.349Z"
+   "scores": [
+    5,
+    5
+   ],
+   "score": 5,
+   "notes": "texture round 2: legs read as film strips at distance, mast posts read as stone, panel bloom; fixed after: bloom, orange guide rails, flange tops. Last build not re-scored",
+   "build": "b0b8570409",
+   "date": "2026-12-09T11:23:43.021Z"
   }
  }
 }

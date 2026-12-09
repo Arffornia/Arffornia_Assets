@@ -365,6 +365,8 @@ export function build(b, { mat }) {
   const CM = mastHalf(CL_Y), CT = CL_Y + CL_H, IN = RAIL_X;
   b.group('climber', [0, CL_Y, CM], () => {
     for (const s of [-1, 1]) b.box(next('climber'), [s * (RAIL_X + RAIL_W), CL_Y, CM + RAIL_D + 1], [s * CL_W, CT, CM + CL_D], podMat);
+    // a drive housing on each cheek, on its front half so it clears the hoop clamps
+    for (const s of [-1, 1]) b.box(next('climber_drive'), [s * CL_W, CL_Y + 20, CM + 9], [s * (CL_W + 1), CL_Y + 30, CM + CL_D - 1], podBand);
     b.box(next('climber'), [-IN, CL_Y, CM], [IN, CL_Y + 3, CM + CL_D - 0.02], podBand);
     b.box(next('climber'), [-CL_W + 3, CL_Y, CM + RAIL_D], [-IN, CL_Y + 3, CM + CL_D - 0.02], podBand);
     b.box(next('climber'), [IN, CL_Y, CM + RAIL_D], [CL_W - 3, CL_Y + 3, CM + CL_D - 0.02], podBand);

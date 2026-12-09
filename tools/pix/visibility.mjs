@@ -57,30 +57,42 @@ export function processGroups(meta) {
   return (meta.process || []).map((g) => ({ name: g.name, parts: [].concat(g.parts).map(glob) }));
 }
 
-// renders each view of the model and returns lint findings (check 'process'), plus the per-view numbers
-export async function checkVisibility(bbmodel, { glowmask, views, stage = {}, groups = processGroups(bbmodel.arffornia || {}), rules = RULES, dump = null } = {}) {
-  if (!groups.length) return { findings: [], stats: [] };
-  const raw = (buf) => new Uint8Array(buf.buffer, buf.byteOffset, buf.length);
+// the headless viewer as an RGBA renderer: render(options) -> Uint8Array of tilePx x tilePx x 4
+async function viewerRenderer(t, dump) {
   const { execFileSync } = await import('node:child_process');
-  const rgba = (png) => raw(execFileSync('magick', ['png:-', '-depth', '8', 'rgba:-'], { input: png, maxBuffer: 1 << 26 }));
-  const size = rules.tilePx, names = bbmodel.elements.map((e) => e.name);
   const v = await openViewer();
+  return {
+    async render(o) {
+      const png = (await v.render(o, [{ t }])).frames[0];
+      if (dump && !o.mark) fs.writeFileSync(path.join(dump, `visibility_${o.yaw}.png`), png);
+      const buf = execFileSync('magick', ['png:-', '-depth', '8', 'rgba:-'], { input: png, maxBuffer: 1 << 26 });
+      return new Uint8Array(buf.buffer, buf.byteOffset, buf.length);
+    },
+    close: () => v.close(),
+  };
+}
+
+// renders each view of the model and returns lint findings (check 'process'), plus the per-view numbers. `renderer`
+// replaces the headless viewer (tests).
+export async function checkVisibility(bbmodel, { glowmask, views, stage = {}, groups = processGroups(bbmodel.arffornia || {}), rules = RULES, dump = null, renderer = null } = {}) {
+  if (!groups.length) return { findings: [], stats: [] };
+  const size = rules.tilePx, names = bbmodel.elements.map((e) => e.name);
+  const r = renderer || await viewerRenderer(stage.t ?? 0, dump);
   const stats = [];
   try {
     for (const [yaw, pitch] of views) {
       const o = { size: [size, size], mode: 'hero', model: bbmodel, glowmask, player: false, clay: true, yaw, pitch, bg: '#d8d8d6', ...stage };
-      const shot = (await v.render(o, [{ t: stage.t ?? 0 }])).frames[0];
-      if (dump) fs.writeFileSync(path.join(dump, `visibility_${yaw}.png`), shot);
-      const clay = rgba(shot);
+      const clay = await r.render(o);
       for (const g of groups) {
         const mark = names.filter((nm) => g.parts.some((re) => re.test(nm)));
-        const mk = rgba((await v.render({ ...o, mark }, [{ t: stage.t ?? 0 }])).frames[0]);
+        const mk = await r.render({ ...o, mark, ao: false, bloom: 0 });
         stats.push({ group: g.name, yaw, parts: mark.length, ...groupStats(mk, clay, size, size, rules) });
       }
     }
-  } finally { await v.close(); }
+  } finally { await r.close(); }
   const findings = [];
   for (const g of groups) {
+    if (!stats.some((x) => x.group === g.name && x.parts)) { findings.push({ check: 'process', level: 'error', parts: [g.name], msg: `process part "${g.name}" matches no element: fix its globs in meta.process.` }); continue; }
     const s = stats.filter((x) => x.group === g.name);
     if (s.some((x) => x.pass)) continue;
     const best = s.sort((a, b) => b.core - a.core)[0];

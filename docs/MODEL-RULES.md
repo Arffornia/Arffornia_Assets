@@ -56,6 +56,8 @@ Every other status gates. `--strict` makes mocks gate too.
   its radius is the apothem (half the width across flats) unless `r` (px) is given.
 - **Gears**: `arffornia.gears = [{ "a": "gear_a", "b": "gear_b", "ra": 6, "rb": 3 }]`, pitch radii optional.
 - **Cantilever waivers** name one part: `{ "a": "antenna*", "check": "cantilever", "why": "..." }`.
+- **Floating waivers** declare levitating parts: `{ "a": "halo_*", "check": "floating", "why": "..." }`. A group
+  that is not connected to the ground passes only when every part in it is waived.
 
 ## Thresholds
 

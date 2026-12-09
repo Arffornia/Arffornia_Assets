@@ -1,7 +1,7 @@
 // node --test tools/pix/visibility.test.mjs   (the process-visibility decision, on synthetic renders)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupStats, processGroups, RULES } from './visibility.mjs';
+import { groupStats, processGroups, checkVisibility, RULES } from './visibility.mjs';
 
 const W = 120, H = 120;
 // a clay render (uniform shade, with rectangles drawn at other shades) and its mark render (rectangles in magenta)
@@ -49,4 +49,53 @@ test('process: groups come from meta.process globs', () => {
   const [g] = processGroups({ process: [{ name: 'rails', parts: ['rail_south*'] }] });
 
   assert.equal(g.parts[0].test('rail_south_r#3') && !g.parts[0].test('rail_east#1'), true);
+});
+
+// a fake renderer: clay is flat grey; a marked render paints, in magenta, the parts the scene says are visible
+// from that yaw (name -> [x, y, w, h] in tile px), with a darker shade under them in clay
+function fakeRenderer(scene) {
+  const N = RULES.tilePx, calls = [];
+  return {
+    calls,
+    async render(o) {
+      calls.push(o);
+      const buf = new Uint8Array(N * N * 4).fill(180);
+      for (const [name, [x, y, w, h]] of Object.entries(scene[o.yaw] || {})) {
+        if (o.mark && !o.mark.includes(name)) continue;
+        for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
+          const k = (j * N + i) * 4;
+          if (o.mark) { buf[k] = 255; buf[k + 1] = 0; buf[k + 2] = 255; } else buf[k] = buf[k + 1] = buf[k + 2] = 90;
+        }
+      }
+      return buf;
+    },
+    async close() {},
+  };
+}
+const bb = (names, process) => ({ elements: names.map((name) => ({ name })), arffornia: { process } });
+
+test('process gate: a part seen well from one concept view passes, a part hidden in every view fails', async () => {
+  const model = bb(['rail_south#1', 'pod#1', 'mast#1'], [{ name: 'rails', parts: ['rail_south*'] }, { name: 'capsule', parts: ['pod#*'] }]);
+  const r = fakeRenderer({ 38: { 'rail_south#1': [200, 20, 5, 300] }, 218: {} });
+
+  const { findings } = await checkVisibility(model, { views: [[38, 24], [218, 24]], renderer: r });
+
+  assert.deepEqual(findings.map((f) => f.parts[0]), ['capsule']);
+});
+
+test('process gate: each group marks exactly the elements its globs match, with AO and bloom off', async () => {
+  const model = bb(['rail_south#1', 'rail_south_r#1', 'rail_east#1'], [{ name: 'rails', parts: ['rail_south*'] }]);
+  const r = fakeRenderer({});
+
+  await checkVisibility(model, { views: [[38, 24]], renderer: r });
+
+  assert.deepEqual(r.calls.filter((o) => o.mark).map((o) => [o.mark, o.ao, o.bloom]), [[['rail_south#1', 'rail_south_r#1'], false, 0]]);
+});
+
+test('process gate: a group whose globs match no element is an error, not a silent pass', async () => {
+  const model = bb(['mast#1'], [{ name: 'rails', parts: ['rail_south*'] }]);
+
+  const { findings } = await checkVisibility(model, { views: [[38, 24]], renderer: fakeRenderer({}) });
+
+  assert.match(findings[0].msg, /matches no element/);
 });

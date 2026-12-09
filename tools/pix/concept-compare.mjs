@@ -68,7 +68,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const base = (c) => ({ size: [C.w, C.h], mode: 'hero', model: bbmodel, glowmask, player: false, floor: false, ao: false, ...c });
   // --fit-rows a-b: score the fit on a band of rows only (the base, when the concept's tower is taller than the grid allows)
   const [r0, r1] = (opt('--fit-rows', `0-${C.h}`)).split('-').map(Number);
-  const score = (mm, a = 0, z = C.h) => { let i = 0, u = 0; for (let k = a * C.w; k < Math.min(z, C.h) * C.w; k++) { if (cm[k] && mm[k]) i++; if (cm[k] || mm[k]) u++; } return i / u; };
+  const score = (mm, a = 0, z = C.h) => { let i = 0, u = 0; for (let k = a * C.w; k < Math.min(z, C.h) * C.w; k++) { if (cm[k] && mm[k]) i++; if (cm[k] || mm[k]) u++; } return u ? i / u : 0; };
   const fitScore = (mm) => score(mm, r0, r1);
   const keyed = async (c) => { const f = path.join(tmp, 'key.png'); fs.writeFileSync(f, (await v.render({ ...base(c), clay: true, bg: '#ff00ff', bloom: 0 })).frames[0]); return modelMask(raw(f)); };
   const v = await openViewer();

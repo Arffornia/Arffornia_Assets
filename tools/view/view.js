@@ -90,8 +90,9 @@ export async function init(o) {
     if (!n.isMesh) return;
     n.castShadow = !/^glass/i.test(n.name); n.receiveShadow = true;
     if (mode === 'silhouette') { n.material = new THREE.MeshBasicMaterial({ color: '#101215' }); return; }
-    // mark: element names drawn in flat unlit magenta over the clay, so a check can find what is visible of them
-    if (o.mark && o.mark.includes(n.name)) { n.material = new THREE.MeshBasicMaterial({ color: '#ff00ff', toneMapped: false }); return; }
+    // mark: element names drawn in unlit magenta over the clay, so a check can find what is visible of them. The
+    // composer still tone-maps it (and AO and bloom darken it): render marks with ao: false, bloom: 0
+    if (o.mark && o.mark.includes(n.name)) { n.material = new THREE.MeshBasicMaterial({ color: '#ff00ff', fog: false }); return; }
     if (o.clay) { n.material = new THREE.MeshStandardMaterial({ color: '#b9b2a6', roughness: 0.9 }); return; }
     if (mode === 'lint') {
       const bad = hl.get(n.name);
@@ -149,8 +150,9 @@ export async function init(o) {
     const fov = o.fov || 30; camera = new THREE.PerspectiveCamera(fov, w / h, 0.1, 400);
     const dist = (radius * (o.zoom || 0.98)) / Math.sin(THREE.MathUtils.degToRad(fov / 2)) * (w < h ? h / w : 1);
     camera.position.copy(target).addScaledVector(dir, dist); camera.lookAt(target);
-    // a landmark tens of blocks tall stands farther than the fixed fog: push the fog out with the camera
-    if (scene.fog && dist > 45) { scene.fog.near = dist; scene.fog.far = dist * 2.5; }
+    // a landmark tens of blocks tall stands farther than the fixed fog: push the fog out with the camera, but fully
+    // fog the floor before its far edge so the edge does not cut the backdrop
+    if (scene.fog && dist > 45) { scene.fog.near = dist; scene.fog.far = Math.min(dist * 2.5, dist + (Math.max(fp[0], fp[1]) + 60) * 0.9); }
   } else {
     const H = radius * 2 * (o.zoom || 1.08), W = H * w / h; camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 400);
     camera.position.copy(target).addScaledVector(dir, radius * 6); camera.lookAt(target);

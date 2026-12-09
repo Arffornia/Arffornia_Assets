@@ -27,3 +27,10 @@ Checks:
   The halos levitate in the field: declared in `meta.lint` (floating), never by switching the check off.
 - Tier: the Elevator is placed from the start of the game (stage 0 kit, spec 025), so it is tier 1 for the deploy
   rule; its build phases (foundation, tower, crown) replace the packaged/deploy unfold.
+- Warnings kept on purpose (MODEL-PHASES: warnings are decisions):
+  - `cantilever` on `ring_1..8` and `crown` (seat load index 87 to 122, error at 150): the hoops hang on four
+    corner clamps and the crown deck sits on the corner posts, as A3 draws them; heavier clamps read as shelves.
+  - `texel`: the leaning posts, braces and hoop segments are rotated boxes; their faces stretch a little off
+    16 px/block, which the lattice hides at game distance.
+  - `budget`: 20 animated bones is the huge budget's limit, one per hoop band, halo and lit band; the elevator is
+    one per team, so it can afford them.

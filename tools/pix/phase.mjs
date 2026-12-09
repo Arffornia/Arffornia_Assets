@@ -283,6 +283,9 @@ export async function runPhase(kind, id, phase, opt = {}) {
     const vis = await checkVisibility(built.bbmodel, { glowmask, views: conceptViews(kind, meta), stage: { anim, t: 0 } });
     fs.writeFileSync(path.join(dir, 'visibility.json'), JSON.stringify(vis.stats, null, 1) + '\n');
     built.findings.push(...vis.findings.map((f) => ({ ...f, source: 'render' })));
+  } else if (kind === 'machine' && n >= 2 && (meta.process || []).length) {
+    // the gate needs renders: a --no-render run must not pass a phase it never checked
+    built.findings.push({ check: 'process', level: 'error', parts: [], msg: 'process visibility was not checked (--no-render): run the phase with renders to gate it.', source: 'render' });
   }
   if (n === 5) {
     const g = path.join(dir, 'geckolib'); fs.mkdirSync(g, { recursive: true });
