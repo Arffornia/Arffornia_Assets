@@ -7,14 +7,15 @@
    "name": "rig and animation",
    "status": "awaiting-review",
    "errors": 0,
-   "warnings": 2,
+   "warnings": 1,
    "loops": 0,
    "maxLoops": 3,
    "scores": [],
    "score": null,
    "notes": null,
-   "build": "0833ac2833",
-   "date": "2026-12-09T11:20:57.895Z"
+   "build": "87a275f328",
+   "date": "2026-12-09T20:44:27.675Z",
+   "extensions": []
   }
  }
 }
