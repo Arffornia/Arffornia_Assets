@@ -12,3 +12,7 @@ Checks: pass 1 failures were a twirl pivot in the air (now a free joint with a r
 eyes reading as sunglasses. Review pass 1 (6/10): cube silhouette, brow over the eyes, no teal. Pass 2 (4/10): an extra top tier made an onion
 dome and z-fought with the body top; removed. Now: crossed-box ball with one crown, 2x2 eyes with catchlights under
 the cap line, a teal ring, forward brass feet, a tail tab and two-row wings.
+- 2026-12-09 P1 reopened (`--extend 2`): two legs on three-toed feet, an egg body (9 px belly, two-step dome), wings
+  hinged at the belly and held out, a hip satchel with its teal jar. Reviewer: 6, then 6. **Blocked again.** Met: the
+  feet, the satchel, overall proportions. Open: the sides are still straight (widest mid-height, no inset under the
+  belly), the wings read as raised arms, the side profile steps in like a pyramid.

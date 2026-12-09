@@ -17,14 +17,14 @@ export const meta = {
     hover: { type: 'prismatic', axis: 'y', min: -1, max: 1 },
     twirl: { type: 'free', why: 'a flier has nothing holding it: the whole bird turns once in the air about its own vertical axis' },
     eyes: { type: 'free', why: 'blink: the eyes scale on y, like eyelids closing' },
-    wing_left: { type: 'revolute', axis: 'z', min: -50, max: 50 },
-    wing_right: { type: 'revolute', axis: 'z', min: -50, max: 50 },
+    wing_left: { type: 'revolute', axis: 'z', min: -85, max: 85 },
+    wing_right: { type: 'revolute', axis: 'z', min: -85, max: 85 },
     antenna: { type: 'revolute', axis: 'z', min: -20, max: 20 },
   },
 };
 
 // where the orange cap ends, in world y, per face: low at the back, at the eyes on the front
-const CAP = { north: 13, east: 10, west: 10, south: 8 };
+const CAP = { north: 14, east: 11, west: 11, south: 9 };
 
 export function build(b) {
   const body = mat('sig', {
@@ -37,18 +37,18 @@ export function build(b) {
         const line = capY - (d.face === 'north' && !edge ? 0 : 0);
         if (wy > line && wy < line + 1) return ['sig', x % 2 ? 4 : 5];
         if (wy > line) {
-          const t = (wy - line) / (15 - line);
+          const t = (wy - line) / (16 - line);
           return ['sig', (t > 0.7 ? 6 : 5) - (edge ? 1 : 0)];
         }
         if (wy > line - 1 && d.face !== 'north') return ['sig', 3];
-        const t = (line - wy) / (line - 6);
+        const t = (line - wy) / (line - 7);
         return ['ivory', (t < 0.25 ? 7 : t < 0.75 ? 6 : 5) - (edge ? 1 : 0)];
       });
       if (d.face === 'east' || d.face === 'west') {
         // soft breast feathers on the flanks: short pairs one tone down, staggered
         d.fill((x, y) => {
           const wy = d.y1 - ((y + 0.5) / d.h) * (d.y1 - d.y0);
-          if (wy > capY - 2 || wy < 7) return null;
+          if (wy > capY - 2 || wy < 8) return null;
           return (x + (y % 2) * 2) % 4 === 1 && y % 2 === 0 ? ['ivory', 5] : null;
         });
       }
@@ -110,41 +110,50 @@ export function build(b) {
   }, { noise: 0, rim: 'none' });
 
   b.group('pet_root', [0, 0, 0], () => {
-    b.group('hover', [0, 9, 0], () => {
-      b.group('twirl', [0, 9, 0], () => {
-        // the ball, stepped 4-6-8-6 px so it reads round from every side: a crossed-box core (octagonal section),
-        // a tier and a crown above, the teal ring below as wide as the tier above, so the bottom stays full
-        b.box('body#1', [-4, 7, -3], [4, 13, 3], body);
-        b.box('body#2', [-3, 7, -4], [3, 13, 4], body, { hide: ['up', 'down'] });
-        b.box('cap_tier', [-3, 13, -3], [3, 14, 3], body, { hide: ['down'] });
-        b.box('crown', [-2, 14, -2], [2, 15, 2], crown, { hide: ['down'] });
-        b.box('base_ring', [-3, 6, -3], [3, 7, 3], base, { hide: ['up'] });
-        b.box('tail', [-1.5, 9, 4], [1.5, 12, 5], tailMat);
-        // stubby legs on two forward toes each, the toes 4 px above the ground at the lowest hover
+    b.group('hover', [0, 10, 0], () => {
+      b.group('twirl', [0, 10, 0], () => {
+        // an egg, widest at the lower belly: two crossed-box tiers (octagonal sections, 9 then 8 px wide), a two-step
+        // dome that keeps the depth on top, and the teal skirt set in 2 px a side underneath
+        b.box('belly#1', [-4.5, 8, -3], [4.5, 11, 3], body);
+        b.box('belly#2', [-3.5, 8, -4], [3.5, 11, 4], body, { hide: ['up', 'down'] });
+        b.box('body#1', [-4, 11, -3], [4, 14, 3], body, { hide: ['down'] });
+        b.box('body#2', [-3, 11, -4], [3, 14, 4], body, { hide: ['up', 'down'] });
+        b.box('cap_tier', [-3, 14, -3], [3, 15, 3], body, { hide: ['down'] });
+        b.box('crown', [-2, 15, -2], [2, 16, 2], crown, { hide: ['down'] });
+        b.box('base_ring', [-2.5, 7, -2.5], [2.5, 8, 2.5], base, { hide: ['up'] });
+        // the satchel on the right hip with its teal jar, as in the concept
+        b.box('satchel', [-5.5, 8, 3], [-3.5, 10, 5], wing);
+        b.box('jar', [-5.5, 6, 3.5], [-3.5, 8, 5], base);
+        b.box('tail', [-1.5, 9, 3.5], [1.5, 12, 5], tailMat);
+        // two thin legs, each on a three-toed foot that points forward, 4 px above the ground at the lowest hover
         for (const [side, s] of [['left', 1], ['right', -1]]) {
           const X = (a, c) => (s > 0 ? [a, c] : [-c, -a]);
-          const [l0, l1] = X(1.5, 2.5), [i0, i1] = X(0.5, 1.5), [o0, o1] = X(2.5, 3.5);
-          b.box(`leg_${side}`, [l0, 5, -0.5], [l1, 6, 0.5], foot);
-          b.box(`toe_${side}_inner`, [i0, 4, -2.5], [i1, 5, 0.5], foot);
-          b.box(`toe_${side}_outer`, [o0, 4, -2.5], [o1, 5, 0.5], foot);
+          const box = (n, x0, x1, y0, y1, z0, z1) => { const [a, c] = X(x0, x1); b.box(n, [a, y0, z0], [c, y1, z1], foot); };
+          box(`leg_${side}`, 1.5, 2.5, 5, 7, -0.5, 0.5);
+          box(`foot_${side}#1`, 1, 3, 4, 5, -1.5, 1);
+          box(`foot_${side}#2`, 0.5, 1.5, 4, 5, -3, -1.5);
+          box(`foot_${side}#3`, 1.5, 2.5, 4, 5, -3.5, -1.5);
+          box(`foot_${side}#4`, 2.5, 3.5, 4, 5, -3, -1.5);
         }
-        b.box('beak', [-1, 8, -6], [1, 10, -4], beak);
-        b.group('eyes', [0, 11, -4], () => {
-          b.box('eye_left', [0.99, 10, -4.01], [2.99, 12, -3.01], eye);
-          b.box('eye_right', [-2.99, 10, -4.01], [-0.99, 12, -3.01], eye);
+        b.box('beak', [-1, 9, -6], [1, 11, -4], beak);
+        b.group('eyes', [0, 12, -4], () => {
+          b.box('eye_left', [0.99, 11, -4.01], [2.99, 13, -3.01], eye);
+          b.box('eye_right', [-2.99, 11, -4.01], [-0.99, 13, -3.01], eye);
         });
-        // short wings hinged at the shoulder, held out 20 degrees so the tips stand off the flanks
-        b.group('wing_left', [4, 11, 1], () => {
-          b.box('wing_left_box', [4, 7, -0.5], [5, 11, 2.5], wing);
-        }, [0, 0, 20]);
-        b.group('wing_right', [-4, 11, 1], () => {
-          b.box('wing_right_box', [-5, 7, -0.5], [-4, 11, 2.5], wing);
-        }, [0, 0, -20]);
+        // short wings hinged at the widest point of the belly, held out 40 degrees, the tip stepped in
+        for (const [side, s] of [['left', 1], ['right', -1]]) {
+          const X = (a, c) => (s > 0 ? [a, c] : [-c, -a]);
+          b.group(`wing_${side}`, [4.5 * s, 10.5, 0.5], () => {
+            const box = (n, x0, x1, y0, y1, z0, z1) => { const [a, c] = X(x0, x1); b.box(n, [a, y0, z0], [c, y1, z1], wing); };
+            box(`wing_${side}#1`, 4.5, 6, 8.5, 10.5, -1, 2.5);
+            box(`wing_${side}#2`, 4.5, 5.5, 7.5, 8.5, 0, 2);
+          }, [0, 0, 40 * s]);
+        }
         // a brass stalk leaning forward-left with a plus-shaped tip, as in the concept
-        b.group('antenna', [0, 15, 0], () => {
-          b.box('antenna_rod', [-0.5, 15, -0.5], [0.5, 16, 0.5], rod);
-          b.box('antenna_tip#1', [-0.5, 16, -0.5], [0.5, 19, 0.5], tip);
-          b.box('antenna_tip#2', [-1.5, 17, -0.5], [1.5, 18, 0.5], tip);
+        b.group('antenna', [0, 16, 0], () => {
+          b.box('antenna_rod', [-0.5, 16, -0.5], [0.5, 17, 0.5], rod);
+          b.box('antenna_tip#1', [-0.5, 17, -0.5], [0.5, 19, 0.5], tip);
+          b.box('antenna_tip#2', [-1.5, 17.5, -0.5], [1.5, 18.5, 0.5], tip);
         }, [0, 0, 15]);
       });
     });
