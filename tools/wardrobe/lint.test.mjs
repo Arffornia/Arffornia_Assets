@@ -8,8 +8,10 @@ import { registerHouse } from './palette.mjs';
 import { mat } from './paint.mjs';
 import { lintWearable, lintOutfit, RULES } from './lint.mjs';
 import { simulate, TRACES } from './dangle.mjs';
-import { buildItem, sources } from './build.mjs';
+import { buildItem, sources, exportGeckoLib } from './build.mjs';
 import path from 'node:path';
+import fs from 'node:fs';
+import os from 'node:os';
 
 registerHouse(P);
 P.addRamp('neon', ['#ff00ff', '#ff22ff', '#ff44ff', '#ff66ff', '#ff88ff']);
@@ -202,6 +204,50 @@ test('detail: a pet with only its idle and its gait has no personality', () => {
   assert.ok(lint(m, RULES).findings.some((f) => f.check === 'detail' && /personality/.test(f.msg)));
 });
 
+test('detail: a flier with only its idle and its fly loop has no personality', () => {
+  // Arrange
+  const m = flier(6, {}, (b) => { b.anim('idle', 1, {}); b.anim('fly', 1, {}); });
+
+  // Act
+  const r = lint(m, RULES);
+
+  // Assert
+  assert.ok(r.findings.some((f) => f.check === 'detail' && /personality/.test(f.msg)), r.findings.map((f) => f.msg).join(' | '));
+});
+
+const WALKER = { kind: 'pet', title: 'Test walker', gait: { anim: 'walk', speed: 4, feet: ['leg'], airborne: true }, ability: PET.ability };
+const walker = (lift) => make(WALKER, (b) => b.group('pet_root', [0, 0, 0], () => {
+  b.box('body', [-2, 5, -3], [2, 9, 3], plum);
+  b.group('leg', [0, 5, 0], () => b.box('foot', [-1, lift, -1], [1, 5, 1], plum));
+}), (b) => { b.anim('idle', 1, {}); b.anim('walk', 1, {}); });
+const floatingFoot = (r) => r.findings.some((f) => f.check === 'gait' && /bind pose/.test(f.msg));
+
+test('gait: a foot floating 3 px above the ground in the bind pose fails', () => {
+  // Arrange
+  const m = walker(3);
+
+  // Act
+  const r = lint(m);
+
+  // Assert
+  assert.ok(floatingFoot(r), r.findings.map((f) => f.msg).join(' | '));
+});
+
+test('gait: a foot on the ground in the bind pose passes the contact check', () => {
+  assert.ok(!floatingFoot(lint(walker(0))));
+});
+
+test('atlas: a face wider than the minimum atlas widens the texture instead of spilling off its edge', () => {
+  // Arrange
+  const m = make({ ...BACK, atlasMin: 64 }, (b) => b.group('back_root', [0, 24, 0], () => b.box('pack', [-36, 18, 2], [36, 20, 4], plum)));
+
+  // Act
+  const widest = Math.max(...m.json.elements.flatMap((e) => Object.values(e.faces).filter((f) => f.texture !== null).map((f) => Math.max(f.uv[0], f.uv[2]))));
+
+  // Assert
+  assert.ok(widest <= m.json.resolution.width, `max u ${widest} on a ${m.json.resolution.width} px wide texture`);
+});
+
 test('dangle: a weakly damped pendulum is still swinging after the stop', () => {
   // Arrange
   const d = { bone: 'x', axis: 'x', length: 3, stiffness: 0, damping: 0.3, min: -60, max: 60 };
@@ -243,4 +289,20 @@ test('the walking example keeps its feet planted, and fails at the wrong speed',
   const wrong = structuredClone(bbmodel); wrong.arffornia.gait.speed *= 1.5;
   assert.ok(!checks(lintWearable(bbmodel)).includes('gait'));
   assert.ok(checks(lintWearable(wrong)).includes('gait'));
+});
+
+test('export: a failed GeckoLib export throws and leaves no stale export on disk', () => {
+  // Arrange
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'wardrobe-')), 'geckolib');
+  fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'fixture.geo.json'), '{"stale":true}');
+  const { json, glowPng } = hat();
+  const broken = structuredClone(json); broken.elements[0].type = 'mesh';
+
+  // Act
+  const run = () => exportGeckoLib(broken, 'fixture', dir, glowPng, glowPng);
+
+  // Assert
+  assert.throws(run, /only cubes export/);
+  assert.ok(!fs.existsSync(dir), `stale export left in ${dir}: ${fs.existsSync(dir) ? fs.readdirSync(dir).join(', ') : ''}`);
+  fs.rmSync(path.dirname(dir), { recursive: true, force: true });
 });
