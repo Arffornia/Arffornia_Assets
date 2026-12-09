@@ -392,7 +392,7 @@ export function build(b, { mat }) {
         if (big) hoop(`glow_${k + 1}_rim`, y, rim + RIM_T, 1, RIM_H - 10, 12, C, 15);
       });
       // the launch arcs: lightning just outside the rim, full size at rest; every animation folds it flat (scale y)
-      // unless it strikes, and the mod always plays one
+      // unless it strikes, so the mod must always play one (Mods#209)
       if (big) b.group(`arc_${k + 1}`, [0, y, 0], () => {
         const rA = rim + RIM_T + 3, half = rA * Math.tan(Math.PI / 12), rV = rA / Math.cos(Math.PI / 12);
         range(12).forEach((i) => {
@@ -454,8 +454,8 @@ export function build(b, { mat }) {
   // the lightning stays folded away unless an animation strikes it
   const quiet = (L) => Object.fromEntries(arcs.map(({ bone }) => [bone, { scale: [[0, FOLD], [L, FOLD]] }]));
 
-  // unpowered: everything still, the hoop bands dimmed into their hoops; the halos, beacon, portal and lamps keep
-  // their glow texels, which the mod hides by skipping the glow layer while unpowered (Mods#209)
+  // unpowered: everything still, the hoop bands dimmed into their hoops; the halos, beacon, portal, capsule window
+  // and climber lamp keep their glow texels, for the mod to hide by skipping the glow layer (proposed on Mods#209)
   {
     const L = 2, tracks = quiet(L);
     for (const { bone } of lit) tracks[bone] = { scale: [[0, DIM], [L, DIM]] };

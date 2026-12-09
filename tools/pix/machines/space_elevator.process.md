@@ -39,8 +39,10 @@ Checks:
 
 ## P4: detail, lights and animation (Brian, 2026-12-09: "a very, very good base")
 
-Brian reviewed the P3 build in the interactive viewer and asked for this pass directly, so P4 starts with P3
-awaiting a ledger score and with the silhouette grown by the two rotor rims. His viewer pass is the gate here.
+Brian reviewed the P3 build in the interactive viewer and asked for this pass directly (relayed by the
+coordinator, 2026-12-09), so P4 starts while P3 sits at 5/10 on the ledger and with the silhouette grown by the
+two rotor rims. The ledger still gates P4 on a Claude review; Brian's viewer pass decides in practice, and the
+coordinator records that decision in the docs decisions log.
 
 
 - Hoops: the four orange accent hoops stay; the 2nd and 4th of them from the bottom (`ring_3`, `ring_7`) carry a
