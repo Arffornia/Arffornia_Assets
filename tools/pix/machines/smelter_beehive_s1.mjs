@@ -157,7 +157,7 @@ export function build(b, { mat: plainMat }) {
   b.box('tap#1', [15.5, 7.5, -2.5], [17.5, 12, 2.5], ironMat);
   b.box('tap#2', [16.5, 9, -1.2], [21, 10.2, 1.2], mat('gun', { up(d) { d.fill((x, y) => ['gun', y === 0 || y === d.h - 1 ? 3 : 0]); } }));
   b.group('stream', [20.3, 9, 0], () => b.box('stream', [19.8, 5, -0.5], [20.8, 9, 0.5], amberMat));
-  b.box('mould', [18, 3, -5], [22.8, 5, 5], mouldMat);
+  b.box('mould', [18, 3, -5], [23.2, 5, 5], mouldMat); // runs up to the output port, which it feeds
   b.group('ingot_hot', [20.4, 4.6, 0], () => b.box('ingot_hot', [19, 4.6, -1.3], [21.8, 5.4, 1.3], amberMat));
   b.box('ingot#1', [18.5, 3, 6.5], [22.5, 4.5, 10], ingotMat);
   b.box('ingot#2', [19, 4.5, 7], [22, 6, 9.5], ingotMat);
