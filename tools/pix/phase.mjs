@@ -4,7 +4,8 @@
 // out/<kind>/<id>/P<n>/ (sheet.png, phase.json, <id>.bbmodel to open in Blockbench, plus GIFs or GeckoLib files).
 // A ledger of every phase's status is kept next to the source (<id>.phases.json) so progress shows in git.
 //   node tools/pix/phase.mjs <machine|cosmetic|pet> <id> <P0..P6> [--concept <png>] [--ingame <png>]
-//   node tools/pix/phase.mjs <kind> <id> <Pn> --review <score 0-10 | keep | maybe | no> --by <who> --notes "..."
+//   node tools/pix/phase.mjs <kind> <id> <Pn> --review <score 0-10 | keep | maybe | no> --by <who> --notes "..." [--build <hash>]
+//     (--build: the build the reviewer saw, when recording a review of an earlier build)
 //   node tools/pix/phase.mjs <kind> <id> <Pn> --extend <loops> --by <who> --notes "why"   (reopen a blocked phase)
 // Renders are headless (SwiftShader Chromium): set CHROME_PATH on NixOS, never open a window.
 import fs from 'node:fs';
@@ -243,7 +244,7 @@ function writeLedger(kind, id, phase, p) {
   const f = path.join(ROOT, 'tools/pix', SRC[kind], `${id}.phases.json`);
   const L = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { id, kind, standard: 'docs/MODEL-PHASES.md', phases: {} };
   const last = (p.reviews || []).at(-1);
-  L.phases[phase] = { name: p.name, status: p.status, errors: p.checks.errors, warnings: p.checks.warnings, loops: (p.reviews || []).length, maxLoops: p.maxLoops ?? MAX_LOOPS, scores: (p.reviews || []).map((r) => r.score), score: last ? last.score : null, notes: last ? last.notes : null, build: p.build, date: p.date };
+  L.phases[phase] = { name: p.name, status: p.status, errors: p.checks.errors, warnings: p.checks.warnings, loops: (p.reviews || []).length, maxLoops: p.maxLoops ?? MAX_LOOPS, scores: (p.reviews || []).map((r) => r.score), score: last ? last.score : null, notes: last ? last.notes : null, build: p.build, date: p.date, ...(p.extensions ? { extensions: p.extensions } : {}) };
   L.phases = Object.fromEntries(Object.entries(L.phases).sort(([a], [b]) => a.localeCompare(b)));
   fs.writeFileSync(f, JSON.stringify(L, null, 1) + '\n');
 }
@@ -267,7 +268,7 @@ export async function runPhase(kind, id, phase, opt = {}) {
   }
   if (opt.review !== undefined) {
     if (!prev) throw new Error(`run ${phase} before reviewing it`);
-    prev.reviews = [...(prev.reviews || []), { ...parseReview(opt.review, opt.by, opt.notes), build: prev.build }];
+    prev.reviews = [...(prev.reviews || []), { ...parseReview(opt.review, opt.by, opt.notes), build: opt.build || prev.build }];
     prev.status = statusOf(prev);
     fs.writeFileSync(file, JSON.stringify(prev, null, 1) + '\n'); writeLedger(kind, id, phase, prev);
     return prev;
@@ -319,7 +320,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
   const [kind, id, phase] = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
   if (!kind || !id || !phase) { console.error('usage: phase.mjs <machine|cosmetic|pet> <id> <P0..P6> [--review <score> --by <who> --notes "..."] [--concept <png>] [--ingame <png>] [--no-render]'); process.exit(2); }
-  const p = await runPhase(kind, id, phase.toUpperCase(), { review: opt('--review'), extend: opt('--extend'), by: opt('--by'), notes: opt('--notes'), concept: opt('--concept'), ingame: opt('--ingame'), render: !args.includes('--no-render') });
+  const p = await runPhase(kind, id, phase.toUpperCase(), { review: opt('--review'), build: opt('--build'), extend: opt('--extend'), by: opt('--by'), notes: opt('--notes'), concept: opt('--concept'), ingame: opt('--ingame'), render: !args.includes('--no-render') });
   console.log(`${kind}/${id} ${p.phase} ${p.name}: ${p.status} (${p.checks.errors} errors, ${p.checks.warnings} warnings, ${p.reviews.length} review(s)${p.reviews.length ? `, last ${p.reviews.at(-1).score}/10` : ''})`);
   for (const f of p.checks.findings) console.log(`  ${f.level} ${f.check}${f.source === 'physics' ? ' (physics)' : ''}: ${f.msg}`);
   if (p.checks.deferred.length) console.log(`  deferred to later phases: ${p.checks.deferred.map((d) => `${d.check} (${d.errors} errors, ${d.gatesAt})`).join(', ')}`);

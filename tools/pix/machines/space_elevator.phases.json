@@ -53,11 +53,25 @@
    "score": 6,
    "notes": "loop 6 (55 blocks): ring variants A 5/10, B (accent rings) 6/10, B picked; asks for A3 palette and side/back views",
    "build": "b0b8570409",
-   "date": "2026-12-09T11:19:04.200Z"
+   "date": "2026-12-09T11:19:04.200Z",
+   "extensions": [
+    {
+     "loops": 1,
+     "by": "brian",
+     "notes": "2026-12-09: owner decision, orchestrator picks option B (rebuild the base traced from A3, climber on rails, thinner taller hoops) and continues",
+     "date": "2026-12-09T01:04:16.561Z"
+    },
+    {
+     "loops": 2,
+     "by": "brian",
+     "notes": "Brian 2026-12-09: direction well started; tower to 55 blocks, same ring count, accent rings as a side-by-side, then move to P3; coordinator accepts 6-7 for now",
+     "date": "2026-12-09T11:28:22.013Z"
+    }
+   ]
   },
   "P3": {
    "name": "texture",
-   "status": "revise",
+   "status": "awaiting-review",
    "errors": 0,
    "warnings": 11,
    "loops": 2,
@@ -69,7 +83,8 @@
    "score": 5,
    "notes": "texture round 2: legs read as film strips at distance, mast posts read as stone, panel bloom; fixed after: bloom, orange guide rails, flange tops. Last build not re-scored",
    "build": "b0b8570409",
-   "date": "2026-12-09T11:23:43.021Z"
+   "date": "2026-12-09T11:23:43.021Z",
+   "extensions": []
   }
  }
 }
