@@ -276,7 +276,11 @@ export async function runPhase(kind, id, phase, opt = {}) {
   const built = await build(kind, id);
   fs.writeFileSync(path.join(dir, `${id}.bbmodel`), JSON.stringify(built.bbmodel, null, 1) + '\n');
   const meta = built.bbmodel.arffornia || {};
-  if (kind === 'machine' && n >= 2 && opt.render !== false && (meta.process || []).length) {
+  const processGated = kind === 'machine' && n >= 2 && (meta.process || []).length;
+  if (processGated && opt.render === false) {
+    built.findings.push({ check: 'process', level: 'error', parts: [], msg: 'process visibility not checked (--no-render): run the phase with rendering before it can pass.', source: 'render' });
+  }
+  if (processGated && opt.render !== false) {
     const glowmask = `data:image/png;base64,${built.glowPng.toString('base64')}`;
     const item = { model: built.bbmodel, glowmask };
     const { anim } = stageOpts(kind, meta, item, {});

@@ -10,7 +10,7 @@
     "check": "node render/build.mjs --check",
     "lint": "node tools/lint/lint.mjs --snap",
     "lint:fast": "node tools/lint/lint.mjs",
-    "test": "node --test tools/lint/lint.test.mjs tools/pix/geckolib.test.mjs tools/scenes/website-hero/validate.test.mjs tools/wardrobe/lint.test.mjs tools/pix/phase.test.mjs",
+    "test": "node --test tools/lint/lint.test.mjs tools/pix/geckolib.test.mjs tools/scenes/website-hero/validate.test.mjs tools/wardrobe/lint.test.mjs tools/pix/phase.test.mjs tools/pix/visibility.test.mjs",
     "hero:check": "node tools/scenes/website-hero/validate.mjs",
     "geckolib": "node tools/pix/geckolib.mjs",
     "wardrobe": "node tools/wardrobe/build.mjs",

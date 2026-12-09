@@ -53,6 +53,8 @@ test('floating: a declared levitating part needs no support, an undeclared one s
   assert.ok(!checks(lintModel(model([base(), ring], allow('halo#*')), rules)).includes('floating'));
   const lamp = cube('lamp', [-2, 14, -2], [2, 16, 2]);
   assert.ok(checks(lintModel(model([base(), ring, lamp], allow('halo#*')), rules)).includes('floating'));
+  const lampOnRing = cube('lamp', [-2, 12, -2], [2, 14, 2]);
+  assert.ok(checks(lintModel(model([base(), ring, lampOnRing], allow('halo#*')), rules)).includes('floating'));
 });
 
 test('parts outside the block grid', () => {
