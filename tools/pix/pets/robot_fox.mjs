@@ -9,7 +9,7 @@ import { gaitTracks, standAngles, waveTrack } from '../../wardrobe/gait.mjs';
 
 // Chibi legs: short (1.5 + 1.5 px) and nearly straight under a high hip; the short stride (0.2 s cycle) is what
 // lets the stance leg reach.
-const H = 2.95, L1 = 1.5, L2 = 1.5; // hip height, thigh, shin (px)
+const H = 2.8, L1 = 1.5, L2 = 1.5; // hip height, thigh, shin (px)
 const SPEED = 16, CYCLE = 0.2;
 const LEGS = [
   { id: 'fl', x: 1.5, z: -1.5, phase: 0 }, { id: 'br', x: -2.5, z: 1.5, phase: 0 },

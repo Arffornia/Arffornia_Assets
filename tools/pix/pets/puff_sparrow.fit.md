@@ -2,11 +2,11 @@
 
 | Field | Value |
 |---|---|
-| Size | body stepped 6-8-6-4 px (teal ring, crossed-box core, cap tier, crown), 9 px tall; stubby legs on two forward toes each, toes at y 4; wings hinged at the shoulder and held out 20°; antenna leaning 15° with a plus tip, to 19 px |
+| Size | an egg 9 px wide at the belly: teal skirt (5 px), two crossed-box tiers (9 then 8 px), a two-step dome (6, 4 px), 9 px tall; two legs on three-toed feet pointing forward, toes at y 4; wings hinged at the belly and held out 40° with a stepped tip; a hip satchel with a teal jar; antenna leaning 15° with a plus tip, to 19 px |
 | Flight | hovers at the owner's shoulder; `hover` is prismatic y and only rises (0 to 0.8 px) so the feet keep 4 px of ground clearance in every pose |
 | Follow states | `idle` 2 s (bob, blink, wing flutter, antenna sway), `twirl` 1.5 s (one turn about y on a free joint, fast wingbeats) |
 | Ability | `slow_falling`, amplifier 0, cooldown 20 s: a bird glides |
-| Budget | 6 animated bones |
+| Budget | 6 animated bones, 30 elements. Wing joints ±85°: the 40° rest plus the 35° twirl wingbeat reaches 75° |
 
 Checks: pass 1 failures were a twirl pivot in the air (now a free joint with a reason), 3.5 px clearance, and the
 eyes reading as sunglasses. Review pass 1 (6/10): cube silhouette, brow over the eyes, no teal. Pass 2 (4/10): an extra top tier made an onion

@@ -1,6 +1,7 @@
-// Pip, the puffball sparrow bot (pet, flier), from concept c1-wardrobe O4: one round body (two crossed boxes read as
-// a ball), an orange cap over a cream face and belly, two big dark eyes with a white highlight, a brass beak, little
-// leather wings, a tail tab, a teal base ring with brass feet, and a brass-tipped antenna. Personality: it bobs, blinks,
+// Pip, the puffball sparrow bot (pet, flier), from concept c1-wardrobe O4: an egg-shaped body widest at the belly
+// (crossed boxes in two tiers and a two-step dome), an orange cap over a cream face and belly, two big dark eyes with a
+// white highlight, a brass beak, little leather wings, a tail tab, a teal skirt, two legs on three-toed brass feet, a
+// hip satchel with a teal jar, and a brass-tipped antenna. Personality: it bobs, blinks,
 // flutters and sways its antenna; `twirl` spins once on the spot with fast wingbeats. Ability: slow falling, a
 // bird's glide. Fit sheet: puff_sparrow.fit.md.
 import { mat } from '../../wardrobe/paint.mjs';
@@ -55,7 +56,6 @@ export function build(b) {
       if (d.face === 'north') {
         // closed-eye lines behind the eyes: they show while Pip blinks
         if (d.name === 'body#2') for (const ex of [0, d.w - 2]) d.hline(ex, 2, 2, 'plum', 1);
-        if (d.name === 'body#2') { d.px(0, 5, 'sig', 6); d.px(d.w - 1, 5, 'sig', 6); }
           // three little chevrons of breast feathers
         for (const [cx, cy] of [[(d.w >> 1) - 2, 8], [(d.w >> 1) + 1, 8], [(d.w >> 1) - 1, 10]]) { d.px(cx, cy, 'ivory', 5); d.px(cx + 1, cy + 1, 'ivory', 5); }
       }
