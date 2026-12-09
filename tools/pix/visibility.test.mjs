@@ -1,7 +1,7 @@
 // node --test tools/pix/visibility.test.mjs   (the process-visibility decision, on synthetic renders)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupStats, processGroups, checkVisibility, RULES } from './visibility.mjs';
+import { erode, groupStats, processGroups, checkVisibility, RULES } from './visibility.mjs';
 
 const W = 120, H = 120;
 // a clay render (uniform shade, with rectangles drawn at other shades) and its mark render (rectangles in magenta)
@@ -98,4 +98,14 @@ test('process gate: a group whose globs match no element is an error, not a sile
   const { findings } = await checkVisibility(model, { views: [[38, 24]], renderer: fakeRenderer({}) });
 
   assert.match(findings[0].msg, /matches no element/);
+});
+
+test('erode: a 1 px line disappears, a 5 px block keeps its centre', () => {
+  const w = 40, h = 40, mask = new Uint8Array(w * h);
+  for (let x = 5; x < 35; x++) mask[10 * w + x] = 1;
+  for (let y = 20; y < 25; y++) for (let x = 20; x < 25; x++) mask[y * w + x] = 1;
+
+  const out = erode(mask, w, h, 1);
+
+  assert.deepEqual([...out.keys()].filter((i) => out[i]).map((i) => [i % w, Math.floor(i / w)]), [[21, 21], [22, 21], [23, 21], [21, 22], [22, 22], [23, 22], [21, 23], [22, 23], [23, 23]]);
 });

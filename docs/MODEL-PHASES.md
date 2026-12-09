@@ -52,7 +52,7 @@ tools/pix/<machines|cosmetics|pets>/<id>.phases.json
 
 `phase.json` fields: `kind`, `id`, `phase`, `name`, `reviewer` (claude or brian), `status` (`fail`, `awaiting-review`,
 `revise`, `pass`, `blocked`), `build`, `bbmodel`, `images`, `stats`, `checks` (`run`, `errors`, `warnings`, `findings`
-with their `source`: `lint` or `physics`, `deferred`), `passScore`, `maxLoops`, `reviews` (each with `score`, `pass`,
+with their `source`: `lint`, `physics` or `render`, `deferred`), `passScore`, `maxLoops`, `reviews` (each with `score`, `pass`,
 `by`, `notes`, `build`, `date`).
 
 ## The runner
@@ -62,6 +62,9 @@ CHROME_PATH=/etc/profiles/per-user/brian/bin/google-chrome-stable \
   node tools/pix/phase.mjs <machine|cosmetic|pet> <id> <P0..P6> [--concept <png>] [--ingame <png>] [--no-render]
 node tools/pix/phase.mjs <kind> <id> <Pn> --review <0-10 | keep | maybe | no> --by <reviewer> --notes "..."
 ```
+
+`--no-render` skips the images and the process visibility gate; from P2 a machine with `arffornia.process` then fails
+with a `process` error, so use it only to iterate on lint.
 
 It builds the model with the existing builders (`tools/pix/build.mjs` for machines, `tools/wardrobe/build.mjs` for
 wearables), runs the existing lints (`tools/lint/checks.mjs`, `tools/wardrobe/lint.mjs`), sorts their findings into
