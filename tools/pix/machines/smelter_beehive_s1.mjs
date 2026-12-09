@@ -13,13 +13,14 @@ addRamp('sig', ['#4f1c0b', '#a63d12', '#e0661c', '#f78c2f', '#ffbd5e'], { cluste
 addRamp('amber', ['#5c1c04', '#b4460c', '#ff8a1e', '#ffc24e', '#fff2c4'], null, { glow: true });
 addRamp('lampblue', ['#1d4a6b', '#3f86b8', '#8cc8ef', '#c4e6ff', '#f2fbff'], null, { glow: true });
 addRamp('slag', ['#0c0b0c', '#1a1716', '#2a2421', '#3d322b', '#57463a'], { clusters: 0.1 });
-addRamp('crust', ['#101311', '#1c211d', '#2b322c', '#3e463d', '#58604f'], { clusters: 0.12 });
+addRamp('crust', ['#0d0908', '#1d1411', '#33241d', '#54402f', '#8a7a6c'], { clusters: 0.12 }); // slag: brown-black glass, cold
 addRamp('redbrick', ['#2a0f0a', '#5a1f14', '#88321f', '#ad4a2e', '#cf7350'], { clusters: 0.06, grime: 0.6 });
 addRamp('stone', ['#232426', '#3c3e41', '#5a5c5f', '#7b7d80', '#a3a5a7'], { clusters: 0.08, grime: 0.5 });
 addRamp('wood', ['#2a1a0e', '#4a2f18', '#6b4524', '#8c5d33', '#b07d4a'], { streaks: 0.14, clusters: 0.04 });
-addRamp('verd', ['#173a33', '#2a6556', '#3f8d76', '#62b096', '#9ad6bd'], { clusters: 0.05, chips: 0.08 });
+addRamp('verd', ['#3a1a0c', '#7a3a1a', '#b8652e', '#e09050', '#ffd29a'], { clusters: 0.04, chips: 0.06 }); // bright copper conductors
+addRamp('rubber', ['#0b0b0c', '#161618', '#222226', '#333338', '#4a4a50'], null);
 addRamp('ceramic', ['#6f6a5e', '#a49e8e', '#cfc8b5', '#e6e0cf', '#fbf8ee'], null);
-addRamp('ore', ['#2a2220', '#4b3a33', '#6e5446', '#a0715a', '#d39b78'], { clusters: 0.1 });
+addRamp('ore', ['#3a2418', '#6e4532', '#a4704f', '#d0a07c', '#f0cfae'], { clusters: 0.1 }); // raw iron: rust and tan
 addRamp('ironbar', ['#2a2c30', '#474b51', '#6b7077', '#959ba2', '#c4c9ce'], { clusters: 0.03 });
 
 const BASE_R = 16, BASE_TOP = 20;
@@ -41,8 +42,8 @@ export const meta = {
   process: [
     { name: 'ore inlet', parts: ['port_in', 'funnel#*', 'hopper#*', 'ore#*'] },
     { name: 'crane', parts: ['jib#*', 'bucket#*', 'crane_post'] },
-    { name: 'power socket', parts: ['port_energy', 'terminal_box', 'ins#*', 'bus#*'] },
-    { name: 'heat window', parts: ['window#*', 'grate_*', 'dial#*'] },
+    { name: 'power socket', parts: ['port_energy', 'terminal_box', 'ins#*', 'bus#*', 'cable#*'] },
+    { name: 'heat window', parts: ['window#*', 'dial#*'] },
     { name: 'output rack', parts: ['mould', 'rack_ingot#*', 'rack#*', 'port_out', 'bench#*'] },
     { name: 'slag pot', parts: ['slag_pot', 'slag#*', 'slag_spout'] },
   ],
@@ -68,7 +69,9 @@ export const meta = {
     { a: 'jib#4', b: 'jib#4', check: 'thin', why: 'the hoist rope: it hangs, it does not drive' },
     { a: 'bucket_ore', b: 'bucket_ore', check: 'thin', why: 'the ore load heaped in the bucket, not a driving part' },
     { a: 'coils', b: 'coils', check: 'thin', why: 'the glow of the heater behind the glass, not a part' },
+    { a: 'funnel#*', b: 'hopper#*', check: 'overlap', why: 'the flared funnel lips are set into the hopper boards' },
     { a: 'bucket#*', b: 'ore#*', check: 'sweep', why: 'the bucket digs into the ore heap' },
+    { a: 'bucket#*', b: 'ore#*', check: 'overlap', why: 'at the start of the loop the bucket sits in the heap it scoops' },
     { a: 'jib#4', b: 'bucket*', check: 'overlap', why: 'the hoist rope runs down through the hook into the bucket' },
     { a: 'jib#4', b: 'bucket*', check: 'sweep', why: 'the hook rides up and down the hoist rope' },
     { a: 'needle', b: 'needle', check: 'thin', why: 'a gauge needle, it drives nothing' },
@@ -77,7 +80,7 @@ export const meta = {
   ] },
 };
 meta.fx = [
-  { id: 'chimney_smoke', kind: 'smoke', at: [8, 47, -11], anims: ['working'], rise: 40, spread: 3, drift: 5, size: 1.1 },
+  { id: 'chimney_smoke', kind: 'smoke', at: [8, 46, -11], anims: ['working'], rise: 40, spread: 3, drift: 5, size: 1.1 },
   { id: 'window_sparks', kind: 'ember', at: [0, 10, 17.5], anims: ['working'], rise: 6, spread: 4, life: 0.6, count: 5 },
 ];
 export const look = { glow: 1.3 };
@@ -122,7 +125,7 @@ export function build(b, { mat: plainMat }) {
   const plateMat = mat('gun', { all(d) { d.rings(0, 0, d.w, d.h, [['gun', 1]]); if (d.w > 4 && d.h > 4) { d.bolt(1, 1, 'gun'); d.bolt(d.w - 3, d.h - 3, 'gun'); } } });
   // the ore inlet: a funnel throat, ore-coloured ring round a dark opening, so a pipe end clearly feeds it
   const funnelPort = mat('gun', {
-    west(d) { d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3], ['gun', 2], ['ore', 3], ['ore', 2]]); d.rect(5, 5, d.w - 10, d.h - 10, 'slag', 0); d.fill((x, y) => (x > 5 && y > 5 && x < d.w - 6 && y < d.h - 6 && hsh(x, y, 4) < 0.18 ? ['ore', 2] : null)); for (const [x, y] of [[1, 1], [d.w - 3, 1], [1, d.h - 3], [d.w - 3, d.h - 3]]) d.bolt(x, y, 'gun'); },
+    west(d) { d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3], ['gun', 1]]); d.fill((x, y) => { if (x < 3 || y < 3 || x > d.w - 4 || y > d.h - 4) return null; const h = hsh(x >> 1, y >> 1, 21); return y < 4 ? ['slag', 0] : h < 0.25 ? ['ore', 4] : h < 0.5 ? ['ore', 3] : h < 0.8 ? ['ore', 2] : ['ore', 1]; }); for (const [x, y] of [[1, 1], [d.w - 3, 1], [1, d.h - 3], [d.w - 3, d.h - 3]]) d.bolt(x, y, 'gun'); },
     side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); },
   });
   const funnelMat = mat('gun', { all(d) { d.fill((x, y) => ['gun', (x + y) % 4 === 0 ? 3 : 2]); d.hline(0, 0, d.w, 'gun', 4); } });
@@ -131,7 +134,8 @@ export function build(b, { mat: plainMat }) {
     north(d) {
       d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3], ['gun', 1]]);
       d.rect(3, 3, d.w - 6, d.h - 6, 'verd', 2); d.rings(3, 3, d.w - 6, d.h - 6, [['verd', 1]]);
-      d.fill((x, y) => { const r = Math.hypot(x - d.w / 2 + 0.5, y - d.h / 2 + 0.5); return r < 2.2 ? ['slag', 0] : r < 3.2 ? ['gun', 1] : null; });
+      d.fill((x, y) => { const r = Math.hypot(x - d.w / 2 + 0.5, y - d.h + 3.5); return r < 2.6 ? ['rubber', 1] : r < 3.4 ? ['verd', 4] : null; });
+      for (const x of [4, d.w - 6]) { d.rect(x, 4, 2, 4, 'ceramic', 3); d.rect(x, 4, 2, 1, 'verd', 4); }
       for (const [x, y] of [[1, 1], [d.w - 3, 1], [1, d.h - 3], [d.w - 3, d.h - 3]]) d.bolt(x, y, 'gun');
     },
     side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); },
@@ -161,7 +165,7 @@ export function build(b, { mat: plainMat }) {
   });
   const ingotMat = mat('ironbar', { up(d) { d.fill((x, y) => ['ironbar', x === 0 || y === 0 ? 4 : (x + y) % 5 === 0 ? 2 : 3]); }, side(d) { d.fill((x, y) => ['ironbar', y === 0 ? 4 : y === d.h - 1 ? 1 : 2]); } });
   const outPort = mat('gun', {
-    east(d) { d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3], ['ironbar', 2]]); d.rect(3, 3, d.w - 6, d.h - 6, 'slag', 0); for (let y = 4; y < d.h - 3; y += 3) d.hline(3, y, d.w - 6, 'ironbar', 1); for (const [x, y] of [[1, 1], [d.w - 3, 1]]) d.bolt(x, y, 'gun'); },
+    east(d) { d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3]]); d.rect(2, 2, d.w - 4, d.h - 4, 'slag', 0); for (let y = d.h - 4; y >= 3; y -= 2) for (let x = 2 + ((y >> 1) & 1); x < d.w - 3; x += 3) { d.rect(x, y, 2, 1, 'ironbar', 4); d.px(x + 1, y, 'ironbar', 2); } for (const [x, y] of [[1, 1], [d.w - 3, 1]]) d.bolt(x, y, 'gun'); },
     west(d) { d.rings(0, 0, d.w, d.h, [['gun', 1]]); d.rect(2, 2, d.w - 4, d.h - 4, 'slag', 0); },
     side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); },
   });
@@ -173,8 +177,9 @@ export function build(b, { mat: plainMat }) {
   b.prism('base', [0, (3.01 + BASE_TOP) / 2, 0], BASE_R, BASE_TOP - 3.01, 'y', brickMat, 12);
   STEPS.forEach(([r, y0, y1], i) => b.prism(`dome_${i + 1}`, [0, (y0 + y1) / 2, 0], r, y1 - y0, 'y', i === 0 ? brickMat : domeMat, 12));
   HOOPS.forEach(([y, r], i) => b.prism(`hoop_${i + 1}`, [0, y + 0.6, 0], r, 1.2, 'y', hoopMat, 12));
-  b.prism('mouth', [0, TOP + 0.2, 0], 3.4, 0.4, 'y', mat('slag', { all(d) { d.fill((x, y) => ['slag', hsh(x, y, 2) < 0.3 ? 2 : 0]); } }), 12);
-  b.group('melt', [0, TOP, 0], () => b.prism('melt', [0, TOP + 0.65, 0], 3, 0.5, 'y', amberMat, 12));
+  b.prism('mouth', [0, TOP + 0.2, 0], 4.4, 0.4, 'y', mat('slag', { all(d) { d.fill((x, y) => ['slag', hsh(x, y, 2) < 0.3 ? 2 : 0]); } }), 12);
+  // the melt in the mouth and the heat seam under the crown light together (one bone: the budget is 10)
+  b.group('melt', [0, TOP, 0], () => { b.prism('melt', [0, TOP + 0.65, 0], 4, 0.5, 'y', amberMat, 12); b.prism('seam', [0, 35.08, 0], 6.6, 0.1, 'y', amberMat, 12, { hide: ['down'] }); });
   for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
     const x0 = sx > 0 ? 11.5 : -16.5, z0 = sz > 0 ? 11.5 : -16.5;
     b.box(`buttress_${sx > 0 ? 'e' : 'w'}${sz > 0 ? 's' : 'n'}#1`, [x0, 3, z0], [x0 + 5, 15, z0 + 5], buttressMat);
@@ -186,8 +191,9 @@ export function build(b, { mat: plainMat }) {
 
   // ---------------------------------------------------------------- WEST: ore inlet, hopper, crane
   b.box('port_in', [-24, 18, -6], [-23, 30, 6], funnelPort);
-  b.box('funnel#1', [-24, 30, -7], [-22.1, 31.5, 7], funnelMat);
-  b.box('funnel#2', [-24, 16.51, -7], [-22.1, 18, 7], funnelMat);
+  // the funnel lips flare outwards so the inlet reads as a mouth, not a hatch
+  b.box('funnel#1', [-23.6, 30, -7], [-20.5, 31.5, 7], funnelMat, { origin: [-20.5, 30, 0], rotation: [0, 0, -22.5] });
+  b.box('funnel#2', [-23.6, 16.5, -7], [-20.5, 18, 7], funnelMat, { origin: [-20.5, 18, 0], rotation: [0, 0, 22.5] });
   b.box('funnel#3', [-24, 18, -7], [-22.5, 30, -6], funnelMat);
   b.box('funnel#4', [-24, 18, 6], [-22.5, 30, 7], funnelMat);
   b.box('hopper_leg#1', [-22.5, 3, -6], [-20.5, 16.5, -4], woodMat);
@@ -198,8 +204,8 @@ export function build(b, { mat: plainMat }) {
   b.box('hopper#4', [-23.4, 33, -6], [-22.4, 34, 6], ironMat);
   b.box('hopper#5', [-16.8, 33, -6], [-15.8, 34, 6], ironMat);
   b.box('ore#1', [-22.4, 33, -6], [-16.8, 35, 6], oreMat);
-  b.box('ore#2', [-21.6, 35, -4.6], [-17.6, 37, 4.4], oreMat);
-  b.box('ore#3', [-20.6, 37, -2.6], [-18.6, 38, 2.2], oreMat);
+  b.box('ore#2', [-21.8, 35, -5], [-17.4, 37.5, 5], oreMat);
+  b.box('ore#3', [-21, 37.5, -3.4], [-18.2, 39.5, 3], oreMat);
   b.box('charge_chute#1', [-16.5, 30.02, -2.5], [-10, 31, 2.5], ironMat);
   b.box('charge_chute#2', [-16.5, 31, -2.5], [-10.5, 32.5, -1.7], ironMat);
   b.box('charge_chute#3', [-16.5, 31, 1.7], [-10.5, 32.5, 2.5], ironMat);
@@ -233,17 +239,22 @@ export function build(b, { mat: plainMat }) {
   b.box('lamp_glass', [-1.5, 30, -23], [1.5, 32, -21.4], lampOff);
   b.group('lamp', [0, 30, -22.2], () => b.box('lamp', [-1.6, 30.01, -23.1], [1.6, 32.1, -21.3], lampMat));
   b.box('bus#1', [-1.5, 5, -18.5], [1.5, 18, -16], verdMat);
+  // the power cable comes in along the plinth from outside and climbs into the socket
+  const rubberMat = mat('rubber', { all(d) { d.fill((x, y) => ['rubber', y % 4 === 0 ? 3 : x === 0 ? 1 : 2]); } }, { clean: true });
+  b.box('cable#1', [-1.75, 3, -24], [1.75, 6.5, -22], rubberMat);
+  b.box('cable#2', [-1.75, 6.5, -23.15], [1.75, 17, -21.2], rubberMat);
   for (const [i, y] of [8, 12].entries()) b.box(`bus#${i + 2}`, [-2, y, -19], [2, y + 1, -16.2], ceramicMat);
 
   // ---------------------------------------------------------------- SOUTH: heat window onto the coils, dial
-  b.box('window#1', [-5.5, 5, 15], [-3.5, 16, 17.2], ironMat);
-  b.box('window#2', [3.5, 5, 15], [5.5, 16, 17.2], ironMat);
-  b.box('window#3', [-5.5, 16, 15.6], [5.5, 19.5, 17.2], lintelMat);
-  b.box('window#4', [-5.5, 4, 15.6], [5.5, 5, 17.6], ironMat);
-  b.box('window_glass', [-3.5, 5, 15.8], [3.5, 16, 16.6], glassMat);
-  b.group('coils', [0, 5, 16.6], () => b.box('coils', [-3.5, 5, 16.6], [3.5, 16, 16.75], coilMat));
-  for (const x of [-2, 0, 2]) b.box(`grate_${x + 2}`, [x - 0.5, 5, 16.85], [x + 0.5, 16, 17.2], ironMat);
-  for (const [i, x] of [[1, -7], [2, 6]]) b.box(`heater_term#${i}`, [x, 6, 14.6], [x + 1, 9, 15.8], verdMat);
+  // a thick porthole onto the heater coils: a sight glass, not a door
+  b.box('window#1', [-5, 5, 15], [-3, 15, 17.4], plateMat);
+  b.box('window#2', [3, 5, 15], [5, 15, 17.4], plateMat);
+  b.box('window#3', [-5.5, 15, 15.6], [5.5, 19.5, 17.2], lintelMat);
+  b.box('window#4', [-3, 5, 15.6], [3, 7, 17.4], ironMat);
+  b.box('window#5', [-3, 13, 15.6], [3, 15, 17.4], ironMat);
+  b.box('window_glass', [-3, 7, 15.8], [3, 13, 16.6], glassMat);
+  b.group('coils', [0, 7, 16.6], () => b.box('coils', [-3, 7, 16.6], [3, 13, 16.75], coilMat));
+  for (const [i, x] of [[1, -7], [2, 6]]) b.box(`heater_term#${i}`, [x, 6, 14.6], [x + 1, 9, 15.8], ironMat);
   b.prism('dial#1', [0, 22, 14.9], 2.6, 0.8, 'z', ironMat, 12);
   b.prism('dial#2', [0, 22, 15.4], 2.1, 0.2, 'z', dialFace, 12);
   b.group('needle', [0, 22, 15.55], () => b.box('needle', [-0.4, 22, 15.5], [0.4, 24, 15.65], needleMat), [0, 0, 60]);
@@ -272,7 +283,8 @@ export function build(b, { mat: plainMat }) {
   b.box('slag_pot', [16.5, 3, 10.5], [23, 10, 17], potMat);
   b.box('slag#1', [16.9, 10, 10.9], [22.6, 11.5, 16.6], crustMat);
   b.box('slag#2', [17.8, 11.5, 11.8], [21.6, 13, 15.6], crustMat);
-  b.box('slag#3', [18.6, 13, 12.4], [20.6, 14, 14.4], crustMat);
+  b.box('slag#3', [18.4, 13, 12.2], [21, 14.8, 14.8], crustMat);
+  b.box('slag#5', [22.9, 6, 12], [23.3, 10.5, 14], crustMat);
   b.box('slag#4', [16.1, 5, 12.5], [16.49, 10, 14.5], crustMat);
   b.group('slag_drip', [19.1, 18.5, 12.2], () => b.box('slag_drip', [18.6, 14, 11.7], [19.6, 18.5, 12.7], crustMat));
 
