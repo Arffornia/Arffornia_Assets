@@ -31,8 +31,6 @@ Every other status gates. `--strict` makes mocks gate too.
 | `ports` | Each port in `arffornia.ports` (`id`, `kind`, `face`, `cell`) has a collar element `port_<id>`. The collar is flush with the boundary, centred on the block cell within 1 px, and 6–16 px across. | Belts and pipes from the next block must meet the machine. Same-size collars read at a glance. |
 | `texel` | Every face is mapped at **32 px per block** (D5, chosen by Brian). An error past ±25% of that density, a warning past ±10%. | Mixed texel density is the first thing that makes a model look cheap. |
 | `budget` | Triangles, elements, animated bones and texture pixels per size class (`tools/lint/rules.json`). A warning at 80%. | A factory has dozens of each machine on screen. |
-| `relief` (warn, error from P2) | A face wider than 8 px may not run more than **48 px** with nothing on it or in front of it (a band, rib, step, bracket, pipe or panel). | Long bare walls read as unfinished at game distance. |
-| `process` (render, from P2) | Each group in `arffornia.process` must show in at least one concept view at the sheet's tile size: 3 px thick over 120 px, with a luminance step of 12 against the clay around it (`tools/pix/visibility.mjs`). | A step of the process that exists in the model but cannot be seen on the sheet does not tell the player anything. |
 | `meta` | The footprint is declared, every waiver has a reason, and no waiver is unused. | Waivers must stay honest. |
 
 ## Conventions the checks rely on
