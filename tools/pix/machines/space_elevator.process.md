@@ -28,9 +28,30 @@ Checks:
 - Tier: the Elevator is placed from the start of the game (stage 0 kit, spec 025), so it is tier 1 for the deploy
   rule; its build phases (foundation, tower, crown) replace the packaged/deploy unfold.
 - Warnings kept on purpose (MODEL-PHASES: warnings are decisions):
-  - `cantilever` on `ring_1..8` and `crown` (seat load index 87 to 122, error at 150): the hoops hang on four
-    corner clamps and the crown deck sits on the corner posts, as A3 draws them; heavier clamps read as shelves.
+  - `cantilever` on the hoops while they turn, the rotor spokes and `crown` (seat load index under 150): the hoops
+    sit on four bearing shoes and the crown deck on the corner posts, as A3 draws them.
   - `texel`: the leaning posts, braces and hoop segments are rotated boxes; their faces stretch a little off
     16 px/block, which the lattice hides at game distance.
-  - `budget`: 20 animated bones is the huge budget's limit, one per hoop band, halo and lit band; the elevator is
-    one per team, so it can afford them.
+  - `budget`: 20 animated bones, the huge budget's limit (2 hoop rotors, 8 lit bands, 2 arc rings, 4 halos, capsule, climber, beacon, portal); triangles and elements above 80%. The elevator is one per team; the
+    mod draws the static parts as a baked model and only these bones each frame (Mods#209).
+
+## P4: detail, lights and animation (Brian, 2026-12-09: "a very, very good base")
+
+- Hoops: the four orange accent hoops stay; the 2nd and 4th of them from the bottom (`ring_3`, `ring_7`) carry a
+  rotor rim: twelve spokes from the flange out to a 4 px rim 22 px tall with orange lips and a blue lit strip. They
+  are the motif: they turn, carry the blue light and the launch lightning (`arc_3`, `arc_7`).
+- Every hoop is now a rotor on four bearing shoes welded to the corner clamps (the clamps are part of the mast);
+  the 12-gon only ever slides past the clamp ends, so the hoops can turn. The odd hoops share `rotor_cw`, the
+  even ones `rotor_ccw` (one axis, two bones). The halo lit bands moved into their halo bones (budget).
+- Lights: plain hoops carry a blue band, accent hoops a violet band above and below the flange; the rotor rims a
+  blue strip. All are glowmask texels (`vio`, `cyn` ramps), so they glow in game.
+- Base: bevelled plinths, bolted plates and stiffener ribs on the four foot pads, a hydraulic line strapped down
+  each side of every leg, knee struts from the core under the deck, a bevelled apron with bollards at the bay.
+- Animations:
+  - `unpowered`: still; every lit band folded into its hoop (the mod also turns the glow layer off).
+  - `idle` (powered, 20 s loop): the hoops turn a full turn, neighbours in opposite senses; the violet and blue
+    bands breathe in a wave that climbs the mast; the halos turn and bob.
+  - `launch` (18 s, once): as before, plus the hoops spin up two turns and wind down, lightning strikes round
+    each rotor rim as the climber passes it and again at the release, and at the release a surge of light runs up
+    the hoops from the deck to the crown.
+  - `ring_sweep`, `stage_up_<n>`: unchanged, with the lightning folded away.
