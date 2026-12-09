@@ -86,7 +86,12 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   };
   // levitating parts (a ring held by a field) are declared one by one: { a: 'halo_*', check: 'floating', why }. A group
   // with any undeclared part still fails, so a declaration never hides a missing bracket elsewhere.
-  const levitating = (grp) => grp.every((nm) => waivers.some((w) => w.check === 'floating' && w.ra.test(nm) && ++w.used));
+  const levitating = (grp) => {
+    const ws = grp.map((nm) => waivers.find((w) => w.check === 'floating' && w.ra.test(nm)));
+    if (!ws.every(Boolean)) return false;
+    ws.forEach((w) => w.used++);
+    return true;
+  };
   for (const grp0 of components(rest, boxes)) { const grp = solid(grp0); if (!grp.length || levitating(grp)) continue; add('floating', 'error', `not connected to the ground: ${grp.slice(0, 6).join(', ')}${grp.length > 6 ? ` (+${grp.length - 6})` : ''}. Add a support, bracket or mount.`, grp); }
 
   // 4. stability: the centre of mass must sit over the ground contact
@@ -292,12 +297,14 @@ export function checkRelief({ rest, boxes, n, near, lightNames, rules, add, waiv
             const p = f.c.clone().addScaledVector(ax, s).addScaledVector(ox, -ohi + (2 * ohi * b) / nv);
             hit = REACH.some((r) => { const q = p.clone().addScaledVector(f.n, r); return nb.some((x) => inside(x, q)); });
           }
-          if (hit) start = null; else { if (start === null) start = s; worst = Math.max(worst, s - start); }
+          // a bare run spans from the last hit before it to the first hit after it (or the face edge), not sample to sample
+          if (hit) { if (start !== null) worst = Math.max(worst, s - start); start = null; } else if (start === null) start = a === 0 ? -h : s - (2 * hi) / nu;
         }
+        if (start !== null) worst = Math.max(worst, h - start);
         if (worst <= RUN + TOL) continue;
         const stem = stemOf(o.name), cur = byStem.get(stem);
         if (!cur || worst > cur.worst) byStem.set(stem, { worst, part: o.name, face: f.name, parts: [...new Set([...(cur ? cur.parts : []), o.name])] });
-        else cur.parts.push(o.name);
+        else if (!cur.parts.includes(o.name)) cur.parts.push(o.name);
       }
     }
   }

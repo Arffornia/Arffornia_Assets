@@ -1,0 +1,90 @@
+{
+ "id": "space_elevator",
+ "kind": "machine",
+ "standard": "docs/MODEL-PHASES.md",
+ "phases": {
+  "P0": {
+   "name": "concept",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 1,
+   "maxLoops": 3,
+   "scores": [
+    10
+   ],
+   "score": 10,
+   "notes": "2026-12-08: A3 as the first iteration; later stages add floating lit rings (C1, C3, C4) that light up bottom to top; a launch animation",
+   "build": "7057fb7eb7",
+   "date": "2026-12-08T21:08:06.651Z"
+  },
+  "P1": {
+   "name": "blockout",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 3,
+   "maxLoops": 3,
+   "scores": [
+    5,
+    6,
+    7
+   ],
+   "score": 7,
+   "notes": "pass; fix early in P2: legs still thin (widen ~10 px at hub, ~16 px at foot, +6 px depth), bay reads closed (recess the south face ~10 px with frame and lintel, cradle inside, console flush, merge loose cubes), coil rings hidden in clay (push 2-3 px out, 2 px taller)",
+   "build": "39bb2b5957",
+   "date": "2026-12-08T21:19:56.491Z"
+  },
+  "P2": {
+   "name": "shape",
+   "status": "blocked",
+   "errors": 0,
+   "warnings": 10,
+   "loops": 6,
+   "maxLoops": 6,
+   "scores": [
+    6,
+    6,
+    4,
+    5,
+    6,
+    6
+   ],
+   "score": 6,
+   "notes": "loop 6 (55 blocks): ring variants A 5/10, B (accent rings) 6/10, B picked; asks for A3 palette and side/back views",
+   "build": "b0b8570409",
+   "date": "2026-12-09T11:19:04.200Z",
+   "extensions": [
+    {
+     "loops": 1,
+     "by": "brian",
+     "notes": "2026-12-09: owner decision, orchestrator picks option B (rebuild the base traced from A3, climber on rails, thinner taller hoops) and continues",
+     "date": "2026-12-09T01:04:16.561Z"
+    },
+    {
+     "loops": 2,
+     "by": "brian",
+     "notes": "Brian 2026-12-09: direction well started; tower to 55 blocks, same ring count, accent rings as a side-by-side, then move to P3; coordinator accepts 6-7 for now",
+     "date": "2026-12-09T11:28:22.013Z"
+    }
+   ]
+  },
+  "P3": {
+   "name": "texture",
+   "status": "awaiting-review",
+   "errors": 0,
+   "warnings": 11,
+   "loops": 2,
+   "maxLoops": 3,
+   "scores": [
+    5,
+    5
+   ],
+   "score": 5,
+   "notes": "texture round 2: legs read as film strips at distance, mast posts read as stone, panel bloom; fixed after: bloom, orange guide rails, flange tops. Last build not re-scored",
+   "build": "b0b8570409",
+   "date": "2026-12-09T11:23:43.021Z",
+   "extensions": []
+  }
+ }
+}
