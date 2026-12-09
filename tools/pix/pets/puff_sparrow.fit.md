@@ -16,3 +16,7 @@ the cap line, a teal ring, forward brass feet, a tail tab and two-row wings.
   hinged at the belly and held out, a hip satchel with its teal jar. Reviewer: 6, then 6. **Blocked again.** Met: the
   feet, the satchel, overall proportions. Open: the sides are still straight (widest mid-height, no inset under the
   belly), the wings read as raised arms, the side profile steps in like a pyramid.
+- 2026-12-09 Brian, in the 3D viewer: "almost perfect", keep the shape. P1 and P2 passed on his verdict. P3 paint:
+  orange hood down the sides and back, goggle rings round the eyes, darker brass feet, a riveted back panel, grain.
+  Reviewer: 5, then 6. Stopped after 2 loops. Open: the front is still cream below the eye line, the eyes read as
+  goggles, the grain is blotchy, the brass needs a 3-step ramp.
