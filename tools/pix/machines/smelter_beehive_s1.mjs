@@ -1,47 +1,84 @@
-// Smelter, tier 0: brick beehive kiln (r5 concept S1, process sheet smelter_beehive_s1.process.md).
-// Natural draft, no power. Ore slides down a wooden chute (west port) into the hopper on the dome top and drops
-// into the crucible. Coal (south port) fills a stone trough in front of the firebox door; the fire glows
-// through the grate. A brick chimney on the dome's shoulder carries the smoke. When a melt is ready the iron
-// tap door on the east side lifts, the ingot slides out onto the stone tray (east port), and the door drops.
+// Smelter, tier 0: brick beehive kiln (r5 concept S1, process sheet smelter_beehive_s1.process.md, storyboard
+// docs/storyboards/smelter/). Lines up with the Arffornia_Mods multiblock: controller south (front), item input west,
+// item output east, energy north, all on the middle layer.
+// Power: a cable from a separate generator enters the socket on the back; a copper bus runs into the heater coils
+// under the crucible, seen glowing through the front window. Ore heaps in a timber hopper behind a funnel inlet;
+// a jib crane dips its bucket in, swings over the crown and empties it into the mouth. The tap spout on the east
+// pours into an iron mould on a timber-and-iron rack where the cold ingots wait at the output port. Slag runs off
+// into a pot on the south-east corner. Idle: nothing glows, the crane is parked, the dial reads cold.
 import { addRamp, hsh } from '../pix.mjs';
 
 addRamp('gun', ['#16130f', '#27221d', '#39332c', '#524a41', '#736a5c'], { clusters: 0.035, streaks: 0.05, chips: 0.1, grime: 0.5 });
 addRamp('sig', ['#4f1c0b', '#a63d12', '#e0661c', '#f78c2f', '#ffbd5e'], { clusters: 0.03, chips: 0.12, grime: 0.5 });
-addRamp('cu', ['#3a170e', '#78341c', '#b4592e', '#d9804a', '#f2b07a'], { clusters: 0.05, streaks: 0.04, chips: 0.1 });
 addRamp('amber', ['#5c1c04', '#b4460c', '#ff8a1e', '#ffc24e', '#fff2c4'], null, { glow: true });
+addRamp('lampblue', ['#1d4a6b', '#3f86b8', '#8cc8ef', '#c4e6ff', '#f2fbff'], null, { glow: true });
 addRamp('slag', ['#0c0b0c', '#1a1716', '#2a2421', '#3d322b', '#57463a'], { clusters: 0.1 });
+addRamp('crust', ['#101311', '#1c211d', '#2b322c', '#3e463d', '#58604f'], { clusters: 0.12 });
 addRamp('redbrick', ['#2a0f0a', '#5a1f14', '#88321f', '#ad4a2e', '#cf7350'], { clusters: 0.06, grime: 0.6 });
 addRamp('stone', ['#232426', '#3c3e41', '#5a5c5f', '#7b7d80', '#a3a5a7'], { clusters: 0.08, grime: 0.5 });
 addRamp('wood', ['#2a1a0e', '#4a2f18', '#6b4524', '#8c5d33', '#b07d4a'], { streaks: 0.14, clusters: 0.04 });
+addRamp('verd', ['#173a33', '#2a6556', '#3f8d76', '#62b096', '#9ad6bd'], { clusters: 0.05, chips: 0.08 });
+addRamp('ceramic', ['#6f6a5e', '#a49e8e', '#cfc8b5', '#e6e0cf', '#fbf8ee'], null);
+addRamp('ore', ['#2a2220', '#4b3a33', '#6e5446', '#a0715a', '#d39b78'], { clusters: 0.1 });
+addRamp('ironbar', ['#2a2c30', '#474b51', '#6b7077', '#959ba2', '#c4c9ce'], { clusters: 0.03 });
 
-// dome: a 12-sided base drum, then stepped courses; flats face the axes (south flat at z = r)
-const BASE_R = 18, BASE_TOP = 20; // a tall brick drum under the dome (Brian: the base looked low)
-const STEPS = [[16.5, 20, 24], [14.5, 24, 28], [12, 28, 32], [9, 32, 35], [6, 35, 37.5]];
-const HOOPS = [24, 28, 32];
-const TOP = 37.5;
+const BASE_R = 16, BASE_TOP = 20;
+const STEPS = [[14.5, 20, 24], [12.5, 24, 28], [10, 28, 32], [7, 32, 35], [5, 35, 37]];
+const TOP = 37;
+const HOOPS = [[9, 16.4], [16, 16.4], [26, 12.9], [30, 10.4]];
+
+// crane: the post stands where the hopper and the mouth are the same distance away, so one jib radius serves both
+const POST = [-10, -18], JIB_R = 20.6;
+const AT_HOPPER = -119.05, AT_MOUTH = -60.95, PARKED = -90; // y rotation of the jib: +y turns +x towards -z
 
 export const meta = {
-  title: 'Smelter (beehive kiln)', note: 'Ore to ingots in a coal-fired brick kiln. Tier 0.', footprint: [3, 3], height: 3, tier: 0,
+  title: 'Smelter (beehive kiln)', note: 'Ore to ingots in an electrically heated brick kiln. Tier 0.', footprint: [3, 3], height: 3, tier: 0,
   ports: [
-    { id: 'in', kind: 'item', face: 'west', cell: [1, 2] }, { id: 'out', kind: 'item', face: 'east', cell: [1, 0] },
-    { id: 'fuel', kind: 'item', face: 'south', cell: [0, 0] },
+    { id: 'in', kind: 'item', face: 'west', cell: [1, 1] },
+    { id: 'out', kind: 'item', face: 'east', cell: [1, 1] },
+    { id: 'energy', kind: 'energy', face: 'north', cell: [1, 1] },
+  ],
+  process: [
+    { name: 'ore inlet', parts: ['port_in', 'funnel#*', 'hopper#*', 'ore#*'] },
+    { name: 'crane', parts: ['jib#*', 'bucket#*', 'crane_post'] },
+    { name: 'power socket', parts: ['port_energy', 'terminal_box', 'ins#*', 'bus#*'] },
+    { name: 'heat window', parts: ['window#*', 'grate_*', 'dial#*'] },
+    { name: 'output rack', parts: ['mould', 'rack_ingot#*', 'rack#*', 'port_out', 'bench#*'] },
+    { name: 'slag pot', parts: ['slag_pot', 'slag#*', 'slag_spout'] },
   ],
   joints: {
-    tap_door: { type: 'prismatic', axis: 'y', min: 0, max: 7 },
-    fire: { type: 'free', light: true, why: 'flames: light that flickers' },
-    ingot: { type: 'free', respawn: true, why: 'the work piece: a fresh ingot slides out at each tap, the next one forms inside' },
+    jib: { type: 'revolute', axis: 'y' },
+    bucket: { type: 'prismatic', axis: 'y', min: -3, max: 0 },
+    needle: { type: 'revolute', axis: 'z' },
+    bucket_ore: { type: 'free', respawn: true, why: 'the load: filled at the hopper, emptied over the mouth' },
+    coils: { type: 'free', light: true, why: 'the heater glow behind the window' },
+    melt: { type: 'free', light: true, why: 'the melt glowing in the mouth' },
+    lamp: { type: 'free', light: true, why: 'the power lamp' },
+    stream: { type: 'free', light: true, why: 'the metal stream from the tap' },
+    ingot_hot: { type: 'free', respawn: true, why: 'a fresh cast ingot glows in the mould, then is taken by the port' },
+    slag_drip: { type: 'free', why: 'slag runs off while the tap pours' },
   },
   lint: { allow: [
-    { a: 'ingot', b: 'base#*', check: 'sweep', why: 'the ingot leaves the kiln through the tap hole' },
     { a: 'chimney#*', b: 'dome_*', check: 'overlap', why: 'the chimney is built into the dome courses' },
     { a: 'hoop_*', b: 'dome_*', check: 'overlap', why: 'the iron hoops are shrunk round the courses' },
+    { a: 'hoop_*', b: 'base#*', check: 'overlap', why: 'the iron hoops are shrunk round the drum' },
     { a: 'hoop_*', b: 'chimney#*', check: 'overlap', why: 'the hoop runs round the chimney foot' },
-    { a: 'fire', b: 'fire', check: 'thin', why: 'a sheet of flame behind the grate, not a driving part' },
+    { a: 'hoop_*', b: 'window#*', check: 'overlap', why: 'the window frame is bolted over the hoop' },
+    { a: 'hoop_*', b: 'tap#*', check: 'overlap', why: 'the tap frame is bolted over the hoop' },
+    { a: 'jib#4', b: 'jib#4', check: 'thin', why: 'the hoist rope: it hangs, it does not drive' },
+    { a: 'bucket_ore', b: 'bucket_ore', check: 'thin', why: 'the ore load heaped in the bucket, not a driving part' },
+    { a: 'coils', b: 'coils', check: 'thin', why: 'the glow of the heater behind the glass, not a part' },
+    { a: 'bucket#*', b: 'ore#*', check: 'sweep', why: 'the bucket digs into the ore heap' },
+    { a: 'jib#4', b: 'bucket*', check: 'overlap', why: 'the hoist rope runs down through the hook into the bucket' },
+    { a: 'jib#4', b: 'bucket*', check: 'sweep', why: 'the hook rides up and down the hoist rope' },
+    { a: 'needle', b: 'needle', check: 'thin', why: 'a gauge needle, it drives nothing' },
+    { a: 'stream', b: 'stream', check: 'thin', why: 'a stream of metal, not a driving part' },
+    { a: 'slag_drip', b: 'slag_drip', check: 'thin', why: 'a dribble of slag' },
   ] },
 };
 meta.fx = [
-  { id: 'chimney_smoke', kind: 'smoke', at: [0, 46.5, -13], anims: ['working'], rise: 40, spread: 3, drift: 5, size: 1.1 },
-  { id: 'door_sparks', kind: 'ember', at: [0, 8, 19.5], anims: ['working'], rise: 6, spread: 6, life: 0.7, count: 8 },
+  { id: 'chimney_smoke', kind: 'smoke', at: [8, 47, -11], anims: ['working'], rise: 40, spread: 3, drift: 5, size: 1.1 },
+  { id: 'window_sparks', kind: 'ember', at: [0, 10, 17.5], anims: ['working'], rise: 6, spread: 4, life: 0.6, count: 5 },
 ];
 export const look = { glow: 1.3 };
 
@@ -53,7 +90,7 @@ export function build(b, { mat: plainMat }) {
     d.courses(0, 0, d.w, d.h, ramp, ch, cw);
     d.fill((x, y) => { const row = (y / ch) | 0, xx = x + (row & 1 ? cw >> 1 : 0), h = hsh((xx / cw) | 0, row, d.seed); if (y % ch === ch - 1 || xx % cw === cw - 1) return null; return h < 0.1 ? [ramp, 1] : h > 0.9 && y % ch === 0 ? [ramp, 4] : h > 0.82 ? ['slag', 2] : null; });
   };
-  const brickMat = mat('redbrick', { side(d) { bricks(d); }, top(d) { d.fill((x, y) => ['redbrick', (x + y) % 7 === 0 ? 1 : (x * 3 + y) % 11 === 0 ? 4 : 3]); d.rings(0, 0, d.w, d.h, [['redbrick', 1]]); } });
+  const brickMat = mat('redbrick', { side(d) { bricks(d); for (let x = 0; x < d.w; x++) if (hsh(x, 3, d.seed) < 0.3) d.px(x, d.h - 1, 'slag', 2); }, top(d) { d.fill((x, y) => ['redbrick', (x + y) % 7 === 0 ? 1 : (x * 3 + y) % 11 === 0 ? 4 : 3]); d.rings(0, 0, d.w, d.h, [['redbrick', 1]]); } });
   const domeMat = mat('redbrick', {
     side(d) { bricks(d, 'redbrick', 2, 5); d.hline(0, 0, d.w, 'redbrick', 4); for (let x = 0; x < d.w; x++) if (hsh(x, 9, d.seed) < 0.25) d.px(x, d.h - 1, 'slag', 2); },
     top(d) { d.fill((x, y) => { const r = Math.hypot(x - d.w / 2, y - d.h / 2); return ['redbrick', (r | 0) % 2 ? 2 : 3]; }); },
@@ -63,93 +100,201 @@ export function build(b, { mat: plainMat }) {
     side(d) { d.courses(0, 0, d.w, d.h, 'stone', 4, 9); d.fill((x, y) => (hsh(x >> 1, y >> 1, d.seed) < 0.07 ? ['slag', 2] : null)); },
     top(d) { d.courses(0, 0, d.w, d.h, 'stone', 8, 8); d.fill((x, y) => (hsh(x, y, d.seed + 3) < 0.04 ? ['stone', 4] : null)); },
   });
+  const buttressMat = mat('stone', {
+    side(d) { d.courses(0, 0, d.w, d.h, 'stone', 3, 5); d.hline(0, 0, d.w, 'stone', 4); if (d.h > 6) { d.rect(1, 3, d.w - 2, 1, 'gun', 2); d.bolt(Math.floor(d.w / 2) - 1, 2, 'gun'); } },
+    top(d) { d.fill((x, y) => ['stone', (x + y) % 3 ? 3 : 2]); d.rings(0, 0, d.w, d.h, [['stone', 1]]); },
+  });
   const woodMat = mat('wood', {
     all(d) { d.fill((x, y) => ['wood', (x + (y >> 2)) % 4 === 0 ? 1 : y % 6 === 5 ? 0 : (hsh(x, y >> 1, d.seed) < 0.15 ? 3 : 2)]); for (let y = 2; y < d.h; y += 6) { d.px(1, y, 'gun', 3); if (d.w > 3) d.px(d.w - 2, y, 'gun', 3); } },
   });
-  const oreMat = mat('slag', {
-    up(d) { d.fill((x, y) => { const h = hsh(x >> 1, y >> 1, 5); return h < 0.25 ? ['stone', 3] : h < 0.4 ? ['sig', 1] : h < 0.5 ? ['stone', 4] : ['slag', h < 0.75 ? 2 : 3]; }); d.rings(0, 0, d.w, d.h, [['wood', 1], ['wood', 3]]); },
-    side(d) { d.fill((x, y) => ['wood', (x + y) % 5 === 0 ? 1 : 2]); d.hline(0, 0, d.w, 'wood', 4); },
-  });
-  const coalMat = mat('stone', {
-    up(d) { d.rings(0, 0, d.w, d.h, [['stone', 1], ['stone', 3]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? ['slag', [0, 1, 2, 3, 1, 0][Math.floor(hsh(x >> 1, y >> 1, 9) * 6)]] : null)); },
-    side(d) { d.courses(0, 0, d.w, d.h, 'stone', 3, 7); },
-  });
-  const doorFrame = mat('gun', {
+  // hopper boards: vertical planks, two iron bands with rivets
+  const hopperMat = mat('wood', {
     side(d) {
-      d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3]]);
-      if (d.w > 6) {
-        d.plate(1, 1, d.w - 2, d.h - 2, 'sig'); d.rect(Math.floor(d.w / 2) - 5, 1, 11, d.h - 2, 'gun', 0); d.hexMark(Math.floor(d.w / 2) - 4, Math.floor((d.h - 8) / 2));
-      }
-      for (const y of [1, d.h - 2]) { d.bolt(0, y, 'gun'); d.bolt(d.w - 2, y, 'gun'); }
+      d.fill((x, y) => ['wood', x % 4 === 3 ? 0 : (hsh(x, y >> 2, d.seed) < 0.2 ? 3 : 2)]);
+      for (const y of [2, d.h - 4]) if (y > 0 && y < d.h) { d.rect(0, y, d.w, 2, 'gun', 2); d.hline(0, y, d.w, 'gun', 3); d.rivets(1, y + 1, d.w - 2, 'gun'); }
     },
+    top(d) { d.fill(() => ['wood', 1]); },
   });
-  const fireMat = mat('amber', { all(d) { d.fill((x, y) => { const t = (d.h - 1 - y) / Math.max(1, d.h - 1); return ['amber', t < 0.25 ? 4 : t < 0.6 ? (hsh(x, y >> 1, 3) < 0.5 ? 4 : 3) : (hsh(x, y, 4) < 0.5 ? 2 : 1)]; }); } }, { clean: true });
-  const tapDoor = mat('sig', {
-    all(d) { d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3]]); if (d.w > 3 && d.h > 3) { d.rect(1, 1, d.w - 2, d.h - 2, 'sig', 2); d.hline(1, 1, d.w - 2, 'sig', 4); d.bolt(1, 1, 'gun'); if (d.w > 5) d.bolt(d.w - 3, d.h - 3, 'gun'); } },
+  const oreMat = mat('ore', {
+    all(d) { d.fill((x, y) => { const h = hsh(x >> 1, y >> 1, d.seed + 5), g = hsh(x, y, 11); return h < 0.22 ? ['ore', 4] : h < 0.4 ? ['stone', 3] : h < 0.55 ? ['ore', 1] : g < 0.12 ? ['sig', 1] : ['ore', h < 0.8 ? 2 : 3]; }); },
   });
   const ironMat = mat('gun', { all(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : x % 3 === 0 ? 1 : 2]); } });
-  const ingotMat = mat('amber', { all(d) { d.fill((x, y) => ['amber', y === 0 ? 4 : (x + y) % 4 === 0 ? 2 : 3]); } }, { clean: true });
-  const portMat = (face) => mat('gun', {
-    [face](d) { d.rings(0, 0, d.w, d.h, [['sig', 3], ['gun', 0]]); d.rect(2, 2, d.w - 4, d.h - 4, 'slag', 1); d.hline(2, 2, d.w - 4, 'slag', 0); },
-    side(d) { d.fill((x, y) => ['sig', y === 0 ? 4 : y === d.h - 1 ? 1 : 2]); },
+  const plateMat = mat('gun', { all(d) { d.rings(0, 0, d.w, d.h, [['gun', 1]]); if (d.w > 4 && d.h > 4) { d.bolt(1, 1, 'gun'); d.bolt(d.w - 3, d.h - 3, 'gun'); } } });
+  // the ore inlet: a funnel throat, ore-coloured ring round a dark opening, so a pipe end clearly feeds it
+  const funnelPort = mat('gun', {
+    west(d) { d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3], ['gun', 2], ['ore', 3], ['ore', 2]]); d.rect(5, 5, d.w - 10, d.h - 10, 'slag', 0); d.fill((x, y) => (x > 5 && y > 5 && x < d.w - 6 && y < d.h - 6 && hsh(x, y, 4) < 0.18 ? ['ore', 2] : null)); for (const [x, y] of [[1, 1], [d.w - 3, 1], [1, d.h - 3], [d.w - 3, d.h - 3]]) d.bolt(x, y, 'gun'); },
+    side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); },
   });
+  const funnelMat = mat('gun', { all(d) { d.fill((x, y) => ['gun', (x + y) % 4 === 0 ? 3 : 2]); d.hline(0, 0, d.w, 'gun', 4); } });
+  // the power socket: dark iron frame, verdigris copper plate, a cable gland and four bolts
+  const socketPort = mat('gun', {
+    north(d) {
+      d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3], ['gun', 1]]);
+      d.rect(3, 3, d.w - 6, d.h - 6, 'verd', 2); d.rings(3, 3, d.w - 6, d.h - 6, [['verd', 1]]);
+      d.fill((x, y) => { const r = Math.hypot(x - d.w / 2 + 0.5, y - d.h / 2 + 0.5); return r < 2.2 ? ['slag', 0] : r < 3.2 ? ['gun', 1] : null; });
+      for (const [x, y] of [[1, 1], [d.w - 3, 1], [1, d.h - 3], [d.w - 3, d.h - 3]]) d.bolt(x, y, 'gun');
+    },
+    side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); },
+  });
+  const boxMat = mat('gun', { side(d) { d.rings(0, 0, d.w, d.h, [['gun', 1], ['gun', 3]]); d.vent(2, 2, d.w - 4, Math.min(4, d.h - 4), 'gun'); }, top(d) { d.fill(() => ['gun', 2]); d.rings(0, 0, d.w, d.h, [['gun', 1]]); } });
+  const verdMat = mat('verd', { all(d) { d.fill((x, y) => ['verd', y === 0 ? 4 : x % 3 === 0 ? 1 : (hsh(x, y, 7) < 0.2 ? 3 : 2)]); } });
+  const ceramicMat = mat('ceramic', { all(d) { d.fill((x, y) => ['ceramic', y === 0 ? 4 : y === d.h - 1 ? 1 : 3]); } }, { clean: true });
+  const glassMat = mat('slag', { all(d) { d.fill((x, y) => ['slag', (y % 3 === 1) ? 3 : (x + y) % 5 === 0 ? 2 : 1]); } }, { clean: true });
+  const coilMat = mat('amber', { all(d) { d.fill((x, y) => ['amber', y % 3 === 1 ? 4 : (x + y) % 4 === 0 ? 2 : 3]); } }, { clean: true });
+  const lintelMat = mat('gun', {
+    side(d) { d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3]]); if (d.w >= 10 && d.h >= 9) d.hexMark(Math.floor((d.w - 9) / 2), Math.floor((d.h - 8) / 2)); else d.hline(1, 1, d.w - 2, 'gun', 4); },
+  });
+  const dialFace = mat('ceramic', {
+    all(d) { d.fill((x, y) => { const a = Math.atan2(y - d.h / 2, x - d.w / 2), r = Math.hypot(x - d.w / 2 + 0.5, y - d.h / 2 + 0.5); return r > d.w / 2 - 1.2 && a > -1.4 && a < -0.4 ? ['sig', 2] : ['ceramic', 3]; }); },
+  }, { clean: true });
+  const needleMat = mat('sig', { all(d) { d.fill(() => ['sig', 1]); } }, { clean: true });
+  const amberMat = mat('amber', { all(d) { d.fill((x, y) => ['amber', y === 0 ? 4 : (x + y) % 4 === 0 ? 2 : 3]); } }, { clean: true });
+  const lampMat = mat('lampblue', { all(d) { d.fill((x, y) => ['lampblue', x === 1 && y === 1 ? 4 : 3]); } }, { clean: true });
+  const lampOff = mat('slag', { all(d) { d.fill((x, y) => ['slag', x === 1 && y === 1 ? 4 : 2]); d.rings(0, 0, d.w, d.h, [['gun', 1]]); } }, { clean: true });
+  const mouldMat = mat('gun', {
+    up(d) {
+      d.rings(0, 0, d.w, d.h, [['gun', 1], ['gun', 3]]);
+      const n = 3, len = Math.floor((d.h - 4) / n);
+      for (let i = 0; i < n; i++) { const y = 2 + i * len; d.rect(1, y + 1, d.w - 2, len - 2, 'slag', 0); d.hline(1, y + 1, d.w - 2, 'slag', 2); }
+    },
+    side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); for (let x = 2; x < d.w - 1; x += 5) d.bolt(x, 0, 'gun'); },
+  });
+  const ingotMat = mat('ironbar', { up(d) { d.fill((x, y) => ['ironbar', x === 0 || y === 0 ? 4 : (x + y) % 5 === 0 ? 2 : 3]); }, side(d) { d.fill((x, y) => ['ironbar', y === 0 ? 4 : y === d.h - 1 ? 1 : 2]); } });
+  const outPort = mat('gun', {
+    east(d) { d.rings(0, 0, d.w, d.h, [['gun', 0], ['gun', 3], ['ironbar', 2]]); d.rect(3, 3, d.w - 6, d.h - 6, 'slag', 0); for (let y = 4; y < d.h - 3; y += 3) d.hline(3, y, d.w - 6, 'ironbar', 1); for (const [x, y] of [[1, 1], [d.w - 3, 1]]) d.bolt(x, y, 'gun'); },
+    west(d) { d.rings(0, 0, d.w, d.h, [['gun', 1]]); d.rect(2, 2, d.w - 4, d.h - 4, 'slag', 0); },
+    side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); },
+  });
+  const potMat = mat('gun', { side(d) { d.fill((x, y) => ['gun', y < 2 ? 3 : (hsh(x, y, 3) < 0.15 ? 1 : 2)]); d.fill((x, y) => (y < 3 && hsh(x, 2, d.seed) < 0.4 ? ['crust', 1] : null)); d.hline(0, 0, d.w, 'gun', 4); }, top(d) { d.fill(() => ['gun', 1]); } });
+  const crustMat = mat('crust', { all(d) { d.fill((x, y) => { const h = hsh(x, y, d.seed + 2); return ['crust', h < 0.2 ? 0 : h < 0.45 ? 1 : h < 0.85 ? 2 : 4]; }); } });
 
-  // ---------------------------------------------------------------- plinth and kiln body
+  // ---------------------------------------------------------------- plinth, kiln body, buttresses
   b.box('plinth', [-24, 0, -24], [24, 3, 24], stoneMat);
   b.prism('base', [0, (3.01 + BASE_TOP) / 2, 0], BASE_R, BASE_TOP - 3.01, 'y', brickMat, 12);
   STEPS.forEach(([r, y0, y1], i) => b.prism(`dome_${i + 1}`, [0, (y0 + y1) / 2, 0], r, y1 - y0, 'y', i === 0 ? brickMat : domeMat, 12));
-  HOOPS.forEach((y, i) => { const r = STEPS.find(([, y0, y1]) => y >= y0 && y < y1)[0]; b.prism(`hoop_${i + 1}`, [0, y + 0.6, 0], r + 0.4, 1, 'y', hoopMat, 12); });
+  HOOPS.forEach(([y, r], i) => b.prism(`hoop_${i + 1}`, [0, y + 0.6, 0], r, 1.2, 'y', hoopMat, 12));
+  b.prism('mouth', [0, TOP + 0.2, 0], 3.4, 0.4, 'y', mat('slag', { all(d) { d.fill((x, y) => ['slag', hsh(x, y, 2) < 0.3 ? 2 : 0]); } }), 12);
+  b.group('melt', [0, TOP, 0], () => b.prism('melt', [0, TOP + 0.65, 0], 3, 0.5, 'y', amberMat, 12));
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const x0 = sx > 0 ? 11.5 : -16.5, z0 = sz > 0 ? 11.5 : -16.5;
+    b.box(`buttress_${sx > 0 ? 'e' : 'w'}${sz > 0 ? 's' : 'n'}#1`, [x0, 3, z0], [x0 + 5, 15, z0 + 5], buttressMat);
+    const cx0 = sx > 0 ? 11.5 : -15.5, cz0 = sz > 0 ? 11.5 : -15.5;
+    b.box(`buttress_${sx > 0 ? 'e' : 'w'}${sz > 0 ? 's' : 'n'}#2`, [cx0, 15, cz0], [cx0 + 4, 18, cz0 + 4], buttressMat);
+  }
+  b.box('chimney#1', [5, 26, -14], [11, 45.9, -8], brickMat);
+  b.box('chimney#2', [4.5, 44.5, -14.5], [11.5, 46, -7.5], ironMat);
 
-  // hopper on the dome top, fed by an inclined wooden chute from the west port
-  b.box('hopper', [-4.5, TOP, -4.5], [4.5, TOP + 2.5, 4.5], oreMat);
-  b.box('port_in', [-24, 36, -4], [-23, 44, 4], portMat('west'));
-  const SL = { origin: [-13.5, 41.5, 0], rotation: [0, 0, -5] };
-  b.box('chute#1', [-23, 40.5, -3], [-4, 41.5, 3], woodMat, SL);
-  b.box('chute#2', [-23, 41.5, -3], [-4, 43.5, -2.3], woodMat, SL);
-  b.box('chute#3', [-23, 41.5, 2.3], [-4, 43.5, 3], woodMat, SL);
-  b.box('trestle#1', [-21.5, 3, -1.5], [-18.5, 41.7, 1.5], woodMat);
-  b.box('trestle#2', [-22.5, 3, -3], [-17.5, 5, 3], woodMat);
+  // ---------------------------------------------------------------- WEST: ore inlet, hopper, crane
+  b.box('port_in', [-24, 18, -6], [-23, 30, 6], funnelPort);
+  b.box('funnel#1', [-24, 30, -7], [-22.1, 31.5, 7], funnelMat);
+  b.box('funnel#2', [-24, 16.51, -7], [-22.1, 18, 7], funnelMat);
+  b.box('funnel#3', [-24, 18, -7], [-22.5, 30, -6], funnelMat);
+  b.box('funnel#4', [-24, 18, 6], [-22.5, 30, 7], funnelMat);
+  b.box('hopper_leg#1', [-22.5, 3, -6], [-20.5, 16.5, -4], woodMat);
+  b.box('hopper_leg#2', [-22.5, 3, 4], [-20.5, 16.5, 6], woodMat);
+  b.box('hopper#1', [-23, 16.5, -6.5], [-16.2, 33, 6.5], hopperMat);
+  b.box('hopper#2', [-23.4, 33, -7], [-15.8, 34, -6], ironMat);
+  b.box('hopper#3', [-23.4, 33, 6], [-15.8, 34, 7], ironMat);
+  b.box('hopper#4', [-23.4, 33, -6], [-22.4, 34, 6], ironMat);
+  b.box('hopper#5', [-16.8, 33, -6], [-15.8, 34, 6], ironMat);
+  b.box('ore#1', [-22.4, 33, -6], [-16.8, 35, 6], oreMat);
+  b.box('ore#2', [-21.6, 35, -4.6], [-17.6, 37, 4.4], oreMat);
+  b.box('ore#3', [-20.6, 37, -2.6], [-18.6, 38, 2.2], oreMat);
+  b.box('charge_chute#1', [-16.5, 30.02, -2.5], [-10, 31, 2.5], ironMat);
+  b.box('charge_chute#2', [-16.5, 31, -2.5], [-10.5, 32.5, -1.7], ironMat);
+  b.box('charge_chute#3', [-16.5, 31, 1.7], [-10.5, 32.5, 2.5], ironMat);
 
-  // chimney on the dome's north shoulder
-  b.box('chimney#1', [-3, 28, -16.5], [3, 45.9, -10.5], brickMat);
-  b.box('chimney#2', [-3.5, 44.5, -17], [3.5, 46, -10], ironMat);
+  b.box('crane_post', [POST[0] - 2, 4, POST[1] - 2], [POST[0] + 2, 43, POST[1] + 2], woodMat);
+  b.box('crane_foot#1', [POST[0] - 2, 4, POST[1] - 5], [POST[0] + 2, 8, POST[1] - 2], woodMat);
+  b.box('crane_foot#2', [POST[0] - 2.5, 3, POST[1] - 5.5], [POST[0] + 2.5, 4, POST[1] + 2.5], ironMat, { hide: ['down'] });
+  b.box('crane_cap', [POST[0] - 3, 43, POST[1] - 3], [POST[0] + 3, 44, POST[1] + 3], ironMat);
+  const BX = POST[0] + JIB_R, BZ = POST[1]; // the bucket centre in the jib's unrotated frame (arm along +x)
+  b.group('jib', [POST[0], 44, POST[1]], () => {
+    b.box('jib#1', [POST[0] - 3, 44, POST[1] - 3], [POST[0] + 3, 47.5, POST[1] + 3], ironMat);
+    b.box('jib#2', [POST[0] + 3, 44.5, POST[1] - 1.5], [POST[0] + 22.5, 47, POST[1] + 1.5], woodMat);
+    b.box('jib#3', [BX - 1.5, 43.3, BZ - 1.5], [BX + 1.5, 44.5, BZ + 1.5], ironMat);
+    b.box('jib#4', [BX - 0.5, 38.5, BZ - 0.5], [BX + 0.5, 43.31, BZ + 0.5], ironMat);
+    b.group('bucket', [BX, 43, BZ], () => {
+      b.box('bucket#1', [BX - 2.8, 37.1, BZ - 2.8], [BX + 2.8, 42, BZ + 2.8], plateMat);
+      b.box('bucket#2', [BX - 1, 42, BZ - 1], [BX + 1, 43.3, BZ + 1], ironMat);
+      b.group('bucket_ore', [BX, 42, BZ], () => b.box('bucket_ore', [BX - 2.3, 41.8, BZ - 2.3], [BX + 2.3, 43, BZ + 2.3], oreMat));
+    });
+  }, [0, AT_HOPPER, 0]);
 
-  // firebox door (south flat) with the fire behind the grate
-  b.box('fire_door#1', [-5.5, 3, 17.6], [-3.5, 11, 19], ironMat);
-  b.box('fire_door#2', [3.5, 3, 17.6], [5.5, 11, 19], ironMat);
-  b.box('fire_door#3', [-5.5, 11, 17.6], [5.5, 20, 19], doorFrame);
-  b.box('fire_door#4', [-3.5, 3, 17.6], [3.5, 4, 19], ironMat);
-  for (const x of [-2, 0, 2]) b.box(`grate_${x + 2}`, [x - 0.4, 4, 18.4], [x + 0.4, 11, 18.9], ironMat);
-  b.group('fire', [0, 4, 17.8], () => b.box('fire', [-3.5, 4, 17.2], [3.5, 11, 18.4], fireMat));
-  // coal bin at the south-west corner, a stone channel to the firebox mouth
-  b.box('coal_bin', [-20, 3, 17], [-12, 8, 23], coalMat);
-  b.box('coal_channel', [-12, 3, 18.6], [-3.5, 4.5, 21.5], coalMat);
-  b.box('port_fuel', [-20, 4, 23], [-12, 12, 24], portMat('south'));
+  // ---------------------------------------------------------------- NORTH: power socket and bus into the heater
+  b.box('port_energy', [-7, 17, -24], [7, 31, -23.2], socketPort);
+  b.box('terminal_box', [-6, 18, -23.2], [6, 30, -16], boxMat);
+  for (const [i, x] of [[0, -4.5], [1, 2.5]]) {
+    b.box(`ins#${i * 3 + 1}`, [x, 30, -21], [x + 2, 31.2, -19], ceramicMat);
+    b.box(`ins#${i * 3 + 2}`, [x + 0.3, 31.2, -20.7], [x + 1.7, 32.4, -19.3], ceramicMat);
+    b.box(`ins#${i * 3 + 3}`, [x, 32.4, -21], [x + 2, 33.6, -19], ceramicMat);
+    b.box(`stud#${i + 1}`, [x + 0.5, 33.6, -20.5], [x + 1.5, 35, -19.5], verdMat);
+  }
+  b.box('lamp_glass', [-1.5, 30, -23], [1.5, 32, -21.4], lampOff);
+  b.group('lamp', [0, 30, -22.2], () => b.box('lamp', [-1.6, 30.01, -23.1], [1.6, 32.1, -21.3], lampMat));
+  b.box('bus#1', [-1.5, 5, -18.5], [1.5, 18, -16], verdMat);
+  for (const [i, y] of [8, 12].entries()) b.box(`bus#${i + 2}`, [-2, y, -19], [2, y + 1, -16.2], ceramicMat);
 
-  // tap hole (east flat): iron frame, a sliding door, a short chute and the stone tray
-  b.box('tap_frame#1', [17.6, 3, -4.5], [19, 4, 4.5], ironMat);
-  b.box('tap_frame#2', [17.6, 4, -4.5], [19, 16, -3], ironMat);
-  b.box('tap_frame#3', [17.6, 4, 3], [19, 16, 4.5], ironMat);
-  b.group('tap_door', [18.6, 4, 0], () => b.box('tap_door', [18.6, 4, -3.4], [20.1, 11, 3.4], tapDoor));
-  b.box('tray', [19.6, 3, -6], [23, 5, 6], stoneMat);
-  b.box('tray#2', [19.6, 5, -6], [23, 6, -5], stoneMat);
-  b.box('tray#3', [19.6, 5, 5], [23, 6, 6], stoneMat);
-  b.box('port_out', [23, 4, -4], [24, 12, 4], portMat('east'));
+  // ---------------------------------------------------------------- SOUTH: heat window onto the coils, dial
+  b.box('window#1', [-5.5, 5, 15], [-3.5, 16, 17.2], ironMat);
+  b.box('window#2', [3.5, 5, 15], [5.5, 16, 17.2], ironMat);
+  b.box('window#3', [-5.5, 16, 15.6], [5.5, 19.5, 17.2], lintelMat);
+  b.box('window#4', [-5.5, 4, 15.6], [5.5, 5, 17.6], ironMat);
+  b.box('window_glass', [-3.5, 5, 15.8], [3.5, 16, 16.6], glassMat);
+  b.group('coils', [0, 5, 16.6], () => b.box('coils', [-3.5, 5, 16.6], [3.5, 16, 16.75], coilMat));
+  for (const x of [-2, 0, 2]) b.box(`grate_${x + 2}`, [x - 0.5, 5, 16.85], [x + 0.5, 16, 17.2], ironMat);
+  for (const [i, x] of [[1, -7], [2, 6]]) b.box(`heater_term#${i}`, [x, 6, 14.6], [x + 1, 9, 15.8], verdMat);
+  b.prism('dial#1', [0, 22, 14.9], 2.6, 0.8, 'z', ironMat, 12);
+  b.prism('dial#2', [0, 22, 15.4], 2.1, 0.2, 'z', dialFace, 12);
+  b.group('needle', [0, 22, 15.55], () => b.box('needle', [-0.4, 22, 15.5], [0.4, 24, 15.65], needleMat), [0, 0, 60]);
 
-  // the ingot (bind pose: inside the kiln, behind the tap hole)
-  const IX = 14;
-  b.group('ingot', [IX, 4, 0], () => b.box('ingot', [IX - 2, 4, -1.5], [IX + 2, 6, 1.5], ingotMat));
+  // ---------------------------------------------------------------- EAST: tap spout, mould, output rack and port
+  b.box('tap#1', [11.5, 24.5, -3], [13.5, 27.99, 3], ironMat);
+  b.box('tap#2', [12.5, 25.5, -1.5], [19.5, 27, 1.5], mat('gun', { up(d) { d.fill((x, y) => ['gun', y === 0 || y === d.h - 1 ? 3 : 0]); }, side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); } }));
+  b.group('stream', [18.8, 25.5, 0], () => b.box('stream', [18.3, 24, -0.6], [19.3, 25.5, 0.6], amberMat));
+  for (const [i, [x, z]] of [[17, -9], [17, 7.5], [21.5, -9], [21.5, 7.5]].entries()) b.box(`bench#${i + 1}`, [x, 3, z], [x + 2, 21, z + 1.5], woodMat);
+  b.box('bench#5', [17.2, 9, -7.5], [18.8, 10.5, 7.5], woodMat);
+  b.box('bench#6', [21.7, 9, -7.5], [23.3, 10.5, 7.5], woodMat);
+  b.box('bench#7', [16.5, 21, -9.5], [23.6, 22, 10.5], ironMat);
+  b.box('mould', [16.8, 22, -7.5], [20.6, 24, 7.5], mouldMat);
+  b.group('ingot_hot', [18.7, 23.6, 0], () => b.box('ingot_hot', [17.5, 23.4, -1.6], [19.9, 24.5, 1.6], amberMat));
+  // the finished ingots wait in a stack at the front end of the rack, beside the port, where the 3/4 view sees them
+  b.box('rack_ingot#1', [20.8, 22, 4.6], [23.6, 24, 9.4], ingotMat);
+  b.box('rack_ingot#2', [21, 24, 4.9], [23.4, 26, 9.1], ingotMat);
+  b.box('rack_ingot#3', [21.2, 26, 5.2], [23.2, 27.6, 8.8], ingotMat);
+  b.box('rack#1', [20.8, 22, -9], [22.4, 31.5, -7.5], woodMat);
+  b.box('rack#2', [20.8, 22, 9.5], [23.6, 29, 10.5], woodMat);
+  b.box('rack#3', [20.8, 30, -7.5], [22.4, 31.5, -4], woodMat);
+  b.box('port_out', [23.2, 20, -4], [24, 28, 4], outPort);
+
+  // ---------------------------------------------------------------- SOUTH-EAST: slag spout and pot
+  b.box('slag_spout', [10.8, 18.5, 11], [19.5, 20, 13.5], mat('gun', { up(d) { d.fill((x, y) => ['crust', y === 0 || y === d.h - 1 ? 2 : 0]); }, side(d) { d.fill((x, y) => ['gun', y === 0 ? 4 : 2]); } }));
+  b.box('slag_pot', [16.5, 3, 10.5], [23, 10, 17], potMat);
+  b.box('slag#1', [16.9, 10, 10.9], [22.6, 11.5, 16.6], crustMat);
+  b.box('slag#2', [17.8, 11.5, 11.8], [21.6, 13, 15.6], crustMat);
+  b.box('slag#3', [18.6, 13, 12.4], [20.6, 14, 14.4], crustMat);
+  b.box('slag#4', [16.1, 5, 12.5], [16.49, 10, 14.5], crustMat);
+  b.group('slag_drip', [19.1, 18.5, 12.2], () => b.box('slag_drip', [18.6, 14, 11.7], [19.6, 18.5, 12.7], crustMat));
 
   // ---------------------------------------------------------------- animation
-  const L = 4;
-  const flicker = { scale: [...Array(17).keys()].map((q) => [q * L / 16, q === 0 || q === 16 ? [1, 1, 1] : [0.92 + 0.12 * hsh(q, 1, 5), 0.75 + 0.35 * hsh(q, 2, 5), 1]]) };
-  const door = { position: [[0, [0, 0, 0]], [1.0, [0, 0, 0]], [1.3, [0, 7, 0]], [2.2, [0, 7, 0]], [2.5, [0, 0, 0]], [L, [0, 0, 0]]] };
-  const ix = (x, y = 0) => [x - IX, y, 0];
-  const ingot = {
-    position: [[0, ix(IX)], [1.3, ix(IX)], [1.9, ix(21.3, 1)], [3.5, ix(21.3, 1)], [3.61, ix(IX)], [L, ix(IX)]],
-    scale: [[0, [1, 1, 1]], [3.3, [1, 1, 1]], [3.55, [0.02, 0.02, 0.02]], [3.65, [0.02, 0.02, 0.02]], [L, [1, 1, 1]]],
-  };
-  b.anim('working', L, { fire: flicker, tap_door: door, ingot });
-  // idle in game: the fire is out, the door shut, nothing moves (the mod plays it while no recipe runs)
-  b.anim('idle', 1, { fire: { scale: [[0, [0.02, 0.02, 0.02]], [1, [0.02, 0.02, 0.02]]] } });
+  const L = 8; // divides the website hero's 8 s loop
+  const hide = [0.02, 0.02, 0.02], show = [1, 1, 1];
+  const steady = (n = 13) => ({ scale: [...Array(n).keys()].map((q) => [q * L / (n - 1), q === 0 || q === n - 1 ? show : [0.94 + 0.08 * hsh(q, 1, 5), 0.9 + 0.12 * hsh(q, 2, 5), 1]]) });
+  const swing = AT_MOUTH - AT_HOPPER;
+  const k = (t) => +(t * 4 / 3).toFixed(3);
+  const T = (frames) => frames.map(([t, v]) => [k(t), v]);
+  const jib = { rotation: T([[0, [0, 0, 0]], [1.3, [0, 0, 0]], [2.6, [0, swing, 0]], [3.5, [0, swing, 0]], [4.8, [0, 0, 0]], [6, [0, 0, 0]]]) };
+  const bucket = { position: T([[0, [0, 0, 0]], [0.4, [0, 0, 0]], [0.8, [0, -3, 0]], [1.1, [0, -3, 0]], [1.4, [0, 0, 0]], [6, [0, 0, 0]]]) };
+  const load = { scale: T([[0, hide], [0.75, hide], [1.0, show], [2.7, show], [3.2, hide], [6, hide]]) };
+  const stream = { scale: T([[0, hide], [3.0, hide], [3.2, show], [4.2, [1, 1.08, 1]], [4.4, hide], [6, hide]]) };
+  const ingot = { scale: T([[0, hide], [3.3, hide], [4.2, show], [5.6, show], [5.8, hide], [6, hide]]) };
+  const drip = { scale: T([[0, hide], [3.2, hide], [3.5, show], [4.3, [1, 0.7, 1]], [4.6, hide], [6, hide]]) };
+  const needle = { rotation: T([[0, [0, 0, -118]], [1.5, [0, 0, -122]], [3, [0, 0, -116]], [4.5, [0, 0, -121]], [6, [0, 0, -118]]]) };
+  b.anim('working', L, { jib, bucket, bucket_ore: load, coils: steady(), melt: steady(9), lamp: { scale: [[0, show], [L, show]] }, stream, ingot_hot: ingot, slag_drip: drip, needle });
+  // idle in game: nothing glows, the crane is parked off the heap, the dial reads cold
+  const off = { scale: [[0, hide], [1, hide]] };
+  b.anim('idle', 1, {
+    jib: { rotation: [[0, [0, PARKED - AT_HOPPER, 0]], [1, [0, PARKED - AT_HOPPER, 0]]] },
+    coils: off, melt: off, lamp: off, stream: off, ingot_hot: off, slag_drip: off, bucket_ore: off,
+  });
 }
