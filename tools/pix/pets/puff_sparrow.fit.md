@@ -20,3 +20,5 @@ the cap line, a teal ring, forward brass feet, a tail tab and two-row wings.
   orange hood down the sides and back, goggle rings round the eyes, darker brass feet, a riveted back panel, grain.
   Reviewer: 5, then 6. Stopped after 2 loops. Open: the front is still cream below the eye line, the eyes read as
   goggles, the grain is blotchy, the brass needs a 3-step ramp.
+  The antenna's plus tip keeps both bars' front and back faces: the 2 `zfight` warnings on the shared centre are
+  accepted, since hiding either face would cut the plus arms.

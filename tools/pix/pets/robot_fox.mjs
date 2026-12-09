@@ -1,7 +1,7 @@
 // Ember, the robot fox kit (pet, walker), from concept c1-wardrobe F1, rebuilt through the model phases
 // (docs/MODEL-PHASES.md, ledger robot_fox.phases.json). Two masses read from every view: a wide chibi head and a
-// narrower, lower pear-shaped body (narrow chest, plump hips, short back), split by an inset neck. A wedge snout,
-// ears as splayed fins with an inner step, front legs close together under the chest, hind legs as haunch and boot,
+// narrower, lower pear-shaped body (narrow chest, plump hips, short back), split by an inset neck. One of four heads
+// (HEADS below), ears as splayed fins with a painted inner ear, front legs close together under the chest, hind legs as haunch and boot,
 // and a brush tail in three masses (growing, then shrinking) curling up to one side to a separate tip cube.
 // Legs are solved by IK (gait.mjs) so planted feet do not slide. Fit sheet: robot_fox.fit.md.
 import { mat } from '../../wardrobe/paint.mjs';
@@ -18,15 +18,15 @@ const LEGS = [
 
 export const meta = {
   kind: 'pet', title: 'Ember, the robot fox', atlasMin: 64, concept: 'c1-wardrobe/F1', replaces: 'capsule_pup',
-  note: 'A clockwork fox kit with big teal lens eyes. It trots at your heels and wags when you come back.',
+  note: 'A clockwork fox kit with bright eyes. It trots at your heels and wags when you come back.',
   earn: 'Smelt 1000 ingots.',
-  fr: { title: 'Braise, le renard mécanique', note: 'Un renardeau mécanique aux grands yeux-lentilles turquoise. Il trotte dans tes pas et remue la queue quand tu reviens.', earn: 'Fondre 1000 lingots.', ability: 'Vision nocturne : tant que Braise est sorti, tu vois dans le noir comme un renard.' },
-  ability: { id: 'night_vision', amplifier: 0, fits: 'A fox hunts at dusk and Ember\'s lens eyes gather light: its owner sees in the dark.' },
+  fr: { title: 'Braise, le renard mécanique', note: 'Un renardeau mécanique aux yeux brillants. Il trotte dans tes pas et remue la queue quand tu reviens.', earn: 'Fondre 1000 lingots.', ability: 'Vision nocturne : tant que Braise est sorti, tu vois dans le noir comme un renard.' },
+  ability: { id: 'night_vision', amplifier: 0, fits: 'A fox hunts at dusk: while Ember is out, its owner sees in the dark.' },
   gait: { anim: 'walk', speed: SPEED, feet: LEGS.map((l) => `shin_${l.id}`) },
   joints: {
     neck: { type: 'revolute', axis: 'z', min: -18, max: 18 },
     head: { type: 'revolute', axis: 'y', min: -20, max: 20 },
-    eyes: { type: 'free', why: 'blink and squint: the lenses scale on y, like eyelids closing' },
+    eyes: { type: 'free', why: 'blink and squint: the eyes scale on y, like eyelids closing' },
     ear_left: { type: 'revolute', axis: 'z', min: -30, max: 30 },
     ear_right: { type: 'revolute', axis: 'z', min: -30, max: 30 },
     tail: { type: 'revolute', axis: 'z', min: -35, max: 35 },
@@ -43,10 +43,10 @@ export const meta = {
 // Head variants on the same body, for Brian to pick one (2026-12-09: the big bulging lens eyes were "really ugly").
 // FOX_HEAD=A|B|C|D picks one at build time; the others go once he has chosen.
 export const HEAD_VARIANTS = {
-  A: 'Renard, tête A : yeux perles et museau marqué',
-  B: 'Renard, tête B : tout rond, style animé',
-  C: 'Renard, tête C : visière robot à LED',
-  D: 'Renard, tête D : face plate façon renard Minecraft',
+  A: 'bead eyes and a strong muzzle',
+  B: 'rounded, animated-film style, 2x2 eyes',
+  C: 'robot visor with LED slits',
+  D: 'flat vanilla-fox face, square ears',
 };
 const HEAD = process.env.FOX_HEAD || 'B';
 if (!HEAD_VARIANTS[HEAD]) throw new Error(`FOX_HEAD must be one of ${Object.keys(HEAD_VARIANTS).join(', ')}`);
@@ -132,7 +132,7 @@ const HEADS = {
     cheeks(b, m.cream);
     b.box('chin', [-2, 8.5, -5], [2, 9.5, -3], m.cream);
     b.box('visor', [-3.5, 11.5, -6.5], [3.5, 12.5, -5.5], mat('gun', {}, { k: 2.6 }));
-    b.box('muzzle', [-1.5, 9, -7.5], [1.5, 10.5, -6], noseMat('ivory', 5.2));
+    b.box('muzzle', [-1.5, 9, -7.5], [1.5, 10.5, -6], noseMat('ivory', 5.2, 1));
     const led = mat('lamp', { north(d) { d.fill(() => ['lamp', 2]); d.px(0, 0, 'lamp', 3); } }, { noise: 0, rim: 'none' });
     b.group('eyes', [0, 11.5, -6.5], () => {
       b.box('eye_left', [1, 11.5, -6.51], [3, 12.5, -5.51], led);

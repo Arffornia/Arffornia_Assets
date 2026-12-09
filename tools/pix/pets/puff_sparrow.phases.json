@@ -40,9 +40,9 @@
   },
   "P3": {
    "name": "texture",
-   "status": "revise",
+   "status": "awaiting-review",
    "errors": 0,
-   "warnings": 0,
+   "warnings": 2,
    "loops": 2,
    "maxLoops": 3,
    "scores": [
@@ -51,8 +51,8 @@
    ],
    "score": 6,
    "notes": "loop 2: hood down the sides and back; front still cream below the eye line; eyes half white half black read as goggles; grain in 2-4 texel blotches (want 1-texel dither), back panel and rivets barely visible, flat belly, antenna and feet need a 3-step brass ramp. Stopped: 2 loops below 7 this session",
-   "build": "d169d9f0d6",
-   "date": "2026-12-09T16:57:05.750Z"
+   "build": "0849382ae1",
+   "date": "2026-12-09T17:01:18.561Z"
   }
  }
 }
