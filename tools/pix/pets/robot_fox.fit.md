@@ -4,8 +4,8 @@ Rebuilt through the model phases (`docs/MODEL-PHASES.md`); progress in `robot_fo
 
 | Field | Value |
 |---|---|
-| Size | chibi: an 8 x 5 x 5.5 head with a domed skull (crossed boxes, then a 5 px crown; cheek ruffs to 10 px wide) over a short pear body (5 px chest, 7 px hips, haunches over the hind feet), split by a 5 px collar; a muzzle and ears that depend on the head variant (Face row): tapered fins (3, 2, 1 px) with a painted inner ear, splayed 10°, to 18.5 px, or square ears splayed 5° on D; D has no dome; a brush tail rising from the top of the rump, widest in the middle, to z 9.5 |
-| Face | four head variants on the same body, picked with `FOX_HEAD=A|B|C|D` (default B) until Brian chooses: A bead eyes and a long muzzle, B rounder with 2x2 eyes and a highlight, C a gunmetal visor with teal LED slits, D a flat vanilla-fox face with square ears. Eyes are flush, never lens cubes. Inner ears are painted into the fin's front face |
+| Size | chibi: an 8 x 5 x 5.5 head, flat on top (crossed boxes, then a 6 px crown slab; cheek ruffs to 11 px wide) over a short pear body (5 px chest, 7 px hips, haunches over the hind feet), split by a 5 px collar; a flat-topped head with square ears (Face row); a brush tail rising from the top of the rump, widest in the middle, to z 9.5 |
+| Face | head D, picked by Brian on 2026-12-09 out of four: a flat vanilla-fox face, no dome, a boxy low muzzle with a dark nose, 1x2 dark eyes with a highlight (flush, never lens cubes), square ears splayed 5° with the inner ear painted in |
 | Gait | trot: diagonal pairs, duty 0.6. Nominal speed 16 px/s for one 0.2 s cycle; the mod scales playback by actual speed / 16. The short stride lets short legs stand nearly straight and still reach |
 | Legs | thigh 1.5 px + boot 1.5 px, hip at 2.8 px (the most that still reaches the 1.92 px stride: sqrt(9 - 0.96²) = 2.84), knees back; front legs 3 px apart under the chest, hind legs under haunch pads. Keyframes from two-link IK (`tools/wardrobe/gait.mjs`) |
 | Follow states | `idle` 4 s (looks around, blinks, ear flick, tail sway), `walk`, `happy` 2 s (head tilt, squint, fast wag) |
@@ -41,3 +41,9 @@ of the front feet; the front legs moved under the chest and the tail counterweig
   said build on B and taper the ears with the inner ear painted in. Fixes applied after the ranking: same-side eye
   highlights (B), smaller nose and a bead highlight (A), thinner visor and a cream muzzle (C), no stray mask texels
   (D), inner-ear cubes replaced by paint, ears 0.5 px taller. Waiting for Brian's pick.
+- 2026-12-09 Brian picked head D; the other three heads and the build-time switch are gone. P1 and P2 passed on his
+  verdict (he likes the body and the tail). P3: deeper orange (sig base 4.1, tone 5 is the saturated one), brass knee
+  bands, haunches offset 0.01 px from the hind thighs (coplanar faces flickered).
+  Then a collar stud, a flank seam with rivets, a keyhole, flatter fur and a softer nose. Reviewer: 5, then 5.
+  Stopped after 2 loops. Open: it reads as a plush, not clockwork (wants brass ear rims, leg cuffs, shoulder plates
+  and one teal gem), blotchy clusters on the back, a violet nose and a grey-beige bib.

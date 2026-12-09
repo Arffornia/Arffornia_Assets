@@ -5,10 +5,10 @@
  "phases": {
   "P1": {
    "name": "blockout",
-   "status": "blocked",
+   "status": "pass",
    "errors": 0,
    "warnings": 1,
-   "loops": 7,
+   "loops": 8,
    "maxLoops": 7,
    "scores": [
     5,
@@ -17,12 +17,44 @@
     5,
     6,
     6,
+    5,
+    7
+   ],
+   "score": 7,
+   "notes": "2026-12-09 viewer review: likes the body and the tail; picked head D (flat Minecraft-fox face) out of four",
+   "build": "57ccd201b0",
+   "date": "2026-12-09T17:12:28.929Z"
+  },
+  "P2": {
+   "name": "shape",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 1,
+   "maxLoops": 3,
+   "scores": [
+    7
+   ],
+   "score": 7,
+   "notes": "2026-12-09: shape accepted on the owner's verdict in the 3D viewer (body, tail, head D)",
+   "build": "57ccd201b0",
+   "date": "2026-12-09T17:12:36.814Z"
+  },
+  "P3": {
+   "name": "texture",
+   "status": "revise",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 2,
+   "maxLoops": 3,
+   "scores": [
+    5,
     5
    ],
    "score": 5,
-   "notes": "loop 7 (extension 4): head size and chibi ratio right, snout clear from the side; skull still flat between the ears (want a 3-step dome); tail too tall, reaches ear height and hides the head from behind (top down 4-5 px, swing 2 px out); chest a thin column under the jaw (2-3 px deeper forward), front feet tilted. Blocked: 2 loops below 7 this session",
-   "build": "40cb421e0b",
-   "date": "2026-12-09T16:55:57.021Z"
+   "notes": "loop 2: banding and nose better; still a plush, not clockwork: brass rims on the ears, cuffs above the boots, shoulder plates, one teal gem; blotchy clusters on the back (want flat fills, 1 px seams, rivets); nose violet (want near-black at the muzzle top); bib grey-beige. Stopped: 2 loops below 7",
+   "build": "65de93e993",
+   "date": "2026-12-09T17:15:00.808Z"
   }
  }
 }
