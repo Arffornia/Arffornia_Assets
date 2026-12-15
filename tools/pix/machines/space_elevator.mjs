@@ -182,7 +182,7 @@ export function build(b, { mat }) {
           for (let i = 0; i < 3; i++) d.rect(2 + i * 2, 12, 1, 3, 'gph', 2);
           d.hline(d.w - 6, 13, 4, 'gph', 2);
         } else { d.rect(Math.floor(d.w / 2) - 1, 10, 2, 12, 'gph', 1); d.px(Math.floor(d.w / 2), 12, 'cyn', 3); }
-        d.rect(1, d.h - 4, d.w - 2, 2, 'sig', 2); warn(d, 1, d.h - 4, d.w - 2, 2, 2);
+        warn(d, 1, d.h - 4, d.w - 2, 2, 2);
       } else if (!d.side) { d.rings(1, 1, d.w - 2, d.h - 2, [['wht', 1]]); d.rings(3, 2, d.w - 6, d.h - 4, [['sig', 2], ['gph', 1]]); d.rect(5, 4, d.w - 10, d.h - 8, 'gph', 0); d.hline(5, 4, d.w - 10, 'vio', 2); d.bolt(1, 1, 'wht'); d.bolt(d.w - 3, 1, 'wht'); }
     },
   }, { clean: true });
@@ -190,14 +190,15 @@ export function build(b, { mat }) {
 
   // ---------------------------------------------------------------- detail pass (Brian, 2026-12-15): a working loading bay, serviced legs
   // house warning stripes (orange and graphite, never yellow) on a diagonal
-  const warn = (d, x, y, w, h, wd = 3) => d.fill((i, j) => (i >= x && i < x + w && j >= y && j < y + h ? (Math.floor((i + j) / wd) % 2 ? ['gph', 1] : ['sig', 2]) : null));
-  // bay deck plate: tread plate, a warning border, two track grooves and orange chevrons pointing to the lift
+  const warn = (d, x, y, w, h, wd = 3) => d.stripes(x, y, w, h, ['gph', 1], ['sig', 2], { width: wd });
+  // bay deck plate: tread plate, a warning border on three sides, drain pockets, and orange chevrons between the opening
+  // and the lift pointing to the lift (-z)
   const floorMat = G0('gph', {
     top(d) {
       d.fill((x, y) => ['gph', (x + 2 * y) % 5 === 0 ? 3 : (x + 2 * y) % 5 === 1 ? 1 : 2]);
-      warn(d, 0, 0, d.w, 3); warn(d, 0, 0, 3, d.h); warn(d, d.w - 3, 0, 3, d.h);
+      warn(d, 0, 0, 3, d.h); warn(d, d.w - 3, 0, 3, d.h); warn(d, 0, 0, d.w, 3);
       const mid = Math.floor(d.w / 2);
-      for (let y = 6; y < d.h - 4; y += 9) for (let i = 0; i < 4; i++) { d.px(mid - 4 + i, y + i, 'sig', 3); d.px(mid + 3 - i, y + i, 'sig', 3); }
+      for (let y = 33; y < d.h - 4; y += 9) for (let i = 0; i < 4; i++) { d.px(mid - 4 + i, y + 3 - i, 'sig', 3); d.px(mid + 3 - i, y + 3 - i, 'sig', 3); }
       for (let y = 4; y < d.h - 2; y += 12) for (const x of [6, d.w - 9]) { d.rect(x, y, 3, 3, 'gph', 0); d.px(x + 1, y + 1, 'gph', 3); }
     },
     side(d) { d.fill((x, y) => ['gph', y === 0 ? 4 : x % 6 === 0 ? 1 : 2]); },
@@ -206,9 +207,9 @@ export function build(b, { mat }) {
   const apronMat = G0('gph', { top(d) { warn(d, 0, 0, d.w, d.h, 4); d.rings(0, 0, d.w, d.h, [['gph', 0]]); }, side(d) { d.fill((x, y) => ['gph', y === 0 ? 4 : 1]); } });
   // floor track: dark steel with a polished running line and a bolt every 8 px
   const trackMat = G0('gph', { all(d) { d.fill((x, y) => ['gph', d.face === 'up' ? (x === 1 || y === 1 ? 4 : 2) : y === 0 ? 3 : 1]); if (d.face === 'up') for (let i = 3; i < Math.max(d.w, d.h); i += 8) d.px(d.w > d.h ? i : 0, d.w > d.h ? 0 : i, 'wht', 2); } }, { clean: true });
-  // roller sill: rollers across the top (a lit line, a shaded line), steel frame with bolts on the sides
+  // roller conveyor (troughs and sill, all running along x): rollers across the top, a steel rail on each long edge
   const rollerMat = G0('gph', {
-    top(d) { d.fill((x, y) => (x === 0 || x === d.w - 1 ? ['wht', 2] : ['gph', y % 3 === 0 ? 4 : y % 3 === 1 ? 2 : 0])); },
+    top(d) { d.fill((x, y) => (y === 0 || y === d.h - 1 ? ['wht', 2] : ['gph', x % 3 === 0 ? 4 : x % 3 === 1 ? 2 : 0])); },
     side(d) { d.fill((x, y) => ['wht', y === 0 ? 4 : y === d.h - 1 ? 1 : 2]); for (let x = 2; x < d.w - 1; x += 4) d.bolt(x, 2, 'wht'); },
   });
   // cargo crates: orange boards with graphite corner irons and a stencil stroke; Noyau cells: violet core in a graphite cage
@@ -232,7 +233,7 @@ export function build(b, { mat }) {
   const gaugeMat = G0('gph', { all(d) { d.rings(0, 0, d.w, d.h, [['wht', 2], ['gph', 0]]); if (d.face === 'south' && d.w >= 8) { for (let y = 2; y < d.h - 2; y += 2) { const f = Math.round((d.w - 5) * Math.min(1, 0.25 + (d.h - y) / d.h)); d.rect(2, y, f, 1, 'cyn', y < 6 ? 1 : 3); } d.rect(d.w - 3, 2, 1, 2, 'vio', 4); } } });
   // a valve panel: white plate, an orange hand wheel, pipe stubs
   const valveMat = G0('wht', { all(d) { d.rings(0, 0, d.w, d.h, [['wht', 1], ['wht', 4]]); if (d.face === 'south' && d.w >= 8) { const cx = Math.floor(d.w / 2), cy = Math.floor(d.h / 2) - 1; d.fill((x, y) => { const r = Math.hypot(x - cx, y - cy); return r > 2.2 && r < 3.6 ? ['sig', 3] : r < 1 ? ['gph', 1] : null; }); d.rect(1, d.h - 3, d.w - 2, 1, 'gph', 2); } } });
-  // the annex hatches on the inner walls: a dark mouth in a white frame, a lit status line, warning sill
+  // the annex hatches (outer faces and inner walls): a dark mouth in a white frame, a lit status line, warning sill
   const hatchMat = G0('wht', { all(d) { d.rings(0, 0, d.w, d.h, [['wht', 1], ['wht', 4]]); if (d.side && d.w >= 10 && d.h >= 10) { d.rect(2, 2, d.w - 4, d.h - 7, 'gph', 0); d.hline(3, 3, d.w - 6, 'gph', 2); d.hline(2, d.h - 5, d.w - 4, 'cyn', 3); warn(d, 1, d.h - 4, d.w - 2, 3, 2); } } });
   // legs: a hazard-striped foot, a cable tray, a ladder, junction boxes and a maintenance hatch panel
   const footMat = G0('gph', { side(d) { plates(d); warn(d, 0, Math.max(0, d.h - 10), d.w, Math.min(8, d.h), 4); d.hline(0, Math.max(0, d.h - 11), d.w, 'gph', 4); }, top(d) { d.checker(0, 0, d.w, d.h, 'gph', 2, 1, 2); for (let x = 2; x < d.w; x += 6) d.bolt(x, 1, 'gph'); } });
@@ -360,8 +361,9 @@ export function build(b, { mat }) {
       for (const [a, e] of [[87, 93], [185, 189]]) b.box(next(`${name}_lamp`), [-2.5, y0 + a, zc + SECTIONS.find(([p, q]) => a >= p && a < q)[3]], [2.5, y0 + e, zc + SECTIONS.find(([p, q]) => a >= p && a < q)[3] + 2], CL);
       // a bolted base flange round the foot (one piece with the beam)
       b.box(next(name), [-19.5, y0 + 1, zc - 18], [19.5, y0 + 5, zc + 18], flangeMat);
-      // on the inner (upper) face: a ladder and a cable tray, seated on the widest collars and standing off the
-      // narrow sections, two cables strapped in the tray every 48 px. One compound with the beam (they are bolted to it).
+      // on the inner face (towards the mast, the underside of the leaning leg): a ladder and a cable tray bolted to the
+      // widest collars and standing off the narrower sections higher up, two cables strapped in the tray every 48 px. One compound
+      // with the beam: they are seated into the collars.
       const IN0 = 24, IN1 = 216, TZ = zc - 18, TB = zc - 14;
       b.box(next(name), [1, y0 + IN0, TZ], [11, y0 + IN1, TB], trayMat);
       b.box(next(name), [-10, y0 + IN0, TZ], [-2, y0 + IN1, TB], ladderMat);
@@ -418,12 +420,12 @@ export function build(b, { mat }) {
     for (const s of [-1, 1]) b.box(next('bay_inlet'), [s * (BAY_W - 6), 10, -8], [s * (BAY_W - 10), 24, 8], hatchMat);
     // the loading line (storyboard docs/storyboards/space_elevator/1_bay_loading.png): crates from the capsule port
     // land on the west roller sill, the bridge crane lowers them into the capsule held by the cradle, and the capsule
-    // slides back on the floor track under the lift. Module items stop in the Noyau hopper on the east side.
-    b.box('bay_floor', [-BAY_W + 6, 6.01, -29.99], [BAY_W - 6, 7, 28], floorMat);
-    b.box('bay_apron', [-22, 6, 28], [22, 7, 44], apronMat);
+    // glides back in the lift field between two guide tracks. Module items stop in the Noyau hopper on the east side.
+    b.box('bay_floor', [-BAY_W + 6, 6.01, -29.99], [BAY_W - 6, 7, 33.99], floorMat);
+    b.box('bay_apron', [-22, 6, 34], [22, 7, 44], apronMat);
     for (const s of [-1, 1]) b.box(next('bay_track'), [s * 14.5 - 1, 7.01, -26], [s * 14.5 + 1, 8, 26], trackMat);
     b.box('bay_cradle', [-13, 7, POD.z - 7], [13, POD.y, POD.z + 7], S);
-    for (const s of [-1, 1]) b.box(next('bay_clamp'), [s > 0 ? POD.w + 0.01 : -POD.w - 3, POD.y, POD.z - 3], [s > 0 ? POD.w + 3 : -POD.w - 0.01, POD.y + 14, POD.z + 3], jboxMat);
+    for (const s of [-1, 1]) b.box(next('bay_clamp'), [s > 0 ? POD.w + 0.51 : -POD.w - 3, POD.y, POD.z - 3], [s > 0 ? POD.w + 3 : -POD.w - 0.51, POD.y + 14, POD.z + 3], jboxMat);
     b.box('bay_sill', [-BAY_W + 10, 7, -7], [-BAY_W + 22, 13, 7], rollerMat);
     b.box(next('bay_crate'), [-BAY_W + 11, 13, -6], [-BAY_W + 17, 19, 0], cargo);
     b.box(next('bay_crate'), [-BAY_W + 12, 13, 1], [-BAY_W + 18, 18, 6], cargo);
@@ -446,7 +448,7 @@ export function build(b, { mat }) {
       b.box(next('bay_beacon'), [s * 44 - 1.5, 94, 31], [s * 44 + 1.5, 97, 34], AL);
     }
     for (const s of [-1, 1]) b.box(next('bay_walllamp'), [s > 0 ? BAY_W - 7 : -BAY_W + 6, 40, 12], [s > 0 ? BAY_W - 6 : -BAY_W + 7, 44, 18], CL);
-    // a pallet of cargo waiting by the capsule port line, and an amber lamp over each annex hatch
+    // an amber lamp over each annex hatch
     for (const s of [-1, 1]) b.box(next('bay_annex_lamp'), [s > 0 ? BAY_W + 20 : -BAY_W - 21.5, s > 0 ? 26 : 36, -2], [s > 0 ? BAY_W + 21.5 : -BAY_W - 20, s > 0 ? 29 : 39, 2], AL);
     b.box('bay_console', [OPEN + 6, 6, 38], [OPEN + 14, 18, 43], hopperMat);
     b.box('bay_console_screen', [OPEN + 5, 18, 37], [OPEN + 15, 21, 44], gaugeMat);
@@ -467,6 +469,7 @@ export function build(b, { mat }) {
     b.box(next(`annex_${side}`), [s * BAY_W, 6, -18], [s * annex, side === 'west' ? 42 : 32, 18], bayWall);
     if (side === 'west') b.box(next('annex_west'), [-annex - 1.5, 12, -10], [-annex, 34, 10], hatchMat);
     else {
+      b.box(next('annex_east'), [annex, 8, -8], [annex + 1.5, 24, 8], hatchMat);
       b.box(next('annex_east'), [BAY_W + 4, 32, -14], [annex - 2, 38, 14], crate);
       b.box(next('annex_east'), [BAY_W + 2, 38, -16], [annex, 46, 16], crate);
     }

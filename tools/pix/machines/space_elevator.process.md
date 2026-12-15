@@ -11,7 +11,7 @@ The process parts are listed in `meta.process` and must read on the reviewer's s
 
 | Step | What happens | Real-world basis | Part in the model | Animation |
 |---|---|---|---|---|
-| Load | milestone items go into the capsule through the capsule port; module items go to the Noyau port | cargo pod loaded from a feed line | `port_capsule` (west edge) and `port_noyau` (east edge): a 16 px end block on the grid edge and a ribbed trough on short legs to the hatch (west annex) or the hopper (east annex); the capsule (`pod`) on the cradle at the open bay front | none at rest |
+| Load | milestone items go into the capsule through the capsule port; module items go to the Noyau port | cargo pod loaded from a feed line | `port_capsule` (west edge) and `port_noyau` (east edge): a 16 px end block on the grid edge and an open roller trough on short legs to a hatch in each annex (west: into the bay, east: into the Noyau hopper); the capsule (`pod`) on the cradle at the open bay front | none at rest |
 | Lift | the capsule slides back under the lift and rises up the core shaft through the deck | lift shaft | the wide open bay, the violet field at its back (`portal`), the solid banded core shaft with guides inside, the roof and deck open over the lift | `launch` 0.8-4.5 s: portal flares, capsule slides back, then rises |
 | Transfer | inside the mast base, the capsule steps forward through the open south bay into the climber | transfer airlock | the lowest south bay of the mast has no braces; the `climber` parked on the twin rails two blocks above the deck, its window shows the capsule | `launch` 4.6-5.2 s |
 | Climb | the climber carries the capsule up the twin rails on the south face, through the slim coil hoops | rack or linear-motor climber on a tower rail (the hoops are its coils) | `rail_south*` (5 x 4 px, dark), the climber, `ring_1..8` with their lit bands (`glow_1..8`); guide rails on the other three faces | `launch` 5.3-11.3 s: each hoop flashes as the climber passes |
@@ -76,18 +76,19 @@ Storyboard first (`docs/storyboards/space_elevator/1_bay_loading.png`, top view)
 
 | Step | What the player sees | Part |
 |---|---|---|
-| Items in | milestone items enter the capsule port (west) and ride the trough; a pallet of cargo waits beside it; an amber lamp over each annex hatch | `port_capsule`, `duct_west*`, `bay_pallet`, `bay_annex_lamp*` |
+| Items in | milestone items enter the capsule port (west) and ride the open roller trough in crates to the annex hatch, under an amber lamp | `port_capsule`, `duct_west*`, `load_west*`, `annex_west*`, `bay_annex_lamp*` |
 | Into the bay | each lot drops through the annex hatch (white frame, dark mouth, cyan status line, warning sill) onto a roller sill | `bay_inlet*`, `bay_sill`, `bay_crate*` |
 | Into the capsule | a bridge crane on two wall runways is parked over the capsule, a crate on its hook; clamps on the cradle hold the capsule; a fill gauge on the back wall shows the load, a valve panel the other side | `bay_runway*`, `bay_bridge`, `bay_trolley`, `bay_hook`, `bay_cradle`, `bay_clamp*`, `bay_gauge`, `bay_valve` |
-| To the lift | the capsule slides back on a floor track, chevrons on the deck plate point to the lift | `bay_floor`, `bay_track*` |
-| Module items | the Noyau port (east) fills a violet hopper; they do not go into the capsule | `bay_hopper*` |
+| To the lift | the capsule leaves the cradle clamps and glides back in the lift field between two guide tracks; chevrons on the deck plate point to the lift | `bay_floor`, `bay_track*` |
+| Module items | violet cells ride the east trough through a hatch on the east annex into a violet hopper; they do not go into the capsule | `load_east*`, `annex_east*`, `bay_hopper*` |
 | Around | warning apron at the opening, amber beacons on the roof corners, a console beside the door, service lamps under the lintel and on the side walls | `bay_apron`, `bay_beacon*`, `bay_console*`, `bay_lamps`, `bay_walllamp*` |
 
 The capsule shell gets its own texture: hatch frame round the window, amber status lights, rivet columns, a
 stencil, a framed cargo lid. The crane and crates are static: the model is at the animated-bone limit (20).
 
-Legs, each: a hazard-striped foot with a bolted base flange; on the inner (upper) face a service ladder and a cable
-tray with a violet power cable and an orange signal cable, strapped every 48 px and held off the beam on brackets;
+Legs, each: a hazard-striped foot with a bolted base flange; on the inner face (towards the mast, the underside of the
+leaning leg) a service ladder and a cable tray with a violet power cable and an orange signal cable, strapped every
+48 px, bolted to the widest collars and standing off the narrower sections higher up;
 a junction box on each side of the knee collar; cyan service lamps on the two collars; a maintenance hatch with a
 handle in the middle outer panel.
 
