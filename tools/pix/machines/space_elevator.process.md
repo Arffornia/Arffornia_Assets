@@ -66,3 +66,37 @@ coordinator records that decision in the docs decisions log.
     the hoops from the deck to the crown.
   - `ring_sweep`: unchanged, with the lightning folded away. `stage_up_<n>`: the halo's lit band now moves with
     the halo (one bone, for the budget), so the ring arrives lit instead of lighting after it settles.
+
+## Detail pass: a working loading bay, serviced legs (Brian, 2026-12-15)
+
+Brian: the capsule bay "is not alive": flat, smooth, no intent, at the size of a simulator. The legs need small
+details too (he suggested cables). Silhouette, proportions, mast, the twelve hoops and the crown stay as validated.
+
+Storyboard first (`docs/storyboards/space_elevator/1_bay_loading.png`, top view), so the detail shows the process:
+
+| Step | What the player sees | Part |
+|---|---|---|
+| Items in | milestone items enter the capsule port (west) and ride the trough; a pallet of cargo waits beside it; an amber lamp over each annex hatch | `port_capsule`, `duct_west*`, `bay_pallet`, `bay_annex_lamp*` |
+| Into the bay | each lot drops through the annex hatch (white frame, dark mouth, cyan status line, warning sill) onto a roller sill | `bay_inlet*`, `bay_sill`, `bay_crate*` |
+| Into the capsule | a bridge crane on two wall runways is parked over the capsule, a crate on its hook; clamps on the cradle hold the capsule; a fill gauge on the back wall shows the load, a valve panel the other side | `bay_runway*`, `bay_bridge`, `bay_trolley`, `bay_hook`, `bay_cradle`, `bay_clamp*`, `bay_gauge`, `bay_valve` |
+| To the lift | the capsule slides back on a floor track, chevrons on the deck plate point to the lift | `bay_floor`, `bay_track*` |
+| Module items | the Noyau port (east) fills a violet hopper; they do not go into the capsule | `bay_hopper*` |
+| Around | warning apron at the opening, amber beacons on the roof corners, a console beside the door, service lamps under the lintel and on the side walls | `bay_apron`, `bay_beacon*`, `bay_console*`, `bay_lamps`, `bay_walllamp*` |
+
+The capsule shell gets its own texture: hatch frame round the window, amber status lights, rivet columns, a
+stencil, a framed cargo lid. The crane and crates are static: the model is at the animated-bone limit (20).
+
+Legs, each: a hazard-striped foot with a bolted base flange; on the inner (upper) face a service ladder and a cable
+tray with a violet power cable and an orange signal cable, strapped every 48 px and held off the beam on brackets;
+a junction box on each side of the knee collar; cyan service lamps on the two collars; a maintenance hatch with a
+handle in the middle outer panel.
+
+Budget: the hoop slabs no longer draw their tangential end faces (inside the neighbouring slab, never seen), which
+pays for the new parts in triangles; elements stay under the huge budget's 1400.
+
+Review (independent ux-evaluator, images only, `concepts/pix/space_elevator/review/detail/`): round 1 6/10 (the crane
+hid behind the lintel, the trough was closed, the ladder read as teeth from afar); round 2 6/10 after opening the
+roller troughs, an open lit west hatch, a lower crane with hoist lines, an open capsule lid and painted ladder stiles.
+Still open: the east trough ends on a blank annex wall, the crane-to-capsule and capsule-to-lift steps do not read
+from the front, the leg detail is on the inner faces so it fades at tower distance. Stopped after two rounds below
+7/10 for Brian to choose the next step.
