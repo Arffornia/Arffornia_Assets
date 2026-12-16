@@ -38,8 +38,10 @@ P0, step 4 is P1 to P4 (shape first in clay, then paint, then motion), step 8 is
    arcane branch); how it is earned (`earn`); for a pet the animal or shape and the ability it suggests.
 2. **Concept first**: model from a picked concept, not from text. Run a round of 6 to 8 images per subject with
    `THEME=wardrobe tools/pix/round.sh <round>` (rows in `tools/pix/rounds/<round>.tsv`, groups in
-   `<round>.groups.json`), look at every image, and record the pick and why in `<round>.picks.json` (the gallery
-   shows the round). Set `meta.concept` and, when an item replaces another, `meta.replaces` (the gallery then shows
+   `<round>.groups.json`), look at every image and drop broken ones, then rank the rest with the agent-kit
+   `/arffornia:visual-tournament` loop (blind pairwise, both orders, same-kind approved cosmetic as reference).
+   Its top 2 or 3 go to Brian with images; record his pick and why in `<round>.picks.json` (the gallery
+   shows the round) and add it to agent-kit `evals/judge-pairs/owner-verdicts.json`. Set `meta.concept` and, when an item replaces another, `meta.replaces` (the gallery then shows
    v1/v2 of the old item above the new strip from `out/wardrobe/history/`). Compare as you model with
    `node tools/wardrobe/closeup.mjs <id> out/concepts/<round>/<ref>.png` (concept next to two close-ups).
 3. **Fit sheet** `tools/pix/cosmetics/<id>.fit.md` or `tools/pix/pets/<id>.fit.md` (copy an existing one): anchor,

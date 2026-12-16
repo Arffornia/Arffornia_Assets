@@ -277,7 +277,10 @@ Then check it, and fix the machine, not the wording:
    style directly ("a modded Minecraft machine made in Blockbench, Oritech style, crisp 16x16
    pixel-art textures…") and describe the mechanism explicitly. Otherwise the model draws a crate.
    Look at them yourself (a contact sheet costs about 2k tokens) and drop near-duplicates.
-   Brian picks. Set `meta.concept` (`<round>/<ref>`) so later phases put the concept on their sheets.
+   Then run the agent-kit `/arffornia:visual-tournament` loop on what is left: brief reviewed by a separate
+   agent, a same-kind approved machine as reference, a blind pairwise tournament (`tournament.py schedule`,
+   `judge`, `rank`), and only the top 2 or 3 go to Brian, with images and the judge's calibration status.
+   Brian picks; add his pick to agent-kit `evals/judge-pairs/owner-verdicts.json`. Set `meta.concept` (`<round>/<ref>`) so later phases put the concept on their sheets.
 3. **P1, part plan and blockout.** Before any code, list the parts in a table: name, size in px, ramp, which faces
    carry which motifs, and which bone moves. Aim for 25–50 cubes. Each part earns its place in the
    silhouette, or becomes texture. Build the parts with plain `mat(ramp)`, joints and ports declared, and run
