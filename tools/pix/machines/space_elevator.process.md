@@ -11,7 +11,7 @@ The process parts are listed in `meta.process` and must read on the reviewer's s
 
 | Step | What happens | Real-world basis | Part in the model | Animation |
 |---|---|---|---|---|
-| Load | milestone items go into the capsule through the capsule port; module items go to the Noyau port | cargo pod loaded from a feed line | `port_capsule` (west edge) and `port_noyau` (east edge): a 16 px end block on the grid edge and a ribbed trough on short legs to the hatch (west annex) or the hopper (east annex); the capsule (`pod`) on the cradle at the open bay front | none at rest |
+| Load | milestone items go into the capsule through the capsule port; module items go to the Noyau port | cargo pod loaded from a feed line | `port_capsule` (west edge) and `port_noyau` (east edge): a 16 px end block on the grid edge and an open roller trough on short legs to a hatch in each annex (west: into the bay, east: into the Noyau hopper); the capsule (`pod`) on the cradle at the open bay front | none at rest |
 | Lift | the capsule slides back under the lift and rises up the core shaft through the deck | lift shaft | the wide open bay, the violet field at its back (`portal`), the solid banded core shaft with guides inside, the roof and deck open over the lift | `launch` 0.8-4.5 s: portal flares, capsule slides back, then rises |
 | Transfer | inside the mast base, the capsule steps forward through the open south bay into the climber | transfer airlock | the lowest south bay of the mast has no braces; the `climber` parked on the twin rails two blocks above the deck, its window shows the capsule | `launch` 4.6-5.2 s |
 | Climb | the climber carries the capsule up the twin rails on the south face, through the slim coil hoops | rack or linear-motor climber on a tower rail (the hoops are its coils) | `rail_south*` (5 x 4 px, dark), the climber, `ring_1..8` with their lit bands (`glow_1..8`); guide rails on the other three faces | `launch` 5.3-11.3 s: each hoop flashes as the climber passes |
@@ -66,3 +66,44 @@ coordinator records that decision in the docs decisions log.
     the hoops from the deck to the crown.
   - `ring_sweep`: unchanged, with the lightning folded away. `stage_up_<n>`: the halo's lit band now moves with
     the halo (one bone, for the budget), so the ring arrives lit instead of lighting after it settles.
+
+## Detail pass: a working loading bay, serviced legs (Brian, 2026-12-15)
+
+Brian: the capsule bay "is not alive": flat, smooth, no intent, at the size of a simulator. The legs need small
+details too (he suggested cables). Silhouette, proportions, mast, the twelve hoops and the crown stay as validated.
+
+Storyboard first (`docs/storyboards/space_elevator/1_bay_loading.png`, top view), so the detail shows the process:
+
+| Step | What the player sees | Part |
+|---|---|---|
+| Items in | milestone items enter the capsule port (west) and ride the open roller trough in crates to the annex hatch, under an amber lamp | `port_capsule`, `duct_west*`, `load_west*`, `annex_west*`, `bay_annex_lamp*` |
+| Into the bay | each lot drops through the annex hatch (white frame, dark mouth, cyan status line, warning sill) onto a roller sill | `bay_inlet*`, `bay_sill`, `bay_crate*` |
+| Into the capsule | a bridge crane on two wall runways is parked over the capsule, a crate on its hook; clamps on the cradle hold the capsule; a fill gauge on the back wall shows the load, a valve panel the other side | `bay_runway*`, `bay_bridge`, `bay_trolley`, `bay_hook`, `bay_cradle`, `bay_clamp*`, `bay_gauge`, `bay_valve` |
+| To the lift | the capsule leaves the cradle clamps and glides back in the lift field between two guide tracks; chevrons on the deck plate point to the lift | `bay_floor`, `bay_track*` |
+| Module items | violet cells ride the east trough through a hatch on the east annex into a violet hopper; they do not go into the capsule | `load_east*`, `annex_east*`, `bay_hopper*` |
+| Around | warning apron at the opening, amber beacons on the roof corners, a console beside the door, service lamps under the lintel and on the side walls | `bay_apron`, `bay_beacon*`, `bay_console*`, `bay_lamps`, `bay_walllamp*` |
+
+The capsule shell gets its own texture: hatch frame round the window, amber status lights, rivet columns, a
+stencil, a framed cargo lid. The crane and crates are static: the model is at the animated-bone limit (20).
+
+Legs, each: a hazard-striped foot with a bolted base flange; on the outer (upper) face, over the edges of the white panels, a
+service ladder and a cable tray (moved from the inner face on Brian's pick, option 2 on Assets#29, so they read from tower
+distance) with a violet power cable and an orange signal cable, strapped every
+48 px, bolted to the widest collars and standing off the narrower sections higher up;
+a junction box on each side of the knee collar; cyan service lamps on the two collars; a maintenance hatch with a
+handle in the middle outer panel.
+
+Budget: the hoop slabs no longer draw their tangential end faces (inside the neighbouring slab, never seen), which
+pays for the new parts in triangles; elements stay under the huge budget's 1400.
+
+Review (independent ux-evaluator, images only, `concepts/pix/space_elevator/review/detail/`): round 1 6/10 (the crane
+hid behind the lintel, the trough was closed, the ladder read as teeth from afar); round 2 6/10 after opening the
+roller troughs, an open lit west hatch, a lower crane with hoist lines, an open capsule lid and painted ladder stiles.
+Still open: the east trough ends on a blank annex wall, the crane-to-capsule and capsule-to-lift steps do not read
+from the front, the leg detail was on the inner faces and faded at tower distance (moved to the outer faces since, see below). Stopped after two rounds below
+7/10 for Brian to choose the next step.
+
+Brian picked option 2 on Assets#29 (2026-12-16): the ladder, cable tray and cables moved to the outer faces of the
+legs so they read from tower distance. One information-only ux-evaluator pass: 7/10 (the facing leg reads as
+ladder, tray and lamps from afar; side legs show it edge-on; the ladder stops above the foot pad; the front leg is
+busier and paler than A3's dark legs; the bay crane is still small against the lift field).
