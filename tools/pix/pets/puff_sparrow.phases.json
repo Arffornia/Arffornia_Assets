@@ -40,19 +40,22 @@
   },
   "P3": {
    "name": "texture",
-   "status": "awaiting-review",
+   "status": "pass",
    "errors": 0,
    "warnings": 2,
-   "loops": 2,
+   "loops": 4,
    "maxLoops": 3,
    "scores": [
     5,
-    6
+    6,
+    7,
+    10
    ],
-   "score": 6,
-   "notes": "loop 2: hood down the sides and back; front still cream below the eye line; eyes half white half black read as goggles; grain in 2-4 texel blotches (want 1-texel dither), back panel and rivets barely visible, flat belly, antenna and feet need a 3-step brass ramp. Stopped: 2 loops below 7 this session",
-   "build": "0849382ae1",
-   "date": "2026-12-09T17:01:18.561Z"
+   "score": 10,
+   "notes": "2026-12-16 owner approved the sparrow once the dark beak bar and eye rings are gone",
+   "build": "39cc5a016a",
+   "date": "2026-12-16T08:56:08.535Z",
+   "extensions": []
   }
  }
 }

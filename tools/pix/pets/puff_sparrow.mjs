@@ -1,6 +1,6 @@
 // Pip, the puffball sparrow bot (pet, flier), from concept c1-wardrobe O4: an egg-shaped body widest at the belly
-// (crossed boxes in two tiers and a two-step dome), an orange cap over a cream face and belly, two big dark eyes with a
-// white highlight, a brass beak, little leather wings, a tail tab, a teal skirt, two legs on three-toed brass feet, a
+// (crossed boxes in two tiers and a two-step dome), an orange cap over a cream face and belly, two simple dark eyes with a
+// white catchlight, a brass beak, little leather wings, a tail tab, a teal skirt, two legs on three-toed brass feet, a
 // hip satchel with a teal jar, and a brass-tipped antenna. Personality: it bobs, blinks,
 // flutters and sways its antenna; `twirl` spins once on the spot with fast wingbeats. Ability: slow falling, a
 // bird's glide. Fit sheet: puff_sparrow.fit.md.
@@ -24,8 +24,9 @@ export const meta = {
   },
 };
 
-// where the orange cap ends, in world y, per face: low at the back, at the eyes on the front
-const CAP = { north: 13, east: 10, west: 10, south: 9 };
+// where the orange cap ends, in world y, per face: low at the back, under the eyes on the front, so the eyes sit on
+// warm orange and their white catchlights stand out
+const CAP = { north: 11, east: 10, west: 10, south: 9 };
 
 export function build(b) {
   const body = mat('sig', {
@@ -58,15 +59,9 @@ export function build(b) {
       }
       if (d.face === 'north') {
         // closed-eye lines behind the eyes: they show while Pip blinks
-        if (d.name === 'body#2') for (const ex of [0, d.w - 2]) d.hline(ex, 2, 2, 'plum', 1);
-        // dark goggle rings around the eyes: above them on the face, beside them on the core behind
-        if (d.name === 'body#2') for (const x of [0, 1, d.w - 2, d.w - 1]) d.px(x, 0, 'plum', 2);
-        if (d.name === 'body#1') for (const x of [0, d.w - 1]) d.vline(x, 1, d.h - 1, 'plum', 2);
-        // little chevrons of breast feathers, and a gunmetal seam where the belly meets the skirt
-        if (d.name === 'belly#2') {
-          for (const cx of [(d.w >> 1) - 2, (d.w >> 1) + 1]) { d.px(cx, 0, 'ivory', 5); d.px(cx + 1, 1, 'ivory', 5); }
-          d.hline(0, d.h - 1, d.w, 'plum', 3);
-        }
+        if (d.name === 'body#2') for (const ex of [0, d.w - 2]) d.hline(ex, 2, 2, 'leather', 3);
+        // no dark rings or seams on the face: the owner read dark plum ones as a frowning mouth (2026-12-16)
+        if (d.name === 'belly#2') for (const cx of [(d.w >> 1) - 2, (d.w >> 1) + 1]) { d.px(cx, 0, 'ivory', 5); d.px(cx + 1, 1, 'ivory', 5); }
       }
       if (d.face === 'south' && d.name === 'body#2') {
         // a riveted service panel on the back of the hood
@@ -87,11 +82,11 @@ export function build(b) {
     side(d) { d.fill((x) => ['enamel', x === 0 ? 6 : x === d.w - 1 ? 3 : 4]); for (let x = 1; x < d.w - 1; x += 2) d.px(x, 0, 'brass', 6); },
     top(d) { d.fill((x, y) => ['enamel', d.face === 'down' ? (x === 0 || y === 0 ? 3 : 2) : 4]); },
   }, { noise: 0, rim: 'none' });
-  const eye = mat('plum', {
+  const eye = mat('leather', {
     north(d) {
-      // a big dark eye with a white highlight in its upper inner corner
+      // a simple warm-dark eye with a white catchlight in its upper outer corner: inner catchlights slant into a frown
       const left = d.name.includes('left');
-      d.fill((x, y) => ['plum', y === 0 ? 1 : 0]);
+      d.fill(() => ['leather', 1]);
       d.px(left ? 0 : d.w - 1, 0, 'ivory', 7);
     },
   }, { noise: 0, rim: 'none' });
@@ -117,7 +112,7 @@ export function build(b) {
     side(d) { d.fill((x, y) => ['sig', y === 0 ? 5 : 4]); if (d.face === 'south') d.vline(d.w >> 1, 1, d.h - 1, 'sig', 3); },
     top(d) { d.fill((x) => ['sig', d.face === 'up' ? 5 : 3]); },
   }, { noise: 0, rim: 'none' });
-  const rod = mat('plum', { side(d) { d.fill((x) => ['plum', x === 0 ? 4 : 2]); } }, { noise: 0, rim: 'none' });
+  const rod = mat('brass', { side(d) { d.fill((x) => ['brass', x === 0 ? 4 : 3]); } }, { noise: 0, rim: 'none' });
   const tip = mat('brass', {
     side(d) { d.fill((x, y) => ['brass', x === 0 || y === 0 ? 5 : 3]); d.px(d.w >> 1, 0, 'brass', 6); },
     top(d) { d.fill((x, y) => ['brass', d.face === 'up' ? 5 : 2]); },

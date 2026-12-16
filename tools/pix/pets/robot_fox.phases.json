@@ -42,19 +42,21 @@
   },
   "P3": {
    "name": "texture",
-   "status": "revise",
+   "status": "pass",
    "errors": 0,
    "warnings": 1,
-   "loops": 2,
+   "loops": 3,
    "maxLoops": 3,
    "scores": [
     5,
-    5
+    5,
+    10
    ],
-   "score": 5,
-   "notes": "loop 2: banding and nose better; still a plush, not clockwork: brass rims on the ears, cuffs above the boots, shoulder plates, one teal gem; blotchy clusters on the back (want flat fills, 1 px seams, rivets); nose violet (want near-black at the muzzle top); bib grey-beige. Stopped: 2 loops below 7",
+   "score": 10,
+   "notes": "2026-12-16 owner approved the fox as is",
    "build": "65de93e993",
-   "date": "2026-12-09T17:15:00.808Z"
+   "date": "2026-12-09T17:15:00.808Z",
+   "extensions": []
   }
  }
 }
