@@ -35,11 +35,17 @@ P0, step 4 is P1 to P4 (shape first in clay, then paint, then motion), step 8 is
 ## Add an item
 
 1. **Brief**: slot (head, back, aura) or pet; the Arffornia idea (orbital factory, space elevator, smelters,
-   arcane branch); how it is earned (`earn`); for a pet the animal or shape and the ability it suggests.
+   arcane branch); how it is earned (`earn`); for a pet the animal or shape and the ability it suggests. Write it
+   as `brief.md` per the agent-kit `/arffornia:visual-tournament` skill: 3-6 references including one approved
+   cosmetic of the same slot, 5-8 yes/no criteria. A separate agent critiques it; fix blocking items first.
 2. **Concept first**: model from a picked concept, not from text. Run a round of 6 to 8 images per subject with
    `THEME=wardrobe tools/pix/round.sh <round>` (rows in `tools/pix/rounds/<round>.tsv`, groups in
-   `<round>.groups.json`), look at every image, and record the pick and why in `<round>.picks.json` (the gallery
-   shows the round). Set `meta.concept` and, when an item replaces another, `meta.replaces` (the gallery then shows
+   `<round>.groups.json`), look at every image, drop broken ones, keep at most 6, and rank them with the blind
+   pairwise tournament of that skill (both orders, the approved cosmetic as reference). Brian picks: the top 2
+   or 3 come first with images and the judge's agreement figure; the others stay visible unless the judge is
+   calibrated. Record his pick and why in `<round>.picks.json` (the gallery shows the round), and as calibration
+   pairs (his pick against each finalist he passed over) in agent-kit `evals/judge-pairs/owner-verdicts.json`
+   through an agent-kit PR. Set `meta.concept` and, when an item replaces another, `meta.replaces` (the gallery then shows
    v1/v2 of the old item above the new strip from `out/wardrobe/history/`). Compare as you model with
    `node tools/wardrobe/closeup.mjs <id> out/concepts/<round>/<ref>.png` (concept next to two close-ups).
 3. **Fit sheet** `tools/pix/cosmetics/<id>.fit.md` or `tools/pix/pets/<id>.fit.md` (copy an existing one): anchor,

@@ -272,12 +272,20 @@ Then check it, and fix the machine, not the wording:
    a variant process). The sheet passes when all four checks pass. If it still fails after 3 loops,
    stop and ask Brian, with the failing check and two or three directions to choose from.
    Also escalate when Brian rejects every model built from a sheet: the sheet is the suspect.
-2. **P0, concepts.** Generate 6–10 images with the lab. Most stay in the DA, two or three are risks.
+2. **P0, concepts.** Follow the agent-kit `/arffornia:visual-tournament` skill. Before any image, write
+   `concepts/<round>/brief.md` from the process sheet: goal, 3-6 references including one approved machine of
+   the same kind, 5-8 yes/no criteria. A separate agent critiques it; fix every blocking item first.
+   Generate 6–10 images with the lab. Most stay in the DA, two or three are risks.
    Vary the silhouette, the mechanism and the era, not just the colours. Prompt the Minecraft-mod
    style directly ("a modded Minecraft machine made in Blockbench, Oritech style, crisp 16x16
    pixel-art textures…") and describe the mechanism explicitly. Otherwise the model draws a crate.
-   Look at them yourself (a contact sheet costs about 2k tokens) and drop near-duplicates.
-   Brian picks. Set `meta.concept` (`<round>/<ref>`) so later phases put the concept on their sheets.
+   Look at them yourself (a contact sheet costs about 2k tokens), drop near-duplicates and broken ones, keep at
+   most 6 (pools above that), and rank them with the blind pairwise tournament (`tournament.py schedule`,
+   `judge`, `rank`). Brian picks in the Concept Picker: the tournament's top 2 or 3 come first with images and
+   the judge's agreement figure; the others stay visible unless the judge is calibrated (`agreement` says
+   trusted). Record his pick and why in the decisions log, and as calibration pairs (his pick against each
+   finalist he passed over) in agent-kit `evals/judge-pairs/owner-verdicts.json` through an agent-kit PR.
+   Set `meta.concept` (`<round>/<ref>`) so later phases put the concept on their sheets.
 3. **P1, part plan and blockout.** Before any code, list the parts in a table: name, size in px, ramp, which faces
    carry which motifs, and which bone moves. Aim for 25–50 cubes. Each part earns its place in the
    silhouette, or becomes texture. Build the parts with plain `mat(ramp)`, joints and ports declared, and run
