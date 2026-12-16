@@ -17,10 +17,11 @@ Idle: no glow anywhere, nothing pours, no smoke.
 Checks: the material path reads from outside (hopper, hatch, tap, mould, port); molten metal only touches iron and
 stone and flows downhill; tier 0 is one unit.
 
-Kept on purpose: the textures are few large flat areas, as Brian asked; the bare share (0.49) stays under 0.55 through
+Kept on purpose: the textures are few large flat areas, as Brian asked; the bare share (0.47) stays under 0.55 through
 structure (brick courses, slab bevels, bolts), not noise. The `texel` warning comes from the narrow bands and hopper
 walls.
 
 Arffornia_Mods (#234, #235) matches the model: the item input is the top middle block, under the crown hopper,
 whose rim stands on the top face so a vanilla hopper set there pours into it; a firebox sits in the hatch, the
-output port low in the middle of the east side, and there is no energy port.
+output port low in the middle of the east side, and there is no energy port. One middle-layer brick may be a fluid
+output port for wood tar; the model shows no part for it.
