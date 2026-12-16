@@ -98,6 +98,7 @@ P0, step 4 is P1 to P4 (shape first in clay, then paint, then motion), step 8 is
 - The render stage uses Minecraft entity lighting by default (`look: 'mc'`: flat ambient plus two top lights, no tone
   mapping). On `sig`, tone 5 is the saturated orange; 6 and up read peach, keep them for highlights.
 - Head items: `fit.helmet` `hide` or `over`; the eyes-to-chin zone stays clear.
+- No dark bar under a beak or muzzle, no dark rings around the eyes: they read as a frowning face. Put catchlights in the outer corners.
 
 ## Iteration loop with Brian
 

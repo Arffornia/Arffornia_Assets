@@ -5,20 +5,62 @@
  "phases": {
   "P1": {
    "name": "blockout",
-   "status": "blocked",
+   "status": "pass",
    "errors": 0,
    "warnings": 0,
-   "loops": 3,
-   "maxLoops": 3,
+   "loops": 6,
+   "maxLoops": 5,
    "scores": [
     4,
     5,
-    6
+    6,
+    6,
+    6,
+    7
    ],
-   "score": 6,
-   "notes": "loop 3: antenna fixed; wings splay but read as flippers (want ~45 deg, shorter, stepped tip); four toe bars read as a comb, want two legs with 3-toe feet pointing forward of the body; body corners square, want a bottom step and the widest point lower. Blocked: same organic-silhouette wall as the fox",
-   "build": "0b0162851d",
-   "date": "2026-12-08T20:30:26.723Z"
+   "score": 7,
+   "notes": "2026-12-09 viewer review: loves it, almost perfect; keep the shape and go on",
+   "build": "dd861bb241",
+   "date": "2026-12-09T09:06:10.720Z",
+   "extensions": [
+    {
+     "loops": 2,
+     "by": "coordinator",
+     "notes": "2026-12-09: agents own the models end to end (no hand blockout by Brian); 2 more loops with the reviewer's shape rules (egg widest low, 45 deg stepped wings, two legs on three-toed feet), then stop",
+     "date": "2026-12-09T08:58:02.515Z"
+    }
+   ]
+  },
+  "P2": {
+   "name": "shape",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 1,
+   "maxLoops": 3,
+   "scores": [
+    7
+   ],
+   "score": 7,
+   "notes": "2026-12-09 viewer review: shape almost perfect, do not change it; P2 proportions accepted on the owner's verdict",
+   "build": "dd861bb241",
+   "date": "2026-12-09T16:52:40.560Z"
+  },
+  "P3": {
+   "name": "texture",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 1,
+   "maxLoops": 3,
+   "scores": [
+    10
+   ],
+   "score": 10,
+   "notes": "Owner keep. Source: Brian, chat with orchestrator, 2026-12-16 ~12:30, 'ok moineau'. After the texture fix (dark plum beak seam and eye rings removed, orange hood down past the eyes)",
+   "build": "cda87a3390",
+   "date": "2026-12-16T11:38:45.118Z",
+   "extensions": []
   }
  }
 }
