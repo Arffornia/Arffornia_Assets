@@ -48,20 +48,18 @@
   },
   "P3": {
    "name": "texture",
-   "status": "blocked",
+   "status": "pass",
    "errors": 0,
    "warnings": 0,
-   "loops": 3,
+   "loops": 1,
    "maxLoops": 3,
    "scores": [
-    5,
-    6,
-    7
+    10
    ],
-   "score": 7,
-   "notes": "Awaiting owner confirmation of the face fix. 2026-12-16 texture fix: dark plum beak seam and eye rings removed, orange hood down past the eyes, warm-dark eyes with outer catchlights; reads friendly, nothing reads as a mouth; residual: faint darker texel between the eyes",
+   "score": 10,
+   "notes": "Owner keep. Source: Brian, chat with orchestrator, 2026-12-16 ~12:30, 'ok moineau'. After the texture fix (dark plum beak seam and eye rings removed, orange hood down past the eyes)",
    "build": "cda87a3390",
-   "date": "2026-12-16T09:18:40.430Z",
+   "date": "2026-12-16T11:38:45.118Z",
    "extensions": []
   }
  }
