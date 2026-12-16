@@ -52,7 +52,7 @@ export const meta = {
   ] },
 };
 meta.fx = [
-  { id: 'chimney_smoke', kind: 'smoke', at: [8, 48, -11], anims: ['working'], rise: 40, spread: 3, drift: 5, size: 1.1 },
+  { id: 'chimney_smoke', kind: 'smoke', at: [8, 46, -11], anims: ['working'], rise: 40, spread: 3, drift: 5, size: 1.1 },
   { id: 'window_sparks', kind: 'ember', at: [0, 10, 17.5], anims: ['working'], rise: 6, spread: 4, life: 0.6, count: 5 },
 ];
 export const look = { glow: 1.3 };
@@ -118,8 +118,8 @@ export function build(b, { mat: plainMat }) {
   b.box('base', [-BASE, 3.01, -BASE], [BASE, BASE_TOP, BASE], brickMat);
   STEPS.forEach(([r, y0, y1], i) => b.box(`dome_${i + 1}`, [-r, y0, -r], [r, y1, r], brickMat));
   HOOPS.forEach(([y, r], i) => b.box(`hoop_${i + 1}`, [-r, y, -r], [r, y + 1.2, r], bandMat));
-  b.box('chimney#1', [5, 25.9, -14], [11, 46.5, -8], brickMat);
-  b.box('chimney#2', [4.5, 46.5, -14.5], [11.5, 48, -7.5], ironMat);
+  b.box('chimney#1', [5, 25.9, -14], [11, 45.9, -8], brickMat);
+  b.box('chimney#2', [4.5, 44.5, -14.5], [11.5, 46, -7.5], ironMat);
 
   // ---------------------------------------------------------------- TOP: the ore hopper is the inlet
   // The rim stands on the top face of the block grid (y 48): the multiblock's item input port is the top middle block,
