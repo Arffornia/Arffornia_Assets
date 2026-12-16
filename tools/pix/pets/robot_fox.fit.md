@@ -47,3 +47,5 @@ of the front feet; the front legs moved under the chest and the tail counterweig
   Then a collar stud, a flank seam with rivets, a keyhole, flatter fur and a softer nose. Reviewer: 5, then 5.
   Stopped after 2 loops. Open: it reads as a plush, not clockwork (wants brass ear rims, leg cuffs, shoulder plates
   and one teal gem), blotchy clusters on the back, a violet nose and a grey-beige bib.
+- 2026-12-16 Owner approved the fox as is, unconditionally. The "Open" notes above (plush look, blotchy back, nose and
+  bib tones) are closed by that approval, not fixed. P3 passes.

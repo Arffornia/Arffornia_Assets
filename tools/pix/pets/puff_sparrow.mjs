@@ -49,14 +49,6 @@ export function build(b) {
         const t = (line - wy) / (line - 7);
         return ['ivory', (t < 0.25 ? 7 : t < 0.75 ? 6 : 5) - (edge ? 1 : 0) + Math.min(0, g)];
       });
-      if (d.face === 'east' || d.face === 'west') {
-        // soft breast feathers on the flanks: short pairs one tone down, staggered
-        d.fill((x, y) => {
-          const wy = d.y1 - ((y + 0.5) / d.h) * (d.y1 - d.y0);
-          if (wy > capY - 2 || wy < 8) return null;
-          return (x + (y % 2) * 2) % 4 === 1 && y % 2 === 0 ? ['ivory', 5] : null;
-        });
-      }
       if (d.face === 'north') {
         // closed-eye lines behind the eyes: they show while Pip blinks
         if (d.name === 'body#2') for (const ex of [0, d.w - 2]) d.hline(ex, 2, 2, 'leather', 3);
@@ -162,7 +154,7 @@ export function build(b) {
         b.group('antenna', [0, 16, 0], () => {
           b.box('antenna_rod', [-0.5, 16, -0.5], [0.5, 17, 0.5], rod);
           b.box('antenna_tip#1', [-0.5, 17, -0.5], [0.5, 19, 0.5], tip);
-          b.box('antenna_tip#2', [-1.5, 17.5, -0.5], [1.5, 18.5, 0.5], tip);
+          b.box('antenna_tip#2', [-1.5, 17.5, -0.51], [1.5, 18.5, 0.51], tip);
         }, [0, 0, 15]);
       });
     });

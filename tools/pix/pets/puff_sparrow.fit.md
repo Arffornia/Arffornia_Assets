@@ -17,8 +17,10 @@ the cap line, a teal ring, forward brass feet, a tail tab and two-row wings.
   feet, the satchel, overall proportions. Open: the sides are still straight (widest mid-height, no inset under the
   belly), the wings read as raised arms, the side profile steps in like a pyramid.
 - 2026-12-09 Brian, in the 3D viewer: "almost perfect", keep the shape. P1 and P2 passed on his verdict. P3 paint:
-  orange hood down the sides and back, goggle rings round the eyes, darker brass feet, a riveted back panel, grain.
+  orange hood down the sides and back, darker brass feet, a riveted back panel, grain.
   Reviewer: 5, then 6. Stopped after 2 loops. Open: the front is still cream below the eye line, the eyes read as
-  goggles, the grain is blotchy, the brass needs a 3-step ramp.
-  The antenna's plus tip keeps both bars' front and back faces: the 2 `zfight` warnings on the shared centre are
-  accepted, since hiding either face would cut the plus arms.
+  goggles, the grain is blotchy, the brass needs a 3-step ramp. (Face items closed on 2026-12-16 below.)
+- 2026-12-16 Face fix after the owner read the face as frowning: the dark beak bar and the eye rings are gone, the
+  orange hood runs down past the eyes, the eyes are warm-dark with catchlights in the outer corners. Evaluator 7/10.
+  The antenna tip's second bar sits at z +-0.51, so the 2 `zfight` warnings are gone (0 errors, 0 warnings).
+  **Awaiting owner confirmation of the face fix.** The shape stays as approved on 2026-12-09.

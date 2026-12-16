@@ -23,7 +23,21 @@
    "score": 7,
    "notes": "2026-12-09 viewer review: likes the body and the tail; picked head D (flat Minecraft-fox face) out of four",
    "build": "57ccd201b0",
-   "date": "2026-12-09T17:12:28.929Z"
+   "date": "2026-12-09T17:12:28.929Z",
+   "extensions": [
+    {
+     "loops": 2,
+     "by": "coordinator",
+     "notes": "main session: one more P1 pass with concrete shape rules (two masses, neck notch, pear body, plump 3-mass tail, splayed fin ears, wedge snout, legs), max 2 loops, then stop",
+     "date": "2026-12-08T19:58:26.521Z"
+    },
+    {
+     "loops": 2,
+     "by": "coordinator",
+     "notes": "Brian 2026-12-09 on the fox: head too big, too flat and square on top. Agents own the model end to end; 2 more loops with a smaller domed head, then stop",
+     "date": "2026-12-09T08:54:45.786Z"
+    }
+   ]
   },
   "P2": {
    "name": "shape",
