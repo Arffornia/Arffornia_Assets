@@ -1,7 +1,8 @@
-// Assembler, tier 1 (spec 028, owner pick C3 "walking beam", process sheet assembler.process.md), v2.
+// Assembler, tier 1 (spec 028, owner pick C3 "walking beam", process sheet assembler.process.md), v3.
 // A small parts shop along the front, left to right, one block per stop: load rails under the input hopper, brick
 // hearth heated by the firebox flue, belly-helve tilt hammer, orange four-post press, tar tank in a pit, then the
-// out port. The firebox engine turns a pinion on the big gear of one camshaft low along the back. Two bevel pairs
+// out port. The front is open: each stop has its own front seat. A Scotch-yoke steam engine on the firebox turns a
+// pinion on the big gear of one camshaft low along the back. Two bevel pairs
 // take the camshaft round to two cross shafts whose cranks carry the walking beam in a circle: up under the parts,
 // one block forward, down, back. Two or three parts ride the line at once. Footprint 5 x 2, front = +z.
 // Item display: the parts are locator bones item_slot_0..2 and item_out with no geometry of their own; the mod's
@@ -22,6 +23,8 @@ addRamp('bar', ['#2a2b2e', '#45474c', '#65686e', '#8a8e95', '#b4b8be']);
 addRamp('slate', ['#14171b', '#252a31', '#3a414a', '#56606b', '#7d8792'], { clusters: 0.04 });
 addRamp('tar', ['#0a0809', '#16100f', '#231916', '#382821', '#56402f']);
 addRamp('brass', ['#3d2a0c', '#6e5018', '#a37a2a', '#c9a043', '#ead07a'], { clusters: 0.04 });
+// cherry-red heat: crimson body, yellow-white scale, so the hot part never reads as the orange livery
+addRamp('cherry', ['#3a0408', '#8c0a12', '#d4161c', '#ff4632', '#fff3b0'], null, { glow: true });
 
 // ------------------------------------------------------------------ layout (px; 16 px = 1 block)
 const DECK = 4, LZ = 6, XS = [-32, -16, 0, 16, 32];
@@ -38,12 +41,19 @@ const GEAR_X = [-27.4, -25.6], PINION_Y = CY + GEAR.rg + GEAR.rp;
 const HP = [20.8, -14.2], HELVE_TILT = 7, HEAD = { x: [-4, 4], y: [RT + ITEM.h, RT + ITEM.h + 5.5], z: [LZ - 4, LZ + 4] };
 const WIPER = { r: 5, w: 2.4, x: [-1.3, 1.3] };
 const RAM = { x: [12.5, 19.5], z: [LZ - 3.5, LZ + 3.5], h: 3 };
+// 1:1 bevel pairs: camshaft and cranks turn once per step; every cam strokes its tool once per step, idle when its
+// stop is empty (the hammer alone has a latch that holds it up through an empty step)
+const BEV = { R1: 2.2, R2: 2.2 }; BEV.dx = BEV.R2 + 0.4; BEV.dz = BEV.R1 + 0.4;
+// the steam engine on the firebox: a Scotch-yoke single cylinder (like the press) on a crank disk of the pinion shaft
+const ENG = { x: -22.8, er: 1.8, cyl: [33, 39.5] };
+// the out slot: the gear tips off the front rail edge upright and drops between the rail and the port plate
+const SLOT = { z: 12.05, drop: 6.9, shrink: 0.55 };
 
 // timeline in crank degrees over the two-turn loop: turn B (0-360) then turn A (360-720); the beam carries every
 // part one stop during 0-180 of each turn and they rest during 180-360
 const T = {
   drop: [205, 220, 255], release: 186, peaks: [280, 348],
-  tank: [277, 324, 358, 402], push: [403, 433], gone: [433, 471],
+  tank: [277, 324, 358, 402], push: [403, 433], gone: [433, 505],
   press: [672, 700, 705], squash: [0.8, 0.65],
 };
 const sec = (deg) => (deg / 360) * SEG;
@@ -71,6 +81,8 @@ export const meta = {
     tank: { type: 'prismatic', axis: 'y' },
     tank_lever: { type: 'revolute', axis: 'x' },
     pusher: { type: 'revolute', axis: 'y' },
+    piston: { type: 'prismatic', axis: 'y' },
+    preview_item_slot_2_tar: { type: 'free', respawn: true, why: 'review stand-in: the tar coat appears on the gear when the bath covers it' },
     item_slot_0: { type: 'free', respawn: true, why: 'locator: the input stack drops from the hopper onto the load rails and rides to the hearth' },
     item_slot_1: { type: 'free', respawn: true, why: 'locator: the input stack rides hearth -> hammer -> press, flattened by the blows' },
     item_slot_2: { type: 'free', respawn: true, why: 'locator: the result stack rides press -> tar tank, then the pusher sends it into the out port' },
@@ -86,18 +98,19 @@ export const meta = {
     { a: 'press#*', b: 'press_guide*', check: 'overlap', why: 'the ram slides in the guide' },
     { a: 'tank#*', b: 'rail*', check: 'overlap', why: 'the rails pass through slots in the tank walls and dip into the tar' },
     { a: 'tank_lever#*', b: 'line_shaft#*', check: 'sweep', why: 'cam and follower: the cam presses the lever tail' },
-    { a: 'tank_lever#*', b: 'line_shaft#*', check: 'overlap', why: 'cam and follower: the cam presses the lever tail' },
     { a: 'pusher#*', b: 'line_shaft#*', check: 'sweep', why: 'face cam and follower: the cam swings the pusher tail' },
     { a: 'preview_*', b: 'tank#*', check: 'overlap', why: 'the part dips into the tar' },
     { a: 'preview_item_slot_0*', check: 'floating', why: 'gravity feed: the part falls from the hopper throat onto the load rails' },
     { a: 'preview_item_slot_1*', check: 'floating', why: 'hand-over: the part shrinks on its seat while the next locator grows there; in game the renderer draws one stack' },
     { a: 'preview_item_slot_2*', check: 'floating', why: 'the finished part tips off the rail edge and slides down the chute into the out port' },
     { a: 'press#*', b: 'press_crown*', check: 'overlap', why: 'the ram rod runs through the crown bearing' },
+    { a: 'piston#*', b: 'engine_*', check: 'overlap', why: 'the piston rod runs through the gland into the cylinder' },
   ] },
 };
 export const look = { glow: 0, bloom: 0 };
 meta.fx = [
   { id: 'chimney_smoke', kind: 'smoke', at: [-34, 47, -12], anims: ['working'], rise: 30, spread: 3, drift: 4, size: 1 },
+  { id: 'engine_steam', kind: 'smoke', at: [ENG.x, ENG.cyl[1] + 1.5, SZ], anims: ['working'], rise: 14, spread: 2, drift: 2, size: 0.6, color: '#d6d2cc' },
   { id: 'hearth_embers', kind: 'ember', at: [XS[1], RT + 1, LZ - 3], anims: ['working'], rise: 5, spread: 4, life: 0.6, count: 5 },
 ];
 
@@ -147,11 +160,12 @@ function slotAt(i, deg) {
   if (deg < T.push[0]) return { p: [XS[4], RT, LZ], s: [1, 1, 1] };
   if (deg < T.push[1]) return { p: [XS[4], RT, LZ + PUSH_Z * seg(deg, T.push[0], T.push[1])], s: [1, 1, 1] };
   const chute = (deg) => {
-    // tips over the front rail edge, then slides down the chute into the port, shrinking as it goes in
-    const u = Math.min(1, Math.max(0, (deg - T.gone[0]) / (T.gone[1] - T.gone[0]))), tip = Math.min(1, u / 0.45), slide = Math.max(0, (u - 0.45) / 0.55);
-    const a = rad(58 * ease(tip)), back = RAIL_Z[1][1] - (LZ + PUSH_Z), k = Math.max(0.02, 1 - 1.25 * slide);
-    const y = RT + back * Math.sin(a) - 5 * slide * Math.sin(rad(58)), z = RAIL_Z[1][1] - back * Math.cos(a) + 5 * slide * Math.cos(rad(58));
-    return { p: [XS[4], y, z], s: uni(k), r: 58 * ease(tip) };
+    // tips upright over the front rail edge, drops full size into the slot behind the port plate, and shrinks only
+    // once it is below the plate's top edge
+    const u = Math.min(1, Math.max(0, (deg - T.gone[0]) / (T.gone[1] - T.gone[0]))), tip = Math.min(1, u / 0.4), fall = Math.max(0, (u - 0.4) / 0.6);
+    const a = rad(90 * ease(tip)), back = RAIL_Z[1][1] - (LZ + PUSH_Z), k = Math.max(0.02, Math.min(1, (1 - fall) / (1 - SLOT.shrink)));
+    const y = RT + back * Math.sin(a) - SLOT.drop * fall * fall, z = RAIL_Z[1][1] - back * Math.cos(a) + (SLOT.z - RAIL_Z[1][1]) * tip;
+    return { p: [XS[4], y, z], s: uni(k), r: 90 * ease(tip) };
   };
   if (deg < T.gone[1]) return chute(deg);
   if (deg < SW[0] - DWELL) return { ...chute(T.gone[1]), s: HID };
@@ -216,7 +230,7 @@ function solveWipers() {
     if (prev - a > drop) { drop = prev - a; atDrop = d; }
     prev = a;
   }
-  return { phis: [atDrop - T.peaks[0], atMax - T.peaks[1]], latch: max };
+  return { phis: [shaftDeg(atDrop - T.peaks[0]), shaftDeg(atMax - T.peaks[1])], latch: max };
 }
 const { phis: PHIS, latch: LATCH } = solveWipers();
 function helveAt(deg) {
@@ -324,7 +338,22 @@ export function build(b, { mat: plainMat }) {
     // review stand-ins only (dropped from the GeckoLib export): a blister-steel bar and the finished steel gear
     ingot: mat('bar', { all(d) { d.fill((x, y) => ['bar', y === 0 ? 4 : hsh(x, y, 8) < 0.3 ? 3 : 4]); d.rings(0, 0, d.w, d.h, [['bar', 2]]); }, top(d) { d.fill((x, y) => ['bar', hsh(x, y, 5) < 0.15 ? 3 : 4]); d.hline(0, 0, d.w, 'cu', 4); d.rings(0, 0, d.w, d.h, [['bar', 2]]); } }, { clean: true }),
     // after the hearth the part is red hot until the press: the colour tracks it along the line
-    hotIngot: mat('hot', { all(d) { d.fill((x, y) => ['hot', y === 0 ? 4 : hsh(x, y, 8) < 0.25 ? 2 : 3]); d.rings(0, 0, d.w, d.h, [['hot', 1]]); }, top(d) { d.fill((x, y) => ['hot', hsh(x, y, 5) < 0.2 ? 4 : (x + y) % 5 === 0 ? 2 : 3]); d.rings(0, 0, d.w, d.h, [['hot', 1]]); } }, { clean: true }),
+    hotIngot: mat('cherry', {
+      all(d) { d.fill((x, y) => ['cherry', y === 0 ? 4 : hsh(x, y, 8) < 0.2 ? 1 : 2]); d.rings(0, 0, d.w, d.h, [['cherry', 0]]); },
+      top(d) { d.fill((x, y) => { const h = hsh(x, y, 5); return ['cherry', h < 0.22 ? 4 : h < 0.4 ? 3 : h > 0.9 ? 0 : 2]; }); d.rings(0, 0, d.w, d.h, [['cherry', 1]]); },
+    }, { clean: true }),
+    engine: mat('brass', {
+      side(d) { d.fill((x, y) => ['brass', y === 0 ? 4 : y === d.h - 1 ? 0 : y % 4 === 1 ? 1 : x === 0 ? 3 : 2]); for (let x = 1; x < d.w - 1; x += 3) { d.px(x, 1, 'ir', 1); d.px(x, d.h - 2, 'ir', 1); } },
+      top(d) { d.fill((x, y) => ['ir', x === 0 || y === 0 || x === d.w - 1 || y === d.h - 1 ? 1 : 2]); d.rect(1, 1, 2, 2, 'brass', 4); },
+    }),
+    flywheel: mat('sig', { side(d) { d.radial((r, a) => (r < 0.8 ? ['cu', 4] : r > d.w / 2 - 0.9 ? ['ir', (a | 0) % 45 < 22 ? 1 : 2] : near(a, 90, 0) < 14 ? ['sig', 3] : ['soot', 1])); }, top(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
+    tarGear: mat('tar', { all(d) { d.fill((x, y) => ['tar', y === 0 ? 4 : hsh(x, y, 11) < 0.2 ? 3 : 1]); }, top(d) { d.radial((r, a) => (r < 1.2 ? ['tar', 0] : hsh(a | 0, r | 0, 4) < 0.25 ? ['tar', 4] : ['tar', (r | 0) % 2 ? 2 : 1])); } }, { clean: true }),
+    link: mat('brass', { all(d) { d.fill((x, y) => ['brass', y === 0 || x === 0 ? 4 : y === d.h - 1 ? 1 : (x + y) % 5 === 0 ? 3 : 2]); if (d.w > 4) d.rivets(1, 1, d.w - 2, 'ir', { step: 3 }); } }),
+    tarSaddle: mat('ir', {
+      top(d) { d.fill((x, y) => { const h = hsh(x, y, 13); return h < 0.45 ? ['tar', h < 0.12 ? 3 : 1] : ['bar', x % 3 === 0 ? 3 : 4]; }); },
+      side(d) { d.fill((x, y) => { const h = hsh(x, 0, 6 + d.seed); return y < 1 + ((h * 4) | 0) && h < 0.6 ? ['tar', 1] : ['ir', y === 0 ? 4 : (x >> 2) % 2 ? 2 : 3]; }); },
+      down(d) { d.fill((x, y) => ['ir', (x + y) % 4 === 0 ? 0 : 1]); },
+    }),
     fireDoor: mat('ir', { south(d) { d.rings(0, 0, d.w, d.h, [['ir', 1], ['ir', 3]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? (x % 2 ? ['ir', 1] : ['hot', y > d.h / 2 ? 4 : hsh(x, y, 3) < 0.5 ? 3 : 2]) : null)); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
     fireDoorW: mat('ir', { west(d) { d.rings(0, 0, d.w, d.h, [['cu', 3], ['ir', 1]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? (x % 2 ? ['ir', 1] : ['hot', y > d.h / 2 ? 4 : 3]) : null)); }, side(d) { d.fill((x, y) => ['cu', y === 0 ? 4 : 2]); } }),
     gear: mat('bar', { all(d) { d.fill((x, y) => ['bar', y === 0 ? 4 : 3]); }, top(d) { d.radial((r) => (r < 1.4 ? ['soot', 2] : r < 2.4 ? ['cu', 3] : ['bar', (r | 0) % 2 ? 3 : 4])); } }, { clean: true }),
@@ -337,8 +366,8 @@ export function build(b, { mat: plainMat }) {
   b.box('deck#4', [PIT.x[0], 0, PIT.z[1]], [PIT.x[1], DECK, 15.4], M.deck);
   b.box('pit_floor', [PIT.x[0], 0, PIT.z[0]], [PIT.x[1], TANK.y[0], PIT.z[1]], M.pitFloor);
   b.box('skirt#1', [-40, 0, 15.4], [-6, DECK, 16], M.deck);
-  b.box('skirt#2', [6, 0, 15.4], [27, DECK, 16], M.deck);
-  b.box('skirt#3', [37, 0, 15.4], [40, DECK, 16], M.deck);
+  b.box('skirt#2', [6, 0, 15.4], [26.5, DECK, 16], M.deck);
+  b.box('skirt#3', [37.5, 0, 15.4], [40, DECK, 16], M.deck);
   b.box('controller', [-6, 0, 15.4], [6, DECK, 16], M.panel);
 
   // ---------------------------------------------------------------- D: firebox (drive cell), chimney, fire door = fuel port, flue to the hearth
@@ -351,11 +380,28 @@ export function build(b, { mat: plainMat }) {
   b.box('flue', [-28, 22, -3.4], [-21, 28, -0.4], M.brick);
 
   // ---------------------------------------------------------------- the drive: pinion out of the drive cell on the camshaft's big gear
+  // a single-cylinder steam engine on the firebox (its boiler) turns the pinion: the piston rod ends in a yoke whose
+  // slot holds the crank pin of a disk on the pinion shaft
+  const PIN = PINION_Y + ENG.er;
   b.group('drive', [GEAR_X[0], PINION_Y, SZ], () => {
-    b.prism('drive', [(GEAR_X[0] + GEAR_X[1]) / 2 - 0.6, PINION_Y, SZ], 1.1, 3.6, 'x', M.shaft, 8);
+    b.prism('drive', [(GEAR_X[0] + GEAR_X[1]) / 2 + 0.3, PINION_Y, SZ], 1.1, 4.4, 'x', M.shaft, 8);
     b.prism('g_drive', [(GEAR_X[0] + GEAR_X[1]) / 2, PINION_Y, SZ], GEAR.rp - 1, 1.8, 'x', M.gearBody, 8);
     teeth(b, 'g_drive', [(GEAR_X[0] + GEAR_X[1]) / 2, PINION_Y, SZ], 'x', GEAR.rp + 1, GEAR.tp / 2, 1.7, 1.4, M.tooth, { start: 5, phase: 30 });
+    b.prism('drive', [-24.5, PINION_Y, SZ], 3.4, 1.4, 'x', M.flywheel, 8, { start: 5 });
+    b.box('drive#9', [-23.8, PIN - 1, SZ - 1], [-21.6, PIN + 1, SZ + 1], M.iron);
   });
+  b.group('piston', [ENG.x, PIN, SZ], () => {
+    const X = [-23.8, -21.8];
+    b.box('piston#1', [X[0], PIN + 1.5, SZ - 5.3], [X[1], PIN + 3.5, SZ + 3.3], M.link);
+    b.box('piston#2', [X[0], PIN - 3.5, SZ - 5.3], [X[1], PIN - 1.5, SZ + 3.3], M.link);
+    b.box('piston#3', [X[0], PIN - 1.5, SZ - 5.3], [X[1], PIN + 1.5, SZ - 3.3], M.iron);
+    b.box('piston#4', [ENG.x - 1, PIN + 3.5, SZ - 1], [ENG.x + 1, ENG.cyl[0] + 3, SZ + 1], M.shaft);
+  });
+  b.box('engine_bracket', [-29, 31.5, SZ - 3], [ENG.x + 2.3, ENG.cyl[0], SZ + 3], M.iron);
+  b.box('engine_cyl', [ENG.x - 2.2, ENG.cyl[0], SZ - 2.6], [ENG.x + 2.2, ENG.cyl[1], SZ + 2.6], M.engine);
+  b.box('engine_cap', [ENG.x - 2.6, ENG.cyl[1], SZ - 3], [ENG.x + 2.6, ENG.cyl[1] + 1, SZ + 3], M.band);
+  b.box('steam_pipe#1', [-31.6, 31.5, SZ - 0.8], [-30, ENG.cyl[1] - 0.4, SZ + 0.8], M.cuPipe);
+  b.box('steam_pipe#2', [-30, ENG.cyl[1] - 2, SZ - 0.8], [ENG.x - 2.2, ENG.cyl[1] - 0.4, SZ + 0.8], M.cuPipe);
 
   // ---------------------------------------------------------------- camshaft along the back: big gear, bevels, wipers, press disk, cams
   const POSTS = [[-11, -9.5], [21.5, 23], [36.4, 37.9]];
@@ -366,25 +412,25 @@ export function build(b, { mat: plainMat }) {
     b.prism('line_shaft', [6, CY, SZ], 1.3, 68, 'x', M.shaft, 8, { start: next(4) });
     b.prism('g_shaft', [(GEAR_X[0] + GEAR_X[1]) / 2, CY, SZ], GEAR.rg - 1, 1.8, 'x', M.gearBody, 12);
     teeth(b, 'g_shaft', [(GEAR_X[0] + GEAR_X[1]) / 2, CY, SZ], 'x', GEAR.rg + 1, GEAR.tg / 2, 1.7, 1.4, M.tooth, { start: 7 });
-    for (const c of CRANKS) b.prism('line_shaft', [c.x + 2.6, CY, SZ], 2.2, 1.4, 'x', M.bevel, 8, { start: next(4) });
+    for (const c of CRANKS) b.prism('line_shaft', [c.x + BEV.dx, CY, SZ], BEV.R1, 1.4, 'x', M.bevel, 8, { start: next(4) });
     // hammer: a timber log with two wipers
     b.prism('line_shaft', [(WIPER.x[0] + WIPER.x[1]) / 2, CY, SZ], 2.2, 4.6, 'x', M.wood, 8, { start: next(4) });
-    PHIS.forEach((phi, i) => b.box(`line_shaft#${next(1)}`, [WIPER.x[0] + i * 0.01, CY + 1.5, SZ - WIPER.w / 2], [WIPER.x[1] - i * 0.01, CY + WIPER.r, SZ + WIPER.w / 2], M.wood, { origin: [0, CY, SZ], rotation: [phi, 0, 0] }));
+    PHIS.forEach((phi, i) => b.box(`line_shaft#${next(1)}`, [WIPER.x[0] + i * 0.01, CY + 1.5, SZ - WIPER.w / 2], [WIPER.x[1] - i * 0.01, CY + WIPER.r, SZ + WIPER.w / 2], M.link, { origin: [0, CY, SZ], rotation: [phi, 0, 0] }));
     // press: the Scotch-yoke disk and its crank pin
     b.prism('line_shaft', [18.6, CY, SZ], 5.4, 1.4, 'x', M.disk, 12, { start: next(6) });
     // pusher face cam and tank cam at the east end
     b.prism('line_shaft', [34.2, CY, SZ], 3, 1.4, 'x', M.cam, 8, { start: next(4) });
-    b.box(`line_shaft#${next(1)}`, [34.9, CY - 3.5, SZ - 1.2], [35.3, CY - 1.5, SZ + 1.2], M.iron);
+    b.box(`line_shaft#${next(1)}`, [34.9, CY - 3.5, SZ - 1.2], [35.3, CY - 1.5, SZ + 1.2], M.iron, { origin: [0, CY, SZ], rotation: [-shaftDeg(T.push[1]), 0, 0] });
     b.prism('line_shaft', [39.1, CY, SZ], 2.6, 1.6, 'x', M.cam, 8, { start: next(4) });
-    b.box(`line_shaft#${next(1)}`, [38.3, CY - 4.3, SZ - 1.2], [39.9, CY - 2, SZ + 1.2], M.iron);
+    b.box(`line_shaft#${next(1)}`, [38.3, CY - 4.3, SZ - 1.2], [39.9, CY - 2, SZ + 1.2], M.iron, { origin: [0, CY, SZ], rotation: [-shaftDeg((T.tank[1] + T.tank[2]) / 2), 0, 0] });
   });
 
   // ---------------------------------------------------------------- cross shafts and cranks: they carry the walking beam
   for (const c of CRANKS) {
     b.box(`xbearing_${c.id}`, [c.x - 1.8, DECK, -2.6], [c.x + 1.8, CY - 0.9, -1], M.iron);
     b.group(c.id, [c.x, CY, 0], () => {
-      b.prism(c.id, [c.x, CY, (SZ + 2.6 + CRANK_Z[0]) / 2 - 0.3], 1, CRANK_Z[0] - SZ - 2.6 + 0.6, 'z', M.shaft, 8);
-      b.prism(c.id, [c.x, CY, SZ + 2.6], 2.2, 1.4, 'z', M.bevel, 8, { start: 5 });
+      b.prism(c.id, [c.x, CY, (SZ + BEV.dz + CRANK_Z[0]) / 2 - 0.3], 1, CRANK_Z[0] - SZ - BEV.dz + 0.6, 'z', M.shaft, 8);
+      b.prism(c.id, [c.x, CY, SZ + BEV.dz], BEV.R2, 1.4, 'z', M.bevel, 8, { start: 5 });
       b.prism(c.id, [c.x, CY, (CRANK_Z[0] + CRANK_Z[1]) / 2], 2.3, CRANK_Z[1] - CRANK_Z[0], 'z', M.hub, 8, { start: 9 });
       b.box(`${c.id}#13`, [c.x - CR, CY - 1.5, CRANK_Z[0]], [c.x, CY + 1.5, CRANK_Z[1]], M.crank);
       b.box(`${c.id}#14`, [c.x + 0.5, CY - 1.3, CRANK_Z[0] + 0.01], [c.x + 2.6, CY + 1.3, CRANK_Z[1] - 0.01], M.iron);
@@ -392,12 +438,17 @@ export function build(b, { mat: plainMat }) {
     });
   }
 
-  // ---------------------------------------------------------------- the line: two rails on posts, the walking beam between them
-  const RAIL_X = [XS[0] - 5.5, TANK.x[1] - 0.5];
-  for (const [i, z] of RAIL_Z.entries()) {
-    b.box(`rail#${i + 1}`, [RAIL_X[0], RT - RAIL_H, z[0]], [RAIL_X[1], RT, z[1]], M.rail);
-    for (const [j, x] of [XS[0] - 4, XS[0] + 4.5, -10.6, 9.5, 24.6].entries()) b.box(`rail_post_${i + 1}_${j + 1}`, [x - 0.8, DECK, z[0] + 0.2], [x + 0.8, RT - RAIL_H, z[1] - 0.2], M.iron);
+  // ---------------------------------------------------------------- the line: a back rail on posts, open front: each stop has its
+  // own front seat (load and hearth saddles, the anvil, the press bolster, the bath rail), the walking beam between
+  const RAIL_X = [XS[0] - 5.5, TANK.x[1] - 0.5], FZ = RAIL_Z[1];
+  b.box('rail#1', [RAIL_X[0], RT - RAIL_H, RAIL_Z[0][0]], [RAIL_X[1], RT, RAIL_Z[0][1]], M.rail);
+  for (const [j, x] of [XS[0] - 4, XS[0] + 4.5, -10.6, 9.5, 24.6].entries()) b.box(`rail_post_1_${j + 1}`, [x - 0.8, DECK, RAIL_Z[0][0] + 0.2], [x + 0.8, RT - RAIL_H, RAIL_Z[0][1] - 0.2], M.iron);
+  for (const k of [0, 1]) {
+    b.box(`saddle_${k}`, [XS[k] - 4.5, RT - RAIL_H, FZ[0]], [XS[k] + 4.5, RT, FZ[1]], M.rail);
+    for (const [j, dx] of [-3.7, 3.7].entries()) b.box(`saddle_post_${k}_${j + 1}`, [XS[k] + dx - 0.8, DECK, FZ[0] + 0.2], [XS[k] + dx + 0.8, RT - RAIL_H, FZ[1] - 0.2], M.iron);
   }
+  b.box('rail#2', [22.5, RT - RAIL_H, FZ[0]], [RAIL_X[1], RT, FZ[1]], M.tarSaddle);
+  for (const [j, x] of [23.3, 24.9].entries()) b.box(`rail_post_2_${j + 1}`, [x - 0.8, DECK, FZ[0] + 0.2], [x + 0.8, RT - RAIL_H, FZ[1] - 0.2], M.iron);
   b.group('beam', [0, CY, (BEAM_Z[0] + BEAM_Z[1]) / 2], () => {
     b.box('beam#1', [BEAM_X[0], CY, BEAM_Z[0]], [BEAM_X[1], RT, BEAM_Z[1]], M.beam);
     CRANKS.forEach((c, i) => b.box(`beam#${2 + i}`, [c.x - CR - 2, CY - 2, BEAM_Z[0] + 0.05], [c.x - CR + 2, CY, BEAM_Z[1] - 0.05], M.iron));
@@ -422,10 +473,16 @@ export function build(b, { mat: plainMat }) {
   for (const [i, x0] of [H[0] - 0.5, H[1] - 1].entries()) b.box(`hearth_pier#${i + 1}`, [x0, DECK, 12.3], [x0 + 1.5, 28, 14.3], M.iron);
   b.box('hearth_lintel', [H[0] - 0.8, 26.5, 14.3], [H[1] + 0.8, 28, 15], M.band);
 
+  const seat = (name, x) => {
+    b.box(`${name}#1`, [x - 4.5, RT - 2.5, RAIL_Z[1][0] + 0.1], [x + 4.5, RT, RAIL_Z[1][1] - 0.1], M.anvil);
+    b.box(`${name}#2`, [x - 1.5, DECK + 1.5, RAIL_Z[1][0] + 0.3], [x + 1.5, RT - 2.5, RAIL_Z[1][1] - 0.3], M.iron);
+    b.box(`${name}#3`, [x - 3, DECK, RAIL_Z[1][0]], [x + 3, DECK + 1.5, RAIL_Z[1][1]], M.band);
+  };
   // ---------------------------------------------------------------- 2 hammer: anvil blocks under the rails, helve on two timber posts
-  for (const [i, z] of RAIL_Z.entries()) b.box(`anvil#${i + 1}`, [XS[2] - 4, DECK, z[0] + 0.1], [XS[2] + 4, RT - RAIL_H, z[1] - 0.1], M.anvil);
-  for (const [i, x0] of [-4.8, 2.4].entries()) b.box(`helve_post#${i + 1}`, [x0, DECK, -16], [x0 + 2.4, HP[0] + 2.5, -13], M.wood);
-  b.box('helve_pin', [-5.2, HP[0] - 1.3, HP[1] - 1.3], [5.2, HP[0] + 1.3, HP[1] + 1.3], M.iron);
+  b.box('anvil#1', [XS[2] - 4, DECK, RAIL_Z[0][0] + 0.1], [XS[2] + 4, RT - RAIL_H, RAIL_Z[0][1] - 0.1], M.anvil);
+  seat('anvil_front', XS[2]);
+  for (const [i, x0] of [-5.6, 2.4].entries()) b.box(`helve_post#${i + 1}`, [x0, DECK, -16], [x0 + 3.2, HP[0] + 2.5, -12], M.wood);
+  b.box('helve_pin', [-6, HP[0] - 1.3, HP[1] - 1.3], [6, HP[0] + 1.3, HP[1] + 1.3], M.iron);
   b.group('helve', [0, HP[0], HP[1]], () => {
     const tilt = { origin: [0, HP[0], HP[1]], rotation: [-HELVE_TILT, 0, 0] };
     b.box('helve#1', [-1.5, HP[0] - 1.5, -15], [1.5, HP[0] + 1.5, HEAD.z[1] + 1], M.helve, tilt);
@@ -440,7 +497,8 @@ export function build(b, { mat: plainMat }) {
   });
 
   // ---------------------------------------------------------------- 3 press: orange four-post frame, steel ram on a Scotch yoke
-  for (const [i, z] of RAIL_Z.entries()) b.box(`bolster#${i + 1}`, [XS[3] - 4, DECK, z[0] + 0.1], [XS[3] + 4, RT - RAIL_H, z[1] - 0.1], M.anvil);
+  b.box('bolster#1', [XS[3] - 4, DECK, RAIL_Z[0][0] + 0.1], [XS[3] + 4, RT - RAIL_H, RAIL_Z[0][1] - 0.1], M.anvil);
+  seat('bolster_front', XS[3]);
   const PX = [[11, 12.8], [19.2, 21]], PZ = [[-2.2, -0.2], [12.4, 14.4]];
   for (const [i, x] of PX.entries()) for (const [j, z] of PZ.entries()) b.box(`press_post_${i + 1}${j + 1}`, [x[0], DECK, z[0]], [x[1], 38, z[1]], M.iron);
   b.box('press_crown', [10.5, 38, -2.7], [21.5, 41, 14.9], M.sig);
@@ -448,9 +506,9 @@ export function build(b, { mat: plainMat }) {
   b.group('press', [XS[3], RAM_UP, LZ], () => {
     b.box('press#1', [RAM.x[0], RAM_UP, RAM.z[0]], [RAM.x[1], RAM_UP + RAM.h, RAM.z[1]], M.sig);
     b.box('press#2', [RAM.x[0] + 2, RAM_UP + RAM.h, RAM.z[0] + 2], [RAM.x[1] - 2, 46, RAM.z[1] - 2], M.ram);
-    b.box('press#3', [14.6, RAM_UP + 2, SZ + 1.4], [17.2, RAM_UP + 4, RAM.z[0]], M.iron);
-    b.box('press#4', [15.2, CY + PRESS_E - 1.2, SZ + 1.4], [17.2, RAM_UP + 2, SZ + 3.6], M.iron);
-    b.box('press#5', [17.2, CY + PRESS_E - 1, SZ + 1.8], [17.9, CY + PRESS_E + 1, SZ + 3.2], M.iron);
+    b.box('press#3', [14.6, RAM_UP + 2, SZ + 1.4], [17.2, RAM_UP + 4, RAM.z[0]], M.link);
+    b.box('press#4', [15.2, CY + PRESS_E - 1.2, SZ + 1.4], [17.2, RAM_UP + 2, SZ + 3.6], M.link);
+    b.box('press#5', [17.2, CY + PRESS_E - 1, SZ + 1.8], [17.9, CY + PRESS_E + 1, SZ + 3.2], M.link);
   });
 
   // ---------------------------------------------------------------- 4 bath: tar tank in its pit, lifted by a lever off the east cam
@@ -480,12 +538,11 @@ export function build(b, { mat: plainMat }) {
   b.group('pusher', [36.2, 7, -2.4], () => {
     b.box('pusher#1', [35.2, 7, -3.4], [37.2, RT + 2.4, -1.4], M.iron);
     b.box('pusher#2', [26.8, RT + 0.2, -3.4], [35.4, RT + 2.2, -1.4], M.sig);
-    b.box('pusher#3', [35.4, 11.6, -8], [37.2, 13.6, -3.4], M.iron);
+    b.box('pusher#3', [35.4, 11.6, -8], [37.2, 13.6, -3.4], M.link);
   });
-  b.box('out_chute', [XS[4] - 4.5, RT - 1, 13.1], [XS[4] + 4.5, RT, 18.6], M.shelf, { origin: [XS[4], RT, 13.1], rotation: [58, 0, 0] });
-  b.box('out_chute_lip#1', [XS[4] - 5, DECK, 13.4], [XS[4] - 4.5, 13, 15.4], M.iron);
-  b.box('out_chute_lip#2', [XS[4] + 4.5, DECK, 13.4], [XS[4] + 5, 13, 15.4], M.iron);
-  b.box('port_out', [27, 3, 15.4], [37, 13, 16], M.port('south'));
+  for (const [i, x] of [[XS[4] - 5.6, XS[4] - 5], [XS[4] + 5, XS[4] + 5.6]].entries()) b.box(`out_slot_cheek#${i + 1}`, [x[0], DECK, 13.4], [x[1], 15.5, 15.4], M.tarSaddle);
+  b.box('out_slot_lip', [XS[4] - 5.59, 14, 14.2], [XS[4] + 5.59, 15.5, 15.4], M.band);
+  b.box('port_out', [26.5, 2, 15.4], [37.5, 14, 16], M.port('south'));
 
   // ---------------------------------------------------------------- the item locators (empty for the mod) with their review stand-ins
   const ingot = (name, m) => {
@@ -499,15 +556,27 @@ export function build(b, { mat: plainMat }) {
   b.group('item_slot_2', P2, () => b.group('preview_item_slot_2', P2, () => {
     b.prism('preview_item_slot_2', [P2[0], RT + 1, LZ], 3, 2, 'y', M.gear, 8);
     teeth(b, 'preview_item_slot_2', [P2[0], RT + 1, LZ], 'y', 3.9, 4, 1.6, 1.4, M.gear, { start: 5, phase: 22.5 });
+    b.group('preview_item_slot_2_tar', [P2[0], RT + 2, LZ], () => {
+      b.prism('preview_item_slot_2_tar', [P2[0], RT + 1.9, LZ], 3.6, 0.3, 'y', M.tarGear, 8);
+      b.box('preview_item_slot_2_tar#5', [P2[0] + 3.5, RT + 0.3, LZ - 0.6], [P2[0] + 4.1, RT + 2.3, LZ + 0.6], M.tarGear);
+      b.box('preview_item_slot_2_tar#6', [P2[0] - 4.0, RT + 0.8, LZ + 1.0], [P2[0] - 3.4, RT + 2.3, LZ + 1.8], M.tarGear);
+    });
   }));
-  // on the chute face, just above where the finished part slides into the port, so the output stack is in view
-  b.group('item_out', [XS[4], RT - 2 * Math.sin(rad(58)) + 0.2, 13.1 + 2 * Math.cos(rad(58))], () => {});
+  // in the out slot, on the lip above the port plate: the output stack stands there in view, drawn upright facing south
+  b.group('item_out', [XS[4], 15.6, SLOT.z + 1], () => {});
 
   // ---------------------------------------------------------------- the working loop
   const D = range(720 + 1).map((q) => q);
   const tracks = {};
-  tracks.line_shaft = { rotation: range(73).map((q) => [sec(q * 10), [q * 10, 0, 0]]) };
-  tracks.drive = { rotation: range(73).map((q) => [sec(q * 10), [-q * 10 * (GEAR.tg / GEAR.tp), 0, 0]]) };
+  tracks.line_shaft = { rotation: range(73).map((q) => [sec(q * 10), [shaftDeg(q * 10), 0, 0]]) };
+  const driveDeg = (deg) => -shaftDeg(deg) * (GEAR.tg / GEAR.tp);
+  tracks.drive = { rotation: range(73).map((q) => [sec(q * 10), [driveDeg(q * 10), 0, 0]]) };
+  // engine: the yoke follows the crank pin's height, er cos a above the pinion axis
+  const ek = range(145).map((q) => q * 5);
+  tracks.piston = { position: ek.map((d) => [sec(d), [0, ENG.er * (Math.cos(rad(driveDeg(d))) - 1), 0]]) };
+  // the tar coat shows from the moment the bath covers the gear until the gear has gone into the port
+  const tarAt = (d) => (d < T.tank[0] + 30 ? 0.02 : d < T.tank[1] ? Math.max(0.02, (d - T.tank[0] - 30) / (T.tank[1] - T.tank[0] - 30)) : d < T.gone[1] + 4 ? 1 : 0.02);
+  tracks.preview_item_slot_2_tar = { scale: [0, T.tank[0] + 30, T.tank[1], T.gone[1] + 3.9, T.gone[1] + 4, 720].map((d) => [sec(d), uni(tarAt(d))]) };
   for (const c of CRANKS) tracks[c.id] = { rotation: range(73).map((q) => [sec(q * 10), [0, 0, -q * 10]]) };
   tracks.beam = { position: range(145).map((q) => { const d = q * 5; const [dx, dy] = beamAt(d); return [sec(d), [dx, dy, 0]]; }) };
   // the helve falls by its own weight: at most FALL degrees per 1/2 crank degree
@@ -515,14 +584,19 @@ export function build(b, { mat: plainMat }) {
   for (let q = 0; q <= 1440; q++) { const d = q / 2, a = helveAt(Math.min(d, 719.99)); ang.push(ang.length ? Math.max(a, ang[ang.length - 1] - FALL) : a); }
   ang.forEach((a, q) => { const keep = q === 0 || q === ang.length - 1 || Math.abs(a - ang[q - 1]) > 1e-4 || Math.abs(a - ang[q + 1]) > 1e-4; if (keep) hk.push([sec(q / 2), [-a, 0, 0]]); });
   tracks.helve = { rotation: hk };
-  const [pd0, pd1, pu] = T.press, ramDown = -(RAM_UP - (RT + ITEM.h));
-  const half = ramDown * (1 - (720 - pu) / 30);
-  tracks.press = { position: [[0, [0, half, 0]], [sec(pu + 30 - 720), [0, 0, 0]], [sec(pd0), [0, 0, 0]], [sec(pd1), [0, ramDown, 0]], [sec(pu), [0, ramDown, 0]], [L, [0, half, 0]]] };
+  // the cam followers stroke once per camshaft turn: m is the crank angle since the stroke began
+  const ramDown = -(RAM_UP - (RT + ITEM.h));
+  const since = (deg, start) => ((((deg - start) % 360) + 360) % 360);
+  const [pd0, pd1, pu] = T.press.map((d) => d - 360);
+  const pressAt = (deg) => { const m = since(deg, pd0); return m < pd1 - pd0 ? ramDown * seg(m, 0, pd1 - pd0) : m < pu - pd0 ? ramDown : m < pu - pd0 + 30 ? ramDown * (1 - seg(m, pu - pd0, pu - pd0 + 30)) : 0; };
   const [tu0, tu1, td0, td1] = T.tank;
-  const tankAt = (t) => { const d = (t / SEG) * 360; return d < tu0 ? 0 : d < tu1 ? TANK.rise * seg(d, tu0, tu1) : d < td0 ? TANK.rise : d < td1 ? TANK.rise * (1 - seg(d, td0, td1)) : 0; };
-  tracks.tank = { position: range(L * 40 + 1).map((q) => q / 40).map((t) => [t, [0, tankAt(t), 0]]) };
-  tracks.tank_lever = { rotation: range(L * 40 + 1).map((q) => q / 40).map((t) => [t, [-(leverFor(tankAt(t)) - leverFor(0)), 0, 0]]) };
-  tracks.pusher = { rotation: [[0, [0, 0, 0]], [sec(T.push[0] - 4), [0, 0, 0]], [sec(T.push[1]), [0, PUSH_DEG, 0]], [sec(T.push[1] + 8), [0, PUSH_DEG, 0]], [sec(T.push[1] + 50), [0, 0, 0]], [L, [0, 0, 0]]] };
+  const tankAt = (deg) => { const m = since(deg, tu0); return m < tu1 - tu0 ? TANK.rise * seg(m, 0, tu1 - tu0) : m < td0 - tu0 ? TANK.rise : m < td1 - tu0 ? TANK.rise * (1 - seg(m, td0 - tu0, td1 - tu0)) : 0; };
+  const pushAt = (deg) => { const m = since(deg, T.push[0] - 4), a = T.push[1] - T.push[0] + 4; return m < a ? PUSH_DEG * seg(m, 0, a) : m < a + 8 ? PUSH_DEG : m < a + 50 ? PUSH_DEG * (1 - seg(m, a + 8, a + 50)) : 0; };
+  const ck = range(289).map((q) => q * 2.5);
+  tracks.press = { position: ck.map((d) => [sec(d), [0, pressAt(d), 0]]) };
+  tracks.tank = { position: ck.map((d) => [sec(d), [0, tankAt(d), 0]]) };
+  tracks.tank_lever = { rotation: ck.map((d) => [sec(d), [-(leverFor(tankAt(d)) - leverFor(0)), 0, 0]]) };
+  tracks.pusher = { rotation: ck.map((d) => [sec(d), [0, pushAt(d), 0]]) };
   const P = [P0, P1, P2];
   for (let i = 0; i < 3; i++) {
     const breaks = [...T.drop, T.release + 2, T.peaks[0] + 2, ...T.push, ...T.gone, SW[0] - DWELL, ...SW, SW[1] + DWELL, ...XF, 360, 180, 540];

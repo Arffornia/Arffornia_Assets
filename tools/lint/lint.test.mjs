@@ -102,6 +102,18 @@ test('budget: too many triangles for the footprint', () => {
   assert.ok(checks(lintModel(model([base(), ...many]), rules)).includes('budget'));
 });
 
+test('budget: preview_* stand-in bones do not count as animated bones (the export drops them)', () => {
+  const spin = (name, id) => ({ name, type: 'bone', keyframes: [
+    { channel: 'scale', time: 0, interpolation: 'linear', data_points: [{ x: 1, y: 1, z: 1 }] },
+    { channel: 'scale', time: 1, interpolation: 'linear', data_points: [{ x: 1, y: 1, z: 1 }] }], id });
+  const bones = ['locator', 'preview_coat'].map((name, i) => ({ name, origin: [0, 0, 0], uuid: `pb${i}`, children: [] }));
+  const anim = { name: 'working', length: 1, loop: 'loop', animators: { pb0: spin('locator'), pb1: spin('preview_coat') } };
+
+  const r = lintModel(model([base()], { outliner: [base().uuid, ...bones], animations: [anim] }), rules);
+
+  assert.equal(r.stats.animatedBones, 1);
+});
+
 // ---------------------------------------------------------------- mechanics (tools/lint/mechanics.mjs)
 const post = () => cube('post', [-2, 4, -2], [2, 20, 2]);
 const bone = (name, origin, els) => ({ name, origin, uuid: `b-${name}`, children: els.map((e) => e.uuid) });

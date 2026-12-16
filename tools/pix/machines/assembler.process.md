@@ -7,15 +7,15 @@ at once (owner, 2026-12-16). The animation follows a steel gear: ingot in, finis
 
 | Step | What happens | Real-world basis | Part in the model | Animation |
 |---|---|---|---|---|
-| Power in | the firebox drive cell turns a 6-tooth pinion that drives the 12-tooth gear on the camshaft (2:1) | line-shaft workshop | brick firebox (fuel port west), chimney, pinion `drive`, gear on `line_shaft` | pinion and camshaft turn |
+| Power in | the firebox is the boiler of a single-cylinder steam engine on its shoulder: the piston rod ends in a Scotch yoke (a brass fork) on the crank pin of a disk on the pinion shaft; the 6-tooth pinion drives the 12-tooth gear on the camshaft (2:1) | line-shaft workshop; Scotch-yoke steam engines | brick firebox (fuel port west), chimney, steam pipe, brass cylinder on a bracket, yoke `piston`, crank disk and pinion `drive`, gear on `line_shaft` | piston and yoke pump, crank disk, pinion and camshaft turn, exhaust puffs from the cylinder |
 | Drive | one camshaft along the back, in three bearing posts, carries two bevel pairs (to the cranks), a timber wiper log (hammer), a grooved disk (press), a face cam (pusher) and a lobe cam (tank lever) | Brown and Sharpe automatics; tilt-hammer tappet shafts | `line_shaft` | turns once per beam step |
-| Transfer | two parallel cranks, each turned by a bevel pair off the camshaft, carry an orange walking beam on crank pins: the beam rises between the two rails, lifts every part, carries it 16 px east, sets it down and returns below the rails (circular translation, radius 8) | walking-beam transfer (reheating furnaces, transfer presses) | `crank_a`, `crank_b`, `beam`, rails on posts | one circle per step |
+| Transfer | two parallel cranks, each turned by a bevel pair off the camshaft, carry an orange walking beam on crank pins: the beam rises between the back rail and the front seats, lifts every part, carries it 16 px east, sets it down and returns below them (circular translation, radius 8) | walking-beam transfer (reheating furnaces, transfer presses) | `crank_a`, `crank_b`, `beam`; a back rail on posts; the front is open: each stop has its own front seat (load and hearth saddles, the anvil, the press bolster, the bath rail) | one circle per step |
 | 0 Load | an ingot drops from the hopper throat onto the load rails | gravity feed | funnel hopper on legs, throat, port in (top west) | a bright cold ingot appears in the throat and falls |
-| 1 Heat | the part waits in a brick hearth whose back opens onto the firebox flue | rivet hearth | iron hearth piers, lintel, glowing back wall, glowing fire doors on the firebox | the part comes out red hot (`item_slot_1` stand-in is the hot bar) |
+| 1 Heat | the part waits in a brick hearth whose back opens onto the firebox flue | rivet hearth | iron hearth piers, lintel, glowing back wall, glowing fire doors on the firebox | the part comes out cherry red (`item_slot_1` stand-in: crimson with yellow-white scale, never the orange livery) |
 | 2 Hammer | the latch lets the timber helve fall on the part (blow 1); wiper 1 lifts it by the iron cleat under its belly and slips off (blow 2); wiper 2 lifts it back onto the latch | belly-helve tilt hammer | helve on its pin between two posts, iron head, cleat, anvil | two blows, part flattens to 0.8 then 0.65 of its height and lengthens |
-| 3 Press | the grooved disk pulls the yoke and ram down onto the flattened part; under the ram it becomes the gear | Scotch-yoke press | iron press posts under an orange crown, orange crosshead and steel ram, rod through the crown, yoke | ram down, hold, up |
-| 4 Bath | a lever off the east cam lifts the tar tank out of its pit around the gear (the rails pass through slots in its walls), then lowers it | Stockholm tar dipping | tank, lever on its post, pit | tank up until the tar covers the gear, hold, down |
-| Out | the face cam swings the pusher arm, which pushes the gear off the front rail; it tips onto the chute and slides into the out port | kicker arm | `pusher`, chute, port out (low, south east) | arm sweeps, gear tips and slides out |
+| 3 Press | the grooved disk pulls the yoke and ram down onto the flattened part on the bolster; under the ram it becomes the gear | grooved-cam press | iron press posts under an orange crown, orange crosshead and steel ram, rod through the crown, yoke, bolster in the open front | ram down, hold, up, every step (idle on an empty step) |
+| 4 Bath | a lever off the east cam lifts the tar tank out of its pit around the gear (the rails pass through slots in its walls), then lowers it | Stockholm tar dipping | tank, lever on its post, pit, tar-stained bath rail | tank up until the tar covers the gear, hold, down, every step; the gear comes out with a dark tar coat and drips |
+| Out | the face cam swings the pusher arm, which pushes the gear off the front rail; it tips upright over the edge and drops into the out slot behind the port plate | kicker arm | `pusher`, out slot between the bath rail and the port plate, with cheeks and a lip; port out (low, south east) | arm sweeps every step, gear tips upright over the edge, drops full size into the slot and shrinks only below the lip |
 | Byproduct | smoke from the chimney | | chimney | smoke |
 
 Timing: one working loop = 5 s = two camshaft turns (A and B). Each turn the beam carries every part one stop
@@ -25,8 +25,10 @@ so a turn moves two parts and the tools on the other stops work while the beam i
   strikes twice; the tank dips the gear.
 - turn 2 (2.5-5 s): beam carries load -> hearth and hammer -> press; the pusher sends the gear out; the press
   forms the next gear.
-A tool whose stop is empty on a turn stays latched (hammer up on its latch, ram up, tank down). Idle animation:
-no part, the camshaft still, every follower latched.
+The camshaft turns once per step, so every cam strokes its tool once per step: the press, the tank and the pusher
+work every step, idle when their stop is empty, and each cam lobe points at its follower when it acts. The hammer
+alone has a latch: on an empty step it stays up on the latch while the wipers pass under it. Idle animation: no
+part, the camshaft still, every follower at rest.
 
 ## Item locators (for the mod's block entity renderer)
 
@@ -39,8 +41,8 @@ export; `item_out` has none.
 |---|---|---|
 | `item_slot_0` | input stack | appears in the hopper throat, drops on the load rails, carried to the hearth; shrinks out at the hearth as `item_slot_1` grows in |
 | `item_slot_1` | input stack, being worked (scaled flat by the hammer) | hearth -> hammer (two blows) -> press; shrinks out under the ram as `item_slot_2` grows in |
-| `item_slot_2` | result stack | press -> bath (dipped) -> pushed off the rail, slides down the chute and shrinks into the out port |
-| `item_out` | output slot contents | static, on the chute face just above the out port |
+| `item_slot_2` | result stack | press -> bath (dipped) -> pushed off the rail, tips upright and drops into the out slot, shrinking below the lip |
+| `item_out` | output slot contents | static, standing in the out slot on the lip above the port plate (drawn upright, facing south) |
 
 The renderer draws `item_slot_0..2` only while a recipe runs, at about 8 px across (the stand-ins' size), and
 `item_out` whenever the output slot holds items. It draws nothing for an empty slot. Scale tracks are part of the
@@ -70,3 +72,23 @@ parts at once, keep the station count and the animation):
 - The cam drum replaced bevel gears: the drum is gone; brass bevel pairs drive both cranks.
 - The wax pot was not animated: one tar tank, animated (wax recipes use the same bath).
 - The second blow missed its target: blows are solved from the wiper-and-cleat contact and land on the part.
+
+## Version 3 loop notes
+
+From the round-3 review (6/10) and the owner's pick "open the front" (2026-12-16):
+- The front rail and its posts hid the anvil, the press bed, the cranks and the work: the front is open; each stop
+  has its own front seat (saddles at load and hearth, the anvil, the press bolster, a short tar-stained bath rail).
+- The hot part read as the orange paint: it is cherry red with yellow-white scale (`cherry` ramp), another hue and
+  value than the livery.
+- Nothing visibly drove the pinion: a Scotch-yoke steam engine on the firebox (its boiler) pumps and turns it.
+- The cams turned twice per loop but acted once: every cam now strokes its tool once per step (idle when the stop
+  is empty), with lobes pointed at their followers when they act. A 2:1 cam gear was tried and rejected: at half
+  speed the hammer's wipers cannot give two blows in the half step the part spends under it.
+- The exit was not seen: the gear tips upright over the front edge and drops full size into an out slot between the
+  bath rail and the port plate; it shrinks only below the slot lip, out of sight. (A chute was tried: a tipped 8 px
+  gear cannot reach a south-face port on a chute without leaving the block grid.)
+- Evaluator round 1 (6/10): the anvil and the press bed are a steel face on a slim column, so the beam, the cranks and
+  the drive behind show; brass marks the drive links (press yoke, hammer wipers, engine yoke, swing-arm tail); the hot
+  part glows.
+- The tar left no mark: the gear stand-in gets a tar coat with drips when the bath covers it (`preview_item_slot_2_tar`,
+  review only; in game the result stack is what the renderer draws, see the spec).

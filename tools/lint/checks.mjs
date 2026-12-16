@@ -252,7 +252,9 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   const area = fp ? fp[0] * fp[1] : 1;
   const cls = rules.budgets.find((b) => area <= b.maxArea) || rules.budgets[rules.budgets.length - 1];
   const texPx = (json.textures || []).reduce((s, t) => s + (t.width || res.width) * (t.height || res.height), 0);
-  const stats = { elements: sk.elements.length, tris: facesDrawn * 2, bones: sk.bones.size, animatedBones: sk.animated.size, texturePx: texPx, animations: anims.length, budgetClass: cls.name };
+  // preview_* bones are review stand-ins that the GeckoLib export drops: they cost nothing in game
+  const animatedBones = [...sk.animated].filter((n) => !n.startsWith('preview_')).length;
+  const stats = { elements: sk.elements.length, tris: facesDrawn * 2, bones: sk.bones.size, animatedBones, texturePx: texPx, animations: anims.length, budgetClass: cls.name };
   const over = (val, max, what) => { if (val > max) add('budget', 'error', `${what} ${val} over the ${cls.name} budget (${max}).`); else if (val > max * 0.8) add('budget', 'warn', `${what} ${val} is above 80% of the ${cls.name} budget (${max}).`); };
   over(stats.tris, cls.tris, 'triangles'); over(stats.elements, cls.elements, 'elements'); over(stats.animatedBones, cls.animatedBones, 'animated bones'); over(texPx, cls.texturePx, 'texture pixels');
 
