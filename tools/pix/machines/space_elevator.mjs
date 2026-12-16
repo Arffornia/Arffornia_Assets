@@ -361,15 +361,16 @@ export function build(b, { mat }) {
       for (const [a, e] of [[87, 93], [185, 189]]) b.box(next(`${name}_lamp`), [-2.5, y0 + a, zc + SECTIONS.find(([p, q]) => a >= p && a < q)[3]], [2.5, y0 + e, zc + SECTIONS.find(([p, q]) => a >= p && a < q)[3] + 2], CL);
       // a bolted base flange round the foot (one piece with the beam)
       b.box(next(name), [-19.5, y0 + 1, zc - 18], [19.5, y0 + 5, zc + 18], flangeMat);
-      // on the inner face (towards the mast, the underside of the leaning leg): a ladder and a cable tray bolted to the
-      // widest collars and standing off the narrower sections higher up, two cables strapped in the tray every 48 px. One compound
-      // with the beam: they are seated into the collars.
-      const IN0 = 24, IN1 = 216, TZ = zc - 18, TB = zc - 14;
-      b.box(next(name), [1, y0 + IN0, TZ], [11, y0 + IN1, TB], trayMat);
-      b.box(next(name), [-10, y0 + IN0, TZ], [-2, y0 + IN1, TB], ladderMat);
-      b.box(next(name), [2.5, y0 + IN0 + 2, TZ - 1.5], [5, y0 + IN1 - 2, TZ], cableV, { hide: ['south'] });
-      b.box(next(name), [6.5, y0 + IN0 + 2, TZ - 1.5], [9, y0 + IN1 - 2, TZ], cableO, { hide: ['south'] });
-      for (const a of [46, 94, 142, 190]) b.box(next(name), [-10.5, y0 + a, TZ - 2], [10.5, y0 + a + 2, TZ], strapMat, { hide: ['south'] });
+      // on the outer (upper) face, so they read from tower distance (Brian, option 2 on Assets#29): a ladder over the
+      // left edges of the white panels and a cable tray over the right edges, leaving the panel middles, the hatch
+      // window and the lamps in view; seated into the knee collars, standing off the narrower sections, two cables
+      // strapped in the tray every 48 px. One compound with the beam.
+      const IN0 = 24, IN1 = 216, TB = zc + 15, TZ = zc + 19;
+      b.box(next(name), [6, y0 + IN0, TB], [12.5, y0 + IN1, TZ], trayMat, { hide: ['north'] });
+      b.box(next(name), [-12.5, y0 + IN0, TB], [-6, y0 + IN1, TZ], ladderMat, { hide: ['north'] });
+      b.box(next(name), [6.5, y0 + IN0 + 2, TZ], [9, y0 + IN1 - 2, TZ + 1.5], cableV, { hide: ['north'] });
+      b.box(next(name), [9.75, y0 + IN0 + 2, TZ], [12, y0 + IN1 - 2, TZ + 1.5], cableO, { hide: ['north'] });
+      for (const a of [46, 94, 142, 190]) b.box(next(name), [6, y0 + a, TZ], [12.5, y0 + a + 2, TZ + 2], strapMat, { hide: ['north'] });
     }, [-deg(LEG_SPLAY), 0, 0]), [0, yaw, 0]);
   });
 

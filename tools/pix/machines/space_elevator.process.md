@@ -86,8 +86,9 @@ Storyboard first (`docs/storyboards/space_elevator/1_bay_loading.png`, top view)
 The capsule shell gets its own texture: hatch frame round the window, amber status lights, rivet columns, a
 stencil, a framed cargo lid. The crane and crates are static: the model is at the animated-bone limit (20).
 
-Legs, each: a hazard-striped foot with a bolted base flange; on the inner face (towards the mast, the underside of the
-leaning leg) a service ladder and a cable tray with a violet power cable and an orange signal cable, strapped every
+Legs, each: a hazard-striped foot with a bolted base flange; on the outer (upper) face, over the edges of the white panels, a
+service ladder and a cable tray (moved from the inner face on Brian's pick, option 2 on Assets#29, so they read from tower
+distance) with a violet power cable and an orange signal cable, strapped every
 48 px, bolted to the widest collars and standing off the narrower sections higher up;
 a junction box on each side of the knee collar; cyan service lamps on the two collars; a maintenance hatch with a
 handle in the middle outer panel.
@@ -99,5 +100,10 @@ Review (independent ux-evaluator, images only, `concepts/pix/space_elevator/revi
 hid behind the lintel, the trough was closed, the ladder read as teeth from afar); round 2 6/10 after opening the
 roller troughs, an open lit west hatch, a lower crane with hoist lines, an open capsule lid and painted ladder stiles.
 Still open: the east trough ends on a blank annex wall, the crane-to-capsule and capsule-to-lift steps do not read
-from the front, the leg detail is on the inner faces so it fades at tower distance. Stopped after two rounds below
+from the front, the leg detail was on the inner faces and faded at tower distance (moved to the outer faces since, see below). Stopped after two rounds below
 7/10 for Brian to choose the next step.
+
+Brian picked option 2 on Assets#29 (2026-12-16): the ladder, cable tray and cables moved to the outer faces of the
+legs so they read from tower distance. One information-only ux-evaluator pass: 7/10 (the facing leg reads as
+ladder, tray and lamps from afar; side legs show it edge-on; the ladder stops above the foot pad; the front leg is
+busier and paler than A3's dark legs; the bay crane is still small against the lift field).
