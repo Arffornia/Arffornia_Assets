@@ -1,46 +1,72 @@
-# Assembler (tier 1, spec 028, candidate C3 walking beam): process sheet
+# Assembler (tier 1, spec 028, direction C3 walking beam), version 2: process sheet
 
-A small 1800s parts shop: one part at a time, one craft = 200 ticks = 10 s, five stops of 2 s left to right
-along the front, one camshaft along the back that turns once per stop. Footprint 3 x 2, front I K O, back D F C.
-Owner pick 2026-12-16 (C3, concept round 2, `concepts/spec028/v2/brief.md`). The animation follows a steel gear.
+A small 1800s parts shop laid out as one line: five stops, 16 px (one block) apart, left (west) to right (east)
+along the front. One camshaft along the back turns once per beam step; every tool hangs off it.
+Footprint 5 x 2 x 3 (version 1: 3 x 2 x 3), widened so the line reads as a chain and holds two or three parts
+at once (owner, 2026-12-16). The animation follows a steel gear: ingot in, finished gear out.
 
 | Step | What happens | Real-world basis | Part in the model | Animation |
 |---|---|---|---|---|
-| Power in | the drive cell D (back left, drawn as the coal firebox) turns the camshaft | line-shaft workshop, Newcomen story of spec 028 | brick firebox, iron fire door (fuel port, west), chimney stub | camshaft turns, 1 rev per stop |
-| Drive | one low camshaft along the back carries every cam: a timber tappet log (hammer), a grooved face disk (press), a long program drum (beam, pots, pusher). Each tool's follower is engaged only while the part is at its stop; the others stay latched up | Brown and Sharpe automatics (1870s): one camshaft, one turn per operation; tilt-hammer tappet shafts | shaft in three bearing posts, log with two tappets, press disk, drum | all cams turn together |
-| Transport | a walking beam under the line lifts the part off its two rails, steps it 9 px right, sets it down and returns low | walking-beam transfer (reheating furnaces, transfer presses) | central beam bar between split rails; its tail pin runs in the drum groove | lift, step, lower, return |
-| 0 Load | a bar billet drops from the input hopper onto the load rails; the cold second part (cogwheel) goes by a chute under the deck into the press magazine, never through the fire | gravity feed | hopper with stock showing, throat, load rails | billet drops |
-| 1 Heat | the billet sits in a brick hearth tunnel whose back opens onto the firebox: beside the fire, never in it | muffle, rivet hearth | brick tunnel open at the front between two piers, ember back wall and ledges (painted, no light) | billet turns orange (paint) |
-| 2 Hammer | the latch lets the timber helve fall on the hot billet; a tappet lifts it and drops it again; the second tappet lifts it back onto the latch | belly-helve tilt hammer, 18th-19th c. forges | anvil with a slot for the beam, helve on its pin between two posts, iron head | two blows, billet flattens |
-| 3 Press | the press yoke, pulled down by the grooved disk, squeezes the hot ring onto the cogwheel set from the closed magazine | shrink fit (railway tyres), Scotch-yoke press | orange press frame, steel ram, closed iron magazine at its front foot, crosshead, back rod | ram down, up; the gear appears |
-| 4 Bath | the tar tank rises out of its brick-lined pit around the part, then sinks; the rails dip with the part | Stockholm tar dipping | iron tank on a lifting yoke, rails through slots in its wall | tank up, down |
-| Out | the sweep arm swings and pushes the part off the rails into the front chute; hot parts cool on the way out | kicker arm | pusher arm on a vertical pin, out chute, port O | arm sweeps, part slides out |
-| Byproduct | smoke from the firebox chimney | | chimney stub | |
+| Power in | the firebox drive cell turns a 6-tooth pinion that drives the 12-tooth gear on the camshaft (2:1) | line-shaft workshop | brick firebox (fuel port west), chimney, pinion `drive`, gear on `line_shaft` | pinion and camshaft turn |
+| Drive | one camshaft along the back, in three bearing posts, carries two bevel pairs (to the cranks), a timber wiper log (hammer), a grooved disk (press), a face cam (pusher) and a lobe cam (tank lever) | Brown and Sharpe automatics; tilt-hammer tappet shafts | `line_shaft` | turns once per beam step |
+| Transfer | two parallel cranks, each turned by a bevel pair off the camshaft, carry an orange walking beam on crank pins: the beam rises between the two rails, lifts every part, carries it 16 px east, sets it down and returns below the rails (circular translation, radius 8) | walking-beam transfer (reheating furnaces, transfer presses) | `crank_a`, `crank_b`, `beam`, rails on posts | one circle per step |
+| 0 Load | an ingot drops from the hopper throat onto the load rails | gravity feed | funnel hopper on legs, throat, port in (top west) | a bright cold ingot appears in the throat and falls |
+| 1 Heat | the part waits in a brick hearth whose back opens onto the firebox flue | rivet hearth | iron hearth piers, lintel, glowing back wall, glowing fire doors on the firebox | the part comes out red hot (`item_slot_1` stand-in is the hot bar) |
+| 2 Hammer | the latch lets the timber helve fall on the part (blow 1); wiper 1 lifts it by the iron cleat under its belly and slips off (blow 2); wiper 2 lifts it back onto the latch | belly-helve tilt hammer | helve on its pin between two posts, iron head, cleat, anvil | two blows, part flattens to 0.8 then 0.65 of its height and lengthens |
+| 3 Press | the grooved disk pulls the yoke and ram down onto the flattened part; under the ram it becomes the gear | Scotch-yoke press | iron press posts under an orange crown, orange crosshead and steel ram, rod through the crown, yoke | ram down, hold, up |
+| 4 Bath | a lever off the east cam lifts the tar tank out of its pit around the gear (the rails pass through slots in its walls), then lowers it | Stockholm tar dipping | tank, lever on its post, pit | tank up until the tar covers the gear, hold, down |
+| Out | the face cam swings the pusher arm, which pushes the gear off the front rail; it tips onto the chute and slides into the out port | kicker arm | `pusher`, chute, port out (low, south east) | arm sweeps, gear tips and slides out |
+| Byproduct | smoke from the chimney | | chimney | smoke |
 
-Recipe routes (stop numbers): plank 0-4, bushed hub 0-2-3-4, steel gear 0-1-2-3, waxed wire 0-1-3-4 (wire drawn
-on the press stroke), crusher jaw 0-1-2-3, thermopile and detector 0-3. A stop the recipe skips keeps its
-follower latched: the hammer stays up, the press and the tank do not move. Tar comes from F by a copper pipe;
-the wax pot is swapped in on the same yoke for wax recipes (not animated).
+Timing: one working loop = 5 s = two camshaft turns (A and B). Each turn the beam carries every part one stop
+east during its first half and returns under the rails during its second half. Parts sit on every other stop,
+so a turn moves two parts and the tools on the other stops work while the beam is down:
+- turn 1 (0-2.5 s): beam carries hearth -> hammer and press -> bath; the hopper drops the next ingot; the hammer
+  strikes twice; the tank dips the gear.
+- turn 2 (2.5-5 s): beam carries load -> hearth and hammer -> press; the pusher sends the gear out; the press
+  forms the next gear.
+A tool whose stop is empty on a turn stays latched (hammer up on its latch, ram up, tank down). Idle animation:
+no part, the camshaft still, every follower latched.
 
-Checks:
-1. Readable: the part moves one way along the front, left to right, each stop has one chunky tool of its own
-   colour family (brick hearth, timber hammer, orange press, copper-and-iron tank); the camshaft and its
-   followers are seen from the back.
-2. Power through a port: one drive cell, one camshaft, every moving part has a follower on it.
-3. Plausible: fire only inside brick; at least 16 px from the hearth mouth to the tar (x -6.5 to x 13).
-   Hot metal is painted, never lit. No belts.
-4. Tier 1, one line: timber, wrought iron, brick, copper; nothing above 36 px but the chimney stub.
+## Item locators (for the mod's block entity renderer)
 
-Loop 1: the C3 concept stepped the beam with a crank turning in the y-z plane, which cannot move it along x.
-Replaced by the drum (a barrel cam), so no bevel pair is needed. Loop 2: a tank rising round a part that sits on
-two beam bars hits the bars; the beam became one central bar between split rails, and the bath stop lies
-beyond the beam's rest reach, so the tank only rises when the beam is back. Loop 3: an eccentric tied to the
-press yoke would stroke at every stop; the yoke now follows a grooved disk through a pin that engages only at
-stop 3, like the other followers. Loop 4 (after the first renders): the hearth front wall hid the hot
-billet, so the tunnel opens between two piers; the magazine stood as tall as the press and read as one block, so
-it is now a low closed box at the press foot; the cold billet is its own bone so the orange state reads at once.
-Idle animation: no part, the camshaft still, every follower latched.
-Loop 5 (first independent review, 4/10): the plinth is now dark slate with a copper edge as on L1; the billet is
-one bar, not three strips that read as planks, and the hammer flattens it to half; the hammer head is plain dark
-iron and the press ram bright steel, so the two tools no longer share a texture; the magazine is a shut iron box
-with a sight slit; the gear is textured like the rest.
+The model holds no item geometry for the game. Empty bones mark where the renderer draws real ItemStacks; their
+tracks in `working` move them with the beam, the hammer, the tank and the chute. `item_slot_0..2` each have a
+review stand-in in a child group `preview_<bone>` (an 8 x 11 px ingot or an 8 px gear), dropped by the GeckoLib
+export; `item_out` has none.
+
+| Bone | Recipe stage it shows | Path in `working` |
+|---|---|---|
+| `item_slot_0` | input stack | appears in the hopper throat, drops on the load rails, carried to the hearth; shrinks out at the hearth as `item_slot_1` grows in |
+| `item_slot_1` | input stack, being worked (scaled flat by the hammer) | hearth -> hammer (two blows) -> press; shrinks out under the ram as `item_slot_2` grows in |
+| `item_slot_2` | result stack | press -> bath (dipped) -> pushed off the rail, slides down the chute and shrinks into the out port |
+| `item_out` | output slot contents | static, on the chute face just above the out port |
+
+The renderer draws `item_slot_0..2` only while a recipe runs, at about 8 px across (the stand-ins' size), and
+`item_out` whenever the output slot holds items. It draws nothing for an empty slot. Scale tracks are part of the
+motion: a stack at 2% is hidden. The stand-ins' colours (cold steel, red hot, finished gear) exist only in the
+review renders: in game the stack is drawn as is, and the heat reads from the hearth glow, unless the mod tints it.
+
+## Checks
+
+1. Readable: the part moves one way along the front, west to east, on two rails; each stop has one tool of its
+   own colour family (brick hearth, timber hammer, orange press, iron and tar tank); the beam is orange.
+2. Power through a port: one drive cell, one camshaft; every moving part is on it or follows a cam on it
+   (`meta.gears`, `meta.drives` for the two bevel pairs, ratio -1, measured by the lint).
+3. Plausible: fire only inside brick; the tar is three stops from the hearth. Hot metal is painted, never lit.
+   No belts. The hammer's lift is solved from the real geometry (wiper ends against the cleat), and each blow
+   falls only by gravity, at a capped speed.
+4. Tier 1: timber, wrought iron, brick, copper; nothing above 3 blocks but the chimney smoke.
+
+## Version 2 loop notes
+
+From the version 1 review (4/10 from two evaluators) and the owner's notes (good base, may widen, several
+parts at once, keep the station count and the animation):
+- Transfer between stations was not visible: now an orange walking beam on two cranks, between the rails, with
+  every part carried a full block.
+- The shaft had no visible drive: the firebox pinion drives the camshaft gear; bevel pairs drive the cranks.
+- Hammer and press merged visually: hammer at stop 2 (timber, dark head), press at stop 3 (orange frame, steel
+  ram), one block apart.
+- The cam drum replaced bevel gears: the drum is gone; brass bevel pairs drive both cranks.
+- The wax pot was not animated: one tar tank, animated (wax recipes use the same bath).
+- The second blow missed its target: blows are solved from the wiper-and-cleat contact and land on the part.
