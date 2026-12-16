@@ -3,6 +3,34 @@
  "kind": "machine",
  "standard": "docs/MODEL-PHASES.md",
  "phases": {
+  "P1": {
+   "name": "blockout",
+   "status": "awaiting-review",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 0,
+   "maxLoops": 3,
+   "scores": [],
+   "score": null,
+   "notes": null,
+   "build": "278cb88f40",
+   "date": "2026-12-16T06:28:47.969Z",
+   "extensions": []
+  },
+  "P2": {
+   "name": "shape",
+   "status": "awaiting-review",
+   "errors": 0,
+   "warnings": 0,
+   "loops": 0,
+   "maxLoops": 3,
+   "scores": [],
+   "score": null,
+   "notes": null,
+   "build": "278cb88f40",
+   "date": "2026-12-16T06:28:59.970Z",
+   "extensions": []
+  },
   "P4": {
    "name": "rig and animation",
    "status": "awaiting-review",
@@ -13,8 +41,8 @@
    "scores": [],
    "score": null,
    "notes": null,
-   "build": "87a275f328",
-   "date": "2026-12-09T20:44:27.675Z",
+   "build": "278cb88f40",
+   "date": "2026-12-16T06:31:35.775Z",
    "extensions": []
   }
  }

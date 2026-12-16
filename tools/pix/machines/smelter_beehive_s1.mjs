@@ -122,14 +122,17 @@ export function build(b, { mat: plainMat }) {
   b.box('chimney#2', [4.5, 44.5, -14.5], [11.5, 46, -7.5], ironMat);
 
   // ---------------------------------------------------------------- TOP: the ore hopper is the inlet
-  b.box('hopper#1', [-4, TOP, -4], [4, 39, 4], ironMat);
-  b.box('hopper#2', [-6, 39, -6], [6, 40.5, 6], ironMat);
-  b.box('hopper#3', [-7, 40.5, -7], [7, 43, -6], ironMat);
-  b.box('hopper#4', [-7, 40.5, 6], [7, 43, 7], ironMat);
-  b.box('hopper#5', [-7, 40.5, -6], [-6, 43, 6], ironMat);
-  b.box('hopper#6', [6, 40.5, -6], [7, 43, 6], ironMat);
-  b.box('ore#1', [-6, 40.5, -6], [6, 42, 6], oreMat);
-  b.box('ore#2', [-4, 42, -4], [4, 43.5, 4], oreMat);
+  // The rim stands on the top face of the block grid (y 48): the multiblock's item input port is the top middle block,
+  // so a vanilla hopper set on it pours its spout straight into this mouth.
+  b.box('hopper#1', [-4, TOP, -4], [4, 44, 4], ironMat);
+  b.box('hopper#7', [-5, 40, -5], [5, 41, 5], ironMat);
+  b.box('hopper#2', [-6, 44, -6], [6, 45.5, 6], ironMat);
+  b.box('hopper#3', [-7, 45.5, -7], [7, 48, -6], ironMat);
+  b.box('hopper#4', [-7, 45.5, 6], [7, 48, 7], ironMat);
+  b.box('hopper#5', [-7, 45.5, -6], [-6, 48, 6], ironMat);
+  b.box('hopper#6', [6, 45.5, -6], [7, 48, 6], ironMat);
+  b.box('ore#1', [-6, 45.5, -6], [6, 47, 6], oreMat);
+  b.box('ore#2', [-4, 47, -4], [4, 47.99, 4], oreMat);
 
   // ---------------------------------------------------------------- SOUTH: the fire hatch, where the coal goes in
   b.box('window#1', [-5, 5, 15], [-3, 15, 17.4], hatchFrame);
