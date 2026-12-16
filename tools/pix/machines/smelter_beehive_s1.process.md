@@ -21,6 +21,6 @@ Kept on purpose: the textures are few large flat areas, as Brian asked; the bare
 structure (brick courses, slab bevels, bolts), not noise. The `texel` warning comes from the narrow bands and hopper
 walls.
 
-Not yet matched in Arffornia_Mods: the multiblock still declares an item input on the west, an energy port on the
-north and the output on the middle east cell, and the machine still runs on FE. The model now says top hopper, coal
-hatch and a low east output.
+Arffornia_Mods (#234, #235) matches the model: the item input is the top middle block, under the crown hopper,
+whose rim stands on the top face so a vanilla hopper set there pours into it; a firebox sits in the hatch, the
+output port low in the middle of the east side, and there is no energy port.
