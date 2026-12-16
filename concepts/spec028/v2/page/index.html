@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembleur, tour 2</title>
+<meta name="claude:search" content="Page de concepts pour une machine de mod Minecraft, l'Assembleur : son rôle, la fiche des étapes de fabrication en français, et trois propositions de modèle avec des bandes d'images qui suivent une pièce d'étape en étape. Fond anthracite, accents orange signal et cuivre, rendus de modèles en cubes pixelisés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#16130f);--panel:light-dark(#ffffff,#211d18);--ink:light-dark(#1d1a16,#efe9e1);--mute:light-dark(#5d564d,#b3aa9d);--acc:#e0661c;--cu:#b4592e;--line:light-dark(#ddd5ca,#39332c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.4vw,34px);margin-top:1.6em}h3{font-size:21px}
+img{display:block;width:100%;height:auto;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:#16130f;color:#efe9e1;padding:34px 0 28px;border-bottom:6px solid var(--acc)}
+header .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center}
+.role{font-size:20px;line-height:1.45;max-width:36em}
+.role b{color:#f78c2f}
+.small{font-size:14px;color:var(--mute)}header .small{color:#b3aa9d}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.step .n{font-family:"Chakra Petch";font-size:28px;color:var(--acc);line-height:1}
+.step h3{margin:.25em 0 .3em}
+.step p{margin:0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel)}
+td,th{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.cand{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:22px 0}
+.cand .views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.strip figure{margin:0}.strip figcaption{font-size:14px;margin-top:4px}
+.strip figcaption b{color:var(--acc)}
+.rank{display:inline-block;font-family:"Chakra Petch";background:var(--acc);color:#16130f;border-radius:4px;padding:1px 9px;margin-right:8px}
+.pick{background:#16130f;color:#efe9e1;border-radius:10px;padding:22px;margin:26px 0;border-left:0}
+.pick h2{margin-top:0;color:#f78c2f}
+ul{padding-left:1.2em}
+@media(max-width:760px){header .grid,.cand .views{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap grid">
+<div>
+<h1>Assembleur, tour 2 : la chaîne d'abord</h1>
+<p class="role">L'Assembleur est un <b>petit atelier de pièces des années 1800</b> : la matière passe par une boucle fixe d'outils, <b>le feu, le marteau, la presse, le bain chaud</b>, et il en sort une pièce finie à chaque tour.</p>
+<p class="small">Spec 028, Assets#26. Tu as refusé les 6 modèles du 16/12. Cette fois on a défini d'abord ce que fait la machine, puis 4 façons de déplacer la pièce. Rendus dans le même outil que le carrousel L1 que tu as aimé. Pas de lumière, pas de courroie, rien de haut au-dessus.</p>
+</div>
+<img src="img/c3-front.webp" alt="Vue d'ensemble du concept recommandé">
+</div></header>
+
+<main class="wrap">
+<h2>Ce que la machine fait, étape par étape</h2>
+<p>Une seule pièce à la fois (comme le jeu : une recette à la fois). Un tour complet = une fabrication = 10 secondes.</p>
+<div class="steps">
+<div class="step"><div class="n">0</div><h3>Chargement</h3><p>Les barres tombent de l'entrée (avant gauche) sur le support. La 2e pièce froide (roue dentée Create, arbre, bronze) descend par une goulotte jusqu'au magasin de la presse : elle ne passe jamais au feu.</p></div>
+<div class="step"><div class="n">1</div><h3>Le feu</h3><p>Un petit four en brique ouvert sur le foyer à charbon (arrière gauche). La pièce chauffe à côté du feu, jamais dedans. Le métal devient orange (couleur peinte, pas de lumière).</p></div>
+<div class="step"><div class="n">2</div><h3>Le marteau</h3><p>Marteau à bascule : un manche en bois sur un pivot. Une came sur l'arbre le soulève, il retombe par son propre poids sur l'enclume. Deux coups.</p></div>
+<div class="step"><div class="n">3</div><h3>La presse</h3><p>Un excentrique tire un levier, la tête descend lentement. Elle emmanche l'anneau chaud sur la roue dentée (comme on cerclait les roues de train), rive, ou tire le fil.</p></div>
+<div class="step"><div class="n">4</div><h3>Le bain</h3><p>Deux pots, goudron et cire, sur un banc de brique chauffé par la fumée du four. Le pot monte autour de la pièce. Seulement pour la planche, le moyeu et le fil : l'acier chaud ne touche jamais le goudron.</p></div>
+<div class="step"><div class="n">5</div><h3>Sortie</h3><p>Un poussoir envoie la pièce dans la goulotte vers la sortie (avant droite). Elle finit de refroidir à l'air.</p></div>
+</div>
+<p><b>D'où vient le mouvement.</b> Le foyer (arrière gauche) fait tourner un seul arbre, bas, le long du dos. Sur cet arbre : la came du marteau, l'excentrique de la presse, la came des pots, et un renvoi d'angle (deux engrenages coniques) vers ce qui transporte la pièce. Un outil dont la recette n'a pas besoin reste calé en haut, comme on calait les vrais marteaux.</p>
+
+<h3>Quelle recette passe par quels outils</h3>
+<table>
+<tr><th>Pièce</th><th>Feu</th><th>Marteau</th><th>Presse</th><th>Bain</th></tr>
+<tr><td>Planche goudronnée</td><td></td><td></td><td></td><td>goudron</td></tr>
+<tr><td>Moyeu à coussinet</td><td></td><td>cuivre battu à froid</td><td>manchon sur l'arbre</td><td>goudron</td></tr>
+<tr><td>Engrenage d'acier</td><td>oui</td><td>anneau forgé</td><td>frettage sur la roue</td><td></td></tr>
+<tr><td>Fil ciré</td><td>recuit</td><td></td><td>tiré à la filière</td><td>cire</td></tr>
+<tr><td>Mâchoire de concasseur</td><td>oui</td><td>mâchoire forgée</td><td>rivée sur le pivot</td><td></td></tr>
+<tr><td>Thermopile, détecteur à galène</td><td></td><td></td><td>rivé ou serré doucement</td><td></td></tr>
+</table>
+<p class="small">Pas de trempe : pas d'eau dans la machine, et de l'acier chaud dans le goudron, c'est un incendie.</p>
+
+<h2>Les 3 meilleures propositions</h2>
+<p>Chaque bande suit un <b>engrenage d'acier</b> : barres posées, au feu, marteau levé, marteau qui frappe, presse, sortie.</p>
+<section class="cand" id="c3"><h3><span class="rank">1</span>Poutre marchante</h3>
+<p>Les six postes sont alignés de gauche à droite. Deux barres passent sous la pièce, la soulèvent, avancent d'un cran, la reposent et reviennent (comme dans les fours de laminoir). Le four est un tunnel de brique que la ligne traverse, ouvert à l'arrière sur le foyer. Un train d'engrenages au bout droit prend le mouvement sur l'arbre.</p><p class="small">Gagne ses 6 duels : on lit une ligne nette de gauche à droite, les outils sont des masses séparées. Défaut vu par les juges : la roue dentée qui attend devant la presse ressemble à une 2e pièce qui ne bouge pas.</p>
+<div class="views"><img src="img/c3-front.webp" alt="Poutre marchante, vue avant" loading="lazy"><img src="img/c3-back.webp" alt="Poutre marchante, vue arrière : arbre, cames, four" loading="lazy"></div>
+<div class="strip"><figure><img src="img/c3-f1.webp" alt="Étape 1" loading="lazy"><figcaption><b>1.</b> Les barres d'acier sont posées</figcaption></figure><figure><img src="img/c3-f2.webp" alt="Étape 2" loading="lazy"><figcaption><b>2.</b> Au feu, dans la brique : elles chauffent</figcaption></figure><figure><img src="img/c3-f3.webp" alt="Étape 3" loading="lazy"><figcaption><b>3.</b> La came soulève le marteau</figcaption></figure><figure><img src="img/c3-f4.webp" alt="Étape 4" loading="lazy"><figcaption><b>4.</b> Il retombe : l'anneau est forgé</figcaption></figure><figure><img src="img/c3-f5.webp" alt="Étape 5" loading="lazy"><figcaption><b>5.</b> La presse emmanche l'anneau sur la roue dentée</figcaption></figure><figure><img src="img/c3-f6.webp" alt="Étape 6" loading="lazy"><figcaption><b>6.</b> L'engrenage sort (le bain reste en bas)</figcaption></figure></div></section>
+<section class="cand" id="c1"><h3><span class="rank">2</span>Plateau à croix de Malte</h3>
+<p>Héritier de A2 et du carrousel L1. Un plateau rond porte six supports et tourne d'un sixième de tour à chaque étape. Une croix de Malte sous le plateau donne l'arrêt net à chaque poste. Le four en brique couvre le bord arrière du plateau, comme la hotte de L1.</p><p class="small">4 duels sur 6 : le rond du plateau est lisible et les pots goudron et cire se distinguent bien. Défaut : le centre est chargé (étoile de la croix, supports qui tournent en biais).</p>
+<div class="views"><img src="img/c1-front.webp" alt="Plateau à croix de Malte, vue avant" loading="lazy"><img src="img/c1-back.webp" alt="Plateau à croix de Malte, vue arrière : arbre, cames, four" loading="lazy"></div>
+<div class="strip"><figure><img src="img/c1-f1.webp" alt="Étape 1" loading="lazy"><figcaption><b>1.</b> Les barres d'acier sont posées</figcaption></figure><figure><img src="img/c1-f2.webp" alt="Étape 2" loading="lazy"><figcaption><b>2.</b> Au feu, dans la brique : elles chauffent</figcaption></figure><figure><img src="img/c1-f3.webp" alt="Étape 3" loading="lazy"><figcaption><b>3.</b> La came soulève le marteau</figcaption></figure><figure><img src="img/c1-f4.webp" alt="Étape 4" loading="lazy"><figcaption><b>4.</b> Il retombe : l'anneau est forgé</figcaption></figure><figure><img src="img/c1-f5.webp" alt="Étape 5" loading="lazy"><figcaption><b>5.</b> La presse emmanche l'anneau sur la roue dentée</figcaption></figure><figure><img src="img/c1-f6.webp" alt="Étape 6" loading="lazy"><figcaption><b>6.</b> L'engrenage sort (le bain reste en bas)</figcaption></figure></div></section>
+<section class="cand" id="c2"><h3><span class="rank">3</span>Bras à pinces</h3>
+<p>Les postes restent fixes, posés sur le pont. Une colonne au centre fait tourner un bras orange à pinces qui emporte la pièce de poste en poste. Une came en couronne le soulève pendant qu'il tourne. C'est le « bras mécanique qui porte la pièce à chaque étape ».</p><p class="small">2 duels sur 6 : l'idée est claire, mais à cette taille le bras et la colonne se mélangent au marteau et à la presse.</p>
+<div class="views"><img src="img/c2-front.webp" alt="Bras à pinces, vue avant" loading="lazy"><img src="img/c2-back.webp" alt="Bras à pinces, vue arrière : arbre, cames, four" loading="lazy"></div>
+<div class="strip"><figure><img src="img/c2-f1.webp" alt="Étape 1" loading="lazy"><figcaption><b>1.</b> Les barres d'acier sont posées</figcaption></figure><figure><img src="img/c2-f2.webp" alt="Étape 2" loading="lazy"><figcaption><b>2.</b> Au feu, dans la brique : elles chauffent</figcaption></figure><figure><img src="img/c2-f3.webp" alt="Étape 3" loading="lazy"><figcaption><b>3.</b> La came soulève le marteau</figcaption></figure><figure><img src="img/c2-f4.webp" alt="Étape 4" loading="lazy"><figcaption><b>4.</b> Il retombe : l'anneau est forgé</figcaption></figure><figure><img src="img/c2-f5.webp" alt="Étape 5" loading="lazy"><figcaption><b>5.</b> La presse emmanche l'anneau sur la roue dentée</figcaption></figure><figure><img src="img/c2-f6.webp" alt="Étape 6" loading="lazy"><figcaption><b>6.</b> L'engrenage sort (le bain reste en bas)</figcaption></figure></div></section>
+
+<div class="pick">
+<h2>Ma recommandation</h2>
+<p><b>La poutre marchante (1).</b> C'est la vraie « chaîne de production » que tu décris : on voit la pièce avancer d'un cran à la fois, du four au marteau, à la presse, au bain, à la sortie, dans l'ordre de lecture. Elle reste basse, et les juges la préfèrent à chaque duel.</p>
+<p><b>Ce qu'on perd :</b> le côté rotatif que tu as aimé dans A2. Si tu tiens au rond, le plateau à croix de Malte (2) garde la même logique, mais il faudra alléger son centre.</p>
+<p>Prochaine étape après ton choix : éclaircir les couleurs (c'est encore sombre), cacher la pièce froide dans un vrai magasin fermé, puis modéliser dans Blockbench.</p>
+</div>
+
+<h2>Comment ça a été choisi</h2>
+<ul>
+<li>Fiche de fonction relue par un agent séparé avant toute image : 3 problèmes bloquants corrigés (la pièce froide ne doit pas passer au feu, le four doit appartenir à la machine, une ligne droite ne peut pas avoir le feu derrière).</li>
+<li>4 propositions, même fonction, transport différent. Tournoi à l'aveugle : chaque paire jugée dans les deux ordres par un juge neuf, avec le carrousel L1 comme référence.</li>
+<li>Classement : poutre marchante 6/6, plateau 4/6, bras 2/6, deux roues étoilées 0/6 (trop chargé au centre). Aucun duel ne change selon l'ordre des images.</li>
+<li><b>Limite honnête :</b> un évaluateur qui ne voit que les images, sans les légendes, ne retrouve l'ordre des postes qu'à 3-4 sur 10, ne voit pas la came qui lève le marteau, et à 8 blocs le marteau et la presse se fondent en une masse sombre. La logique est là ; le rendu ne la porte pas encore seul. À corriger sur le modèle choisi : outils plus clairs et plus espacés, came et manche du marteau bien visibles.</li>
+<li>Le juge n'est pas encore calibré sur tes choix passés (pas assez de tes verdicts enregistrés) : il trie, c'est toi qui décides.</li>
+</ul>
+<p class="small">Concepts seulement : rien n'est modélisé dans Blockbench tant que tu n'as pas choisi.</p>
+</main>
+</body>
+</html>

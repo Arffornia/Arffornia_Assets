@@ -1,0 +1,73 @@
+{
+ "candidates": {
+  "c1": "/home/brian/Documents/arffornia/wt-assets-concepts26/concepts/spec028/v2/asm2_c1.webp",
+  "c2": "/home/brian/Documents/arffornia/wt-assets-concepts26/concepts/spec028/v2/asm2_c2.webp",
+  "c3": "/home/brian/Documents/arffornia/wt-assets-concepts26/concepts/spec028/v2/asm2_c3.webp",
+  "c4": "/home/brian/Documents/arffornia/wt-assets-concepts26/concepts/spec028/v2/asm2_c4.webp"
+ },
+ "jobs": {
+  "0e072bb7": {
+   "A": "c2",
+   "B": "c4",
+   "pair": "c2|c4"
+  },
+  "13602229": {
+   "A": "c3",
+   "B": "c2",
+   "pair": "c2|c3"
+  },
+  "2bb508ce": {
+   "A": "c1",
+   "B": "c4",
+   "pair": "c1|c4"
+  },
+  "2ce19efc": {
+   "A": "c4",
+   "B": "c3",
+   "pair": "c3|c4"
+  },
+  "3e1dc834": {
+   "A": "c2",
+   "B": "c3",
+   "pair": "c2|c3"
+  },
+  "4d941c60": {
+   "A": "c1",
+   "B": "c2",
+   "pair": "c1|c2"
+  },
+  "74fa18f3": {
+   "A": "c4",
+   "B": "c2",
+   "pair": "c2|c4"
+  },
+  "b390db17": {
+   "A": "c1",
+   "B": "c3",
+   "pair": "c1|c3"
+  },
+  "ba52c878": {
+   "A": "c4",
+   "B": "c1",
+   "pair": "c1|c4"
+  },
+  "c1f94c41": {
+   "A": "c3",
+   "B": "c1",
+   "pair": "c1|c3"
+  },
+  "fbf79a56": {
+   "A": "c2",
+   "B": "c1",
+   "pair": "c1|c2"
+  },
+  "fde2d133": {
+   "A": "c3",
+   "B": "c4",
+   "pair": "c3|c4"
+  }
+ },
+ "mode": "tournament",
+ "reference": "/home/brian/Documents/arffornia/wt-assets-concepts26/concepts/spec028/v2/refs-l1.webp",
+ "seed": 2816
+}
