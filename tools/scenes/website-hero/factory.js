@@ -93,8 +93,8 @@
       day: { floor: (x, y) => ((x * 3 + y) % 7 === 0 ? 'minecraft_smooth_stone' : 'minecraft_oak_planks'),
         walls: { back: 'minecraft_smooth_sandstone', alt: 'minecraft_cut_sandstone', pillar: 'minecraft_stripped_oak_log', lamp: 'minecraft_glass' } },
       walls: { back: 'minecraft_mud_bricks', alt: 'minecraft_deepslate_bricks', h: 3, lamps: [[5, -1, 2], [12, -1, 2], [-1, 5, 2]], pillars: [[0, -1], [8, -1], [13, -1], [-1, 2]] },
-      machine: { seq: 'beehive', model: 'concepts/pix/smelter_beehive_s1/smelter_beehive_s1.bbmodel', yaw: 0, box: [4, 2, 7, 5], height: 46 / 16, center: [5.5, 3.5],
-        glow: [[5.5, 5.1, 0.35, 0.9]], smoke: [{ at: [6.0, 2.8125, 2.875], w: 0.375, chimney: 'chimney#2' }] },
+      machine: { seq: 'beehive', model: 'concepts/pix/smelter_beehive_s1/smelter_beehive_s1.bbmodel', yaw: 0, box: [4, 2, 7, 5], height: 48 / 16, center: [5.5, 3.5],
+        glow: [[5.5, 5.1, 0.35, 0.9]], smoke: [{ at: [6.0, 2.8125, 3.0], w: 0.375, chimney: 'chimney#2' }] },
       blocks: [
         { at: [11, 1], block: 'minecraft_chest' }, { at: [12, 1], block: 'minecraft_barrel' },
         { at: [5, 7], block: 'minecraft_barrel' }, { at: [6, 7], block: 'minecraft_barrel' },
@@ -104,7 +104,7 @@
         { at: [0, 7], block: 'minecraft_crafting_table' }, { at: [9, 7], block: 'minecraft_lantern' },
       ],
       lines: [
-        { arm: { seq: 'arm_in_cu', at: [10, 1], off: 0 }, src: { block: [11, 1] }, belt: [[9, 1, 'in_xn'], [8, 1, 'out_xn']], path: [[9.5, 1.5], [8.5, 1.5]], item: 'raw_copper', next: { seq: 'arm_loader_bh', at: [7, 1] }, sink: { inlet: [5.5, 3.5, 44 / 16] } },
+        { arm: { seq: 'arm_in_cu', at: [10, 1], off: 0 }, src: { block: [11, 1] }, belt: [[9, 1, 'in_xn'], [8, 1, 'out_xn']], path: [[9.5, 1.5], [8.5, 1.5]], item: 'raw_copper', next: { seq: 'arm_loader_bh', at: [7, 1] }, sink: { inlet: [5.5, 3.5, 49 / 16] } },
         // coal: barrel (5,7) -> arm (quarter turn) -> belt -> fuel port on the beehive's south face
         { arm: { seq: 'arm_coal_en', at: [4, 7], off: 0.6 }, src: { block: [5, 7] }, belt: [[4, 6, 'in_zn'], [4, 5, 'out_zn']], path: [[4.5, 6.5], [4.5, 5.05]], item: 'coal', into: true, sink: { port: [4.5, 5.05] } },
         { from: { t0: 1.2 }, src: { port: [7.0, 3.5] }, belt: [[7, 3, 'in_x'], [8, 3, 'out_x']], path: [[7.0, 3.5], [8.5, 3.5]], item: 'copper_ingot', next: { seq: 'arm_out', at: [9, 3] }, sink: { block: [10, 3] } },

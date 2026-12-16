@@ -162,7 +162,7 @@ const parts = [
   arm('arm_coal_x', { x: 16, y: BARREL, z: 0 }, { x: -16, y: BELT, z: 0 }, 'coal'),
   arm('arm_out', { x: -16, y: BELT, z: 0 }, { x: 16, y: CHEST, z: 0 }, 'copper_ingot'),
   arm('arm_out_n', { x: -16, y: BELT, z: 0 }, { x: 0, y: CHEST, z: -16 }, 'iron_ingot'),
-  arm('arm_loader_bh', { x: 16, y: BELT, z: 0 }, { x: -32, y: 44, z: 32 }, 'raw_copper', { reach: 2.7, lift: 8 }),
+  arm('arm_loader_bh', { x: 16, y: BELT, z: 0 }, { x: -32, y: 49, z: 32 }, 'raw_copper', { reach: 2.7, lift: 8 }),
   arm('arm_coal_en', { x: 16, y: BARREL, z: 0 }, { x: 0, y: BELT, z: -16 }, 'coal'),
 ];
 for (const b of parts) {
