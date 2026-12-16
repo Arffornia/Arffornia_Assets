@@ -1,0 +1,422 @@
+{
+ "asm-002840.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "R",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right: chain gantry with fire under tar tank, readable tray, tank, press, chute; other side: long linear block with fire under tank and anvil and"
+ },
+ "asm-014675.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "R",
+  "c4": "R",
+  "c5": "L",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right: wood mill with shaft, compact, tar barrel beside firebox, glow under anvil; other side: chain gantry with fire under tar tank, readable tray, tank,"
+ },
+ "asm-0522bb.png": {
+  "c1": "R",
+  "c2": "L",
+  "c3": "R",
+  "c4": "R",
+  "c5": "L",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right: wood mill with shaft, compact, tar barrel beside firebox, glow under anvil; other side: round platform, radial layout not left-to-right, only one firebox."
+ },
+ "asm-13d1f7.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "L",
+  "overall": "right",
+  "why": "Right: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: wood mill with shaft, compact, tar barrel"
+ },
+ "asm-1511f6.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "L",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: long linear block with fire under tank"
+ },
+ "asm-433102.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "tie",
+  "c4": "L",
+  "c5": "tie",
+  "c6": "L",
+  "overall": "right",
+  "why": "Right: long linear block with fire under tank and anvil and ramp chute; other side: single tall sealed press with furnace, no tar tank, no"
+ },
+ "asm-439242.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "L",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: single tall sealed press with furnace, no"
+ },
+ "asm-46e05d.png": {
+  "c1": "tie",
+  "c2": "R",
+  "c3": "R",
+  "c4": "R",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right: rail track along front, press with fire under it, separate back firebox; other side: long linear block with fire under tank and anvil and"
+ },
+ "asm-515af8.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "R",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: long linear block with fire under tank"
+ },
+ "asm-5af2dd.png": {
+  "c1": "R",
+  "c2": "L",
+  "c3": "R",
+  "c4": "R",
+  "c5": "L",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: round platform, radial layout not left-to-right, only"
+ },
+ "asm-5d3e80.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "L",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left: chain gantry with fire under tar tank, readable tray, tank, press, chute; other side: long linear block with fire under tank and anvil and"
+ },
+ "asm-6d076d.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "R",
+  "overall": "left",
+  "why": "Left: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: wood mill with shaft, compact, tar barrel"
+ },
+ "asm-6fc4d8.png": {
+  "c1": "tie",
+  "c2": "L",
+  "c3": "L",
+  "c4": "L",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left: rail track along front, press with fire under it, separate back firebox; other side: long linear block with fire under tank and anvil and"
+ },
+ "asm-77ca68.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "R",
+  "c5": "L",
+  "c6": "R",
+  "overall": "left",
+  "why": "Left: round platform, radial layout not left-to-right, only one firebox; other side: single tall sealed press with furnace, no tar tank, no separate firebox."
+ },
+ "asm-846129.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "L",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left: wood mill with shaft, compact, tar barrel beside firebox, glow under anvil; other side: single tall sealed press with furnace, no tar tank, no"
+ },
+ "asm-84978e.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "L",
+  "c5": "L",
+  "c6": "R",
+  "overall": "left",
+  "why": "Left: rail track along front, press with fire under it, separate back firebox; other side: single tall sealed press with furnace, no tar tank, no"
+ },
+ "asm-8934d0.png": {
+  "c1": "L",
+  "c2": "R",
+  "c3": "tie",
+  "c4": "L",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left: rail track along front, press with fire under it, separate back firebox; other side: round platform, radial layout not left-to-right, only one firebox."
+ },
+ "asm-893e92.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "R",
+  "c5": "tie",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: chain gantry with fire under tar tank,"
+ },
+ "asm-8cfbf7.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "L",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: rail track along front, press with fire"
+ },
+ "asm-8eb086.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "R",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right: wood mill with shaft, compact, tar barrel beside firebox, glow under anvil; other side: single tall sealed press with furnace, no tar tank, no"
+ },
+ "asm-928d1f.png": {
+  "c1": "R",
+  "c2": "L",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left: round platform, radial layout not left-to-right, only one firebox; other side: long linear block with fire under tank and anvil and ramp chute."
+ },
+ "asm-99f4ec.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "L",
+  "c5": "tie",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: chain gantry with fire under tar tank,"
+ },
+ "asm-9c33ee.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "L",
+  "c4": "L",
+  "c5": "tie",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left: wood mill with shaft, compact, tar barrel beside firebox, glow under anvil; other side: rail track along front, press with fire under it, separate"
+ },
+ "asm-9c6899.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "tie",
+  "c4": "R",
+  "c5": "tie",
+  "c6": "R",
+  "overall": "left",
+  "why": "Left: long linear block with fire under tank and anvil and ramp chute; other side: single tall sealed press with furnace, no tar tank, no"
+ },
+ "asm-a17262.png": {
+  "c1": "R",
+  "c2": "L",
+  "c3": "tie",
+  "c4": "R",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right: rail track along front, press with fire under it, separate back firebox; other side: round platform, radial layout not left-to-right, only one firebox."
+ },
+ "asm-a5c059.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "R",
+  "c5": "R",
+  "c6": "L",
+  "overall": "right",
+  "why": "Right: rail track along front, press with fire under it, separate back firebox; other side: single tall sealed press with furnace, no tar tank, no"
+ },
+ "asm-ae4a3b.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "R",
+  "overall": "left",
+  "why": "Left: chain gantry with fire under tar tank, readable tray, tank, press, chute; other side: single tall sealed press with furnace, no tar tank, no"
+ },
+ "asm-afad83.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "R",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: single tall sealed press with furnace, no"
+ },
+ "asm-b02aa2.png": {
+  "c1": "L",
+  "c2": "R",
+  "c3": "R",
+  "c4": "R",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right: wood mill with shaft, compact, tar barrel beside firebox, glow under anvil; other side: long linear block with fire under tank and anvil and"
+ },
+ "asm-b8df64.png": {
+  "c1": "R",
+  "c2": "L",
+  "c3": "R",
+  "c4": "R",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right: chain gantry with fire under tar tank, readable tray, tank, press, chute; other side: round platform, radial layout not left-to-right, only one firebox."
+ },
+ "asm-ca040d.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "R",
+  "c4": "R",
+  "c5": "tie",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right: wood mill with shaft, compact, tar barrel beside firebox, glow under anvil; other side: rail track along front, press with fire under it, separate"
+ },
+ "asm-cab44f.png": {
+  "c1": "L",
+  "c2": "R",
+  "c3": "L",
+  "c4": "L",
+  "c5": "R",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: round platform, radial layout not left-to-right, only"
+ },
+ "asm-cd9274.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "R",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right: open frame with gear shaft, clear tray, tank, anvil, press, bin order, fire under anvil; other side: rail track along front, press with fire"
+ },
+ "asm-cdcc53.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "R",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right: rail track along front, press with fire under it, separate back firebox; other side: chain gantry with fire under tar tank, readable tray, tank,"
+ },
+ "asm-d1fe06.png": {
+  "c1": "R",
+  "c2": "L",
+  "c3": "L",
+  "c4": "L",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left: wood mill with shaft, compact, tar barrel beside firebox, glow under anvil; other side: long linear block with fire under tank and anvil and"
+ },
+ "asm-d4956f.png": {
+  "c1": "L",
+  "c2": "R",
+  "c3": "L",
+  "c4": "L",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left: chain gantry with fire under tar tank, readable tray, tank, press, chute; other side: round platform, radial layout not left-to-right, only one firebox."
+ },
+ "asm-d5c8ab.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "L",
+  "c5": "R",
+  "c6": "L",
+  "overall": "right",
+  "why": "Right: round platform, radial layout not left-to-right, only one firebox; other side: single tall sealed press with furnace, no tar tank, no separate firebox."
+ },
+ "asm-dec0a9.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "L",
+  "overall": "right",
+  "why": "Right: chain gantry with fire under tar tank, readable tray, tank, press, chute; other side: single tall sealed press with furnace, no tar tank, no"
+ },
+ "asm-e18c16.png": {
+  "c1": "L",
+  "c2": "R",
+  "c3": "L",
+  "c4": "L",
+  "c5": "R",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left: wood mill with shaft, compact, tar barrel beside firebox, glow under anvil; other side: round platform, radial layout not left-to-right, only one firebox."
+ },
+ "asm-e847ed.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "L",
+  "c4": "L",
+  "c5": "R",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left: wood mill with shaft, compact, tar barrel beside firebox, glow under anvil; other side: chain gantry with fire under tar tank, readable tray, tank,"
+ },
+ "asm-f5b41f.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "L",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left: rail track along front, press with fire under it, separate back firebox; other side: chain gantry with fire under tar tank, readable tray, tank,"
+ },
+ "asm-febb59.png": {
+  "c1": "L",
+  "c2": "R",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right: round platform, radial layout not left-to-right, only one firebox; other side: long linear block with fire under tank and anvil and ramp chute."
+ }
+}

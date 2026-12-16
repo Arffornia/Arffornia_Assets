@@ -1,0 +1,68 @@
+{
+ "items-60f2d8.png": {
+  "c1": "tie",
+  "c2": "T",
+  "c3": "B",
+  "c4": "B",
+  "c5": "tie",
+  "c6": "B",
+  "c7": "B",
+  "overall": "bottom",
+  "why": "Bottom has true ingot silhouettes, an olive gunmetal bar and a bumpy blister bar; top blister and gunmetal read as machine blocks, not ingots."
+ },
+ "items-643421.png": {
+  "c1": "tie",
+  "c2": "tie",
+  "c3": "T",
+  "c4": "T",
+  "c5": "B",
+  "c6": "tie",
+  "c7": "B",
+  "overall": "bottom",
+  "why": "Bottom is cohesive with dark outlines and clean gear and hub; top crucible oval and bell-shaped gunmetal are unrecognisable as ingots despite the rough blister."
+ },
+ "items-694079.png": {
+  "c1": "tie",
+  "c2": "B",
+  "c3": "T",
+  "c4": "T",
+  "c5": "T",
+  "c6": "T",
+  "c7": "T",
+  "overall": "top",
+  "why": "Top shows real ingot shapes: dark rough blister, light crucible, olive gunmetal bar, readable gear and hub; bottom blister and gunmetal blocks look like machine parts."
+ },
+ "items-b66e73.png": {
+  "c1": "tie",
+  "c2": "B",
+  "c3": "T",
+  "c4": "B",
+  "c5": "B",
+  "c6": "B",
+  "c7": "B",
+  "overall": "bottom",
+  "why": "Bottom keeps ingot silhouettes, distinct tones for the three metals and one outline style; top blister lump, crucible disc and gunmetal bell are not ingots."
+ },
+ "items-d1e202.png": {
+  "c1": "tie",
+  "c2": "T",
+  "c3": "B",
+  "c4": "T",
+  "c5": "T",
+  "c6": "T",
+  "c7": "T",
+  "overall": "top",
+  "why": "Top has real ingot shapes, olive gunmetal bar, dark blister and light crucible, plus a clear log plank; bottom rock lump, disc and bell stray from ingots."
+ },
+ "items-d56985.png": {
+  "c1": "tie",
+  "c2": "B",
+  "c3": "B",
+  "c4": "tie",
+  "c5": "T",
+  "c6": "T",
+  "c7": "T",
+  "overall": "top",
+  "why": "Top keeps one dark outline and consistent density; bottom crucible disc and gunmetal bell are odd, though bottom blister lump reads clearly rougher."
+ }
+}

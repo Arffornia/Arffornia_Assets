@@ -1,0 +1,122 @@
+{
+ "asm0-1462a1.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right has distinct left-corner firebox, tar vat, anvil, chute in order; left puts a fire window under the anvil bench."
+ },
+ "asm0-2c51bc.png": {
+  "c1": "tie",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "L",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left has one fire under the anvil block; right adds a second fire under the right bench and firebox beside the tar tank."
+ },
+ "asm0-30bc12.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "tie",
+  "c4": "L",
+  "c5": "L",
+  "c6": "R",
+  "overall": "left",
+  "why": "Right has a second fire window at the front base under the press ring; left has one separate firebox but is round."
+ },
+ "asm0-3c80e2.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left shows separate firebox and chimney, tar vat, anvil, chute; right has a fire window under the anvil bench."
+ },
+ "asm0-41519a.png": {
+  "c1": "tie",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "R",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Left has fires under both tar tank and press bench; right has one fire under the tar tank and a separate chimney firebox."
+ },
+ "asm0-68e564.png": {
+  "c1": "tie",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Right has a belt-like conveyor and fires under both tar tanks; left has one fire under the press bench and a plain rail."
+ },
+ "asm0-799642.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "tie",
+  "c4": "L",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right reads tray, tar vat, press over anvil, chute in order with one fire under the bench; left is cluttered."
+ },
+ "asm0-87aa48.png": {
+  "c1": "tie",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left has one fire under the tar tank; right has fires under both the tar tank and the press bench."
+ },
+ "asm0-89b125.png": {
+  "c1": "tie",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Left has a belt-like conveyor and fires under both tar tanks; right has one fire under the press bench and a plain rail."
+ },
+ "asm0-c94b35.png": {
+  "c1": "tie",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Left has a second fire at the front base under the press ring; right has one separate firebox but is round."
+ },
+ "asm0-dc4bba.png": {
+  "c1": "tie",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Left has a fire under the bench beside the tar tank; right has only one fire under the anvil block."
+ },
+ "asm0-e728f6.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "tie",
+  "c4": "R",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left reads tray, tar vat, press, chute in order with one fire under the bench; right is cluttered."
+ }
+}

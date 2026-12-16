@@ -1,0 +1,422 @@
+{
+ "asm-002840.png": {
+  "c1": "L",
+  "c2": "R",
+  "c3": "tie",
+  "c4": "R",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left long brick row row reads tray, tar tank, press, chute; Right chain gantry has a fire box directly under its front tar tank."
+ },
+ "asm-014675.png": {
+  "c1": "tie",
+  "c2": "L",
+  "c3": "R",
+  "c4": "R",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right timber cam tower shows a cam shaft driving the press over the anvil; Left chain gantry burns a fire under its front tar tank."
+ },
+ "asm-0522bb.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "R",
+  "c5": "tie",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right timber cam tower lines tar barrel, press, anvil, chute in order; Left round platform circular platform hides the order around a central column."
+ },
+ "asm-13d1f7.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "L",
+  "c5": "tie",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right gear-shaft frame open frame shows tray, tar barrel, press, crate with top gear shafts; Left timber cam tower tar barrel touches its firebox."
+ },
+ "asm-1511f6.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "L",
+  "c5": "tie",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left gear-shaft frame top gear shafts visibly drive tar dipper and press; Right long brick row is low, long, fire under press."
+ },
+ "asm-433102.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "tie",
+  "c4": "L",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right long brick row shows tar tank, press and chute; Left sealed orange tower is sealed, with gauge, roller conveyor, no tar."
+ },
+ "asm-439242.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left gear-shaft frame open gear frame shows every station; Right sealed orange tower sealed tower with internal fire, gauge and roller conveyor."
+ },
+ "asm-46e05d.png": {
+  "c1": "tie",
+  "c2": "R",
+  "c3": "R",
+  "c4": "R",
+  "c5": "tie",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right linkage-arm frame linkage arm dips into tar, then press; firebox walled off; Left long brick row long row with fire under press."
+ },
+ "asm-515af8.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "R",
+  "c5": "tie",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right gear-shaft frame top gear shafts visibly drive tar dipper and press; Left long brick row is low, long, fire under press."
+ },
+ "asm-5af2dd.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "R",
+  "c5": "L",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right gear-shaft frame reads left to right under gear shafts; Left round platform round platform scatters stations around centre column."
+ },
+ "asm-5d3e80.png": {
+  "c1": "R",
+  "c2": "L",
+  "c3": "tie",
+  "c4": "L",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right long brick row row reads tray, tar tank, press, chute; Left chain gantry has a fire box directly under its front tar tank."
+ },
+ "asm-6d076d.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "R",
+  "c5": "tie",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left gear-shaft frame open frame shows tray, tar barrel, press, crate with top gear shafts; Right timber cam tower tar barrel touches its firebox."
+ },
+ "asm-6fc4d8.png": {
+  "c1": "tie",
+  "c2": "L",
+  "c3": "L",
+  "c4": "L",
+  "c5": "tie",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left linkage-arm frame linkage arm dips into tar, then press; firebox walled off; Right long brick row long row with fire under press."
+ },
+ "asm-77ca68.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "R",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left round platform has separate firebox, tar pot and chute; Right sealed orange tower sealed tower with roller conveyor and no visible tar or firebox."
+ },
+ "asm-846129.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left timber cam tower shows tar barrel, cam shaft press, anvil, chute; Right sealed orange tower sealed tower with gauge and roller conveyor."
+ },
+ "asm-84978e.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left linkage-arm frame shows input bin, tar, arm-driven press, chute; Right sealed orange tower sealed glowing tower with gauge and roller conveyor."
+ },
+ "asm-8934d0.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "L",
+  "c5": "R",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left linkage-arm frame lines input, tar, press, chute; Right round platform circular layout scatters stations, though no extra fire."
+ },
+ "asm-893e92.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right gear-shaft frame gear shafts and clear station order; Left chain gantry fire burning under the front tar tank."
+ },
+ "asm-8cfbf7.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "R",
+  "c5": "L",
+  "c6": "R",
+  "overall": "left",
+  "why": "Left gear-shaft frame open frame and top gears read cleanly; Right linkage-arm frame hides its drive and has a base rail track."
+ },
+ "asm-8eb086.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right timber cam tower shows tar barrel, cam shaft press, anvil, chute; Left sealed orange tower sealed tower with gauge and roller conveyor."
+ },
+ "asm-928d1f.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left round platform has only the firebox burning; Right long brick row adds a second fire under the press and stretches into a long row."
+ },
+ "asm-99f4ec.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left gear-shaft frame gear shafts and clear station order; Right chain gantry fire burning under the front tar tank."
+ },
+ "asm-9c33ee.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "tie",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right linkage-arm frame separate back firebox and clear input-tar-press-chute line; Left timber cam tower tar barrel sits against its front firebox."
+ },
+ "asm-9c6899.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "tie",
+  "c4": "R",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left long brick row shows tar tank, press and chute; Right sealed orange tower is sealed, with gauge, roller conveyor, no tar."
+ },
+ "asm-a17262.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "R",
+  "c5": "L",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right linkage-arm frame lines input, tar, press, chute; Left round platform circular layout scatters stations, though no extra fire."
+ },
+ "asm-a5c059.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right linkage-arm frame shows input bin, tar, arm-driven press, chute; Left sealed orange tower sealed glowing tower with gauge and roller conveyor."
+ },
+ "asm-ae4a3b.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "L",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left chain gantry shows tar tank, chain hoists, press, chute; Right sealed orange tower sealed tower with gauge and roller conveyor."
+ },
+ "asm-afad83.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right gear-shaft frame open gear frame shows every station; Left sealed orange tower sealed tower with internal fire, gauge and roller conveyor."
+ },
+ "asm-b02aa2.png": {
+  "c1": "tie",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "R",
+  "c5": "tie",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right timber cam tower compact tower with visible cam shaft; Left long brick row long low row with an extra fire under the press."
+ },
+ "asm-b8df64.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "tie",
+  "c4": "R",
+  "c5": "L",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Right chain gantry burns a fire under its tar tank; Left round platform keeps fire only in the side firebox."
+ },
+ "asm-ca040d.png": {
+  "c1": "L",
+  "c2": "L",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "tie",
+  "c6": "tie",
+  "overall": "left",
+  "why": "Left linkage-arm frame separate back firebox and clear input-tar-press-chute line; Right timber cam tower tar barrel sits against its front firebox."
+ },
+ "asm-cab44f.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "L",
+  "c5": "R",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left gear-shaft frame reads left to right under gear shafts; Right round platform round platform scatters stations around centre column."
+ },
+ "asm-cd9274.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "L",
+  "c5": "R",
+  "c6": "L",
+  "overall": "right",
+  "why": "Right gear-shaft frame open frame and top gears read cleanly; Left linkage-arm frame hides its drive and has a base rail track."
+ },
+ "asm-cdcc53.png": {
+  "c1": "R",
+  "c2": "tie",
+  "c3": "tie",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right linkage-arm frame press fire is walled from tar; Left chain gantry puts fire directly under its tar tank at front."
+ },
+ "asm-d1fe06.png": {
+  "c1": "tie",
+  "c2": "tie",
+  "c3": "L",
+  "c4": "L",
+  "c5": "tie",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left timber cam tower compact tower with visible cam shaft; Right long brick row long low row with an extra fire under the press."
+ },
+ "asm-d4956f.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "tie",
+  "c4": "L",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Left chain gantry burns a fire under its tar tank; Right round platform keeps fire only in the side firebox."
+ },
+ "asm-d5c8ab.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "L",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right round platform has separate firebox, tar pot and chute; Left sealed orange tower sealed tower with roller conveyor and no visible tar or firebox."
+ },
+ "asm-dec0a9.png": {
+  "c1": "R",
+  "c2": "R",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "R",
+  "overall": "right",
+  "why": "Right chain gantry shows tar tank, chain hoists, press, chute; Left sealed orange tower sealed tower with gauge and roller conveyor."
+ },
+ "asm-e18c16.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "L",
+  "c5": "tie",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left timber cam tower lines tar barrel, press, anvil, chute in order; Right round platform circular platform hides the order around a central column."
+ },
+ "asm-e847ed.png": {
+  "c1": "tie",
+  "c2": "R",
+  "c3": "L",
+  "c4": "L",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left timber cam tower shows a cam shaft driving the press over the anvil; Right chain gantry burns a fire under its front tar tank."
+ },
+ "asm-f5b41f.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "tie",
+  "c4": "tie",
+  "c5": "L",
+  "c6": "L",
+  "overall": "left",
+  "why": "Left linkage-arm frame press fire is walled from tar; Right chain gantry puts fire directly under its tar tank at front."
+ },
+ "asm-febb59.png": {
+  "c1": "L",
+  "c2": "tie",
+  "c3": "R",
+  "c4": "tie",
+  "c5": "R",
+  "c6": "tie",
+  "overall": "right",
+  "why": "Right round platform has only the firebox burning; Left long brick row adds a second fire under the press and stretches into a long row."
+ }
+}

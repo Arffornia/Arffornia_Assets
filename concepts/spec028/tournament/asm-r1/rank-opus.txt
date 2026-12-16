@@ -1,0 +1,32 @@
+A1 vs A2: A1 wins (both orders)  [A1, A1]
+A1 vs A3: A1 wins (both orders)  [A1, A1]
+A1 vs A4: A1 wins (both orders)  [A1, A1]
+A1 vs A5: A1 wins (both orders)  [A1, A1]
+A1 vs A6: A1 wins (both orders)  [A1, A1]
+A1 vs ANCHOR: A1 wins (both orders)  [A1, A1]
+A2 vs A3: A2 wins (both orders)  [A2, A2]
+A2 vs A4: A4 wins (both orders)  [A4, A4]
+A2 vs A5: A5 wins (both orders)  [A5, A5]
+A2 vs A6: A2 wins (both orders)  [A2, A2]
+A2 vs ANCHOR: A2 wins (both orders)  [A2, A2]
+A3 vs A4: A4 wins (both orders)  [A4, A4]
+A3 vs A5: A5 wins (both orders)  [A5, A5]
+A3 vs A6: A6 wins (both orders)  [A6, A6]
+A3 vs ANCHOR: A3 wins (both orders)  [A3, A3]
+A4 vs A5: A5 wins (both orders)  [A5, A5]
+A4 vs A6: A4 wins (both orders)  [A4, A4]
+A4 vs ANCHOR: A4 wins (both orders)  [A4, A4]
+A5 vs A6: A5 wins (both orders)  [A5, A5]
+A5 vs ANCHOR: A5 wins (both orders)  [A5, A5]
+A6 vs ANCHOR: A6 wins (both orders)  [A6, A6]
+
+swap inconsistency: 0/21
+
+Bradley-Terry ranking:
+  A1: 25977.04  (wins 6.0)
+  A5: 1097.53  (wins 5.0)
+  A4: 59.66  (wins 4.0)
+  A2: 2.93  (wins 3.0)
+  A6: 0.10  (wins 2.0)
+  A3: 0.00  (wins 1.0)
+  ANCHOR: 0.00  (wins 0.0)

@@ -1,0 +1,10 @@
+I1 vs I2: I1 wins (both orders)  [I1, I1]
+I1 vs I3: I1 wins (both orders)  [I1, I1]
+I2 vs I3: I3 wins (both orders)  [I3, I3]
+
+swap inconsistency: 0/3
+
+Bradley-Terry ranking:
+  I1: 417.40  (wins 2.0)
+  I3: 1.55  (wins 1.0)
+  I2: 0.00  (wins 0.0)
