@@ -20,6 +20,12 @@ export function lintModel(json, rules, { id = json.name } = {}) {
 
   if (!fp) add('meta', 'error', 'arffornia.footprint is missing: the lint cannot check the block grid.');
   for (const w of waivers) if (!w.why) add('meta', 'error', `waiver ${w.a} / ${w.b || '*'} has no "why".`);
+  // A screen model (drawn only inside a machine screen, never placed in the world) may declare animations that open it
+  // like an exploded view: its shell leaves the block grid and loses contact. Parts still never pass through each other.
+  const screen = meta.screen || null;
+  if (screen && !screen.why) add('meta', 'error', 'arffornia.screen has no "why".');
+  const screenAnims = new Set(screen ? screen.anims || [] : []);
+  const isScreenAnim = (an) => screenAnims.has(String(an.name).split('.').pop());
 
   // ---------------------------------------------------------------- rest pose
   // the bind pose (animation t=0 is not always the rest pose)
@@ -110,6 +116,8 @@ export function lintModel(json, rules, { id = json.name } = {}) {
 
   // 5. footprint: everything inside the block grid it claims
   const anims = json.animations || [];
+  if (screen && !screenAnims.size) add('meta', 'error', 'arffornia.screen lists no animation: declare the ones that open the model.');
+  for (const n of screenAnims) if (!anims.some((an) => String(an.name).split('.').pop() === n)) add('meta', 'error', `arffornia.screen names "${n}", which is no animation of this model.`);
   const sampleTimes = (an, hz) => { const L = an.length || 0; const k = Math.max(1, Math.ceil(L * hz)); return Array.from({ length: k + 1 }, (_, i) => (i / k) * L); };
   const env = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
   const grow = (B) => B.forEach((b) => { for (let k = 0; k < 3; k++) { env.min[k] = Math.min(env.min[k], b.min[k]); env.max[k] = Math.max(env.max[k], b.max[k]); } });
@@ -134,7 +142,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     const times = sampleTimes(an, rules.sweepHz);
     for (const t of times) {
       poseAt(sk, Math.max(0, Math.min(t, (an.length || 0) - 1e-6)), an.name);
-      const O = obbs(sk); const B = O.map(aabb); grow(B); checkFoot(O, B, t);
+      const O = obbs(sk); const B = O.map(aabb); grow(B); if (!isScreenAnim(an)) checkFoot(O, B, t);
       for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
         const mi = sk.elements[i].mover, mj = sk.elements[j].mover;
         if (mi === mj || (!mi && !mj)) continue; // no relative motion
@@ -147,7 +155,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
         const key = `${a}|${b}`; const h = hits.get(key);
         if (!h || pen > h.pen) hits.set(key, { a, b, pen, t, first: h ? h.first : t });
       }
-      if (Math.abs(t * rules.detachHz - Math.round(t * rules.detachHz)) < 1e-6) {
+      if (!isScreenAnim(an) && Math.abs(t * rules.detachHz - Math.round(t * rules.detachHz)) < 1e-6) {
         for (const grp0 of components(O, B)) { const grp = solid(grp0); if (grp.length && !levitating(grp) && grp.some((nm) => sk.elements.find((e) => e.name === nm)?.mover)) {
           const key = `detach|${grp.join(',')}`;
           if (!hits.has(key)) hits.set(key, { detach: grp, t });
@@ -250,7 +258,11 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   // 9. budget
   const facesDrawn = sk.elements.reduce((s, x) => s + Object.values(x.el.faces || {}).filter((f) => f && f.texture !== null && f.texture !== undefined).length, 0);
   const area = fp ? fp[0] * fp[1] : 1;
-  const cls = rules.budgets.find((b) => area <= b.maxArea) || rules.budgets[rules.budgets.length - 1];
+  const fit = rules.budgets.findIndex((b) => area <= b.maxArea);
+  // a screen model is drawn one at a time inside its screen, never by the hundred in the world: one class up
+  const at = Math.min((fit < 0 ? rules.budgets.length - 1 : fit) + (screen ? 1 : 0), rules.budgets.length - 1);
+  const cls = screen ? { ...rules.budgets[at], name: `${rules.budgets[at].name}, screen model` } : rules.budgets[at];
+  if (screen && at === fit) add('budget', 'warn', `already in the last budget class: the screen model gets no extra room.`);
   const texPx = (json.textures || []).reduce((s, t) => s + (t.width || res.width) * (t.height || res.height), 0);
   const stats = { elements: sk.elements.length, tris: facesDrawn * 2, bones: sk.bones.size, animatedBones: sk.animated.size, texturePx: texPx, animations: anims.length, budgetClass: cls.name };
   const over = (val, max, what) => { if (val > max) add('budget', 'error', `${what} ${val} over the ${cls.name} budget (${max}).`); else if (val > max * 0.8) add('budget', 'warn', `${what} ${val} is above 80% of the ${cls.name} budget (${max}).`); };

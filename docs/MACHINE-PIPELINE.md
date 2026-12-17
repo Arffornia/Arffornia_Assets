@@ -146,6 +146,28 @@ and rolls looked reversed: the stroboscope effect).
 
 Commit on the feature branch (one commit per machine or per lint change), update the status doc and memory.
 
+### 3.9 World model and screen model (Brian, 2026-12-17)
+
+A machine whose screen opens it in a cut has two models, never one:
+
+| | World model | Screen model |
+|---|---|---|
+| Module | `tools/pix/machines/<id>.mjs` | `tools/pix/machines/<machine>_cutaway.mjs` |
+| GeckoLib asset in the mod | `geo/block/<machine>.geo.json` | `geo/block/<machine>_cutaway.geo.json` |
+| Drawn by | the block entity renderer, every frame, for every machine in view | the machine screen only, one at a time |
+| Inside | nothing: a closed shell | the chamber, the working parts, empty bones `loc_*` where the screen draws real items and pins labels |
+| Shell | as designed | rings cut at z = 0: a back half that stays, front halves in bones `shell_l` and `shell_r` |
+| Animations | `working`, `idle` (and `packaged`, `deploy` from tier 2) | the same states plus `blocked` (cold), `opening`, `closing` (hold, 1 s; the mod plays them at its own speed) |
+| Element budget | the world budget of its footprint; never grows for the screen | the next lint budget class up, since one draws at a time; the Smelter needs it for animated bones (11, over the medium 10), not elements (50 world, 141 screen) |
+
+- The screen model imports the world module's `materials()`, so both share their painted look. Each model still packs
+  its own 256 px atlas: the kit packs per model.
+- `meta.screen = { anims: ['opening', 'closing'], why }` lets those animations leave the block grid and lose contact
+  (an exploded view), and puts the model one budget class up. The lint still checks that no part passes through
+  another: move the shell out before apart. The mod samples these animations itself, so their length is free.
+- The world model must stay byte-identical when only the screen model changes: export it and diff before a PR.
+- The screen has no glow layer: molten metal and fire read from their colour, not from emission.
+
 ## 4. How the pipeline upgrades itself
 
 ![How it upgrades itself](architecture/diagrams/upgrade.dark.png)

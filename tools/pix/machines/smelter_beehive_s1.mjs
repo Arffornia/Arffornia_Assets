@@ -76,7 +76,8 @@ function finish(c) {
   }
 }
 
-export function build(b, { mat: plainMat }) {
+// The painted materials, shared with the screen model (smelter_cutaway.mjs) so both read as one machine.
+export function materials(plainMat) {
   // flat areas: no grain, no weathering, only the soft light band of surface() and the edge finish
   const mat = (ramp, design = {}, o = {}) => {
     const m = plainMat(ramp, design, { clean: true, surface: { jitter: 0 }, ...o });
@@ -112,6 +113,12 @@ export function build(b, { mat: plainMat }) {
   const potMat = mat('gun', { side(d) { d.fill((x, y) => (y < 2 ? ['crust', 2] : null)); } });
   const crustMat = mat('crust', { all(d) { d.fill((x, y) => ['crust', hsh(x >> 1, y >> 1, d.seed + 2) < 0.2 ? 4 : 1]); } });
   const hatchFrame = mat('gun', { all(d) { if (d.w >= 4 && d.h >= 4) for (const [x, y] of [[0, 0], [d.w - 2, d.h - 2]]) d.bolt(x, y, 'gun'); } });
+
+  return { mat, bricks, brickMat, ironMat, bolts, bandMat, stoneMat, oreMat, glassMat, coilMat, amberMat, flameMat, fireholeMat, mouldMat, ingotMat, outPort, potMat, crustMat, hatchFrame };
+}
+
+export function build(b, { mat: plainMat }) {
+  const { mat, bricks, brickMat, ironMat, bolts, bandMat, stoneMat, oreMat, glassMat, coilMat, amberMat, flameMat, fireholeMat, mouldMat, ingotMat, outPort, potMat, crustMat, hatchFrame } = materials(plainMat);
 
   // ---------------------------------------------------------------- plinth, stepped kiln, bands, chimney
   b.box('plinth', [-24, 0, -24], [24, 3, 24], stoneMat);
