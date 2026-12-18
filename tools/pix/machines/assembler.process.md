@@ -8,11 +8,11 @@ at once (owner, 2026-12-16). The animation follows a steel gear: ingot in, finis
 | Step | What happens | Real-world basis | Part in the model | Animation |
 |---|---|---|---|---|
 | Power in | the firebox is the boiler of a single-cylinder steam engine on its shoulder: the piston rod ends in a Scotch yoke (a brass fork) on the crank pin of a disk on the pinion shaft; the 6-tooth pinion drives the 12-tooth gear on the camshaft (2:1) | line-shaft workshop; Scotch-yoke steam engines | brick firebox (fuel port west), chimney, steam pipe, brass cylinder on a bracket, yoke `piston`, crank disk and pinion `drive`, gear on `line_shaft` | piston and yoke pump, crank disk, pinion and camshaft turn, exhaust puffs from the cylinder |
-| Drive | one camshaft along the back, in bearings in the two bay walls and an east pedestal, carries two bevel pairs (to the cranks), a timber wiper log (hammer), a grooved disk (press), a face cam (pusher) and a lobe cam (tank lever) | Brown and Sharpe automatics; tilt-hammer tappet shafts | `line_shaft` | turns once per beam step |
+| Drive | one camshaft along the back, in bearing pedestals at the two bay frames and at the east end, carries two bevel pairs (to the cranks), a timber wiper log (hammer), a grooved disk (press), a face cam (pusher) and a lobe cam (tank lever) | Brown and Sharpe automatics; tilt-hammer tappet shafts | `line_shaft` | turns once per beam step |
 | Transfer | two parallel cranks, each turned by a bevel pair off the camshaft, carry an orange walking beam on crank pins: the beam rises between the back rail and the front seats, lifts every part, carries it 16 px east, sets it down and returns below them (circular translation, radius 8) | walking-beam transfer (reheating furnaces, transfer presses) | `crank_a`, `crank_b`, `beam`; the back rail on the rail wall, the stop faces on the front apron (load and hearth saddles, the anvil, the press bolster, the bath rail), the beam in the slot between them | one circle per step |
 | 0 Load | an ingot drops from the hopper throat onto the load rails | gravity feed | hopper box under the roof edge, rim on the roof, throat, port in (top west) | a bright cold ingot appears in the throat and falls |
 | 1 Heat | the part waits in a brick hearth whose back opens onto the firebox flue | rivet hearth | brick hearth hood hung from the roof, its flue stack above the roof line, glowing back wall, glowing fire doors on the firebox | the part comes out cherry red (`item_slot_1` stand-in: crimson with yellow-white scale, never the orange livery) |
-| 2 Hammer | the latch lets the timber helve fall on the part (blow 1); wiper 1 lifts it by the iron cleat under its belly and slips off (blow 2); wiper 2 lifts it back onto the latch | belly-helve tilt hammer | helve on its pin in two brackets on the back wall, iron head, cleat, anvil face on the lower body | two blows, part flattens to 0.8 then 0.65 of its height and lengthens |
+| 2 Hammer | the latch lets the timber helve fall on the part (blow 1); wiper 1 lifts it by the iron cleat under its belly and slips off (blow 2); wiper 2 lifts it back onto the latch | belly-helve tilt hammer | helve on its pin in two brackets on the back columns, iron head, cleat, anvil face on the lower body | two blows, part flattens to 0.8 then 0.65 of its height and lengthens |
 | 3 Press | the grooved disk pulls the yoke and ram down onto the flattened part on the bolster; under the ram it becomes the gear | grooved-cam press | iron press head under the roof, orange crown above the roof line, orange crosshead guided by its yoke against a guide block in the bay (nothing runs up through the head), bolster face on the lower body | ram down, hold, up, every step (idle on an empty step) |
 | 4 Bath | a lever off the east cam lifts the tar tank out of its pit around the gear (the rails pass through slots in its walls), then lowers it | Stockholm tar dipping | tank, lever on its post, pit, tar-stained bath rail | tank up until the tar covers the gear, hold, down, every step; the gear comes out with a dark tar coat and drips |
 | Out | the face cam swings the pusher arm, which pushes the gear off the front rail; it tips upright over the edge and drops into the out slot behind the port plate | kicker arm | `pusher`, out slot between the bath rail and the port plate, with cheeks and a lip; port out (low, south east) | arm sweeps every step, gear tips upright over the edge, drops full size into the slot and shrinks only below the lip |
@@ -108,3 +108,16 @@ From the owner's review of v3 (2026-12-18): too many legs, the press rod through
   removes them. 3 wide would add 15 casing blocks (25 -> 40) at tier 1 and move the drive and fluid ports, for room
   the mechanism does not need. Footprint, ports and item locators are unchanged: no change in the mod or in docs#191.
 - Evaluator (renders only): round 1 5/10, round 2 5/10. Open points for the owner: see the PR.
+
+## Version 5 loop notes
+
+From the owner's review of v4 (2026-12-18): likes it, one more pass (option A). The two full walls were opaque and flat.
+- **Open frames**: the back wall, camshaft cover, bay walls, end walls and east tower are gone. The roof sits on iron
+  portal frames: four back columns under one girder, a cross frame at each bay and at each end, with knee braces, base
+  plates and caps. The camshaft turns in pedestals at the bay frames. The lower body stays closed at the front; its west
+  end has two guard rails. The fluid port sits on a low tar feed box at the back.
+- **Relief**: raised service panels and a top flange on the apron, girder stiffeners, roof corbels on both long faces.
+- **Pass A**: stepped roof with a louvred lantern over the hammer and the press; flat orange paint (no weathering
+  clusters); a forged iron hammer head with bright edges and an orange band; glossy tar (reflected streak, lit rim).
+- Footprint, ports, item locators and station order unchanged; one clip waiver removed (bay walls), none added.
+

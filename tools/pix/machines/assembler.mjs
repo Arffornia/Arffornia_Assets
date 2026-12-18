@@ -1,7 +1,8 @@
-// Assembler, tier 1 (spec 028, owner pick C3 "walking beam", process sheet assembler.process.md), v4 (faired).
+// Assembler, tier 1 (spec 028, owner pick C3 "walking beam", process sheet assembler.process.md), v5 (open frames).
 // A small parts shop along the front, left to right, one block per stop: load rails under the input hopper, brick
 // hearth heated by the firebox flue, belly-helve tilt hammer, press, tar tank in a pit, then the out port. The line
-// runs on a closed lower body and works under one roof carried by walls, not posts. A Scotch-yoke steam engine on the firebox turns a
+// runs on a closed lower body and works under one stepped roof carried by a few iron portal frames (columns, girders,
+// knee braces), so the stations and the beam show from every side. A Scotch-yoke steam engine on the firebox turns a
 // pinion on the big gear of one camshaft low along the back. Two bevel pairs
 // take the camshaft round to two cross shafts whose cranks carry the walking beam in a circle: up under the parts,
 // one block forward, down, back. Two or three parts ride the line at once. Footprint 5 x 2, front = +z.
@@ -22,6 +23,8 @@ addRamp('ember', ['#3a1206', '#7e2608', '#c24c12', '#ea7e26', '#fbb860']);
 addRamp('bar', ['#2a2b2e', '#45474c', '#65686e', '#8a8e95', '#b4b8be']);
 addRamp('slate', ['#14171b', '#252a31', '#3a414a', '#56606b', '#7d8792'], { clusters: 0.04 });
 addRamp('tar', ['#0a0809', '#16100f', '#231916', '#382821', '#56402f']);
+// highlights on wet tar: the cool sky reflected, so the bath reads glossy rather than as black paint
+addRamp('gloss', ['#0c0b0d', '#1d1b20', '#3b3a42', '#80808c', '#d9dbe4']);
 addRamp('brass', ['#3d2a0c', '#6e5018', '#a37a2a', '#c9a043', '#ead07a'], { clusters: 0.04 });
 // cherry-red heat: crimson body, yellow-white scale, so the hot part never reads as the orange livery
 addRamp('cherry', ['#3a0408', '#8c0a12', '#d4161c', '#ff4632', '#fff3b0'], null, { glow: true });
@@ -89,8 +92,7 @@ export const meta = {
   },
   lint: { allow: [
     // motion through a static part: only where the moving part really runs in a bore of the static one
-    { a: 'line_shaft#*', b: 'shaft_post*', check: 'clip', why: 'the camshaft turns in its bearing pedestal' },
-    { a: 'line_shaft#*', b: 'bay_wall_*', check: 'clip', why: 'the camshaft turns in a bearing bored through each bay wall' },
+    { a: 'line_shaft#*', b: 'shaft_post*', check: 'clip', why: 'the camshaft turns in its bearing pedestals' },
     { a: 'crank_*', b: 'rail_wall', check: 'clip', why: 'each cross shaft turns in a bearing bored through the rail wall' },
     { a: 'helve_pin', b: 'helve#*', check: 'clip', why: 'the helve turns on its pin' },
     { a: 'piston#4', b: 'engine_*', check: 'clip', why: 'the piston rod runs through the gland into the cylinder' },
@@ -255,23 +257,12 @@ export function build(b, { mat: plainMat }) {
       return [ramp, v === 0 ? 4 : v === n - 1 ? 1 : h > 0.85 ? 3 : 2];
     });
   };
-  // painted cabinet walls: an iron grid, one panel per block, orange above and dark iron in the bottom row
-  function backPanels(d) {
-    d.fill((x, y) => ['ir', (x + 2 * y) % 9 === 0 ? 3 : 2]);
-    for (let x0 = 0, k = 0; x0 < d.w; x0 += 16, k++) for (let y0 = d.h % 16, j = 0; y0 < d.h; y0 += 16, j++) {
-      const w = Math.min(16, d.w - x0), h = Math.min(16, d.h - y0);
-      if (w < 6 || h < 6) continue;
-      d.rings(x0, y0, w, h, [['ir', 0], ['ir', 3]]);
-      const low = y0 + h >= d.h && d.h > 20;
-      d.plate(x0 + 2, y0 + 2, w - 4, h - 4, low ? 'ir' : 'sig', { bolts: true, flat: true });
-      if (low) { d.vent(x0 + 4, y0 + 5, w - 8, Math.max(3, h - 10), 'ir'); continue; }
-      if ((k + j) % 3 === 1) d.vent(x0 + 5, y0 + 5, w - 10, Math.max(3, h - 10), 'ir');
-      else if ((k + j) % 3 === 2) { d.inset(x0 + 5, y0 + 5, w - 10, h - 10, 'sig'); d.rect(x0 + w - 7, y0 + ((h / 2) | 0), 2, 1, 'cu', 4); }
-      else d.weld(x0 + 3, y0 + ((h / 2) | 0), w - 6, 'sig');
-    }
-    if (d.h % 16) d.rings(0, 0, d.w, d.h % 16, [['ir', 0]]);
-    d.fill((x, y) => (hsh(x, y, d.seed) > 0.97 ? ['soot', 2] : null));
-  }
+  // flat signal-orange paint: a lit top edge, a shaded bottom edge and nothing dark inside, so no speckle reads as a face
+  const paintFace = (d, bolts = true) => {
+    d.fill((x, y) => ['sig', y === 0 ? 4 : y === d.h - 1 ? 1 : x === 0 ? 3 : x === d.w - 1 ? 1 : hsh(x >> 1, y, d.seed + 3) < 0.05 ? 3 : 2]);
+    if (bolts && d.w >= 8 && d.h >= 8) for (const [x, y] of [[1, 1], [d.w - 2, 1], [1, d.h - 2], [d.w - 2, d.h - 2]]) { d.px(x, y, 'ir', 3); }
+  };
+  const paint = (design = {}) => plainMat('sig', { all(d) { if (d.w <= 3 || d.h <= 3) { d.fill((x, y) => ['sig', (d.h >= d.w ? x : y) === 0 ? 4 : 2]); return; } paintFace(d); }, ...design }, { clean: true });
   const M = {
     deck: mat('slate', {
       top(d) { d.fill((x, y) => { const cx = x % 8, cy = (y + ((x >> 3) & 1) * 4) % 8; return cx === 7 || cy === 7 ? ['slate', 0] : hsh(x >> 1, y >> 1, 7) < 0.12 ? ['slate', 3] : null; }); d.rings(0, 0, d.w, d.h, [['slate', 0], ['cu', 2]]); },
@@ -304,22 +295,19 @@ export function build(b, { mat: plainMat }) {
     door: mat('ir', { all(d) { d.rings(0, 0, d.w, d.h, [['cu', 3], ['ir', 1]]); if (d.w > 4 && d.h > 4) { d.rect(2, 2, d.w - 4, d.h - 4, 'soot', 1); for (let x = 2; x < d.w - 2; x += 2) d.vline(x, d.h - 4, 2, 'ember', hsh(x, 1, 2) < 0.5 ? 2 : 3); d.hline(2, 2, d.w - 4, 'ir', 3); } } }),
     wood: mat('wood', { all(d) { d.fill((x, y) => { const k = hsh(x >> 1, y >> 2, d.seed + 1); return ['wood', k < 0.08 ? 0 : x % 3 === 0 ? 1 : (x * 7 + y) % 11 === 0 ? 3 : (x + y * 3) % 13 === 0 ? 4 : 2]; }); d.rings(0, 0, d.w, d.h, [['wood', 0]]); if (d.h > 8) for (let y = 3; y < d.h - 1; y += 8) d.hline(0, y, d.w, 'ir', 2); }, top(d) { d.radial((r) => ['wood', (r | 0) % 2 ? 3 : 2]); d.rings(0, 0, d.w, d.h, [['wood', 0]]); } }),
     helve: mat('wood', { all(d) { d.fill((x, y) => ['wood', (y * 5 + (x >> 2)) % 9 === 0 ? 1 : (x + y) % 7 === 0 ? 4 : 3]); d.rings(0, 0, d.w, d.h, [['wood', 1]]); for (let x = 6; x < d.w - 2; x += 9) d.vline(x, 0, d.h, 'ir', 2); } }),
-    head: mat('ir', { all(d) { d.rings(0, 0, d.w, d.h, [['ir', 0], ['ir', 4]]); d.fill((x, y) => (x > 0 && y > 0 && x < d.w - 1 && y < d.h - 1 ? ['ir', y === d.h - 2 ? 4 : (x + y) % 5 === 0 ? 1 : 0] : null)); }, down(d) { d.fill((x, y) => ['bar', (x + y) % 2 ? 4 : 3]); } }),
+    // the hammer head: bright forged steel with an orange band, so it reads against the line from every side
+    head: mat('bar', {
+      all(d) { d.fill((x, y) => (y === 0 || x === 0 ? ['bar', 4] : y >= d.h - 2 ? ['bar', y === d.h - 1 ? 4 : 3] : x === d.w - 1 ? ['ir', 1] : ['ir', (x + 2 * y) % 7 === 0 ? 4 : 3])); if (d.h >= 8) d.fill((x, y) => (y === 2 || y === 3 ? ['sig', y === 2 ? 4 : 2] : null)); },
+      up(d) { d.fill((x, y) => (x === 0 || y === 0 ? ['bar', 4] : ['ir', (x + y) % 4 === 0 ? 2 : 3])); },
+      down(d) { d.fill((x, y) => ['bar', (x + y) % 2 ? 4 : 3]); },
+    }, { clean: true }),
     anvil: mat('ir', { top(d) { d.fill((x, y) => ['bar', (x + y) % 3 === 0 ? 3 : 4]); d.rings(0, 0, d.w, d.h, [['ir', 2]]); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 1 : 2]); if (d.w > 5) d.rivets(1, 2, d.w - 2, 'ir', { step: 3 }); } }),
-    sig: mat('sig', {
-      all(d) {
-        if (d.w <= 3 || d.h <= 3) { narrow(d, 'sig'); return; }
-        d.rings(0, 0, d.w, d.h, [['ir', 1], ['sig', 4]]);
-        d.fill((x, y) => { if (!(x > 0 && y > 0 && x < d.w - 1 && y < d.h - 1)) return null; const h = hsh(x, y, d.seed + 3); return h < 0.025 ? ['ir', 2] : h < 0.07 ? ['sig', 3] : h > 0.95 ? ['sig', 1] : ['sig', 2]; });
-        if (d.h > 2 * d.w) for (let y = 7; y < d.h - 2; y += 10) d.hline(0, y, d.w, 'ir', 1);
-        if (d.w > 4) d.rivets(1, 1, d.w - 2, 'ir', { step: 3 });
-      },
-    }, { grime: 0.15 }),
+    sig: paint(),
     // the walking beam: bright house orange with iron caps, so the part's carrier reads from across the room
-    beam: mat('sig', {
+    beam: plainMat('sig', {
       side(d) { d.fill((x, y) => ['sig', y === 0 ? 4 : y === d.h - 1 ? 1 : 3]); for (let x = 3; x < d.w - 1; x += 8) d.vline(x, 0, d.h, 'ir', 1); d.rivets(1, d.h - 2, d.w - 2, 'ir', { step: 4 }); },
       top(d) { d.fill((x, y) => ['bar', x % 8 === 0 ? 2 : 4]); d.rings(0, 0, d.w, d.h, [['ir', 1]]); },
-    }, { grime: 0.15 }),
+    }, { clean: true }),
     crank: mat('ir', { side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 1 : 3]); d.rivets(1, (d.h / 2) | 0, d.w - 2, 'ir', { step: 3 }); }, top(d) { d.fill((x, y) => ['sig', x % 4 === 0 ? 2 : 3]); d.rings(0, 0, d.w, d.h, [['ir', 1]]); } }),
     hub: mat('ir', { side(d) { d.radial((r, a) => (r < 1 ? ['cu', 4] : near(a, 90, 45) < 14 ? ['sig', 3] : ['ir', (r | 0) % 2 ? 2 : 3])); }, top(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
     bevel: mat('brass', { side(d) { d.radial((r, a) => (r < 1 ? ['ir', 1] : r > d.w / 2 - 1.2 ? ['brass', near(a, 30) < 8 ? 4 : 1] : ['brass', (r | 0) % 2 ? 2 : 3])); }, top(d) { d.fill((x) => ['brass', x % 2 ? 1 : 4]); } }),
@@ -339,19 +327,34 @@ export function build(b, { mat: plainMat }) {
       },
       down(d) { d.fill((x, y) => ['ir', (x + y) % 4 === 0 ? 0 : 1]); },
     }),
-    tank: mat('ir', { side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === 1 ? 1 : (x + y) % 6 === 0 ? 2 : 3]); d.rivets(1, d.h - 2, d.w - 2, 'ir', { step: 3 }); d.fill((x, y) => (y > 1 && y < 4 && hsh(x, 0, 6) < 0.35 ? ['tar', 3] : null)); }, top(d) { d.fill((x) => ['ir', x % 3 ? 4 : 3]); } }),
-    tar: mat('tar', { up(d) { d.fill((x, y) => ['tar', hsh(x, y, 2) < 0.08 ? 4 : (x + 2 * y) % 9 === 0 ? 3 : 1]); }, side(d) { d.fill(() => ['tar', 1]); } }, { clean: true }),
+    tank: mat('ir', { side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === 1 ? 3 : y === 2 ? 1 : (x + y) % 6 === 0 ? 2 : 3]); d.rivets(1, d.h - 2, d.w - 2, 'ir', { step: 3 }); d.fill((x, y) => (y > 1 && y < 4 && hsh(x, 0, 6) < 0.35 ? ['tar', 3] : null)); }, top(d) { d.fill((x) => ['ir', x % 3 ? 4 : 3]); } }),
+    // wet tar: near black with a sharp reflected streak and a lit meniscus along the walls
+    tar: plainMat('tar', {
+      up(d) {
+        const c = d.w * 0.42, c2 = d.w * 0.8;
+        d.fill((x, y) => {
+          const u = x + y * 0.5, e = Math.abs(u - c), e2 = Math.abs(u - c2);
+          if (e < 0.8) return ['gloss', 4];
+          if (e < 2) return ['gloss', 3];
+          if (e2 < 0.6 && y > 1 && y < d.h - 2) return ['gloss', 3];
+          if (x === 0 || y === 0) return ['tar', 3];
+          if (e < 3.5) return ['gloss', 2];
+          return ['tar', hsh(x >> 1, y >> 1, 2) < 0.12 ? 2 : 1];
+        });
+        for (const [x, y] of [[2, d.h - 3], [d.w - 4, 2], [(d.w / 2) | 0, d.h - 2]]) d.px(x, y, 'gloss', 4);
+      },
+      side(d) { d.fill((x, y) => ['tar', y === 0 ? 3 : 1]); },
+    }, { clean: true }),
     cuPipe: mat('cu', { all(d) { d.fill((x, y) => ['cu', y === 0 || x === 0 ? 4 : y === d.h - 1 ? 1 : 2]); for (let x = 5; x < d.w; x += 8) d.vline(x, 0, d.h, 'cu', 0); } }),
     port: (face) => mat('ir', {
       [face](d) { d.rings(0, 0, d.w, d.h, [['cu', 3], ['ir', 1]]); d.rect(2, 2, d.w - 4, d.h - 4, 'soot', 1); d.hline(2, 2, d.w - 4, 'soot', 0); },
       side(d) { d.fill((x, y) => ['cu', y === 0 ? 4 : y === d.h - 1 ? 1 : 2]); },
     }),
     panel: mat('ir', { south(d) { d.rings(0, 0, d.w, d.h, [['ir', 1], ['ir', 3]]); d.rect(2, 1, d.w - 4, d.h - 2, 'sig', 2); d.rect(d.w / 2 - 2, 1, 4, 2, 'cu', 4); d.px(3, 1, 'cu', 4); d.px(d.w - 4, 1, 'cu', 4); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 1]); } }),
-    hopper: mat('ir', {
-      side(d) { d.rings(0, 0, d.w, d.h, [['ir', 1], ['ir', 3]]); if (d.w > 6 && d.h > 6) { d.plate(2, 2, d.w - 4, d.h - 4, 'sig'); d.rivets(3, d.h - 4, d.w - 6, 'ir', { step: 3 }); } },
+    hopper: plainMat('ir', {
+      side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : 2]); d.rings(0, 0, d.w, d.h, [['ir', 1], ['ir', 3]]); if (d.w > 6 && d.h > 6) { paintFace(d.sub(2, 2, d.w - 4, d.h - 4), false); d.hline(2, d.h - 3, d.w - 4, 'ir', 1); } },
       up(d) { d.rect(0, 0, d.w, d.h, 'soot', 1); for (let y = 2; y < d.h - 1; y += 3) d.fill((x, yy) => (yy === y && x > 0 && x < d.w - 1 ? ['bar', hsh(x >> 2, y, 1) < 0.5 ? 4 : 3] : yy === y + 1 && x > 0 && x < d.w - 1 ? ['bar', 1] : null)); d.rings(0, 0, d.w, d.h, [['ir', 3]]); },
-    }),
-    ram: mat('bar', { all(d) { d.rings(0, 0, d.w, d.h, [['bar', 1], ['bar', 4]]); d.rect(2, 2, d.w - 4, d.h - 4, 'bar', 3); for (let y = 3; y < d.h - 2; y += 4) d.hline(2, y, d.w - 4, 'bar', 2); }, down(d) { d.fill((x, y) => ['bar', (x + y) % 2 ? 4 : 3]); } }),
+    }, { clean: true }),    ram: mat('bar', { all(d) { d.rings(0, 0, d.w, d.h, [['bar', 1], ['bar', 4]]); d.rect(2, 2, d.w - 4, d.h - 4, 'bar', 3); for (let y = 3; y < d.h - 2; y += 4) d.hline(2, y, d.w - 4, 'bar', 2); }, down(d) { d.fill((x, y) => ['bar', (x + y) % 2 ? 4 : 3]); } }),
     shelf: mat('ir', { top(d) { d.fill((x, y) => ['bar', (x + y) % 4 === 0 ? 2 : 3]); d.rings(0, 0, d.w, d.h, [['ir', 1]]); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
     // review stand-ins only (dropped from the GeckoLib export): a blister-steel bar and the finished steel gear
     ingot: mat('bar', { all(d) { d.fill((x, y) => ['bar', y === 0 ? 4 : hsh(x, y, 8) < 0.3 ? 3 : 4]); d.rings(0, 0, d.w, d.h, [['bar', 2]]); }, top(d) { d.fill((x, y) => ['bar', hsh(x, y, 5) < 0.15 ? 3 : 4]); d.hline(0, 0, d.w, 'cu', 4); d.rings(0, 0, d.w, d.h, [['bar', 2]]); } }, { clean: true }),
@@ -365,7 +368,7 @@ export function build(b, { mat: plainMat }) {
       top(d) { d.fill((x, y) => ['ir', x === 0 || y === 0 || x === d.w - 1 || y === d.h - 1 ? 1 : 2]); d.rect(1, 1, 2, 2, 'brass', 4); },
     }),
     flywheel: mat('sig', { side(d) { d.radial((r, a) => (r < 0.8 ? ['cu', 4] : r > d.w / 2 - 0.9 ? ['ir', (a | 0) % 45 < 22 ? 1 : 2] : near(a, 90, 0) < 14 ? ['sig', 3] : ['soot', 1])); }, top(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
-    tarGear: mat('tar', { all(d) { d.fill((x, y) => ['tar', y === 0 ? 4 : hsh(x, y, 11) < 0.2 ? 3 : 1]); }, top(d) { d.radial((r, a) => (r < 1.2 ? ['tar', 0] : hsh(a | 0, r | 0, 4) < 0.25 ? ['tar', 4] : ['tar', (r | 0) % 2 ? 2 : 1])); } }, { clean: true }),
+    tarGear: plainMat('tar', { all(d) { d.fill((x, y) => (y === 0 ? ['gloss', 3] : ['tar', hsh(x, y, 11) < 0.2 ? 3 : 1])); }, top(d) { d.radial((r, a) => (r < 1.2 ? ['tar', 0] : near(a, 90, 30) < 12 && r > 1.6 ? ['gloss', r > 2.6 ? 4 : 3] : ['tar', (r | 0) % 2 ? 2 : 1])); } }, { clean: true }),
     link: mat('brass', { all(d) { d.fill((x, y) => ['brass', y === 0 || x === 0 ? 4 : y === d.h - 1 ? 1 : (x + y) % 5 === 0 ? 3 : 2]); if (d.w > 4) d.rivets(1, 1, d.w - 2, 'ir', { step: 3 }); } }),
     tarSaddle: mat('ir', {
       top(d) { d.fill((x, y) => { const h = hsh(x, y, 13); return h < 0.45 ? ['tar', h < 0.12 ? 3 : 1] : ['bar', x % 3 === 0 ? 3 : 4]; }); },
@@ -378,32 +381,12 @@ export function build(b, { mat: plainMat }) {
     apron: mat('ir', {
       south(d) {
         d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x + 2 * y) % 11 === 0 ? 3 : 2]);
-        d.hline(0, 1, d.w, 'sig', 3);
-        // one plate per stop: load hatch, hearth ash grille, hammer brand plate, press hatch
-        for (let k = 0; k < 4; k++) {
-          const x0 = 16 * k, w = 12, y0 = 3, h = d.h - 5;
-          if (k === 0 || k === 3) { d.plate(x0, y0, w, h, 'sig', { bolts: true }); d.rect(x0 + 4, y0 + h - 4, 4, 2, 'cu', 3); d.hline(x0 + 3, y0 + 3, 6, 'sig', 1); }
-          else if (k === 1) { d.plate(x0, y0, w, h, 'ir'); d.vent(x0 + 2, y0 + 2, w - 4, h - 4, 'soot'); }
-          else { d.plate(x0, y0, w, h, 'ir', { bolts: true }); d.hexMark(x0 + 1, y0 + ((h - 8) >> 1)); }
-        }
+        d.rivets(1, 1, d.w - 2, 'ir', { step: 4 }); d.rivets(1, d.h - 2, d.w - 2, 'ir', { step: 4 });
       },
       up(d) { d.fill((x, y) => ['bar', (x + y) % 2 ? 2 : 3]); d.rings(0, 0, d.w, d.h, [['ir', 1]]); for (let x = 15; x < d.w; x += 16) d.vline(x, 0, d.h, 'ir', 0); },
       north(d) { d.fill((x, y) => ['ir', y === 0 ? 3 : (x >> 2) % 2 ? 1 : 2]); d.rivets(1, 2, d.w - 2, 'ir', { step: 4 }); },
     }),
-    side: mat('ir', {
-      all(d) {
-        if (d.w < 8) { d.fill((x, y) => ['ir', x === 0 ? 4 : y % 8 === 4 ? 0 : (x + y) % 5 === 0 ? 3 : 2]); d.rivets(((d.w / 2) | 0), 2, d.h - 4, 'ir', { dir: 'v', step: 4 }); return; }
-        d.rings(0, 0, d.w, d.h, [['ir', 1], ['ir', 3]]);
-        d.plate(2, 2, d.w - 4, d.h - 4, 'sig', { bolts: true });
-        for (let y = 9; y < d.h - 4; y += 9) d.weld(3, y, d.w - 6, 'sig');
-        d.rect(((d.w / 2) | 0) - 2, 5, 4, 2, 'cu', 3);
-      },
-    }),
-    back: mat('ir', {
-      all(d) { d.rings(0, 0, d.w, d.h, [['ir', 1]]); d.fill((x, y) => (x > 0 && y > 0 && x < d.w - 1 && y < d.h - 1 ? ['ir', (x + 2 * y) % 9 === 0 ? 3 : 2] : null)); if (d.w > 6) d.rivets(1, 1, d.w - 2, 'ir', { step: 3 }); },
-      north: backPanels, south: backPanels,
-      up(d) { d.fill((x, y) => ['bar', (x + y) % 2 ? 2 : 3]); d.rings(0, 0, d.w, d.h, [['ir', 1], ['sig', 2]]); },
-    }),
+
     // the roof: dark riveted iron with an orange trim band, so the orange beam and the press stand out below it
     hood: mat('ir', {
       side(d) {
@@ -420,22 +403,36 @@ export function build(b, { mat: plainMat }) {
       },
       down(d) { d.fill((x, y) => ['ir', y % 4 === 0 || x % 16 === 0 ? 0 : 1]); },
     }),
-    crown: mat('sig', {
+    crown: plainMat('sig', {
       side(d) {
-        d.fill((x, y) => ['sig', y === 0 ? 4 : y === d.h - 1 ? 1 : 2]);
+        paintFace(d, false);
         d.rings(0, 0, d.w, d.h, [['ir', 1]]);
-        d.rivets(1, 1, d.w - 2, 'ir', { step: 3 }); d.rivets(1, d.h - 3, d.w - 2, 'ir', { step: 3 });
-        for (let x = 3; x < d.w - 3; x += 4) { d.vline(x, 3, d.h - 6, 'sig', 4); d.vline(x + 1, 3, d.h - 6, 'sig', 1); }
+        for (let x = 3; x < d.w - 3; x += 4) { d.vline(x, 2, d.h - 4, 'sig', 4); d.vline(x + 1, 2, d.h - 4, 'sig', 1); }
       },
-      up(d) { d.fill((x, y) => ['sig', (x + y) % 7 === 0 ? 3 : 2]); d.rings(0, 0, d.w, d.h, [['ir', 1], ['sig', 4]]); d.bolt(2, 2, 'ir'); d.bolt(d.w - 4, 2, 'ir'); d.bolt(2, d.h - 4, 'ir'); d.bolt(d.w - 4, d.h - 4, 'ir'); },
+      up(d) { paintFace(d, false); d.rings(0, 0, d.w, d.h, [['ir', 1], ['sig', 4]]); d.bolt(2, 2, 'ir'); d.bolt(d.w - 4, 2, 'ir'); d.bolt(2, d.h - 4, 'ir'); d.bolt(d.w - 4, d.h - 4, 'ir'); },
+    }, { clean: true }),    // girders: top and bottom flanges lit and riveted, a darker web with a stiffener every 8 texels
+    girder: mat('ir', {
+      side(d) {
+        d.fill((x, y) => ['ir', y === 0 ? 4 : y === 1 ? 3 : y === d.h - 1 ? 0 : y === d.h - 2 ? 2 : (x + 2 * y) % 9 === 0 ? 2 : 1]);
+        if (d.w > d.h) { for (let x = 4; x < d.w - 1; x += 8) { d.vline(x, 2, d.h - 4, 'ir', 3); d.vline(x + 1, 2, d.h - 4, 'ir', 0); } d.rivets(1, 1, d.w - 2, 'ir', { step: 3 }); d.rivets(1, d.h - 2, d.w - 2, 'ir', { step: 3 }); }
+        else d.fill((x, y) => (x === 0 ? ['ir', 4] : x === d.w - 1 ? ['ir', 0] : y % 6 === 3 ? ['ir', 3] : null));
+      },
+      top(d) { d.fill((x, y) => ['ir', x === 0 || y === 0 ? 4 : (x + y) % 5 === 0 ? 3 : 2]); },
     }),
-    camCover: mat('ir', {
-      north(d) {
-        d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x >> 2) % 2 ? 2 : 3]);
-        for (let x = 6; x < d.w - 6; x += 16) { d.inset(x, 2, 8, d.h - 4, 'ir'); d.bolt(x + 3, ((d.h / 2) | 0) - 1, 'brass'); }
-        d.rivets(1, 1, d.w - 2, 'ir', { step: 4 });
-      },
-      all(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); },
+    // the raised roof: louvred sides (slat, shadow, slat) under an orange trim
+    lantern: mat('ir', {
+      side(d) { d.fill((x, y) => (y === 0 ? ['sig', 3] : (y % 2) ? ['ir', x % 8 === 0 ? 1 : 3] : ['soot', 1])); },
+      up(d) { d.fill((x, y) => ['ir', (x % 12 === 0 || y % 8 === 0) ? 1 : (x % 12 === 1 || y % 8 === 1) ? 3 : 2]); d.rings(0, 0, d.w, d.h, [['sig', 3]]); },
+    }),
+    // raised service panels on the apron, one per stop
+    panelLoad: paint({ south(d) { paintFace(d); d.vline(1, 2, 2, 'ir', 0); d.vline(1, d.h - 4, 2, 'ir', 0); d.vline(d.w - 3, (d.h / 2 | 0) - 2, 4, 'cu', 4); d.vline(d.w - 2, (d.h / 2 | 0) - 2, 4, 'cu', 1); } }),
+    panelGrille: mat('ir', { south(d) { d.rings(0, 0, d.w, d.h, [['ir', 3], ['ir', 1]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? (y % 2 ? ['soot', 0] : ['ir', 3]) : null)); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
+    panelBrand: mat('ir', { south(d) { d.rings(0, 0, d.w, d.h, [['ir', 3], ['ir', 1]]); d.hexMark(((d.w - 9) / 2) | 0, ((d.h - 8) / 2) | 0); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
+    panelPress: paint({ south(d) { paintFace(d); for (const y of [(d.h / 3) | 0, ((2 * d.h) / 3) | 0]) { d.hline(1, y, d.w - 2, 'sig', 4); d.hline(1, y + 1, d.w - 2, 'sig', 1); } } }),
+    // the tar feed box: riveted hoops round an iron box, the fluid port on its back
+    feed: mat('ir', {
+      side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x >> 2) % 2 ? 2 : 3]); for (let y = 3; y < d.h - 1; y += 5) { d.hline(0, y, d.w, 'ir', 4); d.hline(0, y + 1, d.w, 'ir', 0); } d.fill((x, y) => (y < 3 && hsh(x, 0, 6) < 0.4 ? ['tar', 2] : null)); },
+      top(d) { d.fill((x, y) => ['ir', x === 0 || y === 0 ? 4 : 2]); d.rect(2, 1, 3, 2, 'tar', 1); },
     }),
     pressHead: mat('ir', {
       all(d) { d.rings(0, 0, d.w, d.h, [['ir', 0], ['ir', 3]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? ['ir', (x + y) % 6 === 0 ? 3 : 1] : null)); if (d.w > 6) { d.rivets(2, 2, d.w - 4, 'ir', { step: 3 }); d.rivets(2, d.h - 3, d.w - 4, 'ir', { step: 3 }); } },
@@ -555,7 +552,7 @@ export function build(b, { mat: plainMat }) {
   b.box('helve_pin', [-6, HP[0] - 1.3, HP[1] - 1.3], [6, HP[0] + 1.3, HP[1] + 1.3], M.iron);
   b.group('helve', [0, HP[0], HP[1]], () => {
     const tilt = { origin: [0, HP[0], HP[1]], rotation: [-HELVE_TILT, 0, 0] };
-    b.box('helve#1', [-1.5, HP[0] - 1.5, -15], [1.5, HP[0] + 1.5, HEAD.z[1] + 1], M.helve, tilt);
+    b.box('helve#1', [-1.5, HP[0] - 1.5, -15], [1.5, HP[0] + 1.5, HEAD.z[1] - 1], M.helve, tilt);
     b.box('helve#2', [-2.4, HP[0] - 1.6, HP[1] - 0.7], [2.4, HP[0] + 1.6, HP[1] + 0.7], M.band, tilt);
     {
       const t = rad(HELVE_TILT), c = CLEAT.c, cw = [HP[0] + c[0] * Math.cos(t) + c[1] * Math.sin(t), HP[1] - c[0] * Math.sin(t) + c[1] * Math.cos(t)];
@@ -612,31 +609,91 @@ export function build(b, { mat: plainMat }) {
   b.box('out_slot_lip', [XS[4] - 5.59, 14, 14.2], [XS[4] + 5.59, 15.5, 15.4], M.band);
   b.box('port_out', [26.5, 2, 15.4], [37.5, 14, 16], M.port('south'));
 
-  // ---------------------------------------------------------------- the casing: closed lower body, closed back, bay walls, one hood
+  // ---------------------------------------------------------------- the casing: closed lower body, open frames, one stepped roof
   // The line runs along the top of the lower body; the walking beam rises out of the slot between the rail wall and
-  // the front apron. The tools hang from one hood carried by the back wall, two bay walls and the west end wall.
+  // the front apron. The roof is carried by iron portal frames: columns along the back under one girder, a cross
+  // frame at each bay and at each end, each with knee braces. Nothing above the lower body is a wall.
   b.box('apron', [-38, DECK, APRON_Z], [EAST.x[0] + 2.3, RT - RAIL_H, 15.4], M.apron);
   b.box('rail_wall', [-38, DECK, RAIL_Z[0][0]], [EAST.x[0] + 2.3, RT - RAIL_H, RAIL_Z[0][1]], M.iron);
-  b.box('end_wall', [-40, DECK, 0], [-38, HOOD.y[0], 16], M.side);
-  b.box('end_wall_e', [38.4, DECK, HOOD.z], [40, HOOD.y[0], 16], M.side);
-  // the back wall stands 1 px inside the boundary: the bay walls end proud of it as ribs
-  const BW = [-15, -14];
-  b.box('back_wall#1', [-28, DECK, BW[0]], [-20, 31.5, BW[1]], M.back);
-  b.box('back_wall#2', [-20, DECK, BW[0]], [-11, HOOD.y[0], BW[1]], M.back);
-  b.box('back_wall#3', [-9, DECK, BW[0]], [-6, HOOD.y[0], BW[1]], M.back);
-  b.box('back_wall#4', [-6, DECK, BW[0]], [6, HP[0] - 3.8, BW[1]], M.back);
-  b.box('back_wall#5', [-6, HP[0] + 4.2, BW[0]], [6, HOOD.y[0], BW[1]], M.back);
-  b.box('back_wall#6', [6, DECK, BW[0]], [EAST.x[0] - 2, HOOD.y[0], BW[1]], M.back);
-  // the camshaft's dust cover along the back, one per bay
-  b.box('cam_cover#1', [-20, DECK + 4, -16], [-11, HP[0] - 4.2, BW[0]], M.camCover);
-  b.box('cam_cover#2', [-9, DECK + 4, -16], [EAST.x[0] - 2, HP[0] - 4.2, BW[0]], M.camCover);
-  b.box('bay_wall_1', [-11, DECK, -16], [-9, HOOD.y[0], 0], M.side);
-  b.box('bay_wall_2', [EAST.x[0] - 2, DECK, -16], [EAST.x[0], HOOD.y[0], 0], M.side);
-  b.box('roof#1', [-20, HOOD.y[0], -16], [40, HOOD.y[1], HOOD.z], M.hood);
+  for (const x of [-24, -8, 8]) b.box(`apron_rib_${x < 0 ? 'w' : 'e'}${Math.abs(x)}`, [x - 1, DECK, 15.4], [x + 1, RT - RAIL_H - 0.8, 16], M.iron);
+  b.box('apron_flange', [-38, RT - RAIL_H - 0.8, 15.4], [EAST.x[0] + 2.3, RT - RAIL_H, 16], M.band);
+  [[-37, -25, M.panelLoad], [-23, -9, M.panelGrille], [-7, 7, M.panelBrand], [9, 25, M.panelPress]].forEach(([x0, x1, m], k) =>
+    b.box(`apron_panel_${k}`, [x0 + 0.5, DECK + 1.5, 15.4], [x1 - 0.5, RT - RAIL_H - 1.8, 15.9], m));
+  // the west end of the lower body: a low skirt with a raised panel, between the frame's columns
+
+  const clampXZ = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const parts = (stem) => { let n = 0; return (from, to, m, o) => b.box(`${stem}#${++n}`, from, to, m, o); };
+  const GY = [HOOD.y[0] - 4, HOOD.y[0]];
+  // a column with a base plate and a cap, both 0.5 px proud on every side inside the footprint
+  const column = (add, [x0, x1], [z0, z1], top = GY[0]) => {
+    const g = (v, lo, hi) => [clampXZ(v[0], lo, hi), clampXZ(v[1], lo, hi)];
+    const [bx0, bx1] = g([x0 - 0.5, x1 + 0.5], -40, 40), [bz0, bz1] = g([z0 - 0.5, z1 + 0.5], -16, 16);
+    add([x0, DECK + 1.5, z0], [x1, top - 1.5, z1], M.iron);
+    add([bx0, DECK, bz0], [bx1, DECK + 1.5, bz1], M.band, { hide: ['down'] });
+    add([bx0, top - 1.5, bz0], [bx1, top, bz1], M.band);
+  };
+  // a 45 degree knee brace from a column to the girder above: in the xy plane (axis 'z') or the yz plane (axis 'x')
+  const brace = (add, axis, [u, y], dir, span) => {
+    const L = 4 * Math.SQRT2 + 0.6, c = [u + 2 * dir, GY[0] - 2];
+    if (axis === 'z') add([c[0] - L / 2, c[1] - 0.75, span[0]], [c[0] + L / 2, c[1] + 0.75, span[1]], M.iron, { origin: [c[0], c[1], (span[0] + span[1]) / 2], rotation: [0, 0, 45 * dir] });
+    else add([span[0], c[1] - 0.75, c[0] - L / 2], [span[1], c[1] + 0.75, c[0] + L / 2], M.iron, { origin: [(span[0] + span[1]) / 2, c[1], c[0]], rotation: [-45 * dir, 0, 0] });
+  };
+  // back frame: five columns under one girder; stiffener ribs stand proud of the girder's outer face
+  const BZ = [-15.5, -13.5], BCOL = [[-11, -8], [6.2, 9.2], [21.5, 24.5], [37, 40]];
+  {
+    const add = parts('frame_back');
+    for (const xs of BCOL) column(add, xs, BZ);
+    add([-20, GY[0], BZ[0]], [40, GY[1], BZ[1]], M.girder);
+    for (let x = -17; x < 37; x += 9) add([x, GY[0] + 0.5, -16], [x + 1.2, GY[1], BZ[0]], M.iron);
+    BCOL.forEach(([x0, x1], k) => {
+      // braces only across bays wide enough for two of them
+      if (k > 0 && x0 - BCOL[k - 1][1] >= 10) brace(add, 'z', [x0, 0], -1, [BZ[0] + 0.3, BZ[1] - 0.3]);
+      if (k < BCOL.length - 1 && BCOL[k + 1][0] - x1 >= 10) brace(add, 'z', [x1, 0], 1, [BZ[0] + 0.3, BZ[1] - 0.3]);
+    });
+  }
+  // bay frames: a cross girder from the back column to a front post on the rail wall, braced at both ends; the
+  // camshaft turns in a pedestal bearing standing in the same plane
+  for (const [k, xs] of [[1, BCOL[0]], [2, BCOL[2]]]) {
+    const add = parts(`frame_bay${k}`), FP = [-2.5, 0], mid = (xs[0] + xs[1]) / 2;
+    column(add, xs, FP);
+    // bay 1's girder stops at the hearth, which carries the roof from there to the front
+    add([xs[0], GY[0], BZ[1]], [xs[1], GY[1], k === 1 ? -1.6 : HOOD.z], M.girder);
+    brace(add, 'x', [BZ[1], 0], 1, [mid - 0.75, mid + 0.75]);
+    brace(add, 'x', [FP[0], 0], -1, [mid - 0.75, mid + 0.75]);
+    b.box(`shaft_post_${k}`, [mid - 1, DECK, SZ - 1.6], [mid + 1, CY + 2.2, SZ + 1.6], M.iron);
+    b.box(`shaft_post_cap_${k}`, [mid - 1.4, CY + 2.2, SZ - 2], [mid + 1.4, CY + 3.2, SZ + 2], M.band);
+  }
+  // end frames: a front corner column and a cross girder to the back (west: a column on the firebox corner)
+  {
+    const add = parts('frame_w'), xs = [-40, -37.5];
+    column(add, xs, [0.1, 3]); column(add, xs, [13, 16]);
+    add([xs[0], GY[0], 0.1], [xs[1], GY[1], 16], M.girder);
+    brace(add, 'x', [3, 0], 1, [-39.5, -38]); brace(add, 'x', [13, 0], -1, [-39.5, -38]);
+    // guard rails between the columns close the lower body's end without hiding the beam slot
+    for (const y of [DECK + 3, RT - RAIL_H - 2]) add([-39.8, y, 3], [-38.2, y + 1.6, 13], M.band);
+  }
+  {
+    const add = parts('frame_e'), xs = [37.6, 40];
+    column(add, xs, [13.4, 16]);
+    add([xs[0], GY[0], BZ[1]], [xs[1], GY[1], 16], M.girder);
+    brace(add, 'x', [BZ[1], 0], 1, [38, 39.5]); brace(add, 'x', [13.4, 0], -1, [38, 39.5]);
+  }
+  // the stepped roof: a low deck over the whole line, raised over the hammer and the press by a louvred lantern
+  b.box('roof#1', [-20, HOOD.y[0], -15.5], [40, HOOD.y[1], HOOD.z], M.hood);
+  {
+    let n = 0; const corbel = (x, z) => b.box(`roof_rib#${++n}`, [x, HOOD.y[0] + 0.5, z[0]], [x + 1.5, HOOD.y[1] - 0.5, z[1]], M.iron);
+    for (const x of [-18, -10, -2, 6, 14, 22, 30, 37.5]) corbel(x, [-16, -15.5]);
+    for (const x of [-24, -9, -3, 3, 24, 30, 36]) corbel(x, [HOOD.z, HOOD.z + 0.5]);
+  }
   b.box('roof#2', [-40, HOOD.y[0], -4], [-20, HOOD.y[1], HOOD.z], M.hood);
-  for (const x of [-24, -8, 8]) b.box(`apron_rib_${x < 0 ? 'w' : 'e'}${Math.abs(x)}`, [x - 1, DECK, 15.4], [x + 1, RT - RAIL_H, 16], M.iron);
-  // the bath end: a tower along the back carries the roof and holds the tar feed and the fluid port
-  b.box('east_cabinet', [EAST.x[0], DECK, EAST.z[0]], [40, HOOD.y[0], EAST.z[1]], M.back);
+  const LAN = { x: [-8, 22], z: [-12, 6.5], y: [HOOD.y[1], HOOD.y[1] + 2.5] };
+  b.box('lantern#1', [LAN.x[0], LAN.y[0], LAN.z[0]], [LAN.x[1], LAN.y[1], LAN.z[1]], M.lantern);
+  b.box('lantern#2', [LAN.x[0] - 0.5, LAN.y[1], LAN.z[0] - 0.5], [LAN.x[1] + 0.5, LAN.y[1] + 1.2, LAN.z[1] + 0.5], M.hood);
+  let lan = 3;
+  for (const x of [LAN.x[0] + 1, 6.25, LAN.x[1] - 2.5]) for (const z of [[LAN.z[0] - 0.5, LAN.z[0]], [LAN.z[1], LAN.z[1] + 0.5]]) b.box(`lantern#${lan++}`, [x, LAN.y[0], z[0]], [x + 1.5, LAN.y[1], z[1]], M.iron);
+  // the bath end: a low feed box on the back carries the fluid port and the tar pipe
+  b.box('tar_feed', [27, DECK, EAST.z[0]], [36.5, 16, EAST.z[1]], M.feed);
+  b.box('tar_feed_cap', [26.5, 16, EAST.z[0] - 0.5], [37, 17.2, EAST.z[1] + 0.5], M.band);
 
   // ---------------------------------------------------------------- the item locators (empty for the mod) with their review stand-ins
   const ingot = (name, m) => {
@@ -717,7 +774,7 @@ export function build(b, { mat: plainMat }) {
 const RAM_UP = RT + ITEM.h + CR + 0.5;
 const PRESS_E = (RAM_UP - RT - ITEM.h) / 2;
 const PUSH_DEG = 52;
-const HOOD = { y: [38, 44], z: 8 }, EAST = { x: [23.5], z: [-15.4, -12] }, APRON_Z = 8.7;
+const HOOD = { y: [38, 44], z: 8 }, EAST = { x: [23.5], z: [-15.5, -12] }, APRON_Z = 8.7;
 const LEVER_P = [10.4, -5];
 // lever angle (deg, nose up) that holds the tank lug at height lift above its pit position
 function leverFor(lift) { const arm = LZ - LEVER_P[1], y0 = TANK.y[0] + 3 - LEVER_P[0]; return (Math.asin(Math.max(-1, Math.min(1, (y0 + lift) / arm))) * 180) / Math.PI; }

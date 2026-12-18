@@ -167,8 +167,13 @@ A machine module exports `meta`, an optional `look`, and `build(b, { mat })`. Se
 ## Brian's review rules (Nov 2026, from S3 and F3)
 
 - **Faired, not on stilts** (assembler, Dec 2026): no forest of thin posts holding the upper parts. Close the lower
-  body, carry the line on it, and group the upper parts under one housing carried by walls; open the front as a
-  mouth or bays so the work still shows.
+  body, carry the line on it, and group the upper parts under one housing (a roof or false ceiling).
+- **Open on every side, never opaque walls** (assembler v4, 2026-12-18): carry that housing on a few proper columns
+  or portal frames (girders, knee braces, base plates), not on full walls, so the mechanism shows from the front, the
+  back and both ends. Side faces get structure in relief (frames, ribs, raised or recessed panels, bolts, beams);
+  only the top view may stay flat.
+- **Paint reads flat** (assembler v4): orange panels are a clean fill with lit and shaded edges. No weathering
+  clusters or dark specks on them: two dark marks over a third read as a face.
 - **No belts.** Belts look wrong in Minecraft, worst at low tiers. Transmit with gears (a big gear on a
   small one reads well) or a chain; a long shaft with bevel boxes is fine too.
 - **No thin moving parts.** A part that drives or lifts something is at least 3 px thick (a cam, a crank,
