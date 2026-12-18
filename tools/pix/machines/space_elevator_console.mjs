@@ -1,6 +1,6 @@
 // Space Elevator console (the controller block): the lectern of round r1 (concepts/elevator-console-r1/c3, Brian's pick on
-// 2026-12-18 over the operator desk). A white ceramic column on a stepped orange foot pad like the Elevator's legs, a
-// graphite instrument desk tilted 22.5 degrees towards the player, a heavy launch lever on the left, as in c3 in its hub, an
+// 2026-12-18 over the operator desk). A white ceramic column on a stepped graphite foot pad with orange trims like the Elevator's legs, a
+// graphite instrument desk tilted 22.5 degrees towards the player, a heavy launch lever on the left in its hub, an
 // armoured conduit down the back towards the bay. Function sheet: space_elevator_console.process.md. Front is +z.
 import { materials, shifted } from '../elev_console.mjs';
 

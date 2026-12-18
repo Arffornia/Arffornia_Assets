@@ -11,7 +11,7 @@ built behind it.
 
 | Player action | What happens | Part that tells it |
 |---|---|---|
-| Right-click | opens the Elevator screen: pick the target milestone, load the capsule, press Launch | an instrument desk facing the player: dials and a framed placard read as "this is where you operate it" |
+| Right-click | opens the Elevator screen: pick the target milestone, load the capsule, press Launch | an instrument desk facing the player: a round gauge, a level gauge and push buttons read as "this is where you operate it" |
 | Launch by redstone | a pulse on the console launches the selected target (a lever across the base) | a heavy launch lever on the console itself, so the player sees launching is a physical act here |
 | Read the state | the screen shows the bars; the block only says "controls" | painted, unlit gauges (white faces, dark needles); no screen, no lamp |
 | Link to the tower | the console commands the bay behind it | an armoured conduit from the back of the console down into its plinth, towards the tower |
@@ -33,7 +33,7 @@ Form: the r1 runner-up c3, a lectern on a foot pad (Brian's pick, 2026-12-18, ov
 | foot pad | a stepped base plate like the Elevator's leg pads: graphite plinth, notched orange slab, a rimmed tray, corner clamps | graphite, orange |
 | column | a pedestal cabinet with a nameplate and a louvred service panel | speckled white ceramic, graphite corner posts |
 | instrument desk | a lectern top tilted 22.5 degrees towards the player on a bracket bolted into the column head | graphite with a round white gauge, a level gauge, push buttons and a guarded launch button; orange under-layer on the edges |
-| launch lever | a heavy throw lever in a hub on the pad, 3 px thick, at rest leaning back | graphite arm, orange knob |
+| launch lever | a heavy throw lever in a hub on the pad, 3 px thick, standing upright at rest beside the desk | graphite arm, orange knob |
 | conduit | armoured cable from the column down into the pad, towards the bay | graphite pipe with flanges |
 
 No moving parts are animated: the controller is a vanilla block model. The lever is drawn at rest.
