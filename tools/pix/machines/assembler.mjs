@@ -1,7 +1,7 @@
-// Assembler, tier 1 (spec 028, owner pick C3 "walking beam", process sheet assembler.process.md), v3.
+// Assembler, tier 1 (spec 028, owner pick C3 "walking beam", process sheet assembler.process.md), v4 (faired).
 // A small parts shop along the front, left to right, one block per stop: load rails under the input hopper, brick
-// hearth heated by the firebox flue, belly-helve tilt hammer, orange four-post press, tar tank in a pit, then the
-// out port. The front is open: each stop has its own front seat. A Scotch-yoke steam engine on the firebox turns a
+// hearth heated by the firebox flue, belly-helve tilt hammer, press, tar tank in a pit, then the out port. The line
+// runs on a closed lower body and works under one roof carried by walls, not posts. A Scotch-yoke steam engine on the firebox turns a
 // pinion on the big gear of one camshaft low along the back. Two bevel pairs
 // take the camshaft round to two cross shafts whose cranks carry the walking beam in a circle: up under the parts,
 // one block forward, down, back. Two or three parts ride the line at once. Footprint 5 x 2, front = +z.
@@ -88,23 +88,24 @@ export const meta = {
     item_slot_2: { type: 'free', respawn: true, why: 'locator: the result stack rides press -> tar tank, then the pusher sends it into the out port' },
   },
   lint: { allow: [
-    { a: 'line_shaft#*', b: 'shaft_post*', check: 'overlap', why: 'the camshaft runs in its bearing posts' },
+    // motion through a static part: only where the moving part really runs in a bore of the static one
+    { a: 'line_shaft#*', b: 'shaft_post*', check: 'clip', why: 'the camshaft turns in its bearing pedestal' },
+    { a: 'line_shaft#*', b: 'bay_wall_*', check: 'clip', why: 'the camshaft turns in a bearing bored through each bay wall' },
+    { a: 'crank_*', b: 'rail_wall', check: 'clip', why: 'each cross shaft turns in a bearing bored through the rail wall' },
+    { a: 'helve_pin', b: 'helve#*', check: 'clip', why: 'the helve turns on its pin' },
+    { a: 'piston#4', b: 'engine_*', check: 'clip', why: 'the piston rod runs through the gland into the cylinder' },
+    { a: 'tank#7', b: 'rail*', check: 'clip', why: 'the tar rises around the rails: the tank end walls are slotted full height where the rails pass' },
+    // moving parts against each other
     { a: 'drive#*', b: 'g_drive#*', check: 'overlap', why: 'the pinion is keyed on its stub shaft' },
     { a: 'line_shaft#*', b: 'g_shaft#*', check: 'overlap', why: 'the big gear is keyed on the camshaft' },
     { a: 'crank_*', b: 'beam#*', check: 'overlap', why: 'the crank pins turn in the beam eyes' },
     { a: 'helve#*', b: 'line_shaft#*', check: 'overlap', why: 'bind pose only (head on the part, shaft at 0): in every animated frame the wiper lifts the cleat and the sweep is clean' },
-    { a: 'helve_pin*', b: 'helve#*', check: 'overlap', why: 'the helve turns on its pin' },
-    { a: 'helve_pin*', b: 'helve_post*', check: 'overlap', why: 'the pin sits in the posts' },
-    { a: 'press#*', b: 'press_guide*', check: 'overlap', why: 'the ram slides in the guide' },
-    { a: 'tank#*', b: 'rail*', check: 'overlap', why: 'the rails pass through slots in the tank walls and dip into the tar' },
     { a: 'tank_lever#*', b: 'line_shaft#*', check: 'sweep', why: 'cam and follower: the cam presses the lever tail' },
     { a: 'pusher#*', b: 'line_shaft#*', check: 'sweep', why: 'face cam and follower: the cam swings the pusher tail' },
     { a: 'preview_*', b: 'tank#*', check: 'overlap', why: 'the part dips into the tar' },
     { a: 'preview_item_slot_0*', check: 'floating', why: 'gravity feed: the part falls from the hopper throat onto the load rails' },
     { a: 'preview_item_slot_1*', check: 'floating', why: 'hand-over: the part shrinks on its seat while the next locator grows there; in game the renderer draws one stack' },
     { a: 'preview_item_slot_2*', check: 'floating', why: 'the finished part tips off the rail edge and slides down the chute into the out port' },
-    { a: 'press#*', b: 'press_crown*', check: 'overlap', why: 'the ram rod runs through the crown bearing' },
-    { a: 'piston#*', b: 'engine_*', check: 'overlap', why: 'the piston rod runs through the gland into the cylinder' },
   ] },
 };
 export const look = { glow: 0, bloom: 0 };
@@ -254,6 +255,23 @@ export function build(b, { mat: plainMat }) {
       return [ramp, v === 0 ? 4 : v === n - 1 ? 1 : h > 0.85 ? 3 : 2];
     });
   };
+  // painted cabinet walls: an iron grid, one panel per block, orange above and dark iron in the bottom row
+  function backPanels(d) {
+    d.fill((x, y) => ['ir', (x + 2 * y) % 9 === 0 ? 3 : 2]);
+    for (let x0 = 0, k = 0; x0 < d.w; x0 += 16, k++) for (let y0 = d.h % 16, j = 0; y0 < d.h; y0 += 16, j++) {
+      const w = Math.min(16, d.w - x0), h = Math.min(16, d.h - y0);
+      if (w < 6 || h < 6) continue;
+      d.rings(x0, y0, w, h, [['ir', 0], ['ir', 3]]);
+      const low = y0 + h >= d.h && d.h > 20;
+      d.plate(x0 + 2, y0 + 2, w - 4, h - 4, low ? 'ir' : 'sig', { bolts: true, flat: true });
+      if (low) { d.vent(x0 + 4, y0 + 5, w - 8, Math.max(3, h - 10), 'ir'); continue; }
+      if ((k + j) % 3 === 1) d.vent(x0 + 5, y0 + 5, w - 10, Math.max(3, h - 10), 'ir');
+      else if ((k + j) % 3 === 2) { d.inset(x0 + 5, y0 + 5, w - 10, h - 10, 'sig'); d.rect(x0 + w - 7, y0 + ((h / 2) | 0), 2, 1, 'cu', 4); }
+      else d.weld(x0 + 3, y0 + ((h / 2) | 0), w - 6, 'sig');
+    }
+    if (d.h % 16) d.rings(0, 0, d.w, d.h % 16, [['ir', 0]]);
+    d.fill((x, y) => (hsh(x, y, d.seed) > 0.97 ? ['soot', 2] : null));
+  }
   const M = {
     deck: mat('slate', {
       top(d) { d.fill((x, y) => { const cx = x % 8, cy = (y + ((x >> 3) & 1) * 4) % 8; return cx === 7 || cy === 7 ? ['slate', 0] : hsh(x >> 1, y >> 1, 7) < 0.12 ? ['slate', 3] : null; }); d.rings(0, 0, d.w, d.h, [['slate', 0], ['cu', 2]]); },
@@ -356,6 +374,74 @@ export function build(b, { mat: plainMat }) {
     }),
     fireDoor: mat('ir', { south(d) { d.rings(0, 0, d.w, d.h, [['ir', 1], ['ir', 3]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? (x % 2 ? ['ir', 1] : ['hot', y > d.h / 2 ? 4 : hsh(x, y, 3) < 0.5 ? 3 : 2]) : null)); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
     fireDoorW: mat('ir', { west(d) { d.rings(0, 0, d.w, d.h, [['cu', 3], ['ir', 1]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? (x % 2 ? ['ir', 1] : ['hot', y > d.h / 2 ? 4 : 3]) : null)); }, side(d) { d.fill((x, y) => ['cu', y === 0 ? 4 : 2]); } }),
+    // casing: orange panels in iron frames, one panel per block (16 texels), each with its own service detail
+    apron: mat('ir', {
+      south(d) {
+        d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x + 2 * y) % 11 === 0 ? 3 : 2]);
+        d.hline(0, 1, d.w, 'sig', 3);
+        // one plate per stop: load hatch, hearth ash grille, hammer brand plate, press hatch
+        for (let k = 0; k < 4; k++) {
+          const x0 = 16 * k, w = 12, y0 = 3, h = d.h - 5;
+          if (k === 0 || k === 3) { d.plate(x0, y0, w, h, 'sig', { bolts: true }); d.rect(x0 + 4, y0 + h - 4, 4, 2, 'cu', 3); d.hline(x0 + 3, y0 + 3, 6, 'sig', 1); }
+          else if (k === 1) { d.plate(x0, y0, w, h, 'ir'); d.vent(x0 + 2, y0 + 2, w - 4, h - 4, 'soot'); }
+          else { d.plate(x0, y0, w, h, 'ir', { bolts: true }); d.hexMark(x0 + 1, y0 + ((h - 8) >> 1)); }
+        }
+      },
+      up(d) { d.fill((x, y) => ['bar', (x + y) % 2 ? 2 : 3]); d.rings(0, 0, d.w, d.h, [['ir', 1]]); for (let x = 15; x < d.w; x += 16) d.vline(x, 0, d.h, 'ir', 0); },
+      north(d) { d.fill((x, y) => ['ir', y === 0 ? 3 : (x >> 2) % 2 ? 1 : 2]); d.rivets(1, 2, d.w - 2, 'ir', { step: 4 }); },
+    }),
+    side: mat('ir', {
+      all(d) {
+        if (d.w < 8) { d.fill((x, y) => ['ir', x === 0 ? 4 : y % 8 === 4 ? 0 : (x + y) % 5 === 0 ? 3 : 2]); d.rivets(((d.w / 2) | 0), 2, d.h - 4, 'ir', { dir: 'v', step: 4 }); return; }
+        d.rings(0, 0, d.w, d.h, [['ir', 1], ['ir', 3]]);
+        d.plate(2, 2, d.w - 4, d.h - 4, 'sig', { bolts: true });
+        for (let y = 9; y < d.h - 4; y += 9) d.weld(3, y, d.w - 6, 'sig');
+        d.rect(((d.w / 2) | 0) - 2, 5, 4, 2, 'cu', 3);
+      },
+    }),
+    back: mat('ir', {
+      all(d) { d.rings(0, 0, d.w, d.h, [['ir', 1]]); d.fill((x, y) => (x > 0 && y > 0 && x < d.w - 1 && y < d.h - 1 ? ['ir', (x + 2 * y) % 9 === 0 ? 3 : 2] : null)); if (d.w > 6) d.rivets(1, 1, d.w - 2, 'ir', { step: 3 }); },
+      north: backPanels, south: backPanels,
+      up(d) { d.fill((x, y) => ['bar', (x + y) % 2 ? 2 : 3]); d.rings(0, 0, d.w, d.h, [['ir', 1], ['sig', 2]]); },
+    }),
+    // the roof: dark riveted iron with an orange trim band, so the orange beam and the press stand out below it
+    hood: mat('ir', {
+      side(d) {
+        d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x + 2 * y) % 11 === 0 ? 3 : 2]);
+        d.rect(0, 1, d.w, 2, 'sig', 3); d.hline(0, 3, d.w, 'sig', 1);
+        for (let x = 0; x < d.w; x += 16) { d.vline(x, 4, d.h - 5, 'ir', 0); d.vline(x + 1, 4, d.h - 5, 'ir', 3); }
+        d.rivets(2, d.h - 2, d.w - 4, 'ir', { step: 4 });
+      },
+      up(d) {
+        d.fill((x, y) => ['ir', (x % 16 === 0 || y % 12 === 0) ? 1 : (x % 16 === 1 || y % 12 === 1) ? 3 : 2]);
+        for (let y = 2; y < d.h; y += 12) d.rivets(3, y, d.w - 4, 'ir', { step: 4, phase: 1 });
+        d.rings(0, 0, d.w, d.h, [['sig', 3], ['sig', 1]]);
+        for (let x = 40; x < d.w - 12; x += 48) d.vent(x, 4, 10, 6, 'ir');
+      },
+      down(d) { d.fill((x, y) => ['ir', y % 4 === 0 || x % 16 === 0 ? 0 : 1]); },
+    }),
+    crown: mat('sig', {
+      side(d) {
+        d.fill((x, y) => ['sig', y === 0 ? 4 : y === d.h - 1 ? 1 : 2]);
+        d.rings(0, 0, d.w, d.h, [['ir', 1]]);
+        d.rivets(1, 1, d.w - 2, 'ir', { step: 3 }); d.rivets(1, d.h - 3, d.w - 2, 'ir', { step: 3 });
+        for (let x = 3; x < d.w - 3; x += 4) { d.vline(x, 3, d.h - 6, 'sig', 4); d.vline(x + 1, 3, d.h - 6, 'sig', 1); }
+      },
+      up(d) { d.fill((x, y) => ['sig', (x + y) % 7 === 0 ? 3 : 2]); d.rings(0, 0, d.w, d.h, [['ir', 1], ['sig', 4]]); d.bolt(2, 2, 'ir'); d.bolt(d.w - 4, 2, 'ir'); d.bolt(2, d.h - 4, 'ir'); d.bolt(d.w - 4, d.h - 4, 'ir'); },
+    }),
+    camCover: mat('ir', {
+      north(d) {
+        d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x >> 2) % 2 ? 2 : 3]);
+        for (let x = 6; x < d.w - 6; x += 16) { d.inset(x, 2, 8, d.h - 4, 'ir'); d.bolt(x + 3, ((d.h / 2) | 0) - 1, 'brass'); }
+        d.rivets(1, 1, d.w - 2, 'ir', { step: 4 });
+      },
+      all(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); },
+    }),
+    pressHead: mat('ir', {
+      all(d) { d.rings(0, 0, d.w, d.h, [['ir', 0], ['ir', 3]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? ['ir', (x + y) % 6 === 0 ? 3 : 1] : null)); if (d.w > 6) { d.rivets(2, 2, d.w - 4, 'ir', { step: 3 }); d.rivets(2, d.h - 3, d.w - 4, 'ir', { step: 3 }); } },
+      south(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x * 3 + y) % 7 === 0 ? 3 : 2]); d.rivets(1, 1, d.w - 2, 'ir', { step: 2 }); d.rivets(1, d.h - 3, d.w - 2, 'ir', { step: 2 }); for (const x of [3, d.w - 4]) d.vline(x, 1, d.h - 2, 'ir', 0); },
+      down(d) { d.fill((x, y) => ['bar', (x + y) % 2 ? 3 : 2]); d.rings(0, 0, d.w, d.h, [['ir', 0]]); },
+    }),
     gear: mat('bar', { all(d) { d.fill((x, y) => ['bar', y === 0 ? 4 : 3]); }, top(d) { d.radial((r) => (r < 1.4 ? ['soot', 2] : r < 2.4 ? ['cu', 3] : ['bar', (r | 0) % 2 ? 3 : 4])); } }, { clean: true }),
   };
 
@@ -404,8 +490,7 @@ export function build(b, { mat: plainMat }) {
   b.box('steam_pipe#2', [-30, ENG.cyl[1] - 2, SZ - 0.8], [ENG.x - 2.2, ENG.cyl[1] - 0.4, SZ + 0.8], M.cuPipe);
 
   // ---------------------------------------------------------------- camshaft along the back: big gear, bevels, wipers, press disk, cams
-  const POSTS = [[-11, -9.5], [21.5, 23], [36.4, 37.9]];
-  for (const [i, [x0, x1]] of POSTS.entries()) b.box(`shaft_post_${i + 1}`, [x0, DECK, SZ - 1.6], [x1, CY + 2.2, SZ + 1.6], M.iron);
+  b.box('shaft_post_3', [36.4, DECK, SZ - 1.6], [37.9, CY + 2.2, SZ + 1.6], M.iron);
   b.box('shaft_post_cap', [36, CY + 2.2, SZ - 2], [38.3, CY + 3.2, SZ + 2], M.band);
   b.group('line_shaft', [-10.25, CY, SZ], () => {
     let n = 1; const next = (k) => { const s = n; n += k; return s; };
@@ -427,7 +512,6 @@ export function build(b, { mat: plainMat }) {
 
   // ---------------------------------------------------------------- cross shafts and cranks: they carry the walking beam
   for (const c of CRANKS) {
-    b.box(`xbearing_${c.id}`, [c.x - 1.8, DECK, -2.6], [c.x + 1.8, CY - 0.9, -1], M.iron);
     b.group(c.id, [c.x, CY, 0], () => {
       b.prism(c.id, [c.x, CY, (SZ + BEV.dz + CRANK_Z[0]) / 2 - 0.3], 1, CRANK_Z[0] - SZ - BEV.dz + 0.6, 'z', M.shaft, 8);
       b.prism(c.id, [c.x, CY, SZ + BEV.dz], BEV.R2, 1.4, 'z', M.bevel, 8, { start: 5 });
@@ -442,13 +526,8 @@ export function build(b, { mat: plainMat }) {
   // own front seat (load and hearth saddles, the anvil, the press bolster, the bath rail), the walking beam between
   const RAIL_X = [XS[0] - 5.5, TANK.x[1] - 0.5], FZ = RAIL_Z[1];
   b.box('rail#1', [RAIL_X[0], RT - RAIL_H, RAIL_Z[0][0]], [RAIL_X[1], RT, RAIL_Z[0][1]], M.rail);
-  for (const [j, x] of [XS[0] - 4, XS[0] + 4.5, -10.6, 9.5, 24.6].entries()) b.box(`rail_post_1_${j + 1}`, [x - 0.8, DECK, RAIL_Z[0][0] + 0.2], [x + 0.8, RT - RAIL_H, RAIL_Z[0][1] - 0.2], M.iron);
-  for (const k of [0, 1]) {
-    b.box(`saddle_${k}`, [XS[k] - 4.5, RT - RAIL_H, FZ[0]], [XS[k] + 4.5, RT, FZ[1]], M.rail);
-    for (const [j, dx] of [-3.7, 3.7].entries()) b.box(`saddle_post_${k}_${j + 1}`, [XS[k] + dx - 0.8, DECK, FZ[0] + 0.2], [XS[k] + dx + 0.8, RT - RAIL_H, FZ[1] - 0.2], M.iron);
-  }
+  for (const k of [0, 1]) b.box(`saddle_${k}`, [XS[k] - 4.5, RT - RAIL_H, FZ[0]], [XS[k] + 4.5, RT, FZ[1]], M.rail);
   b.box('rail#2', [22.5, RT - RAIL_H, FZ[0]], [RAIL_X[1], RT, FZ[1]], M.tarSaddle);
-  for (const [j, x] of [23.3, 24.9].entries()) b.box(`rail_post_2_${j + 1}`, [x - 0.8, DECK, FZ[0] + 0.2], [x + 0.8, RT - RAIL_H, FZ[1] - 0.2], M.iron);
   b.group('beam', [0, CY, (BEAM_Z[0] + BEAM_Z[1]) / 2], () => {
     b.box('beam#1', [BEAM_X[0], CY, BEAM_Z[0]], [BEAM_X[1], RT, BEAM_Z[1]], M.beam);
     CRANKS.forEach((c, i) => b.box(`beam#${2 + i}`, [c.x - CR - 2, CY - 2, BEAM_Z[0] + 0.05], [c.x - CR + 2, CY, BEAM_Z[1] - 0.05], M.iron));
@@ -456,32 +535,23 @@ export function build(b, { mat: plainMat }) {
 
   // ---------------------------------------------------------------- 0 load: hopper with stock, the in port on its face, a throat over the rails
   // a funnel: full bin on top, two narrower courses down to the throat
-  b.box('hopper', [-38, 40, 1], [-26, 46, 15.4], M.hopper);
-  b.box('hopper_neck#1', [-36.5, 37, 1.5], [-27.5, 40, 15.4], M.hopper);
-  b.box('hopper_neck#2', [-35, THROAT_Y + 3, 2], [-29, 37, 15.4], M.hopper);
+  b.box('hopper#1', [-38, 36, HOOD.z], [-26, HOOD.y[1], 15.4], M.hopper);
+  b.box('hopper#2', [-38.5, HOOD.y[1], 1], [-25.5, HOOD.y[1] + 1.5, 15], M.hopper);
+  b.box('hopper#3', [-35, THROAT_Y + 3, 2], [-29, 36, 10], M.hopper);
   b.box('hopper_throat', [-36.5, THROAT_Y, 1.5], [-27.5, THROAT_Y + 3, 10.5], M.iron);
-  b.box('port_in', [-36, 36.5, 15.4], [-28, 44.5, 16], M.port('south'));
-  for (const [i, x0] of [-39.5, -26].entries()) b.box(`hopper_leg#${i + 1}`, [x0, DECK, 13], [x0 + 1.5, 39.4, 15.4], M.iron);
-  b.box('hopper_band', [-39.5, 39.3, 12], [-24.5, 40.3, 15.6], M.band);
-  b.box('hopper_bracket#1', [-38.5, 24, -0.5], [-28.5, 31.49, 0.3], M.iron);
-  b.box('hopper_bracket#2', [-37, 31.5, -0.5], [-28, THROAT_Y + 3, 1.6], M.iron);
+  b.box('port_in', [-36, 36, 15.4], [-28, 44, 16], M.port('south'));
 
   // ---------------------------------------------------------------- 1 hearth: brick tunnel the line runs through, embers at its back (painted)
   const H = [XS[1] - 5, XS[1] + 5];
   b.box('hearth_back', [H[0], DECK, -1.6], [H[1], 28, -0.1], M.hearthBack);
-  b.box('hearth_roof', [H[0] - 0.5, 28, -1.6], [H[1] + 0.5, 31, 14.3], M.roof);
-  for (const [i, x0] of [H[0] - 0.5, H[1] - 1].entries()) b.box(`hearth_pier#${i + 1}`, [x0, DECK, 12.3], [x0 + 1.5, 28, 14.3], M.iron);
-  b.box('hearth_lintel', [H[0] - 0.8, 26.5, 14.3], [H[1] + 0.8, 28, 15], M.band);
+  b.box('hearth_roof', [H[0] - 0.5, 28, -1.6], [H[1] + 0.5, HOOD.y[0], 14.3], M.roof);
+  b.box('hearth_stack', [XS[1] - 3, HOOD.y[0], HOOD.z], [XS[1] + 3, 46.5, 13.5], M.brick);
+  b.box('hearth_stack_cap', [XS[1] - 3.5, 46.5, HOOD.z - 0.5], [XS[1] + 3.5, 48, 14], M.band);
 
-  const seat = (name, x) => {
-    b.box(`${name}#1`, [x - 4.5, RT - 2.5, RAIL_Z[1][0] + 0.1], [x + 4.5, RT, RAIL_Z[1][1] - 0.1], M.anvil);
-    b.box(`${name}#2`, [x - 1.5, DECK + 1.5, RAIL_Z[1][0] + 0.3], [x + 1.5, RT - 2.5, RAIL_Z[1][1] - 0.3], M.iron);
-    b.box(`${name}#3`, [x - 3, DECK, RAIL_Z[1][0]], [x + 3, DECK + 1.5, RAIL_Z[1][1]], M.band);
-  };
+  const seat = (name, x) => b.box(name, [x - 5, RT - RAIL_H, RAIL_Z[1][0] - 0.5], [x + 5, RT, RAIL_Z[1][1] + 1.5], M.anvil);
   // ---------------------------------------------------------------- 2 hammer: anvil blocks under the rails, helve on two timber posts
-  b.box('anvil#1', [XS[2] - 4, DECK, RAIL_Z[0][0] + 0.1], [XS[2] + 4, RT - RAIL_H, RAIL_Z[0][1] - 0.1], M.anvil);
   seat('anvil_front', XS[2]);
-  for (const [i, x0] of [-5.6, 2.4].entries()) b.box(`helve_post#${i + 1}`, [x0, DECK, -16], [x0 + 3.2, HP[0] + 2.5, -12], M.wood);
+  for (const [i, x0] of [-8, 6].entries()) b.box(`helve_bracket#${i + 1}`, [x0, HP[0] - 2.8, -14], [x0 + 2, HP[0] + 3.2, -12], M.iron);
   b.box('helve_pin', [-6, HP[0] - 1.3, HP[1] - 1.3], [6, HP[0] + 1.3, HP[1] + 1.3], M.iron);
   b.group('helve', [0, HP[0], HP[1]], () => {
     const tilt = { origin: [0, HP[0], HP[1]], rotation: [-HELVE_TILT, 0, 0] };
@@ -497,15 +567,14 @@ export function build(b, { mat: plainMat }) {
   });
 
   // ---------------------------------------------------------------- 3 press: orange four-post frame, steel ram on a Scotch yoke
-  b.box('bolster#1', [XS[3] - 4, DECK, RAIL_Z[0][0] + 0.1], [XS[3] + 4, RT - RAIL_H, RAIL_Z[0][1] - 0.1], M.anvil);
   seat('bolster_front', XS[3]);
-  const PX = [[11, 12.8], [19.2, 21]], PZ = [[-2.2, -0.2], [12.4, 14.4]];
-  for (const [i, x] of PX.entries()) for (const [j, z] of PZ.entries()) b.box(`press_post_${i + 1}${j + 1}`, [x[0], DECK, z[0]], [x[1], 38, z[1]], M.iron);
-  b.box('press_crown', [10.5, 38, -2.7], [21.5, 41, 14.9], M.sig);
-  b.box('press_guide', [12.8, 33.5, -0.2], [19.2, 35, 12.4], M.iron);
+  // the press head hangs from the hood over the bolster; the ram is driven and guided from the back: its yoke slides
+  // against a guide block in the bay, so nothing runs up through the head
+  b.box('press_head', [RAM.x[0] - 2, RAM_UP + RAM.h + 0.1, RAM.z[0] + 0.1], [RAM.x[1] + 2, HOOD.y[0], 15.4], M.pressHead);
+  b.box('press_crown', [RAM.x[0] - 2.5, HOOD.y[0], HOOD.z], [RAM.x[1] + 2.5, HOOD.y[1] + 2, 15.4], M.crown);
+  b.box('press_guide', [13.2, DECK, SZ + 1.4], [15.2, 21.4, SZ + 3.6], M.iron);
   b.group('press', [XS[3], RAM_UP, LZ], () => {
     b.box('press#1', [RAM.x[0], RAM_UP, RAM.z[0]], [RAM.x[1], RAM_UP + RAM.h, RAM.z[1]], M.sig);
-    b.box('press#2', [RAM.x[0] + 2, RAM_UP + RAM.h, RAM.z[0] + 2], [RAM.x[1] - 2, 46, RAM.z[1] - 2], M.ram);
     b.box('press#3', [14.6, RAM_UP + 2, SZ + 1.4], [17.2, RAM_UP + 4, RAM.z[0]], M.link);
     b.box('press#4', [15.2, CY + PRESS_E - 1.2, SZ + 1.4], [17.2, RAM_UP + 2, SZ + 3.6], M.link);
     b.box('press#5', [17.2, CY + PRESS_E - 1, SZ + 1.8], [17.9, CY + PRESS_E + 1, SZ + 3.2], M.link);
@@ -518,7 +587,6 @@ export function build(b, { mat: plainMat }) {
     b.box('tank#2', [x0, y0, z1 - 1], [x1, y1, z1], M.tank);
     for (const [i, x] of [[x0, x0 + 1], [x1 - 1, x1]].entries()) {
       b.box(`tank#${3 + 2 * i}`, [x[0], y0, RAIL_Z[0][1]], [x[1], y1, RAIL_Z[1][0]], M.tank);
-      b.box(`tank#${4 + 2 * i}`, [x[0], y0, z0 + 1], [x[1], y0 + 1.5, z1 - 1], M.tank);
     }
     b.box('tank#7', [x0 + 1, y0, z0 + 1], [x1 - 1, y1 - 1.2, z1 - 1], M.tar);
     b.box('tank#8', [x1, y0 + 1, LZ - 1.6], [x1 + 0.6, y0 + 5, LZ + 1.6], M.iron);
@@ -530,7 +598,7 @@ export function build(b, { mat: plainMat }) {
     b.box('tank_lever#1', [38.4, LEVER_P[0] - 1.5, SZ - 0.5], [39.85, LEVER_P[0] + 1.5, LZ + 1.5], M.wood, ang);
     b.box('tank_lever#2', [38.3, LEVER_P[0] - 1, LEVER_P[1] - 1], [40, LEVER_P[0] + 1, LEVER_P[1] + 1], M.iron);
   });
-  b.box('tar_pipe#1', [30.2, DECK, -15.4], [31.8, DECK + 1.6, PIT.z[0]], M.cuPipe);
+  b.box('tar_pipe#1', [30.2, DECK, EAST.z[1]], [31.8, DECK + 1.6, PIT.z[0]], M.cuPipe);
   b.box('port_fluid', [29, 5, -16], [35, 11, -15.4], M.port('north'));
 
   // ---------------------------------------------------------------- out: sweep arm on a vertical pin pushes the part into the out port
@@ -543,6 +611,32 @@ export function build(b, { mat: plainMat }) {
   for (const [i, x] of [[XS[4] - 5.6, XS[4] - 5], [XS[4] + 5, XS[4] + 5.6]].entries()) b.box(`out_slot_cheek#${i + 1}`, [x[0], DECK, 13.4], [x[1], 15.5, 15.4], M.tarSaddle);
   b.box('out_slot_lip', [XS[4] - 5.59, 14, 14.2], [XS[4] + 5.59, 15.5, 15.4], M.band);
   b.box('port_out', [26.5, 2, 15.4], [37.5, 14, 16], M.port('south'));
+
+  // ---------------------------------------------------------------- the casing: closed lower body, closed back, bay walls, one hood
+  // The line runs along the top of the lower body; the walking beam rises out of the slot between the rail wall and
+  // the front apron. The tools hang from one hood carried by the back wall, two bay walls and the west end wall.
+  b.box('apron', [-38, DECK, APRON_Z], [EAST.x[0] + 2.3, RT - RAIL_H, 15.4], M.apron);
+  b.box('rail_wall', [-38, DECK, RAIL_Z[0][0]], [EAST.x[0] + 2.3, RT - RAIL_H, RAIL_Z[0][1]], M.iron);
+  b.box('end_wall', [-40, DECK, 0], [-38, HOOD.y[0], 16], M.side);
+  b.box('end_wall_e', [38.4, DECK, HOOD.z], [40, HOOD.y[0], 16], M.side);
+  // the back wall stands 1 px inside the boundary: the bay walls end proud of it as ribs
+  const BW = [-15, -14];
+  b.box('back_wall#1', [-28, DECK, BW[0]], [-20, 31.5, BW[1]], M.back);
+  b.box('back_wall#2', [-20, DECK, BW[0]], [-11, HOOD.y[0], BW[1]], M.back);
+  b.box('back_wall#3', [-9, DECK, BW[0]], [-6, HOOD.y[0], BW[1]], M.back);
+  b.box('back_wall#4', [-6, DECK, BW[0]], [6, HP[0] - 3.8, BW[1]], M.back);
+  b.box('back_wall#5', [-6, HP[0] + 4.2, BW[0]], [6, HOOD.y[0], BW[1]], M.back);
+  b.box('back_wall#6', [6, DECK, BW[0]], [EAST.x[0] - 2, HOOD.y[0], BW[1]], M.back);
+  // the camshaft's dust cover along the back, one per bay
+  b.box('cam_cover#1', [-20, DECK + 4, -16], [-11, HP[0] - 4.2, BW[0]], M.camCover);
+  b.box('cam_cover#2', [-9, DECK + 4, -16], [EAST.x[0] - 2, HP[0] - 4.2, BW[0]], M.camCover);
+  b.box('bay_wall_1', [-11, DECK, -16], [-9, HOOD.y[0], 0], M.side);
+  b.box('bay_wall_2', [EAST.x[0] - 2, DECK, -16], [EAST.x[0], HOOD.y[0], 0], M.side);
+  b.box('roof#1', [-20, HOOD.y[0], -16], [40, HOOD.y[1], HOOD.z], M.hood);
+  b.box('roof#2', [-40, HOOD.y[0], -4], [-20, HOOD.y[1], HOOD.z], M.hood);
+  for (const x of [-24, -8, 8]) b.box(`apron_rib_${x < 0 ? 'w' : 'e'}${Math.abs(x)}`, [x - 1, DECK, 15.4], [x + 1, RT - RAIL_H, 16], M.iron);
+  // the bath end: a tower along the back carries the roof and holds the tar feed and the fluid port
+  b.box('east_cabinet', [EAST.x[0], DECK, EAST.z[0]], [40, HOOD.y[0], EAST.z[1]], M.back);
 
   // ---------------------------------------------------------------- the item locators (empty for the mod) with their review stand-ins
   const ingot = (name, m) => {
@@ -623,6 +717,7 @@ export function build(b, { mat: plainMat }) {
 const RAM_UP = RT + ITEM.h + CR + 0.5;
 const PRESS_E = (RAM_UP - RT - ITEM.h) / 2;
 const PUSH_DEG = 52;
+const HOOD = { y: [38, 44], z: 8 }, EAST = { x: [23.5], z: [-15.4, -12] }, APRON_Z = 8.7;
 const LEVER_P = [10.4, -5];
 // lever angle (deg, nose up) that holds the tank lug at height lift above its pit position
 function leverFor(lift) { const arm = LZ - LEVER_P[1], y0 = TANK.y[0] + 3 - LEVER_P[0]; return (Math.asin(Math.max(-1, Math.min(1, (y0 + lift) / arm))) * 180) / Math.PI; }

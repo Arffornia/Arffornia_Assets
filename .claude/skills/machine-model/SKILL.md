@@ -166,6 +166,9 @@ A machine module exports `meta`, an optional `look`, and `build(b, { mat })`. Se
 
 ## Brian's review rules (Nov 2026, from S3 and F3)
 
+- **Faired, not on stilts** (assembler, Dec 2026): no forest of thin posts holding the upper parts. Close the lower
+  body, carry the line on it, and group the upper parts under one housing carried by walls; open the front as a
+  mouth or bays so the work still shows.
 - **No belts.** Belts look wrong in Minecraft, worst at low tiers. Transmit with gears (a big gear on a
   small one reads well) or a chain; a long shaft with bevel boxes is fine too.
 - **No thin moving parts.** A part that drives or lifts something is at least 3 px thick (a cam, a crank,
@@ -201,6 +204,10 @@ the kiln's coal screw had nothing to drive it, so it became a gravity chute.
 `build.mjs` runs `tools/lint`; errors block. What trips people:
 - **Overlap**: parts may touch or seat ≤ 1 px into each other. Deeper: make them one compound by naming
   them `stem#1`, `stem#2` (a carriage of three boxes around a rail is `carriage#1..3`), or waive.
+- **Clip**: a moving part may not pass through a static one during any animation. A rod, ram or shaft that runs
+  through a plate needs a visible bore, bush or gland and a `check: 'clip'` waiver; an `overlap` waiver no longer
+  covers motion (assembler press, Dec 2026: the ram rod rose through a solid crown). Prefer guiding a ram from
+  beside or behind it so nothing has to pierce the frame.
 - **Z-fighting**: two coplanar drawn faces flicker. Offset one by 0.01 px (`7.99`), or hide a face.
 - **Floating**: everything connects to the ground through touching parts, at rest and during every animation.
 - **Footprint** is checked over the whole animation sweep: a rotor of tanks must fit while it spins

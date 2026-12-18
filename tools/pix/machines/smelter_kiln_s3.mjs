@@ -51,7 +51,7 @@ export const meta = {
   lint: { allow: [
     { a: 'tyre_*', b: 'shell#*', check: 'overlap', why: 'riding tyres are shrunk onto the shell' },
     { a: 'ring_gear#*', b: 'shell#*', check: 'overlap', why: 'the girth gear is bolted round the shell' },
-    { a: 'feed_spout', b: 'shell#*', check: 'overlap', why: 'the stationary feed spout enters the drum along its axis' },
+    { a: 'feed_spout', b: 'shell#*', check: 'clip', why: 'the stationary feed spout enters the drum along its axis' },
     { a: 'firebed#*', b: 'pier_*', check: 'overlap', why: 'the fire trough is built into the pier masonry' },
     { a: 'flame_*', b: 'hatch_*', check: 'sweep', why: 'flames are light: the drum hatches pass through them' },
   ] },

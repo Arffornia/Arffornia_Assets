@@ -144,7 +144,7 @@ export async function init(o) {
   // camera: perspective for hero (scale reads better), orthographic iso for lint/silhouette
   const yaw = THREE.MathUtils.degToRad(o.yaw ?? 35), pitch = THREE.MathUtils.degToRad(o.pitch ?? (mode === 'hero' ? 24 : 30));
   const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
-  const target = ctr.clone(); if (o.targetDy) target.y += o.targetDy;
+  const target = ctr.clone(); if (o.targetDy) target.y += o.targetDy; if (o.targetDx) target.x += o.targetDx; if (o.targetDz) target.z += o.targetDz;
   const radius = box.getBoundingSphere(new THREE.Sphere()).radius;
   if (mode === 'hero') {
     const fov = o.fov || 30; camera = new THREE.PerspectiveCamera(fov, w / h, 0.1, 400);

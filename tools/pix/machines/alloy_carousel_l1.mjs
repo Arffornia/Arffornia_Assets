@@ -39,7 +39,7 @@ export const meta = {
   },
   gears: [{ a: 'ring', b: 'pin', ra: RING, rb: PIN, ta: RING_T, tb: PIN_T }],
   lint: { allow: [
-    { a: 'pinion#*', b: 'tower#*', check: 'overlap', why: 'the shaft runs in the tower bearings' },
+    { a: 'pinion#*', b: 'tower#*', check: 'clip', why: 'the shaft runs in the tower bearings' },
     { a: 'crucible_*', b: 'fork_*', check: 'overlap', why: 'the trunnions sit in the forks' },
   ] },
 };
