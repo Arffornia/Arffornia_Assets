@@ -26,13 +26,15 @@ x and z 0..16, y 0..20, so the controller's shape (full block on four corner fee
 
 ## Parts
 
+Form: the r1 runner-up c3, a lectern on a foot pad (Brian's pick, 2026-12-18, over the c1 operator desk that scored 6/10).
+
 | Part | Real-world basis | Material |
 |---|---|---|
-| corner feet and plinth | levelling feet and a base frame, like the Elevator's foot pads | graphite, orange toe band |
-| cabinet body | a steel control cabinet with a louvred service panel | speckled white ceramic panels, graphite corner posts |
-| instrument desk | a sloped operator desk at 22.5 degrees | graphite with white gauge faces |
-| launch lever | a heavy throw lever in a slotted quadrant, 3 px thick | graphite arm, orange knob |
-| conduit | armoured cable from the cabinet to the bay | graphite pipe with flanges |
+| foot pad | a stepped base plate like the Elevator's leg pads: graphite plinth, notched orange slab, a rimmed tray, corner clamps | graphite, orange |
+| column | a pedestal cabinet with a nameplate and a louvred service panel | speckled white ceramic, graphite corner posts |
+| instrument desk | a lectern top tilted 22.5 degrees towards the player on a bracket bolted into the column head | graphite with a round white gauge, a level gauge, push buttons and a guarded launch button; orange under-layer on the edges |
+| launch lever | a heavy throw lever in a hub on the pad, 3 px thick, at rest leaning back | graphite arm, orange knob |
+| conduit | armoured cable from the column down into the pad, towards the bay | graphite pipe with flanges |
 
 No moving parts are animated: the controller is a vanilla block model. The lever is drawn at rest.
 

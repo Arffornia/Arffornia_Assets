@@ -91,7 +91,7 @@ export function materials(mat) {
       },
     }),
     // graphite frame and body: plate seams, rivets
-    body: G0('gph', { side(d) { if (d.w >= 6 && d.h >= 6) plates(d); else d.fill((x, y) => ['gph', y === 0 ? 4 : x === 0 ? 3 : null]); }, top(d) { d.checker(0, 0, d.w, d.h, 'gph', 2, 1, 2); d.rings(0, 0, d.w, d.h, [['gph', 4]]); } }),
+    body: G0('gph', { side(d) { if (d.w >= 6 && d.h >= 6) plates(d); else d.fill((x, y) => (y === 0 ? ['gph', 4] : x === 0 ? ['gph', 3] : null)); }, top(d) { d.checker(0, 0, d.w, d.h, 'gph', 2, 1, 2); d.rings(0, 0, d.w, d.h, [['gph', 4]]); } }),
     post: G0('gph', { all(d) { d.fill((x, y) => ['gph', x === 0 ? 4 : x === d.w - 1 ? 0 : y % 6 === 0 ? 3 : 2]); } }, { clean: true }),
     // steel trims: white with a lit top and a dark joint every 6 px
     trim: G0('wht', { all(d) { d.fill((x, y) => ['wht', y === 0 ? 4 : y === d.h - 1 ? 0 : x % 6 === 0 ? 1 : 2]); } }),
