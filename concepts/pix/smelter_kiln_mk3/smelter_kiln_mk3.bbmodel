@@ -22134,13 +22134,13 @@
     {
      "a": "pylon_*#1",
      "b": "pylon_*_hinge",
-     "check": "overlap",
+     "check": "clip",
      "why": "the pylon foot turns round the hinge pin inside its knuckle"
     },
     {
      "a": "feed_spout",
      "b": "shell_*",
-     "check": "overlap",
+     "check": "clip",
      "why": "the stationary feed spout enters the drum along its axis"
     }
    ]
