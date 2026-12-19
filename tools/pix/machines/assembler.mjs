@@ -111,11 +111,6 @@ export const meta = {
   ] },
 };
 export const look = { glow: 0, bloom: 0 };
-meta.fx = [
-  { id: 'chimney_smoke', kind: 'smoke', at: [-34, 47, -12], anims: ['working'], rise: 30, spread: 3, drift: 4, size: 1 },
-  { id: 'engine_steam', kind: 'smoke', at: [ENG.x, ENG.cyl[1] + 1.5, SZ], anims: ['working'], rise: 14, spread: 2, drift: 2, size: 0.6, color: '#d6d2cc' },
-  { id: 'hearth_embers', kind: 'ember', at: [XS[1], RT + 1, LZ - 3], anims: ['working'], rise: 5, spread: 4, life: 0.6, count: 5 },
-];
 
 const range = (n) => [...Array(n).keys()];
 const rad = (d) => (d * Math.PI) / 180;
@@ -263,6 +258,28 @@ export function build(b, { mat: plainMat }) {
     if (bolts && d.w >= 8 && d.h >= 8) for (const [x, y] of [[1, 1], [d.w - 2, 1], [1, d.h - 2], [d.w - 2, d.h - 2]]) { d.px(x, y, 'ir', 3); }
   };
   const paint = (design = {}) => plainMat('sig', { all(d) { if (d.w <= 3 || d.h <= 3) { d.fill((x, y) => ['sig', (d.h >= d.w ? x : y) === 0 ? 4 : 2]); return; } paintFace(d); }, ...design }, { clean: true });
+  // the roof deck: dark riveted iron with an orange trim, so the orange beam and the press stand out below it. The trim
+  // ring runs only on the edges named outer, so the plates split round the stack openings still read as one deck;
+  // `open` lists the edges (n, s, e, w) that meet another plate
+  const hoodMat = (open) => mat('ir', {
+    side(d) {
+      d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x + 2 * y) % 11 === 0 ? 3 : 2]);
+      if (d.h < 3) return;
+      d.hline(0, 1, d.w, 'sig', 3); d.hline(0, 2, d.w, 'sig', d.h > 4 ? 3 : 1);
+      if (d.h > 5) d.hline(0, 3, d.w, 'sig', 1);
+      for (let x = 0; x < d.w; x += 16) d.vline(x, 1, d.h - 2, 'ir', 0);
+    },
+    up(d) {
+      d.fill((x, y) => ['ir', (x % 16 === 0 || y % 12 === 0) ? 1 : (x % 16 === 1 || y % 12 === 1) ? 3 : 2]);
+      for (let y = 2; y < d.h; y += 12) d.rivets(3, y, d.w - 4, 'ir', { step: 4, phase: 1 });
+      d.fill((x, y) => {
+        const k = Math.min(...[[!open.includes('w'), x], [!open.includes('e'), d.w - 1 - x], [!open.includes('n'), y], [!open.includes('s'), d.h - 1 - y]].filter(([t]) => t).map(([, v]) => v));
+        return k === 0 ? ['sig', 3] : k === 1 ? ['sig', 1] : null;
+      });
+      for (let x = 40; x < d.w - 12; x += 48) d.vent(x, 4, 10, 6, 'ir');
+    },
+    down(d) { d.fill((x, y) => ['ir', y % 4 === 0 || x % 16 === 0 ? 0 : 1]); },
+  });
   const M = {
     deck: mat('slate', {
       top(d) { d.fill((x, y) => { const cx = x % 8, cy = (y + ((x >> 3) & 1) * 4) % 8; return cx === 7 || cy === 7 ? ['slate', 0] : hsh(x >> 1, y >> 1, 7) < 0.12 ? ['slate', 3] : null; }); d.rings(0, 0, d.w, d.h, [['slate', 0], ['cu', 2]]); },
@@ -387,22 +404,8 @@ export function build(b, { mat: plainMat }) {
       north(d) { d.fill((x, y) => ['ir', y === 0 ? 3 : (x >> 2) % 2 ? 1 : 2]); d.rivets(1, 2, d.w - 2, 'ir', { step: 4 }); },
     }),
 
-    // the roof: dark riveted iron with an orange trim band, so the orange beam and the press stand out below it
-    hood: mat('ir', {
-      side(d) {
-        d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x + 2 * y) % 11 === 0 ? 3 : 2]);
-        d.rect(0, 1, d.w, 2, 'sig', 3); d.hline(0, 3, d.w, 'sig', 1);
-        for (let x = 0; x < d.w; x += 16) { d.vline(x, 4, d.h - 5, 'ir', 0); d.vline(x + 1, 4, d.h - 5, 'ir', 3); }
-        d.rivets(2, d.h - 2, d.w - 4, 'ir', { step: 4 });
-      },
-      up(d) {
-        d.fill((x, y) => ['ir', (x % 16 === 0 || y % 12 === 0) ? 1 : (x % 16 === 1 || y % 12 === 1) ? 3 : 2]);
-        for (let y = 2; y < d.h; y += 12) d.rivets(3, y, d.w - 4, 'ir', { step: 4, phase: 1 });
-        d.rings(0, 0, d.w, d.h, [['sig', 3], ['sig', 1]]);
-        for (let x = 40; x < d.w - 12; x += 48) d.vent(x, 4, 10, 6, 'ir');
-      },
-      down(d) { d.fill((x, y) => ['ir', y % 4 === 0 || x % 16 === 0 ? 0 : 1]); },
-    }),
+    hood: hoodMat(''),
+    hoodS: hoodMat('s'), hoodNE: hoodMat('ne'), hoodNW: hoodMat('nw'), hoodES: hoodMat('es'), hoodSW: hoodMat('sw'),
     crown: plainMat('sig', {
       side(d) {
         paintFace(d, false);
@@ -418,6 +421,21 @@ export function build(b, { mat: plainMat }) {
         else d.fill((x, y) => (x === 0 ? ['ir', 4] : x === d.w - 1 ? ['ir', 0] : y % 6 === 3 ? ['ir', 3] : null));
       },
       top(d) { d.fill((x, y) => ['ir', x === 0 || y === 0 ? 4 : (x + y) % 5 === 0 ? 3 : 2]); },
+    }),
+    // no trim ring on infill plates: a ring per plate would draw orange seams across the deck round each opening
+    hoodFill: mat('ir', {
+      side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x + 2 * y) % 11 === 0 ? 3 : 2]); d.rect(0, 1, d.w, 2, 'sig', 3); d.hline(0, 3, d.w, 'sig', 1); },
+      up(d) { d.fill((x, y) => ['ir', (x + y) % 5 === 0 ? 3 : 2]); },
+      down(d) { d.fill((x, y) => ['ir', y % 4 === 0 ? 0 : 1]); },
+    }),
+    stackCap: mat('ir', {
+      side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 1 : (x >> 1) % 3 === 0 ? 2 : 3]); },
+      up(d) { d.fill((x, y) => (x === 0 || y === 0 ? ['ir', 4] : x === d.w - 1 || y === d.h - 1 ? ['ir', 2] : ['soot', (x + y) % 3 === 0 ? 1 : 0])); },
+    }),
+    // darker than the deck with a soot top, so the opening reads as a hole the stack passes through, not a box on the roof
+    flashing: mat('ir', {
+      side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x >> 1) % 2 ? 1 : 2]); },
+      up(d) { d.fill((x, y) => ['soot', (x + y) % 3 === 0 ? 2 : 1]); d.rings(0, 0, d.w, d.h, [['ir', 4], ['ir', 2]]); d.bolt(0, 0, 'ir'); d.bolt(d.w - 2, 0, 'ir'); d.bolt(0, d.h - 2, 'ir'); d.bolt(d.w - 2, d.h - 2, 'ir'); },
     }),
     // the raised roof: louvred sides (slat, shadow, slat) under an orange trim
     lantern: mat('ir', {
@@ -456,8 +474,10 @@ export function build(b, { mat: plainMat }) {
   // ---------------------------------------------------------------- D: firebox (drive cell), chimney, fire door = fuel port, flue to the hearth
   b.box('firebox', [-39.4, DECK, -15.5], [-28, 30, -0.5], M.brick);
   b.box('firebox_band', [-40, 30, -16], [-27.5, 31.5, 0], M.band);
-  b.box('chimney', [-37, 31.5, -15], [-31, 45, -9], M.brick);
-  b.box('chimney_cap', [-37.5, 45, -15.5], [-30.5, 47, -8.5], M.band);
+  // owner (2026-12-19): stacks go straight up through the roof, never elbowed round it
+  b.box('chimney#1', [CHIM.x[0], 31.5, CHIM.z[0]], [CHIM.x[1], 47.2, CHIM.z[1]], M.brick);
+  b.box('chimney#2', [CHIM.x[0] - 2, HOOD.y[1], CHIM.z[0] - 2], [CHIM.x[1] + 2, HOOD.y[1] + 1, CHIM.z[1] + 2], M.flashing);
+  b.box('chimney_cap', [CHIM.x[0] - 0.5, 47.2, CHIM.z[0] - 0.5], [CHIM.x[1] + 0.5, 48, CHIM.z[1] + 0.5], M.stackCap);
   b.box('port_fuel', [-40, 4, -11], [-39.4, 12, -5], M.fireDoorW);
   b.box('firebox_door', [-37.5, 8, -0.5], [-30, 16, -0.1], M.fireDoor);
   b.box('flue', [-28, 22, -3.4], [-21, 28, -0.4], M.brick);
@@ -483,8 +503,11 @@ export function build(b, { mat: plainMat }) {
   b.box('engine_bracket', [-29, 31.5, SZ - 3], [ENG.x + 2.3, ENG.cyl[0], SZ + 3], M.iron);
   b.box('engine_cyl', [ENG.x - 2.2, ENG.cyl[0], SZ - 2.6], [ENG.x + 2.2, ENG.cyl[1], SZ + 2.6], M.engine);
   b.box('engine_cap', [ENG.x - 2.6, ENG.cyl[1], SZ - 3], [ENG.x + 2.6, ENG.cyl[1] + 1, SZ + 3], M.band);
-  b.box('steam_pipe#1', [-31.6, 31.5, SZ - 0.8], [-30, ENG.cyl[1] - 0.4, SZ + 0.8], M.cuPipe);
-  b.box('steam_pipe#2', [-30, ENG.cyl[1] - 2, SZ - 0.8], [ENG.x - 2.2, ENG.cyl[1] - 0.4, SZ + 0.8], M.cuPipe);
+  // through the open bay, so the steam leaves from a visible pipe rather than a gap in the roof
+  b.box('exhaust#1', [ENG.x - 0.8, ENG.cyl[1] + 1, SZ - 0.8], [ENG.x + 0.8, EXHAUST_TOP - 1, SZ + 0.8], M.cuPipe);
+  b.box('exhaust#2', [ENG.x - 1.3, EXHAUST_TOP - 1, SZ - 1.3], [ENG.x + 1.3, EXHAUST_TOP, SZ + 1.3], M.band);
+  b.box('steam_pipe#1', [-31.6, 31.5, SZ - 0.8], [-30, ENG.cyl[1] - 2.4, SZ + 0.8], M.cuPipe);
+  b.box('steam_pipe#2', [-30, ENG.cyl[1] - 4, SZ - 0.8], [ENG.x - 2.2, ENG.cyl[1] - 2.4, SZ + 0.8], M.cuPipe);
 
   // ---------------------------------------------------------------- camshaft along the back: big gear, bevels, wipers, press disk, cams
   b.box('shaft_post_3', [36.4, DECK, SZ - 1.6], [37.9, CY + 2.2, SZ + 1.6], M.iron);
@@ -532,8 +555,8 @@ export function build(b, { mat: plainMat }) {
 
   // ---------------------------------------------------------------- 0 load: hopper with stock, the in port on its face, a throat over the rails
   // a funnel: full bin on top, two narrower courses down to the throat
-  b.box('hopper#1', [-38, 36, HOOD.z], [-26, HOOD.y[1], 15.4], M.hopper);
-  b.box('hopper#2', [-38.5, HOOD.y[1], 1], [-25.5, HOOD.y[1] + 1.5, 15], M.hopper);
+  b.box('hopper#1', [-38, 36, HOOD.z], [-26, 44, 15.4], M.hopper);
+  b.box('hopper#2', [-38.5, 44, 7.5], [-25.5, 45.5, 15.9], M.hopper);
   b.box('hopper#3', [-35, THROAT_Y + 3, 2], [-29, 36, 10], M.hopper);
   b.box('hopper_throat', [-36.5, THROAT_Y, 1.5], [-27.5, THROAT_Y + 3, 10.5], M.iron);
   b.box('port_in', [-36, 36, 15.4], [-28, 44, 16], M.port('south'));
@@ -541,9 +564,11 @@ export function build(b, { mat: plainMat }) {
   // ---------------------------------------------------------------- 1 hearth: brick tunnel the line runs through, embers at its back (painted)
   const H = [XS[1] - 5, XS[1] + 5];
   b.box('hearth_back', [H[0], DECK, -1.6], [H[1], 28, -0.1], M.hearthBack);
-  b.box('hearth_roof', [H[0] - 0.5, 28, -1.6], [H[1] + 0.5, HOOD.y[0], 14.3], M.roof);
-  b.box('hearth_stack', [XS[1] - 3, HOOD.y[0], HOOD.z], [XS[1] + 3, 46.5, 13.5], M.brick);
-  b.box('hearth_stack_cap', [XS[1] - 3.5, 46.5, HOOD.z - 0.5], [XS[1] + 3.5, 48, 14], M.band);
+  // the crown stops below the roof so the stack reads as one vertical run from the hearth to its mouth
+  b.box('hearth_roof', [H[0] - 0.5, 28, -1.6], [H[1] + 0.5, HSTACK.y0, 14.3], M.roof);
+  b.box('hearth_stack#1', [HSTACK.x[0], HSTACK.y0, HSTACK.z[0]], [HSTACK.x[1], 47.2, HSTACK.z[1]], M.brick);
+  b.box('hearth_stack#2', [HSTACK.x[0] - 2, HOOD.y[1], HSTACK.z[0] - 2], [HSTACK.x[1] + 2, HOOD.y[1] + 1, HSTACK.z[1] + 1.5], M.flashing);
+  b.box('hearth_stack_cap', [HSTACK.x[0] - 0.5, 47.2, HSTACK.z[0] - 0.5], [HSTACK.x[1] + 0.5, 48, HSTACK.z[1] + 0.5], M.stackCap);
 
   const seat = (name, x) => b.box(name, [x - 5, RT - RAIL_H, RAIL_Z[1][0] - 0.5], [x + 5, RT, RAIL_Z[1][1] + 1.5], M.anvil);
   // ---------------------------------------------------------------- 2 hammer: anvil blocks under the rails, helve on two timber posts
@@ -679,13 +704,25 @@ export function build(b, { mat: plainMat }) {
     brace(add, 'x', [BZ[1], 0], 1, [38, 39.5]); brace(add, 'x', [13.4, 0], -1, [38, 39.5]);
   }
   // the stepped roof: a low deck over the whole line, raised over the hammer and the press by a louvred lantern
-  b.box('roof#1', [-20, HOOD.y[0], -15.5], [40, HOOD.y[1], HOOD.z], M.hood);
+  // the deck is split round the two stack openings: the lint's overlap check stays on, so a stack may not cross a plate
+  {
+    const Y = HOOD.y, R = (n, x0, z0, x1, z1, m) => b.box(`roof#${n}`, [x0, Y[0], z0], [x1, Y[1], z1], m);
+    R(1, -20, -15.5, 40, -4, M.hoodS);
+    R(2, -40, -4, HSTACK.x[0], HOOD.z, M.hoodNE);
+    const F = (n, x0, z0, x1, z1) => b.box(`roof#${n}`, [x0, Y[0], z0], [x1, Y[1], z1], M.hoodFill);
+    F(3, HSTACK.x[0], -4, HSTACK.x[1], HSTACK.z[0]);
+    R(4, HSTACK.x[1], -4, 40, HOOD.z, M.hoodNW);
+    F(5, HSTACK.x[0], HSTACK.z[1], HSTACK.x[1], HOOD.z);
+    R(6, -40, -15.5, CHIM.x[0], -4, M.hoodES);
+    R(7, CHIM.x[1], -15.5, -26, -4, M.hoodSW);
+    F(8, CHIM.x[0], -15.5, CHIM.x[1], CHIM.z[0]);
+    F(9, CHIM.x[0], CHIM.z[1], CHIM.x[1], -4);
+  }
   {
     let n = 0; const corbel = (x, z) => b.box(`roof_rib#${++n}`, [x, HOOD.y[0] + 0.5, z[0]], [x + 1.5, HOOD.y[1] - 0.5, z[1]], M.iron);
     for (const x of [-18, -10, -2, 6, 14, 22, 30, 37.5]) corbel(x, [-16, -15.5]);
     for (const x of [-24, -9, -3, 3, 24, 30, 36]) corbel(x, [HOOD.z, HOOD.z + 0.5]);
   }
-  b.box('roof#2', [-40, HOOD.y[0], -4], [-20, HOOD.y[1], HOOD.z], M.hood);
   const LAN = { x: [-8, 22], z: [-12, 6.5], y: [HOOD.y[1], HOOD.y[1] + 2.5] };
   b.box('lantern#1', [LAN.x[0], LAN.y[0], LAN.z[0]], [LAN.x[1], LAN.y[1], LAN.z[1]], M.lantern);
   b.box('lantern#2', [LAN.x[0] - 0.5, LAN.y[1], LAN.z[0] - 0.5], [LAN.x[1] + 0.5, LAN.y[1] + 1.2, LAN.z[1] + 0.5], M.hood);
@@ -774,7 +811,14 @@ export function build(b, { mat: plainMat }) {
 const RAM_UP = RT + ITEM.h + CR + 0.5;
 const PRESS_E = (RAM_UP - RT - ITEM.h) / 2;
 const PUSH_DEG = 52;
-const HOOD = { y: [38, 44], z: 8 }, EAST = { x: [23.5], z: [-15.5, -12] }, APRON_Z = 8.7;
+const EXHAUST_TOP = 47, HOOD = { y: [38, 42], z: 8 }, HSTACK = { x: [-19, -13], z: [0.5, 6.5], y0: 33 }, CHIM = { x: [-37, -31], z: [-14, -8] }, EAST = { x: [23.5], z: [-15.5, -12] }, APRON_Z = 8.7;
 const LEVER_P = [10.4, -5];
 // lever angle (deg, nose up) that holds the tank lug at height lift above its pit position
 function leverFor(lift) { const arm = LZ - LEVER_P[1], y0 = TANK.y[0] + 3 - LEVER_P[0]; return (Math.asin(Math.max(-1, Math.min(1, (y0 + lift) / arm))) * 180) / Math.PI; }
+// the fx sit on the stack mouths, so they are declared after the layout they read
+meta.fx = [
+  { id: 'chimney_smoke', kind: 'smoke', at: [(CHIM.x[0] + CHIM.x[1]) / 2, 48, (CHIM.z[0] + CHIM.z[1]) / 2], anims: ['working'], rise: 30, spread: 3, drift: 4, size: 1 },
+  { id: 'hearth_fumes', kind: 'smoke', at: [(HSTACK.x[0] + HSTACK.x[1]) / 2, 48, (HSTACK.z[0] + HSTACK.z[1]) / 2], anims: ['working'], rise: 20, spread: 2, drift: 3, size: 0.7, color: '#4a423d' },
+  { id: 'engine_steam', kind: 'smoke', at: [ENG.x, EXHAUST_TOP + 0.5, SZ], anims: ['working'], rise: 14, spread: 2, drift: 2, size: 0.6, color: '#d6d2cc' },
+  { id: 'hearth_embers', kind: 'ember', at: [XS[1], RT + 1, LZ - 3], anims: ['working'], rise: 5, spread: 4, life: 0.6, count: 5 },
+];
