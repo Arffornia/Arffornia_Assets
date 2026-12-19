@@ -567,7 +567,7 @@ export function build(b, { mat: plainMat }) {
   // the crown stops below the roof so the stack reads as one vertical run from the hearth to its mouth
   b.box('hearth_roof', [H[0] - 0.5, 28, -1.6], [H[1] + 0.5, HSTACK.y0, 14.3], M.roof);
   b.box('hearth_stack#1', [HSTACK.x[0], HSTACK.y0, HSTACK.z[0]], [HSTACK.x[1], 47.2, HSTACK.z[1]], M.brick);
-  b.box('hearth_stack#2', [HSTACK.x[0] - 2, HOOD.y[1], HSTACK.z[0] - 2], [HSTACK.x[1] + 2, HOOD.y[1] + 1, HSTACK.z[1] + 1.5], M.flashing);
+  b.box('hearth_stack#2', [HSTACK.x[0] - 2, HOOD.y[1], HSTACK.z[0] - 2], [HSTACK.x[1] + 2, HOOD.y[1] + 1, HSTACK.z[1] + 2], M.flashing);
   b.box('hearth_stack_cap', [HSTACK.x[0] - 0.5, 47.2, HSTACK.z[0] - 0.5], [HSTACK.x[1] + 0.5, 48, HSTACK.z[1] + 0.5], M.stackCap);
 
   const seat = (name, x) => b.box(name, [x - 5, RT - RAIL_H, RAIL_Z[1][0] - 0.5], [x + 5, RT, RAIL_Z[1][1] + 1.5], M.anvil);
@@ -811,7 +811,7 @@ export function build(b, { mat: plainMat }) {
 const RAM_UP = RT + ITEM.h + CR + 0.5;
 const PRESS_E = (RAM_UP - RT - ITEM.h) / 2;
 const PUSH_DEG = 52;
-const EXHAUST_TOP = 47, HOOD = { y: [38, 42], z: 8 }, HSTACK = { x: [-19, -13], z: [0.5, 6.5], y0: 33 }, CHIM = { x: [-37, -31], z: [-14, -8] }, EAST = { x: [23.5], z: [-15.5, -12] }, APRON_Z = 8.7;
+const EXHAUST_TOP = 47, HOOD = { y: [38, 42], z: 8 }, HSTACK = { x: [-18, -14], z: [1.5, 5.5], y0: 33 }, CHIM = { x: [-36, -32], z: [-13, -9] }, EAST = { x: [23.5], z: [-15.5, -12] }, APRON_Z = 8.7;
 const LEVER_P = [10.4, -5];
 // lever angle (deg, nose up) that holds the tank lug at height lift above its pit position
 function leverFor(lift) { const arm = LZ - LEVER_P[1], y0 = TANK.y[0] + 3 - LEVER_P[0]; return (Math.asin(Math.max(-1, Math.min(1, (y0 + lift) / arm))) * 180) / Math.PI; }
