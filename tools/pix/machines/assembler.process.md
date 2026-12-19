@@ -2,7 +2,8 @@
 
 A small 1800s parts shop laid out as one line: five stops, 16 px (one block) apart, left (west) to right (east)
 along the front. One camshaft along the back turns once per beam step; every tool hangs off it.
-Footprint 5 x 2 x 3 (version 1: 3 x 2 x 3), widened so the line reads as a chain and holds two or three parts
+Footprint 5 x 2 x 4 (version 1: 3 x 2 x 3; the fourth block, owner 2026-12-19,
+holds only the two stacks), widened so the line reads as a chain and holds two or three parts
 at once (owner, 2026-12-16). The animation follows a steel gear: ingot in, finished gear out.
 
 | Step | What happens | Real-world basis | Part in the model | Animation |
@@ -58,7 +59,7 @@ review renders: in game the stack is drawn as is, and the heat reads from the he
 3. Plausible: fire only inside brick; the tar is three stops from the hearth. Hot metal is painted, never lit.
    No belts. The hammer's lift is solved from the real geometry (wiper ends against the cleat), and each blow
    falls only by gravity, at a capped speed.
-4. Tier 1: timber, wrought iron, brick, copper; nothing above 3 blocks but the chimney smoke.
+4. Tier 1: timber, wrought iron, brick, copper; nothing above 3 blocks but the two straight stacks (to 58 px) and their smoke.
 
 ## Version 2 loop notes
 

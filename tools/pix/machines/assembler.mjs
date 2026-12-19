@@ -63,7 +63,7 @@ const sec = (deg) => (deg / 360) * SEG;
 
 export const meta = {
   title: 'Assembler (walking beam)', note: 'Tier 1 parts shop: load, hearth, tilt hammer, press, tar dip, out. Camshaft and cranked walking beam; two or three parts in flight.',
-  footprint: [5, 2], height: 3, tier: 1,
+  footprint: [5, 2], height: 4, tier: 1,
   ports: [
     { id: 'in', kind: 'item', face: 'south', cell: [0, 2] },
     { id: 'out', kind: 'item', face: 'south', cell: [4, 0] },
@@ -475,9 +475,9 @@ export function build(b, { mat: plainMat }) {
   b.box('firebox', [-39.4, DECK, -15.5], [-28, 30, -0.5], M.brick);
   b.box('firebox_band', [-40, 30, -16], [-27.5, 31.5, 0], M.band);
   // owner (2026-12-19): stacks go straight up through the roof, never elbowed round it
-  b.box('chimney#1', [CHIM.x[0], 31.5, CHIM.z[0]], [CHIM.x[1], 47.2, CHIM.z[1]], M.brick);
-  b.box('chimney#2', [CHIM.x[0] - 2, HOOD.y[1], CHIM.z[0] - 2], [CHIM.x[1] + 2, HOOD.y[1] + 1, CHIM.z[1] + 2], M.flashing);
-  b.box('chimney_cap', [CHIM.x[0] - 0.5, 47.2, CHIM.z[0] - 0.5], [CHIM.x[1] + 0.5, 48, CHIM.z[1] + 0.5], M.stackCap);
+  b.box('chimney#1', [CHIM.x[0], 31.5, CHIM.z[0]], [CHIM.x[1], STACK_TOP - 1.2, CHIM.z[1]], M.brick);
+  b.box('chimney#2', [CHIM.x[0] - 2, HOOD.y[1], CHIM.z[0] - 1.5], [CHIM.x[1] + 2, HOOD.y[1] + 1, CHIM.z[1] + 2], M.flashing);
+  b.box('chimney_cap', [CHIM.x[0] - 0.5, STACK_TOP - 1.2, CHIM.z[0] - 0.5], [CHIM.x[1] + 0.5, STACK_TOP, CHIM.z[1] + 0.5], M.stackCap);
   b.box('port_fuel', [-40, 4, -11], [-39.4, 12, -5], M.fireDoorW);
   b.box('firebox_door', [-37.5, 8, -0.5], [-30, 16, -0.1], M.fireDoor);
   b.box('flue', [-28, 22, -3.4], [-21, 28, -0.4], M.brick);
@@ -566,9 +566,10 @@ export function build(b, { mat: plainMat }) {
   b.box('hearth_back', [H[0], DECK, -1.6], [H[1], 28, -0.1], M.hearthBack);
   // the crown stops below the roof so the stack reads as one vertical run from the hearth to its mouth
   b.box('hearth_roof', [H[0] - 0.5, 28, -1.6], [H[1] + 0.5, HSTACK.y0, 14.3], M.roof);
-  b.box('hearth_stack#1', [HSTACK.x[0], HSTACK.y0, HSTACK.z[0]], [HSTACK.x[1], 47.2, HSTACK.z[1]], M.brick);
-  b.box('hearth_stack#2', [HSTACK.x[0] - 2, HOOD.y[1], HSTACK.z[0] - 2], [HSTACK.x[1] + 2, HOOD.y[1] + 1, HSTACK.z[1] + 2], M.flashing);
-  b.box('hearth_stack_cap', [HSTACK.x[0] - 0.5, 47.2, HSTACK.z[0] - 0.5], [HSTACK.x[1] + 0.5, 48, HSTACK.z[1] + 0.5], M.stackCap);
+  b.box('hearth_stack#1', [HSTACK.x[0], HSTACK.y0, HSTACK.z[0]], [HSTACK.x[1], STACK_TOP - 1.2, HSTACK.z[1]], M.brick);
+  // the collar's south side stops at the deck edge (like the chimney collar's north side), so it never overhangs the eave
+  b.box('hearth_stack#2', [HSTACK.x[0] - 2, HOOD.y[1], HSTACK.z[0] - 2], [HSTACK.x[1] + 2, HOOD.y[1] + 1, HSTACK.z[1] + 1.5], M.flashing);
+  b.box('hearth_stack_cap', [HSTACK.x[0] - 0.5, STACK_TOP - 1.2, HSTACK.z[0] - 0.5], [HSTACK.x[1] + 0.5, STACK_TOP, HSTACK.z[1] + 0.5], M.stackCap);
 
   const seat = (name, x) => b.box(name, [x - 5, RT - RAIL_H, RAIL_Z[1][0] - 0.5], [x + 5, RT, RAIL_Z[1][1] + 1.5], M.anvil);
   // ---------------------------------------------------------------- 2 hammer: anvil blocks under the rails, helve on two timber posts
@@ -811,14 +812,15 @@ export function build(b, { mat: plainMat }) {
 const RAM_UP = RT + ITEM.h + CR + 0.5;
 const PRESS_E = (RAM_UP - RT - ITEM.h) / 2;
 const PUSH_DEG = 52;
-const EXHAUST_TOP = 47, HOOD = { y: [38, 42], z: 8 }, HSTACK = { x: [-18, -14], z: [1.5, 5.5], y0: 33 }, CHIM = { x: [-36, -32], z: [-13, -9] }, EAST = { x: [23.5], z: [-15.5, -12] }, APRON_Z = 8.7;
+// owner (2026-12-19): the machine grows to 4 blocks only so the stacks clear the roof by about a block
+const STACK_TOP = 58, EXHAUST_TOP = 47, HOOD = { y: [38, 42], z: 8 }, HSTACK = { x: [-19, -13], z: [0.5, 6.5], y0: 33 }, CHIM = { x: [-37, -31], z: [-14, -8] }, EAST = { x: [23.5], z: [-15.5, -12] }, APRON_Z = 8.7;
 const LEVER_P = [10.4, -5];
 // lever angle (deg, nose up) that holds the tank lug at height lift above its pit position
 function leverFor(lift) { const arm = LZ - LEVER_P[1], y0 = TANK.y[0] + 3 - LEVER_P[0]; return (Math.asin(Math.max(-1, Math.min(1, (y0 + lift) / arm))) * 180) / Math.PI; }
 // the fx sit on the stack mouths, so they are declared after the layout they read
 meta.fx = [
-  { id: 'chimney_smoke', kind: 'smoke', at: [(CHIM.x[0] + CHIM.x[1]) / 2, 48, (CHIM.z[0] + CHIM.z[1]) / 2], anims: ['working'], rise: 30, spread: 3, drift: 4, size: 1 },
-  { id: 'hearth_fumes', kind: 'smoke', at: [(HSTACK.x[0] + HSTACK.x[1]) / 2, 48, (HSTACK.z[0] + HSTACK.z[1]) / 2], anims: ['working'], rise: 20, spread: 2, drift: 3, size: 0.7, color: '#4a423d' },
+  { id: 'chimney_smoke', kind: 'smoke', at: [(CHIM.x[0] + CHIM.x[1]) / 2, STACK_TOP, (CHIM.z[0] + CHIM.z[1]) / 2], anims: ['working'], rise: 30, spread: 3, drift: 4, size: 1 },
+  { id: 'hearth_fumes', kind: 'smoke', at: [(HSTACK.x[0] + HSTACK.x[1]) / 2, STACK_TOP, (HSTACK.z[0] + HSTACK.z[1]) / 2], anims: ['working'], rise: 20, spread: 2, drift: 3, size: 0.7, color: '#4a423d' },
   { id: 'engine_steam', kind: 'smoke', at: [ENG.x, EXHAUST_TOP + 0.5, SZ], anims: ['working'], rise: 14, spread: 2, drift: 2, size: 0.6, color: '#d6d2cc' },
   { id: 'hearth_embers', kind: 'ember', at: [XS[1], RT + 1, LZ - 3], anims: ['working'], rise: 5, spread: 4, life: 0.6, count: 5 },
 ];
