@@ -144,11 +144,12 @@ export async function init(o) {
   // camera: perspective for hero (scale reads better), orthographic iso for lint/silhouette
   const yaw = THREE.MathUtils.degToRad(o.yaw ?? 35), pitch = THREE.MathUtils.degToRad(o.pitch ?? (mode === 'hero' ? 24 : 30));
   const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
-  const target = ctr.clone(); if (o.targetDy) target.y += o.targetDy;
+  // o.target ([x, y, z] in blocks) and o.dist frame a detail of a large scene, such as a block in front of the Elevator
+  const target = o.target ? new THREE.Vector3(...o.target) : ctr.clone(); if (o.targetDy) target.y += o.targetDy;
   const radius = box.getBoundingSphere(new THREE.Sphere()).radius;
   if (mode === 'hero') {
     const fov = o.fov || 30; camera = new THREE.PerspectiveCamera(fov, w / h, 0.1, 400);
-    const dist = (radius * (o.zoom || 0.98)) / Math.sin(THREE.MathUtils.degToRad(fov / 2)) * (w < h ? h / w : 1);
+    const dist = o.dist || (radius * (o.zoom || 0.98)) / Math.sin(THREE.MathUtils.degToRad(fov / 2)) * (w < h ? h / w : 1);
     camera.position.copy(target).addScaledVector(dir, dist); camera.lookAt(target);
     // a landmark tens of blocks tall stands farther than the fixed fog: push the fog out with the camera, but fully
     // fog the floor before its far edge so the edge does not cut the backdrop
