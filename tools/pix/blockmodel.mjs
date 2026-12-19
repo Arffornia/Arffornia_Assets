@@ -2,9 +2,11 @@
 // A one-block pixel model as a vanilla Minecraft block model (JSON + texture), for blocks the mod draws without
 // GeckoLib (the Space Elevator console). The kit builds with the front towards +z; vanilla blockstates turn a
 // model whose front is north, so the model is turned 180 degrees about the block's vertical axis.
-//   node tools/pix/blockmodel.mjs <id> --texture <namespace:path> [--max-height <px>] [--out <dir>]
+//   node tools/pix/blockmodel.mjs <id> --texture <namespace:path> [--max-height <px>] [--only a,b | --except a,b]
+//                                 [--name <file>] [--out <dir>]
 // --max-height also checks that every corner, rotated, stays in x and z 0..16 and y 0..<px> (the block's collision).
-// Writes <out>/<id>.json and <out>/<id>.png (default out/blockmodel/<id>/).
+// --only / --except keep or drop parts by name, so a moving part the mod draws with a renderer gets its own model.
+// Writes <out>/<name>.json and <out>/<name>.png (name defaults to id, out to out/blockmodel/<id>/).
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildMachine } from './build.mjs';
@@ -19,7 +21,10 @@ export function toBlockModel(bb, texture, o = {}) {
   const r = (v) => Math.round(v * 10000) / 10000;
   // kit px (origin at the footprint centre, front +z) to block px (0..16, front north)
   const at = ([x, y, z]) => [r(8 - x), r(y), r(8 - z)];
-  const elements = bb.elements.map((el) => {
+  const keep = (el) => (!o.only || o.only.includes(el.name)) && !(o.except || []).includes(el.name);
+  const kept = bb.elements.filter(keep);
+  for (const n of [...(o.only || []), ...(o.except || [])]) if (!bb.elements.some((el) => el.name === n)) throw new Error(`${n}: no such part`);
+  const elements = kept.map((el) => {
     const a = at(el.from), b = at(el.to);
     const out = { name: el.name, from: a.map((v, i) => Math.min(v, b[i])), to: a.map((v, i) => Math.max(v, b[i])) };
     const rot = el.rotation || [0, 0, 0];
@@ -73,12 +78,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
   const id = args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
   const texture = opt('--texture');
-  if (!id || !texture) { console.error('usage: blockmodel.mjs <id> --texture <namespace:path> [--out <dir>]'); process.exit(2); }
+  if (!id || !texture) { console.error('usage: blockmodel.mjs <id> --texture <namespace:path> [--only a,b | --except a,b] [--name <file>] [--out <dir>]'); process.exit(2); }
+  const list = (k) => (opt(k) ? opt(k).split(',') : undefined);
+  const name = opt('--name', id);
   const { bbmodel, texPng, findings } = await buildMachine(id);
   const errors = findings.filter((f) => f.level === 'error');
   if (errors.length) { for (const f of errors) console.error(`error ${f.check}: ${f.msg}`); process.exit(1); }
   const out = opt('--out', path.join(ROOT, 'out/blockmodel', id)); fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(path.join(out, `${id}.json`), JSON.stringify(toBlockModel(bbmodel, texture, { maxHeight: Number(opt('--max-height', 0)) }), null, 2) + '\n');
-  fs.writeFileSync(path.join(out, `${id}.png`), texPng);
-  console.log(`${id}: ${bbmodel.elements.length} elements -> ${path.relative(ROOT, out)}/${id}.json, ${id}.png`);
+  const model = toBlockModel(bbmodel, texture, { maxHeight: Number(opt('--max-height', 0)), only: list('--only'), except: list('--except') });
+  fs.writeFileSync(path.join(out, `${name}.json`), JSON.stringify(model, null, 2) + '\n');
+  fs.writeFileSync(path.join(out, `${name}.png`), texPng);
+  console.log(`${name}: ${model.elements.length} elements -> ${path.relative(ROOT, out)}/${name}.json, ${name}.png`);
 }

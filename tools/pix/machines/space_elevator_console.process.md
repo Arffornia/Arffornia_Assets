@@ -35,10 +35,20 @@ orange guideline for this block only, and wants the launch lever tilted again, l
 | foot pad | a two-step base plate: a black and grey plate with an orange ledge, an orange tray slab with a peach rim and graphite clamp notches, as in c3 | graphite, grey, orange |
 | column | a pedestal cabinet: an orange nameplate over two short vent lines and a white sill on the front (a dark slot down to the pad read as a doorway), light inset panels on the sides | white ceramic |
 | instrument desk | a lectern top tilted 22.5 degrees towards the player on a bracket bolted into the column head | graphite with a mid-grey inner frame, a round white gauge (orange red zone, black needle from the centre) and one orange launch button; the front edge shows an orange row over a black one, the sides stay graphite |
-| launch lever | a heavy throw lever in a hub on the pad, 3 px thick, thrown forward 22.5 degrees about its pivot (the c1 desk's angle) beside the desk's left edge | graphite arm, orange knob |
+| launch lever | a heavy throw lever in a hub on the pad, 3 px thick, thrown forward 22.5 degrees about its pivot (the c1 desk's angle) beside the desk's left edge | dark grey hub (Brian, 2026-12-19), graphite arm, orange knob |
 | conduit | armoured cable from the column down into the pad, towards the bay | graphite pipe with a graphite port at the column |
 
-No moving parts are animated: the controller is a vanilla block model. The lever is drawn at rest.
+The controller is a vanilla block model without the lever. The lever (`lever_arm`, `lever_knob`) is exported as its own
+model and drawn by the mod's Space Elevator renderer, which swings it smoothly from its 22.5 degree rest to the launch
+position and back when a launch fires (Brian, 2026-12-19: "bascule fluide (rendu dedie)"); the knob stays inside the
+block cell at both ends. The item model keeps the whole console, lever at rest. The mod keeps its hand-tuned `display`
+transforms on the block and item models when it takes a new export. Export:
+
+```
+node tools/pix/blockmodel.mjs space_elevator_console --texture arffornia:block/space_elevator/console --max-height 20 --except lever_arm,lever_knob
+node tools/pix/blockmodel.mjs space_elevator_console --texture arffornia:block/space_elevator/console --max-height 20 --only lever_arm,lever_knob --name space_elevator_console_lever
+node tools/pix/blockmodel.mjs space_elevator_console --texture arffornia:block/space_elevator/console --max-height 20 --name space_elevator_console_item
+```
 
 ## Checks
 

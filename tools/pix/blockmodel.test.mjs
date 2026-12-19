@@ -47,3 +47,17 @@ test('refuses rotations vanilla models cannot draw', () => {
 
   assert.throws(() => toBlockModel(bb(el), 'x:y'), /22.5/);
 });
+
+test('keeps only the named parts, or drops them, so a moving part gets its own model', () => {
+  const two = { resolution: { width: 64, height: 32 }, elements: ['body', 'lever'].map((name) => ({ name, from: [0, 0, 0], to: [1, 1, 1], faces: {} })) };
+
+  const names = (o) => toBlockModel(two, 'x:y', o).elements.map((e) => e.name);
+
+  assert.deepEqual([names({ only: ['lever'] }), names({ except: ['lever'] })], [['lever'], ['body']]);
+});
+
+test('refuses a part filter naming a part the model does not have', () => {
+  const one = { resolution: { width: 64, height: 32 }, elements: [{ name: 'body', from: [0, 0, 0], to: [1, 1, 1], faces: {} }] };
+
+  assert.throws(() => toBlockModel(one, 'x:y', { only: ['levr'] }), /no such part/);
+});

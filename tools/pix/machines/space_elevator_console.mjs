@@ -91,10 +91,11 @@ export function build(b0, { mat }, o = {}) {
       d.px(2, d.h - 1, 'gph', 0); d.px(d.w - 3, d.h - 1, 'gph', 0);
     },
   }, { clean: true });
-  // lever hub: a light grey cap over a black foot, as in c3
+  // lever hub: a dark grey cap over a black foot (Brian, 2026-12-19: dark grey, not c3's light grey)
+  // (the white ramp's darkest step, so the shaded sides still read grey against the graphite arm, not black)
   const hub = mat('wht', {
-    side(d) { d.fill((x, y) => (y === 0 ? ['wht', 2] : y === 1 ? ['wht', x % 4 === 3 ? 0 : 1] : ['gph', x % 4 === 3 ? 1 : 0])); },
-    top(d) { d.fill((x, y) => ['wht', x === 0 || y === 0 ? 3 : 2]); d.px(1, 1, 'wht', 0); },
+    side(d) { d.fill((x, y) => (y === 0 ? ['wht', 0] : y === 1 ? ['gph', x % 4 === 3 ? 3 : 4] : ['gph', x % 4 === 3 ? 1 : 2])); },
+    top(d) { d.fill((x, y) => ['wht', 0]); d.px(1, 1, 'gph', 3); },
   }, { clean: true });
   // the lever grip: orange with a lit top and left edge and a soft checker (c3's knob)
   const knob = mat('sig', { all(d) { d.fill((x, y) => ['sig', y === 0 || x === 0 ? 4 : y === d.h - 1 ? 2 : (x + y) % 3 === 0 ? 2 : 3]); } }, { clean: true });
@@ -113,7 +114,8 @@ export function build(b0, { mat }, o = {}) {
   b.box('desk#2', [0, 10, -5], [4, 12.6, -1], M.body, tilt);
 
   // launch lever on the left, as in c3: a hub on the slab, a 3 px arm thrown forward 22.5 degrees about its pivot
-  // (the c1 desk's lever angle, which Brian liked), an orange grip beside the desk's front left corner
+  // (the c1 desk's lever angle, which Brian liked), an orange grip beside the desk's front left corner. The mod draws
+  // lever_arm and lever_knob with a renderer that swings them about this pivot at launch (blockmodel.mjs --only).
   const throwFwd = { origin: [-6, 5.75, -1], rotation: [22.5, 0, 0] };
   b.box('lever_hub', [-7.5, 4.25, -3.5], [-3.5, 6.75, 1.5], hub);
   b.box('lever_arm', [-7.49, 5.25, -2.5], [-4.5, 15, 0.5], M.arm, throwFwd);
