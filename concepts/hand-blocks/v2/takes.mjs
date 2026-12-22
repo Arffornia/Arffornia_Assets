@@ -28,11 +28,11 @@ const hull = (k) => {
   return girder(a, k);
 };
 // boiler: rolled plate with a proud strap across, shaded as a curve
-const boiler = (k) => {
+export const boiler = (k) => {
   const a = new Art('st:3', 2);
   for (let y = 0; y < 16; y++) a.rect(0, y, 16, 1, `st:${[2, 3, 4, 4, 3, 2, 0, 0, 0, 0, 3, 4, 4, 3, 3, 2][y]}`);
   a.rect(0, 6, 16, 1, 'gm:5', 1).rect(0, 7, 16, 2, 'gm:3', 1).rect(0, 9, 16, 1, 'gm:1', 1);
-  for (const x of [3, 11]) a.rect(x, 7, 2, 2, 'gm:5', 0).px(x, 7, 'gm:6').px(x + 1, 8, 'gm:2');
+  a.rect(7, 7, 2, 2, 'gm:5', 0).px(7, 7, 'gm:6').px(8, 8, 'gm:2'); for (const x of [2, 13]) a.px(x, 7, 'gm:5').px(x, 8, 'gm:1');
   chips(a, [[5, 2], [6, 2], [12, 12]], 'st:5'); chips(a, [[9, 4], [2, 13]], 'st:2');
   return girder(a, k);
 };
@@ -70,7 +70,7 @@ function socket(a, r = 'bl') { // open pipe flange, eight bolts
   hole(a, 4.4, r, 3, 2.5); hole(a, 3.6, r, 2, 4); hole(a, 2.6, 'dk', 0, 7);
   for (const [x, y] of [[4, 4], [11, 4], [4, 11], [11, 11]]) a.px(x, y, 'st:6', 0); return a;
 }
-const picto = (s, x, y, m, ink = { n: 'dk:1', o: 'rd:3', b: 'bl:3' }) => { PICTO[m].forEach((row, j) => [...row].forEach((c, i) => ink[c] && s.px(x + i, y + j, ink[c]))); return s; };
+export const picto = (s, x, y, m, ink = { n: 'dk:1', o: 'rd:3', b: 'bl:3' }) => { PICTO[m].forEach((row, j) => [...row].forEach((c, i) => ink[c] && s.px(x + i, y + j, ink[c]))); return s; };
 
 // a side: the casing plate with a painted collar, so the way in or out also reads from the flank
 const flank = (casing, r) => { const a = casing('single'); if (r) { a.rect(2, 3, 12, 1, `${r}:4`, 1).rect(2, 4, 12, 1, `${r}:3`, 1).rect(2, 5, 12, 1, `${r}:1`, 1); for (const x of [3, 12]) a.px(x, 4, 'gm:5'); } return a; };
@@ -78,7 +78,7 @@ const front = (paint, r = 'gm') => { const a = new Art('st:1', 2); a.deep = true
 
 function dial(p, x, y, z, R = 2.5) { p.box([x - R, y - R, z], [x + R, y + R, z + 1], 'br', 3, { paint: (s, d) => { if (d !== 'north') return; const n = s.w; s.rect(1, 1, n - 2, n - 2, 'iv:5'); s.px(n >> 1, n >> 1, 'dk:1'); if (n > 3) s.px((n >> 1) + 1, (n >> 1) - 1, 'rd:3'); } }); }
 // lever with its slot; the red ball is the one thing on the machine that asks for a hand
-function lever(p, x, y, z, up = 1, len = 5) { const angle = up * -22.5; p.box([x - 1, y - 3, z], [x + 1, y + 3, z + 0.6], 'gm', 2, { paint: (s, d) => d === 'north' && s.rect(0, 1, s.w, s.h - 2, 'dk:0') });
+export function lever(p, x, y, z, up = 1, len = 5) { const angle = up * -22.5; p.box([x - 1, y - 3, z], [x + 1, y + 3, z + 0.6], 'gm', 2, { paint: (s, d) => d === 'north' && s.rect(0, 1, s.w, s.h - 2, 'dk:0') });
   const rot = { origin: [x, y, z + 1], axis: 'x', angle }; p.box([x - 0.5, y, z - 0.2], [x + 0.5, y + len, z + 0.8], 'st', 5, { rot }); p.box([x - 1, y + len - 0.5, z - 0.7], [x + 1, y + len + 1.5, z + 1.3], 'rd', 3, { rot }); }
 
 // ------------------------------------------------------------------------------------------------ take 1: cage. Girders outside, the mechanism lives in the opening
@@ -110,8 +110,8 @@ function flare(p, y, r) { // four tilted sheets, open to the sky
   p.box([2.6, y, 1], [3.6, y + L, 15], r, 3, { rot: { origin: [3.6, y, 8], axis: 'z', angle: 22.5 }, paint: inner('east') }).box([12.4, y, 1], [13.4, y + L, 15], r, 3, { rot: { origin: [12.4, y, 8], axis: 'z', angle: -22.5 }, paint: inner('west') });
 }
 // round things in vanilla boxes: a stepped circle cut in rows, none overlaps another
-const ROWS = { 6: [[-6, -5, 2.5], [-5, -4, 4], [-4, -3, 5], [-3, -2, 5], [-2, 2, 6], [2, 3, 5], [3, 4, 5], [4, 5, 4], [5, 6, 2.5]], 4: [[-4, -3, 2], [-3, -2, 3], [-2, 2, 4], [2, 3, 3], [3, 4, 2]], 3: [[-3, -2, 1.5], [-2, 2, 3], [2, 3, 1.5]] };
-function tube(p, x, y, R, z0, z1, r, b) { for (const [a, c, w] of ROWS[R]) p.box([x - w, y + a, z0], [x + w, y + c, z1], r, b, { paint: (s, d) => s.rect(0, 0, s.w, s.h, `${r}:${d === 'up' || a > 1 ? b + 1 : c < -1 ? b - 1 : b}`) }); }
+export const ROWS = { 6: [[-6, -5, 2.5], [-5, -4, 4], [-4, -3, 5], [-3, -2, 5], [-2, 2, 6], [2, 3, 5], [3, 4, 5], [4, 5, 4], [5, 6, 2.5]], 4: [[-4, -3, 2], [-3, -2, 3], [-2, 2, 4], [2, 3, 3], [3, 4, 2]], 3: [[-3, -2, 1.5], [-2, 2, 3], [2, 3, 1.5]] };
+export function tube(p, x, y, R, z0, z1, r, b) { for (const [a, c, w] of ROWS[R]) p.box([x - w, y + a, z0], [x + w, y + c, z1], r, b, { paint: (s, d) => s.rect(0, 0, s.w, s.h, `${r}:${d === 'up' || a > 1 ? b + 1 : c < -1 ? b - 1 : b}`) }); }
 // a bolted ring around a bore; open = nothing in it but the dark
 function flange(p, x, y, z, r, open) {
   for (const [a, c, w] of ROWS[6]) { const hole = Math.abs(a + c) / 2 < 3 ? (a === -2 ? 3 : 2) : 0, paint = (s, d) => { s.rect(0, 0, s.w, s.h, `${r}:${a > 2 ? 4 : a < -2.6 ? 2 : 3}`); if (d === 'north' && a > 4) s.rect(0, 0, s.w, 1, `${r}:5`); };

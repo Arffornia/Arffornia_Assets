@@ -16,7 +16,7 @@ const VANILLA = { bricks: block('minecraft:block/bricks'), stone: block('minecra
 // today's blocks, from the mod's own models, for the before/after
 const CURRENT = Object.fromEntries(Object.entries({ item_in: 'item_input_port', item_out: 'item_output_port', fluid_in: 'fluid_input_port', fluid_out: 'fluid_output_port', energy_in: 'energy_input_port', kinetic_in: 'kinetic_input_port', firebox: 'firebox', smelter_controller: 'smelter_controller', assembler_controller: 'assembler_controller' }).map(([k, m]) => [k, `arffornia:block/${m}`]));
 CURRENT.casing = () => ['arffornia:block/machine_casing'];
-function bars(w, x, y, z) {
+export function bars(w, x, y, z) {
   const on = (dx, dz) => w.at(x + dx, y, z + dz)?.bars, models = [{ model: 'minecraft:block/iron_bars_post_ends' }];
   const s = [[0, -1, 'side', 0], [1, 0, 'side', 1], [0, 1, 'side_alt', 0], [-1, 0, 'side_alt', 1]].filter((_, i) => on([0, 1, 0, -1][i], [-1, 0, 1, 0][i]));
   if (!s.length) models.push({ model: 'minecraft:block/iron_bars_post' });

@@ -16,7 +16,7 @@ export function metal(s, r, b) {
   s.rect(0, 0, s.w, s.h, `${r}:${b}`);
   if (s.h > 2) { s.rect(0, 0, s.w, 1, `${r}:${b + 1}`).rect(0, s.h - 1, s.w, 1, `${r}:${b - 1}`); }
   if (s.w > 2) { s.rect(0, 0, 1, s.h - 1, `${r}:${b + 1}`).rect(s.w - 1, 1, 1, s.h - 1, `${r}:${b - 1}`); }
-  if (s.w > 7 && s.h > 1) for (let x = 0; x < s.w; x++) if (WEAR[(x + s.h * 3) % 32] === '#') s.px(x, 0, `${r}:${b + 2}`);
+  if (s.w > 7 && s.h > 1) for (let x = 0; x < s.w; x++) if (WEAR[(x + s.h * 3) % 32] === '#') s.px(x, 0, r === 'bl' || r === 'or' ? 'st:5' : `${r}:${b + 2}`); // enamel chips down to bare steel
   if (s.w > 2 && s.h > 2) s.px(s.w - 1, s.h - 1, `${r}:${b - 2}`);
   return s;
 }
