@@ -11,7 +11,7 @@ export const RAMP = {
   copper: ['#4a1f12', '#8a4126', '#bb6539', '#dc8c58', '#f6bd8b'], orange: ['#5a200c', '#a8420f', '#df6618', '#f58f38', '#ffc878'],
   blue: ['#132a52', '#1f4c8c', '#2f74c4', '#5da2e6', '#b0d8fb'], yellow: ['#4d3606', '#96700f', '#dba91c', '#f7d146', '#fff2a6'],
   soot: ['#0b0a0a', '#171413', '#26211f', '#3b342f', '#564b42'], bone: ['#77705e', '#aaa38c', '#d6cfb8', '#ede8d6', '#fffdf2'],
-  wood: ['#33210f', '#523519', '#735026', '#94703a', '#b89258'], ember: ['#3a1206', '#7e2608', '#c24c12', '#ea7e26', '#fbb860'],
+  ember: ['#3a1206', '#7e2608', '#c24c12', '#ea7e26', '#fbb860'],
   white: ['#70767d', '#a3a9b0', '#cfd3d7', '#e6e9eb', '#fafbfb'], graph: ['#0d0e12', '#1b1d23', '#2a2d36', '#3f434f', '#5d6370'],
   bronze: ['#2e1710', '#5c3121', '#7f4730', '#9c5f41', '#c08763'],
   deep: ['#17171a', '#27272c', '#3a3a41', '#50505a', '#6f6f7b'], brass: ['#3d2a0c', '#74551a', '#ab812d', '#d3aa4a', '#f3dc8c'],
@@ -20,7 +20,6 @@ const rgb = (t) => { const [r, i] = t.split(':'); const h = RAMP[r][Math.max(0, 
 
 export class Art {
   constructor(token = 'soot:0', depth = 0) { this.c = Array(256).fill(token); this.d = Array(256).fill(depth); }
-  copy() { const a = new Art(); a.c = [...this.c]; a.d = [...this.d]; return a; }
   px(x, y, t, d) { if (x < 0 || y < 0 || x > 15 || y > 15) return this; if (t) this.c[y * 16 + x] = t; if (d != null) this.d[y * 16 + x] = d; return this; }
   rect(x, y, w, h, t, d) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.px(i, j, t, d); return this; }
   // lit from the top left, as vanilla: light top/left edge, dark bottom/right edge
@@ -32,7 +31,7 @@ export class Art {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const e = Math.min(i, j, w - 1 - i, h - 1 - j); if (e >= t) continue;
       const tl = Math.min(i, j) <= Math.min(w - 1 - i, h - 1 - j);
-      this.px(x + i, y + j, `${r}:${e === 0 ? (tl ? hi : lo) : e === t - 1 && t > 1 ? (tl ? mid : mid) : mid}`, d);
+      this.px(x + i, y + j, `${r}:${e === 0 ? (tl ? hi : lo) : e === t - 1 && t > 1 ? mid : mid}`, d);
     } return this;
   }
   // rows of characters; legend: char -> token | [token, depth]

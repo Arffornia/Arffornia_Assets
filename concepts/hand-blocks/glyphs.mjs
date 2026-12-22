@@ -32,16 +32,16 @@ export const G = {
     if (collar) a.ring(2, 2, 12, 12, 2, 'orange', c, [4, 3, 2]);
     a.bevel(4, 4, 8, 8, 'steel', 0, [4, 4, 2]).rect(4, 4, 8, 1, 'bone:4').rect(4, 11, 8, 1, 'steel:1');
   },
-  fluid_in(a, c, collar = true) {
-    a.map(3, 3, OCT, collar ? { a: ['blue:4', c], b: ['blue:2', c], c: ['blue:1', c], d: ['soot:0', 4] } : { a: ['blue:1'], b: ['soot:0', 4], c: ['blue:4'], d: ['soot:0', 4] });
-    a.rect(5, 9, 6, 1, 'blue:3').rect(5, 10, 6, 1, 'blue:1').px(5, 10, collar ? 'blue:2' : 'blue:1').px(10, 10, collar ? 'blue:2' : 'blue:1').px(7, 9, 'blue:4').px(8, 9, 'blue:4');
+  fluid_in(a, c) {
+    a.map(3, 3, OCT, { a: ['blue:4', c], b: ['blue:2', c], c: ['blue:1', c], d: ['soot:0', 4] });
+    a.rect(5, 9, 6, 1, 'blue:3').rect(5, 10, 6, 1, 'blue:1').px(5, 10, 'blue:2').px(10, 10, 'blue:2').px(7, 9, 'blue:4').px(8, 9, 'blue:4');
   },
   fluid_out(a, c, collar = true) {
     if (collar) a.map(3, 3, OCT, { a: ['blue:4', c], b: ['blue:2', c], c: ['blue:1', c], d: ['blue:2', c] });
-    a.map(4, 4, ['..hhhh..', '.hhhhhm.', 'hhhhhhhm', 'hhhhhhhl', 'hhhhhhhl', 'hhhhhhhl', '.mhhhhl.', '..mlll..'], { h: ['steel:4', 0], m: ['steel:3', 0], l: ['steel:1', 0], o: ['soot:0', 2] });
+    a.map(4, 4, ['..hhhh..', '.hhhhhm.', 'hhhhhhhm', 'hhhhhhhl', 'hhhhhhhl', 'hhhhhhhl', '.mhhhhl.', '..mlll..'], { h: ['steel:4', 0], m: ['steel:3', 0], l: ['steel:1', 0] });
   },
   energy_in(a, c, collar = true) {
-    if (collar) { a.rect(2, 3, 12, 10, 'graph:0', 2).bevel(2, 2, 12, 2, 'yellow', c, [4, 2, 2]).bevel(2, 12, 12, 2, 'yellow', c, [3, 2, 1]); a.map(4, 4, BOLT, { y: ['yellow:3', 1] }); a.map(4, 4, ['.....y', '....y', '...y', '..yy', '....y', '...y', '..y', '..y'], { y: 'yellow:4' }); } else { a.map(3, 3, BOLT.map((r) => r), { y: ['graph:0', 2] }); a.map(4, 3, BOLT, { y: ['graph:0', 2] }); }
+    if (collar) { a.rect(2, 3, 12, 10, 'graph:0', 2).bevel(2, 2, 12, 2, 'yellow', c, [4, 2, 2]).bevel(2, 12, 12, 2, 'yellow', c, [3, 2, 1]); a.map(4, 4, BOLT, { y: ['yellow:3', 1] }); a.map(4, 4, ['.....y', '....y', '...y', '..yy', '....y', '...y', '..y', '..y'], { y: 'yellow:4' }); } else { a.map(3, 3, BOLT, { y: ['graph:0', 2] }); a.map(4, 3, BOLT, { y: ['graph:0', 2] }); }
   },
   kinetic_in(a, c) {
     a.rect(2, 2, 12, 12, 'soot:0', 2);

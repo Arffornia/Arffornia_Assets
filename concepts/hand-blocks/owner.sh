@@ -1,4 +1,4 @@
-# usage: owner.sh <renders dir> <dest dir>: the owner's sheets, French captions
+# usage: owner.sh <renders dir> <dest dir>: the owner's sheets, French captions. Needs a full `node sheet.mjs all` first.
 set -euo pipefail
 R=$1 D=$2 HERE=$(cd "$(dirname "$0")" && pwd)
 F=${FONT:-$(find "$HERE/../../ui/fonts" -name '*.ttf' | sort | head -1)}
@@ -21,10 +21,14 @@ sheet() { # id title line file
     -append -quality 90 "$D/$4.jpg"
 }
 sheet exo "A. L'ossature (recommandée)" "Une cage de métal autour de panneaux cuivrés sombres. Un levier à poignée orange sur le bloc à cliquer." A-ossature
-sheet blindage "B. Le blindage" "Des plaques d'acier rivetées. Chaque prise a sa plaque de couleur : orange, bleu, jaune." B-blindage
+sheet blindage "B. Le blindage" "Des plaques d'acier rivetées. Une plaque de couleur par type de prise : orange, bleu, jaune." B-blindage
 half() { magick "$R/$1/scene.png" -resize 950x -font "$F" -pointsize 26 -fill white -undercolor '#1c1f24d0' -gravity northwest -annotate +16+14 " $2 " miff:-; }
 magick <(bar "Blocs de machines : aujourd'hui et les quatre pistes" 90 44 white) \
   <(magick "$R/current/scene.png" -resize 1900x -gravity center -crop 1900x800+0+40 +repage -font "$F" -pointsize 30 -fill white -undercolor '#1c1f24d0' -gravity northwest -annotate +20+20 " Aujourd'hui " miff:-) \
   <(magick <(half exo "A. L'ossature (recommandée)") <(half blindage "B. Le blindage") +append miff:-) \
   <(magick <(half ceramique "Écartée : céramique blanche") <(half pierre "Écartée : pierre taillée") +append miff:-) \
   -append -quality 90 "$D/0-comparaison.jpg"
+magick <(bar "Piste A : avec ou sans flèches sur les prises" 90 44 white) \
+  <(bar "Avec. Flèche vers le bas, ça entre ; flèche vers le haut, ça sort" 56 28 white) <(labels "$R/exo/set.png") \
+  <(bar "Sans. Trou sombre : ça entre. Plaque claire qui dépasse : ça sort" 56 28 white) <(labels "$R/exo_plain/set.png") \
+  -append -quality 90 "$D/C-fleches.jpg"

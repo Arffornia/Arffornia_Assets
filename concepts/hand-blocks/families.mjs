@@ -29,7 +29,7 @@ const slab = (a, x, y, w, h, r) => {
 const ashlar = (r) => { const a = new Art(`${r}:0`); slab(a, 0, 0, 16, 8, r); slab(a, -8, 8, 16, 8, r); slab(a, 8, 8, 16, 8, r); return a; };
 const stoneCasing = (r) => (k) => { const a = ashlar(r); if (k === 'single') angle(a, 'iron', 4); return a; };
 const pierre = {
-  b: 1, body: 'stone', casing: stoneCasing,
+  body: 'stone', casing: stoneCasing,
   port(kind) { const a = new Art('stone:3'); a.ring(0, 0, 16, 16, 3, 'stone', 0, [4, 3, 1]); a.rect(2, 2, 12, 12, 'stone:1', 1); angle(a, 'iron', 3); G[kind](a, 0); return a; },
   fire() { const a = new Art('brick:0'); for (let y = 0; y < 16; y += 4) for (let x = (y >> 2) % 2 ? -4 : 0; x < 16; x += 8) { a.rect(x, y, 7, 3, 'brick:3').rect(x, y, 7, 1, 'brick:4').rect(x, y + 2, 7, 1, 'brick:2'); } angle(a, 'iron', 4); G.grate(a, 0); return a; },
   control(m, r) { // an iron stove door: badge above, pull bar below
@@ -62,7 +62,7 @@ const cageCasing = (r) => (k) => {
 const cage = (r) => { const a = new Art(`${r}:1`, 2); a.ring(0, 0, 16, 16, 2, 'iron', 0, [4, 3, 1]); for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) a.px(x, y, 'iron:3', 0); for (const [x, y] of [[1, 1], [14, 1], [1, 14], [14, 14]]) a.px(x, y, 'iron:0'); return a; };
 const exo = {
   body: 'bronze', casing: cageCasing,
-  port(kind) { const a = cage('bronze'); (G[kind.replace('_in', '_funnel')] || G[kind])(a, 1); if (isPipe(kind)) G.way(a, kind); return a; },
+  port(kind, arrows = true) { const a = cage('bronze'); (G[kind.replace('_in', '_funnel')] || G[kind])(a, 1); if (arrows && isPipe(kind)) G.way(a, kind); return a; },
   fire() { const a = cage('brick'); G.grate(a, 1); return a; },
   control(m) { // tall lever beside the badge, like a crane driver's post
     const a = cage('iron'); a.rect(2, 2, 12, 12, 'soot:1', 1); badge(a, 3, 4, m, 0);
@@ -90,11 +90,13 @@ const ceramique = {
   },
 };
 
-export const FAMILIES = { pierre, blindage, exo, ceramique };
-const VARIANT = { tank: 'copper', kiln: 'deep' };
+// the same ports without the arrows, for the owner to compare
+const exo_plain = { ...exo, port: (kind) => exo.port(kind, false) };
+
+export const FAMILIES = { pierre, blindage, exo, exo_plain, ceramique };
 
 export function buildFamily(id, pack) {
-  const F = FAMILIES[id], out = {}, tank = id === 'exo' ? 'brass' : VARIANT.tank;
+  const F = FAMILIES[id], out = {}, tank = id.startsWith('exo') ? 'brass' : 'copper';
   out.casing = pack.connected('casing', F.casing(F.body));
   out.tank_casing = pack.connected('tank_casing', F.casing(tank)); out.kiln_casing = pack.connected('kiln_casing', F.casing('deep'));
   for (const g of ['item_in', 'item_out', 'fluid_in', 'fluid_out', 'energy_in']) out[g] = pack.block(g, { all: F.port(g).shadow() });

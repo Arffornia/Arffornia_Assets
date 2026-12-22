@@ -74,7 +74,7 @@ export class World {
         const q = uvAt(uv, f.rotation, s, t);
         return { p: [b.x + p[0] / 16, b.y + p[1] / 16, b.z + p[2] / 16], uv: [q[0] / 16, q[1] / 16], ao: e.shade === false || m.ao === false ? 1 : this.ao(b, n, p) };
       });
-      this.quads.push({ v, tex: this.a.tex(m, f.texture), k: e.shade === false ? 1 : SHADE[n], tint: f.tintindex != null || b.tintAll ? b.tint : null });
+      this.quads.push({ v, tex: this.a.tex(m, f.texture), k: e.shade === false ? 1 : SHADE[n], tint: f.tintindex != null ? b.tint : null });
     }
   }
   // vanilla smooth lighting: brightness of the 4 cells touching the corner in the layer in front of the face
@@ -97,9 +97,9 @@ export class World {
       this.quads.push({ v: vs, tex, k: S[dir] * k, tint: null });
     }
   }
-  // a Blockbench machine (rest pose), its origin placed at [x, z]; half = turned 180 degrees so its front faces north
-  bbmodel(file, x, z, half = true) {
-    const m = JSON.parse(fs.readFileSync(file)), t = readPng(file.replace(/\.bbmodel$/, '.png')), g = half ? -1 : 1;
+  // a Blockbench machine (rest pose), its origin placed at [x, z]; turned 180 degrees so its front faces north
+  bbmodel(file, x, z) {
+    const m = JSON.parse(fs.readFileSync(file)), t = readPng(file.replace(/\.bbmodel$/, '.png')), g = -1;
     for (const e of m.elements) for (const [dir, f] of Object.entries(e.faces)) {
       if (f.texture == null || e.visibility === false) continue;
       const lo = e.from.map((v, i) => Math.min(v, e.to[i])), hi = e.from.map((v, i) => Math.max(v, e.to[i])), a = toST[dir](lo), c = toST[dir](hi);
@@ -111,9 +111,9 @@ export class World {
     }
     return this;
   }
-  player(x, z, turn = 0, y = 0) {
+  player(x, z, turn = 0) {
     const t = readPng(this.a.find('minecraft:entity/player/wide/steve', 'textures', '.png')), s = 0.9375 / 16, pv = [x, 0, z];
-    const part = (px, py, pz, size, uv) => this.box([x + px * s, y + py * s, z + pz * s], size, uv, t, s, 1, turn, pv);
+    const part = (px, py, pz, size, uv) => this.box([x + px * s, py * s, z + pz * s], size, uv, t, s, 1, turn, pv);
     part(-4, 24, -4, [8, 8, 8], [0, 0]); part(-4, 12, -2, [8, 12, 4], [16, 16]);
     part(4, 12, -2, [4, 12, 4], [40, 16]); part(-8, 12, -2, [4, 12, 4], [32, 48]);
     part(0, 0, -2, [4, 12, 4], [0, 16]); part(-4, 0, -2, [4, 12, 4], [16, 48]);
