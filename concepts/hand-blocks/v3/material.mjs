@@ -9,13 +9,13 @@ export class Face extends Skin {
   shr(x, y, w, h, k) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.sh(x + i, y + j, k); return this; }
 }
 const PAINTED = new Set(['bl', 'or']), STILL = new Set(['dk', 'iv', 'yellow']);
-// light along an edge is never one line: it breaks where the metal is dented and flares where it is rubbed
-const EDGE = [1.5, 1.5, 1, 1, 1, 1, 2, 2, 2, 1.5, 1, 1, 1, 1, 1.5, 1.5];
+// light along an edge breaks once or twice, by half a tone, in runs of three texels or more: shorter runs read as noise
+const EDGE = [1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5, 1.5, 1, 1, 1, 1, 1, 1, 1];
 export function material(s, r, b, seed = 0) {
   const { w, h } = s, tall = h > w, L = tall ? h : w, T = tall ? w : h, put = (a, c, k) => (tall ? s.sh(c, a, k) : s.sh(a, c, k));
   s.rect(0, 0, w, h, `${r}:${b}`);
   if (w < 2 && h < 2) return s;
-  if (!STILL.has(r) && L >= 5 && T >= 3) {
+  if (!STILL.has(r) && L >= 6 && T >= 3 && w * h >= 40) {
     if (PAINTED.has(r)) { // enamel: one reflection cut in steps, a dirty foot
       const n = Math.min(5, L >> 1); for (let c = 1; c < Math.min(T - 1, 5); c++) for (let a = 0; a < n; a++) put(1 + a + ((seed * 3) % 3) + (4 - c), c, 0.5);
       for (let c = T - 2; c > 5; c -= 3) for (let a = 0; a < 4; a++) put((seed * 5 + c * 7) % (L - 4) + a, c, -0.5);
@@ -24,7 +24,8 @@ export function material(s, r, b, seed = 0) {
     }
   }
   if (h > 1) { for (let x = 0; x < w; x++) s.px(x, 0, `${r}:${b + EDGE[(x + seed * 3) % 16]}`); s.rect(0, h - 1, w, 1, `${r}:${b - 1}`); }
-  if (w > 2) { for (let y = 1; y < h - 1; y++) s.px(0, y, `${r}:${b + (EDGE[(y + seed * 5) % 16] > 1.6 ? 1.5 : 0.5)}`).px(w - 1, y, `${r}:${b - 1}`); if (h > 2) s.px(w - 1, h - 1, `${r}:${b - 2}`); }
+  if (w > 2) { for (let y = 1; y < h - 1; y++) s.px(0, y, `${r}:${b + 0.5}`).px(w - 1, y, `${r}:${b - 1}`); if (h > 2) s.px(w - 1, h - 1, `${r}:${b - 2}`); }
+  if (w > 3) s.px(0, 0, `${r}:${b + 2}`);
   return s;
 }
 export const seamH = (s, x, y, w) => s.shr(x, y, w, 1, -1.5).shr(x, y + 1, w, 1, 0.5);
