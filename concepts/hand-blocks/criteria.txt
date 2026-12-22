@@ -1,0 +1,8 @@
+Do all the blocks look like one family made by the same hand (same frame, palette and pixel density)?
+Ignoring the vanilla bricks and iron bars, would the new blocks look at home next to the Create, Oritech and Immersive Engineering blocks of the reference, rather than like recoloured vanilla or placeholder blocks?
+Can you tell the item, fluid, energy and rotation ports apart by the shape drawn on their front face alone, ignoring colour?
+Can you tell an input (sunken dark mouth) from an output (pale spout standing out of its recess) at a glance?
+Does one block stand out as the controller, with an unmistakable front face that invites a click?
+Do several casings side by side read as one solid built surface instead of a repeated tile?
+Do the materials and colours lead naturally into the finished brick, gunmetal and orange machines?
+Are the pixels clean and deliberate, without noise?
