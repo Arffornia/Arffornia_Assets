@@ -1,0 +1,114 @@
+{
+ "candidates": {
+  "P1": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/p1_lying/judge.jpg",
+  "P2": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/p2_twin/judge.jpg",
+  "P3": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/p3_flywheel/judge.jpg",
+  "P4": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/p4_accumulator/judge.jpg",
+  "P5": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/p5_turret/judge.jpg"
+ },
+ "jobs": {
+  "0809d4f4": {
+   "A": "P3",
+   "B": "P1",
+   "pair": "P1|P3"
+  },
+  "0a499eec": {
+   "A": "P2",
+   "B": "P4",
+   "pair": "P2|P4"
+  },
+  "11ec87a8": {
+   "A": "P1",
+   "B": "P5",
+   "pair": "P1|P5"
+  },
+  "18419f3c": {
+   "A": "P1",
+   "B": "P3",
+   "pair": "P1|P3"
+  },
+  "550fdaa6": {
+   "A": "P3",
+   "B": "P5",
+   "pair": "P3|P5"
+  },
+  "582b8802": {
+   "A": "P3",
+   "B": "P4",
+   "pair": "P3|P4"
+  },
+  "7801d049": {
+   "A": "P2",
+   "B": "P3",
+   "pair": "P2|P3"
+  },
+  "82eef6f8": {
+   "A": "P1",
+   "B": "P4",
+   "pair": "P1|P4"
+  },
+  "8379c538": {
+   "A": "P5",
+   "B": "P2",
+   "pair": "P2|P5"
+  },
+  "8431937b": {
+   "A": "P4",
+   "B": "P3",
+   "pair": "P3|P4"
+  },
+  "8446d243": {
+   "A": "P4",
+   "B": "P2",
+   "pair": "P2|P4"
+  },
+  "8d9d8b17": {
+   "A": "P2",
+   "B": "P1",
+   "pair": "P1|P2"
+  },
+  "9bd28300": {
+   "A": "P1",
+   "B": "P2",
+   "pair": "P1|P2"
+  },
+  "9e8107d5": {
+   "A": "P5",
+   "B": "P1",
+   "pair": "P1|P5"
+  },
+  "a6e95741": {
+   "A": "P4",
+   "B": "P5",
+   "pair": "P4|P5"
+  },
+  "c008eb7e": {
+   "A": "P3",
+   "B": "P2",
+   "pair": "P2|P3"
+  },
+  "c28c8d30": {
+   "A": "P5",
+   "B": "P3",
+   "pair": "P3|P5"
+  },
+  "c52847f8": {
+   "A": "P4",
+   "B": "P1",
+   "pair": "P1|P4"
+  },
+  "e53e7cd5": {
+   "A": "P2",
+   "B": "P5",
+   "pair": "P2|P5"
+  },
+  "fd0ad3dd": {
+   "A": "P5",
+   "B": "P4",
+   "pair": "P4|P5"
+  }
+ },
+ "mode": "tournament",
+ "reference": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/ref/assembler_judge.jpg",
+ "seed": 964381066
+}

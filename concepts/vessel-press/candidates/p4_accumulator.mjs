@@ -1,6 +1,6 @@
 // P4 Accumulator: the steam pump slowly lifts a loaded iron box; its dead weight then pushes water into the lying
 // cylinder that straightens the knee. The store of force is in plain sight.
-import { M, oct, boiler, chimney, portBox, animate, toggle, head, tie, plate, plateTracks, pulse, ramp, tracksOf } from '../lib.mjs';
+import { M, oct, boiler, chimney, portBox, animate, toggle, head, tie, plate, plateTracks, pulse, ramp, tracksOf, rack } from '../lib.mjs';
 const L = 8, Y = 21, Z = 13, A = 11, X = -15, TH = 42, KX = X + A; const theta = (t) => TH * (1 - pulse(t, 2.2, 3.6, 4.8, 5.8));
 const sink = (t) => -8 * (ramp(t, 2.2, 4.4) - ramp(t, 5, 7.8));
 export const meta = { title: 'Accumulator', footprint: [4, 3], height: 3, shots: [1.2, 2.7, 4.2, 6.4], hero: { shot: 1, yaw: 26, pitch: 27, dist: 10 },
@@ -24,6 +24,7 @@ export function build(b) {
   b.box('die_f', [17, 14, Z - 6], [20.1, 28, Z + 6.6], M.die); plate(b, [16, Y, Z], { t: 1.8, s: 5.6 }); b.box('slide', [8, 3, 6], [19.4, 5.4, 21], M.steel);
   b.box('hop', [9.6, 33.6, Z - 6.6], [27, 38, Z + 7.6], M.iron); b.box('hop_h', [11, 37.9, Z - 5.2], [25.6, 38.2, Z + 6], M.hole); b.box('hop_p', [14, 38, Z - 4.6], [17.2, 40, Z + 5.4], M.part('bone'));
   portBox(b, 'out', 'south', 8, 8, 24, 'item', 3); portBox(b, 'fuel', 'west', -32, 8, -16, 'item', 2); portBox(b, 'water', 'north', 24, 8, -24, 'fluid', 2); meta.ports[1].cell = [3, 0];
+  rack(b, [-7, 18]);
   meta.fx = [st, { kind: 'steam', at: [-3, 16, -14], rise: 12, spread: 3, life: 1, count: 6, size: 0.8, when: [[4.9, 7.6]] }]; Object.assign(meta.joints, tg.joints);
   animate(b, L, tracksOf(tg.tracks, { rod: { position: (t) => [0, 0, -tg.knee(t)] }, load: { position: (t) => [0, sink(t), 0] }, pump: { position: (t) => [0, t > 5 && t < 7.8 ? -3 * Math.abs(Math.sin(((t - 5) / 2.8) * Math.PI * 5)) : 0, 0] } }, plateTracks([0.3, 1.5, 3.6, 5.4, 6.4], 14, 14)));
 }

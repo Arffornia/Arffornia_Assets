@@ -37,7 +37,8 @@ try {
     if (args.includes('--lint')) { const seen = new Set(); for (const [k, m] of Object.entries(by)) for (const x of m) { const key = k + x.replace(/#\d+/g, '').replace(/ \(.*|by .*/, ''); if (!seen.has(key)) { seen.add(key); console.log(`   ${k}: ${x.slice(0, 170)}`); } } }
     const [fx, fz] = mod.meta.footprint, H = mod.meta.height, L = bbmodel.animations[0].length, S = Math.max(fx, fz, H + 0.6), anim = 'working';
     const off = [(fx % 2) / 2, (fz % 2) / 2], shots = mod.meta.shots, me = { model: bbmodel, anim }, hero = mod.meta.hero || {};
-    const base = { items: [me], floorOffset: off, target: [0.45, H * 0.4, 0], yaw: hero.yaw ?? 28, pitch: hero.pitch ?? 24, dist: hero.dist ?? S * 2.15 + 1.6, players: [{ at: [fx / 2 + 0.95, -fz / 2 + 0.7], yaw: 25 }] };
+    const base0 = hero.player ? -35 : 25;
+    const base = { items: [me], floorOffset: off, target: [hero.tx ?? 0.45, H * 0.4, 0], yaw: hero.yaw ?? 28, pitch: hero.pitch ?? 24, dist: hero.dist ?? S * 2.15 + 1.6, players: [{ at: hero.player || [fx / 2 + 0.95, -fz / 2 + 0.7], yaw: base0 }] };
     const shot = async (o, times, name) => { const r = await v.render({ size: [900, 750], ...base, ...o }, times); return r.frames.map((f, i) => { const p = path.join(dir, `${name}${times.length > 1 ? `_${i}` : ''}.png`); fs.writeFileSync(p, f); return p; }); };
     if (mode === 'quick') {
       const y = opt('--yaw', base.yaw), p = opt('--pitch', base.pitch), T = args.includes('--t') ? [opt('--t')] : shots.slice(0, 2);

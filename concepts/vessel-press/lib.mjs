@@ -82,12 +82,12 @@ const T8 = Math.tan(Math.PI / 8);
 // end faces of an octagon are painted as one disc (rim, field, boss), so the crossed slabs never read as a star
 const CAPS = { x: ['east', 'west'], y: ['up', 'down'], z: ['north', 'south'] };
 const CAPPED = new Set(['gun', 'brass', 'steelb', 'cu', 'sig', 'stone']);
-const capped = (m, axis) => (!CAPPED.has(m.ramp) || axis === 'y' ? m : { ramp: m.ramp, paint(c) {
+const capped = (m, axis, r) => (!CAPPED.has(m.ramp) || (axis === 'y' && r > 6.5) ? m : { ramp: m.ramp, paint(c) {
   if (!CAPS[axis].includes(c.face)) return m.paint(c);
   const R = Math.max(c.w, c.h) / 2, sh = RAMPS[m.ramp];
   for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const d = Math.hypot(x + 0.5 - c.w / 2, y + 0.5 - c.h / 2); c.put(x, y, rgb(sh[d > R - 1.1 ? 1 : R > 6 && Math.abs(d - R * 0.62) < 0.6 ? 1 : 2])); }
 } });
-export const oct = (b, n, c, r, len, axis, m, o = {}) => b.prism(n, c, r, len, axis, capped(m, axis), 8, o);
+export const oct = (b, n, c, r, len, axis, m, o = {}) => b.prism(n, c, r, len, axis, capped(m, axis, r), 8, o);
 // open eight-sided wall: eight staves round a vertical axis
 export function ring(b, n, [cx, cz], y0, y1, r, th, m) {
   for (let i = 0; i < 8; i++) { const w = r * T8, e = i % 2 ? 0.02 : 0; b.box(`${n}#${i + 1}`, [cx - w, y0 + e, cz + r - th], [cx + w, y1 - e, cz + r], m, { origin: [cx, y0, cz], rotation: [0, i * 45, 0] }); }
@@ -118,8 +118,8 @@ export function portBox(b, id, face, x, y, z, kind = 'item', depth = 3, s = 5.5)
 // steam engine-free drive: boiler on a firebox, used by the presses (copper drum along x on brick)
 export function boiler(b, [x0, x1], z, { y = 13, r = 8, d = 12, door = 'south' } = {}) {
   const xm = (x0 + x1) / 2;
-  b.box('fb', [x0, 3, z - d], [x1, y, z + d], M.brick); b.box('fb_band', [x0 - 0.7, y - 2, z - d - 0.7], [x1 + 0.7, y, z + d + 0.7], M.strap);
-  if (door === 'south') b.box('fb_mouth', [xm - 5, 3.2, z + d - 0.5], [xm + 5, y - 3, z + d + 1], M.mouth); else b.box('fb_mouth', [x0 - 1, 3.2, z - 5], [x0 + 0.5, y - 3, z + 5], M.mouth);
+  b.box('fb', [x0, 3, z - d], [x1, y, z + d], M.brick); b.box('fb_band', [x0 - 0.7, y - 2.02, z - d - 0.7], [x1 + 0.7, y + 0.6, z + d + 0.7], M.strap);
+  if (door === 'north') b.box('fb_mouth', [xm - 5, 3.2, z - d - 1], [xm + 5, y - 3, z - d + 0.5], M.mouth); else if (door === 'south') b.box('fb_mouth', [xm - 5, 3.2, z + d - 0.5], [xm + 5, y - 3, z + d + 1], M.mouth); else b.box('fb_mouth', [x0 - 1, 3.2, z - 5], [x0 + 0.5, y - 3, z + 5], M.mouth);
   oct(b, 'drum', [xm, y + r - 1, z], r, x1 - x0 - 2, 'x', M.cuDrum); for (const x of [x0 + 3, x1 - 3]) oct(b, `drum_band${x < xm ? 1 : 2}`, [x, y + r - 1, z], r + 0.8, 2, 'x', M.strap);
 }
 export const clock = (len, fps = 20) => [...Array(Math.round(len * fps) + 1).keys()].map((i) => i / fps);
@@ -159,6 +159,8 @@ export function head(b, n, [x0, x1], [y0, y1], [z0, z1], o = {}) {
 }
 export const tie = (b, n, x0, x1, y, z, r = 1.9) => { oct(b, n, [(x0 + x1) / 2, y, z], r, x1 - x0, 'x', M.steel); for (const [i, x] of [x0 + 1.2, x1 - 1.2].entries()) oct(b, `${n}_nut${i}`, [x, y, z], r + 1.4, 2.4, 'x', M.brass); };
 export const tracksOf = (...list) => Object.assign({}, ...list);
+// finished plates standing in a low iron rack beside the way out
+export function rack(b, [x, z], n = 3) { b.box('rack', [x - 5.5, 3, z - 4.6], [x + 5.5, 5, z + 4.6], M.iron); for (const s of [-1, 1]) b.box(`rack${s}`, [x + s * 5 - 0.9, 5, z - 4.6], [x + s * 5 + 0.9, 8.6, z + 4.6], M.iron); for (let i = 0; i < n; i++) b.box(`rack_p${i}`, [x - 3.6 + i * 2.7, 5, z - 4], [x - 1.8 + i * 2.7, 13 - (i % 2) * 0.6, z + 4], M.part('phen')); }
 // the pressed plate: a pale stack of paper falls in, comes out brown and thin; two bones that hand over
 export function plate(b, [x, y, z], { t = 2, s = 5, axis = 'x' }) {
   const e = axis === 'x' ? [t / 2, s, s] : [s, s, t / 2], bx = (n, g, m) => b.box(n, [x - e[0] * g, y - e[1], z - e[2] * (axis === 'z' ? g : 1)], [x + e[0] * g, y + e[1], z + e[2] * (axis === 'z' ? g : 1)], m);

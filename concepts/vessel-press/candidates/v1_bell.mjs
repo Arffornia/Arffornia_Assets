@@ -4,7 +4,7 @@ import { M, oct, ring, chimney, portBox, animate, pulse, ramp, hsh, HID } from '
 const L = 8, UP = 11;
 const lift = (t) => UP * pulse(t, 3.4, 4.6, 7, 7.9);
 export const meta = {
-  title: 'Bell', footprint: [3, 3], height: 3, shots: [1.2, 5.4, 6.6, 7.4], hero: { shot: 1, yaw: 32, pitch: 27 },
+  title: 'Bell', footprint: [3, 3], height: 3, shots: [1.2, 2.5, 4, 6.5], hero: { shot: 3, yaw: 32, pitch: 27 },
   ports: [{ id: 'in', kind: 'item', face: 'west', cell: [1, 0] }, { id: 'out', kind: 'item', face: 'south', cell: [2, 0] }, { id: 'brine', kind: 'fluid', face: 'east', cell: [1, 0] }],
   joints: { bell: { type: 'prismatic', axis: 'y' }, weight: { type: 'revolute', axis: 'z' }, bath: { type: 'free', why: 'level' }, crust: { type: 'free', why: 'salt' }, dogs: { type: 'free', why: 'clamps' }, pour: { type: 'free', why: 'liquor' } },
 };

@@ -27,7 +27,7 @@ export function build(b) {
   b.group('rake', [X0, 18, 0], () => { b.box('gantry', [X0 - 2.2, 20, -12.4], [X0 + 2.2, 23.4, 13], M.sig); for (const s of [-1, 1]) b.box(`shoe${s}`, [X0 - 3.6, 18, s * 11.2 - 1.7], [X0 + 3.6, 20.4, s * 11.2 + 1.7], M.iron); b.box('blade', [X0 - 1.5, 15, -9.8], [X0 + 1.5, 20, 9.8], M.wood);
     b.box('nut', [X0 - 3, 19.4, -15.8], [X0 + 3, 24, -12], M.iron); b.group('heap', [X0 + 4, 15, 0], () => { b.box('heap#1', [X0 + 1.5, 15, -9], [X0 + 6, 18, 9], M.salt); b.box('heap#2', [X0 + 1.5, 18, -6], [X0 + 4.4, 19.4, 5], M.salt); }); });
   b.box('nut_block', [25, 12, -15.6], [28, 25, -12.4], M.iron); b.box('nut_block2', [-13.8, 12, -15.6], [-11.5, 25, -12.4], M.iron);
-  b.group('screw', [6, 21.7, -14], () => { oct(b, 'screw', [6.6, 21.7, -14], 1.7, 40, 'x', M.steel); for (let x = -10; x < 24; x += 3) b.box(`thread${x}`, [x, 20, -15.4], [x + 1.4, 23.4, -12.6], M.brass, { rotation: [x * 24, 0, 0] }); });
+  b.group('screw', [6, 21.7, -14], () => { oct(b, 'screw', [6.6, 21.7, -14], 1.7, 40, 'x', M.iron); for (let x = -10; x < 24; x += 4) b.box(`thread${x}`, [x, 19.7, -16], [x + 1.6, 23.7, -12], M.iron, { rotation: [x * 24, 0, 0] }); });
   // stack and chute
   const st = chimney(b, 33, -8, 3, 48, 10); b.box('flue_end', [27, 3, -14], [39, 12, -2], M.brick);
   b.box('chute', [27, 11.6, 1], [36, 13.4, 13], M.iron, { origin: [27, 13, 7], rotation: [0, 0, -14] }); b.box('bin', [28, 3, 1], [38, 9, 14.6], M.wood); b.box('bin_salt', [29.4, 8.6, 2.4], [36.6, 10, 13.2], M.salt);

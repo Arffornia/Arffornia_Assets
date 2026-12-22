@@ -9,3 +9,27 @@ Written 2026-12-22 by the agent that made the models, before any tournament resu
 
 Owner's pick: _pending_. Hit rate: fill in when he answers, and add the pairs to agent-kit
 `evals/judge-pairs/owner-verdicts.json`.
+
+## After the tournament (2026-12-22, same agent)
+
+Blind pairs, both orders, 20 calls per round. Ranks in `tourney/*/rank-*.txt`; job images are not committed.
+
+| Round | Judge | Ranking | Order flips |
+|---|---|---|---|
+| vessel | opus | V3, V2, V1, then V4 = V5 | 1/10 |
+| vessel | sonnet | V3, V2, V1, V4, V5 | 2/10 |
+| press-r1 | opus | P1 = P2, P3, P5, P4 | 3/10, not trusted |
+| press-r2 | opus | P1, P2, then P3 = P5 | 1/10 |
+| press-r2 | sonnet | P1 = P2, P3, P5, P4 | 4/10, not trusted |
+
+Limits:
+- Calibration (opus only): 8/10 owner pairs, exactly the 80% gate, 95% CI 49-94%. Six of the ten pairs share one winner
+  and none shows this kind of model. Sonnet is not calibrated.
+- press-r2 is not independent of r1: P3 and P5 were reworked from the r1 judges' remarks, and every press got a rack of
+  finished plates. P1 and P2 led both rounds.
+- Third place of the press (P3 over P5) is not separated: opus ties them. P3 is kept as the most different from P1 and P2.
+- After the vessel round, V1's strip frames and hero moment were re-chosen and V3's lead screw was thickened and recoloured.
+  The judges did not see these versions.
+
+Finalists: V3, V2, V1 and P1, P2, P3. My first vessel prediction, V4, is not among them, so it counts as a miss unless the
+owner asks for V4. Second prediction, among the finalists only: vessel V2, press P3. The judges' favourites are V3 and P1.

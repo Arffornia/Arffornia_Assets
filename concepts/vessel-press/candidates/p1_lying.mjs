@@ -1,6 +1,6 @@
 // P1 Lying knee: one long low frame. A steam cylinder under the knee straightens two links and drives the platen along
 // four tie bars. The plate drops in from above and falls out below.
-import { M, oct, boiler, chimney, portBox, animate, toggle, head, tie, plate, plateTracks, pulse, tracksOf, lifter } from '../lib.mjs';
+import { M, oct, boiler, chimney, portBox, animate, toggle, head, tie, plate, plateTracks, pulse, tracksOf, lifter, rack } from '../lib.mjs';
 const L = 6, Y = 25, A = 12, X = -4, TH = 40; const theta = (t) => TH * (1 - pulse(t, 1.6, 2.7, 3.7, 4.7));
 export const meta = { title: 'Lying knee', footprint: [5, 2], height: 3, shots: [0.9, 2, 3.2, 5], hero: { shot: 1, yaw: 24, pitch: 21, dist: 10.8 },
   ports: [{ id: 'fuel', kind: 'item', face: 'west', cell: [0, 0] }, { id: 'in', kind: 'item', face: 'up', cell: [4, 0] }, { id: 'out', kind: 'item', face: 'south', cell: [4, 0] }], joints: {} };
@@ -16,6 +16,7 @@ export function build(b) {
   b.box('pipe#1', [-17, 4.4, 5], [3, 8, 8.6], M.cuPlain); 
   b.box('hop', [21.6, 41, -7.6], [38, 45, 7.6], M.iron); b.box('hop_in', [23, 44.9, -6], [36.6, 45.2, 6], M.hole); b.box('hop_p', [27, 45, -5], [30, 47, 5], M.part('bone')); for (const s of [-1, 1]) b.box(`hop_leg${s}`, [31.4, 39.5, s * 6 - 1.5], [36, 41.2, s * 6 + 1.5], M.iron);
   b.box('chute', [22, 3, -8], [31, 6, 10], M.steel); b.box('tray', [21, 3, 10], [31, 4.6, 15.8], M.iron); portBox(b, 'out', 'south', 32, 8, 16, 'item', 2.2); portBox(b, 'fuel', 'west', -40, 8, -8, 'item', 2.2);
+  rack(b, [14, 10.6]);
   meta.fx = [st, { kind: 'steam', at: [X + A - 1, 9, 7], dir: [0, 0.4, 0.9], rise: 14, spread: 3, life: 0.8, count: 8, size: 1, when: [[3.7, 4.5]] }];
   delete meta.ports[1]; meta.ports = meta.ports.filter(Boolean); Object.assign(meta.joints, tg.joints);
   animate(b, L, tracksOf(tg.tracks, { rod: { position: (t) => [0, -tg.knee(t), 0] } }, plateTracks([0.2, 1.1, 2.7, 4.3, 5.1], 14, 17)));
