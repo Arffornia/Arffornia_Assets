@@ -1,0 +1,7 @@
+Does the block read as a control console (an operator desk or panel with gauges or switches) from the render?
+Does it use the same materials and palette as the Elevator base behind it (white panels, graphite, orange trims)?
+Is it free of lit or glowing parts (no lamps, no screens, no neon)?
+Is it low, with no tall or busy structure on top?
+Can you name its mechanical parts (a lever, a desk with gauges, a conduit) and do they look heavy and plausible?
+Is its detail density close to the Elevator base's (no large flat faces)?
+Does it look like the control point of the structure behind it (same family, facing the player)?
