@@ -69,7 +69,7 @@ and white crust is left. Shared press process: fire, boiler, steam cylinder, kne
   sees that difference in the caption. The criterion asks where brine is boiled in the open.
 - **Views.** Every candidate gets the same board: front, back, and four moments of the loop.
 - **V5.** The boiler is part of the machine and carries the weighted valve; the shell carries none.
-- Forced differences, partly missed: P2, P3 and P4 share the part path (in from above, out in front), and P1 and P2 share the
+- Forced differences, partly missed: P2, P3 and P4 share the part path (in from above, out in front), and P1, P2 and P5 share the
   drive (upright steam cylinder). They differ by the number of knees, the layout and the boiler.
 - Not taken: V1 and V4 keep a 3x3 footprint (their silhouettes differ from the Smelter's); no outside mechanical
   reference images were added.
