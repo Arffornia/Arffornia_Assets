@@ -19,9 +19,11 @@ export const RAMP = {
   bl: ['#14203a', '#1d3860', '#2a558a', '#3c78b0', '#629fce', '#9cc8e2', '#dcebee'], or: ['#3a1713', '#692817', '#9f4216', '#d0661c', '#ea8f38', '#f7bd6b', '#fde6b4'],
   br: ['#2e1c10', '#563614', '#85591d', '#b5832c', '#dcaf4a', '#f3d67d', '#fff3c0'], iv: ['#4b4640', '#7d766a', '#aba491', '#d0c9b2', '#e9e3cd', '#f8f4e3', '#ffffff'],
   rd: ['#2c0d12', '#571419', '#8a1f1f', '#b93a2b', '#db6a45', '#f0a075', '#fbd3ae'], dk: ['#060608', '#0d0d11', '#16161b', '#212127', '#2f2f36', '#42424a', '#5a5a62'],
-  deep: ['#17171a', '#27272c', '#3a3a41', '#50505a', '#6f6f7b'], brass: ['#3d2a0c', '#74551a', '#ab812d', '#d3aa4a', '#f3dc8c'],
+  deep: ['#17171a', '#27272c', '#3a3a41', '#50505a', '#6f6f7b'], cu: ['#2b1416', '#54231d', '#863c28', '#b55a37', '#dc8453', '#f4b482', '#ffe0bd'], vd: ['#1f3a38', '#33594f', '#4d7d6b', '#74a28a', '#a3c7ab'],
+  brass: ['#3d2a0c', '#74551a', '#ab812d', '#d3aa4a', '#f3dc8c'],
 };
-export const rgb = (t) => { const [r, i] = t.split(':'); const h = RAMP[r][Math.max(0, Math.min(RAMP[r].length - 1, +i))]; return [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)); };
+// a half step ("st:3.5") is the tone between two steps: brushed marks and grime need less than a full one
+export const rgb = (t) => { const [r, i] = t.split(':'), R = RAMP[r], k = Math.max(0, Math.min(R.length - 1, +i)), lo = Math.floor(k), at = (n, c) => parseInt(R[n].slice(c, c + 2), 16); return [1, 3, 5].map((c) => (k === lo ? at(lo, c) : Math.round(at(lo, c) + (at(lo + 1, c) - at(lo, c)) * (k - lo)))); };
 
 export class Art {
   constructor(token = 'soot:0', depth = 0) { this.c = Array(256).fill(token); this.d = Array(256).fill(depth); }
@@ -51,10 +53,10 @@ export class Art {
   }
   png() { return pngOf(16, 16, (x, y) => rgb(this.c[y * 16 + x])); }
 }
-export function pngOf(w, h, at) {
-    const row = w * 3 + 1, raw = Buffer.alloc(h * row); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) Buffer.from(at(x, y)).copy(raw, y * row + 1 + x * 3);
+export function pngOf(w, h, at, alpha = false) {
+    const n = alpha ? 4 : 3, row = w * n + 1, raw = Buffer.alloc(h * row); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) Buffer.from(at(x, y)).copy(raw, y * row + 1 + x * n);
     const chunk = (n, b) => { const o = Buffer.alloc(12 + b.length); o.writeUInt32BE(b.length); o.write(n, 4); b.copy(o, 8); o.writeUInt32BE(zlib.crc32(o.subarray(4, 8 + b.length)), 8 + b.length); return o; };
-    const hd = Buffer.alloc(13); hd.writeUInt32BE(w); hd.writeUInt32BE(h, 4); hd[8] = 8; hd[9] = 2;
+    const hd = Buffer.alloc(13); hd.writeUInt32BE(w); hd.writeUInt32BE(h, 4); hd[8] = 8; hd[9] = alpha ? 6 : 2;
     return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', hd), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 

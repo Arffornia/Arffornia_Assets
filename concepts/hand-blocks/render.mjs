@@ -19,7 +19,7 @@ export function readPng(file) {
   if (texCache.has(file)) return texCache.get(file);
   const [w, h] = execFileSync('magick', ['identify', '-format', '%w %h', `${file}[0]`]).toString().split(' ').map(Number);
   const t = { w, h, d: execFileSync('magick', [file, '-colorspace', 'sRGB', '-depth', '8', 'RGBA:-'], { maxBuffer: 1 << 28 }) };
-  if (h > w && fs.existsSync(`${file}.mcmeta`)) t.h = w;
+  if (h > w && fs.existsSync(`${file}.mcmeta`)) { t.h = w; t.frames = h / w; }
   texCache.set(file, t); return t;
 }
 
@@ -129,7 +129,7 @@ function spin(p, { origin: o, axis, angle }) {
 const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const norm = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
-export function draw(world, { eye, at, fov = 50, size = [1280, 720], ss = 2, sky = [[122, 166, 238], [196, 215, 246]], cvd = false }, out) {
+export function draw(world, { eye, at, fov = 50, size = [1280, 720], ss = 2, sky = [[122, 166, 238], [196, 215, 246]], cvd = false, frame = 0 }, out) {
   const W = size[0] * ss, H = size[1] * ss, col = new Uint8Array(W * H * 3), zb = new Float32Array(W * H);
   const f = norm(sub(at, eye)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f), k = H / 2 / Math.tan(fov * Math.PI / 360);
   for (let y = 0; y < H; y++) { const q = Math.min(1, Math.max(0, y / H * 1.5)); for (let x = 0; x < W; x++) for (let i = 0; i < 3; i++) col[(y * W + x) * 3 + i] = sky[0][i] + (sky[1][i] - sky[0][i]) * q; }
@@ -151,7 +151,7 @@ export function draw(world, { eye, at, fov = 50, size = [1280, 720], ss = 2, sky
       if (wa < -1e-7 || wb < -1e-7 || wc < -1e-7) continue;
       const iz = wa * a[2] + wb * b[2] + wc * c[2], o = y * W + x; if (iz <= zb[o]) continue;
       const uu = (wa * a[3] + wb * b[3] + wc * c[3]) / iz, vv = (wa * a[4] + wb * b[4] + wc * c[4]) / iz, l = (wa * a[5] + wb * b[5] + wc * c[5]) / iz * shade;
-      const tx = Math.min(tex.w - 1, Math.max(0, Math.floor(uu * tex.w))), ty = Math.min(tex.h - 1, Math.max(0, Math.floor(vv * tex.h))), q = (ty * tex.w + tx) * 4;
+      const tx = Math.min(tex.w - 1, Math.max(0, Math.floor(uu * tex.w))), ty = Math.min(tex.h - 1, Math.max(0, Math.floor(vv * tex.h))), q = ((ty + (tex.frames ? frame % tex.frames : 0) * tex.h) * tex.w + tx) * 4;
       if (tex.d[q + 3] < 26) continue;
       zb[o] = iz; for (let i = 0; i < 3; i++) col[o * 3 + i] = tex.d[q + i] * l * (tint ? tint[i] / 255 : 1);
     }

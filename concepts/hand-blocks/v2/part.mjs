@@ -23,12 +23,12 @@ export function metal(s, r, b) {
 export class Part {
   constructor() { this.boxes = []; }
   // paint(skin, dir) overrides the plain metal of ramp r at level b
-  box(from, to, r, b = 3, { rot, paint, skip = [] } = {}) { this.boxes.push({ from, to, r, b, rot, paint, skip }); return this; }
+  box(from, to, r, b = 3, { rot, paint, skip = [], ...more } = {}) { this.boxes.push({ from, to, r, b, rot, paint, skip, ...more }); return this; }
   // a body closed on all six sides by drawn 16x16 faces
   shell(faces) { this.faces = faces; return this; }
 }
 // two straight boxes showing the same plane in the same place would flicker in game
-function flicker(name, boxes) {
+export function flicker(name, boxes) {
   const flat = boxes.filter((b) => !b.rot), side = { west: [0, 'from'], east: [0, 'to'], down: [1, 'from'], up: [1, 'to'], north: [2, 'from'], south: [2, 'to'] };
   flat.forEach((a, i) => flat.slice(i + 1).forEach((b) => { for (const d of SIDES) {
     const [ax, end] = side[d]; if (a.skip.includes(d) || b.skip.includes(d) || Math.abs(a[end][ax] - b[end][ax]) > 1e-3 || d === 'south') continue;
