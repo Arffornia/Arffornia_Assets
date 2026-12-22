@@ -49,6 +49,7 @@ export function writePart(pack, name, part, { quiet } = {}) {
       });
       for (let y = 0; y < h; y++) for (let x = 1; x < w; x++) { count.texels++; if (skins[0].at(x, y) !== skins[0].at(x - 1, y)) count.change++; }
       el.faces[d] = { uv: (animated ? moving : still).put(skins, w, h), texture: animated ? '#a' : '#b' };
+      if (!b.rot && Math.abs(deep) < 1e-6) el.faces[d].cullface = d;
     }
     elements.push(el);
   });

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# In-game proof of the ten blocks and their motion, and their frame times against vanilla stone, on the GPU.
+# In-game proof of the ten blocks (needs a mod branch where the blocks still have their old look: Arffornia_Mods#277) and their motion, and their frame times against vanilla stone, on the GPU.
 # Run only when the game client is free. The pack goes in as uncommitted files and is always taken out again.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -20,6 +20,7 @@ for m in "$PACK"/models/block/*.json; do TOUCHED+=("$RES/models/block/$(basename
 for t in "$PACK"/textures/block/*; do TOUCHED+=("$RES/textures/block/$(basename "$t")"); done
 undo() { # every step runs whatever happens to the others, and a file someone edited meanwhile is never overwritten
   local code=$? f
+  trap '' INT TERM HUP
   set +e
   systemctl --user stop "$UNIT" 2>/dev/null
   for f in "${TOUCHED[@]}"; do

@@ -34,8 +34,8 @@ reference blocks were only measured and looked at.
 | Material | Body | Light | Shade | Marks |
 |---|---|---|---|---|
 | Blue enamel (in) | `bl:3` | one stepped reflection, +0.5 | towards navy violet | chips to bright steel with a dark step under them, bolts, dirty foot |
-| Orange enamel (out) | `or:3` to `4` | pale yellow edge | towards wine red | same, bare steel only on the last row of the slide |
+| Orange enamel (out) | `or:3` to `4` | pale yellow edge | towards wine red | same; on the slide, bare steel on the last row and on two skid rails |
 | Bare steel | `st:3` to `4` | warm white, +2 on rubbed spots | cold blue grey | rolled strokes 3 to 6 texels, half a tone; grease at tooth roots |
 | Dark frame | `gm:3` | sand-coloured worn edge | near black violet | no strokes on large faces (they read as wood), pressed tray, bolts |
 | Brass | `br:3` to `4` | near white yellow where a hand goes | brown | screws at the ends of each bar |
-| Copper | `cu:3.5` | pink cream | wine brown | one spot of verdigris at the foot |
+| Copper | `cu:3.5` | pink cream | wine brown | |

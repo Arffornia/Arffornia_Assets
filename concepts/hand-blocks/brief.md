@@ -58,7 +58,7 @@ Judge job folders are not kept: they are copies of `boards/` and `refs/`.
 Render from the repository root with `node concepts/hand-blocks/sheet.mjs [all | id,id] [shots]`, output in `OUT`. Inputs that are
 not in this repository: `MC_ASSETS` (extracted `<ns>/{models,textures}` of Minecraft, Create, Oritech and Immersive
 Engineering), `ELEVATOR_ASSETS` (the `assets` folder of the mod), `ASSEMBLER` (its `.bbmodel`). `SMELTER` has a default.
-`ingame/run.sh` puts one casing and one port of direction A in the mod for a screenshot and frame time run, then takes them out.
+`ingame/run.sh` puts the exported blocks in the mod for a screenshot and frame time run, then takes them out.
 
 ## Round 2 (2026-12-22): the owner's verdict on A and what follows
 Relayed by the coordinator: A is the base, rated 5 to 6 out of 10. Too uniform, arrows too big. Wanted: a use and a
@@ -96,3 +96,10 @@ must be `noOcclusion`, and its shape must not be a full cube, or the game lights
 casing and they turn black. 144 cubes of 27 blocks: 0.49 ms a frame against 0.31 ms in vanilla stone (RTX 5080).
 
 For the game: the ports have a front, while PortBlock has none today. They need a purely visual six-way facing.
+
+## Round 3 (2026-12-22): accepted by the owner
+Accepted in the evening ("looks rather good, put it in the game"). `v3/`: `recipe.md` says what each material gets, `blocks.mjs`
+draws the ten blocks, `sheet.mjs` and `motion.mjs` render them, `export.mjs` writes `ingame/pack`, which is what the mod ships.
+A block is still in the world: `<name>.json` uses frame 0 of its animated texture (`<name>_still`), and `<name>_working.json`
+plays it. The verdict files of the round 3 judges were not kept, only their results in the pull request.
+The rails of the item output slide pass the front by one texel: accepted as drawn.
