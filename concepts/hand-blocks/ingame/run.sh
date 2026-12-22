@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# In-game proof of the ten blocks (needs a mod branch where the blocks still have their old look: Arffornia_Mods#277) and their motion, and their frame times against vanilla stone, on the GPU.
+# In-game proof of the ten blocks (needs a mod branch where the blocks still have their old look: Arffornia_Mods#277) and the gear's motion, and their frame times against vanilla stone, on the GPU.
+# The animated textures were filmed with it before the export split still and working models; the mod's own scene shows them now.
 # Run only when the game client is free. The pack goes in as uncommitted files and is always taken out again.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -37,10 +38,8 @@ trap 'exit 130' INT TERM HUP
 mkdir -p "$RES/textures/block"
 cp "$PACK"/models/block/*.json "$RES/models/block/"
 cp "$PACK"/textures/block/* "$RES/textures/block/"
-# STILL=1 freezes the animated textures, to price them against the same scene
-[ -z "${STILL:-}" ] || sed -i 's/"frames":.*/"frames":[0]}}/' "$RES"/textures/block/{item_in,firebox,fluid_out}_a.png.mcmeta
 for f in "${TOUCHED[@]}"; do cp "$f" "$KEEP/$(basename "$f")"; done
 systemd-run --user --wait --collect --pipe --unit="$UNIT" -p MemoryMax=8G -p RuntimeMaxSec=880 --working-directory="$W" \
-  -E PATH="$PATH" -E HOME="$HOME" nix develop -c make scene SCENE=hand_blocks SCENE_LANG=fr_fr SCENE_OUT="$HERE/images${STILL:+-still}" \
+  -E PATH="$PATH" -E HOME="$HOME" nix develop -c make scene SCENE=hand_blocks SCENE_LANG=fr_fr SCENE_OUT="$HERE/images" \
   XVFB_RUN="$W/tools/perf/gpu-run.sh"
-cat "$HERE/images${STILL:+-still}/fps.txt"
+cat "$HERE/images/fps.txt"
