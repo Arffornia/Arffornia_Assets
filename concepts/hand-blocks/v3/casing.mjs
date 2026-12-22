@@ -21,9 +21,9 @@ export const casing = (k) => {
   for (const [x, y, n, d] of [[1, 1, 8, 0.5], [6, 3, 8, -0.5], [2, 4, 7, 0.5], [7, 11, 8, 0.5], [1, 12, 7, -0.5], [5, 13, 9, 0.5]]) sheet(a, x, y, n, d);
   // butt seam at the edge of each sheet, so a wall shows one calm vertical line per block
   for (const y of [0, 1, 2, 3, 4, 11, 12, 13, 14, 15]) sheet(a, 15, y, 1, -0.5);
-  // strap: a flat bar from frame to frame with a row of flush rivets. No knob in the middle, nothing to pull
+  // strap: a flat bar from frame to frame with flush rivets, closer together at the ends of a wall. No knob in the middle, nothing to pull
   for (let x = 0; x < 16; x++) a.px(x, 6, `gm:${[4.5, 4.5, 4.5, 5, 5, 5, 4.5, 4.5, 4.5, 4.5, 4, 4, 4, 4.5, 4.5, 4.5][x]}`, 1).px(x, 7, 'gm:3.5', 1).px(x, 8, `gm:${x > 9 ? 2.5 : 3}`, 1).px(x, 9, 'gm:1', 1);
-  for (const x of [2, 6, 9, 13]) a.px(x, 7, 'gm:5.5').px(x, 8, 'gm:1.5');
+  for (const x of k === 'single' ? [2, 6, 9, 13] : [3, 11]) a.px(x, 7, 'gm:5.5').px(x, 8, 'gm:1.5');
   // welded gussets in the corners of a wall: they carry the frame, and say structure instead of box
   if (k === 'single') for (const X of [0, 1]) for (const Y of [0, 1]) for (let j = 0; j < 3; j++) for (let i = 0; i < 3 - j; i++) a.px(X ? 13 - i : 2 + i, Y ? 13 - j : 2 + j, `gm:${Y ? 3.5 : 2.5}`, 1);
   return frame(a, k);

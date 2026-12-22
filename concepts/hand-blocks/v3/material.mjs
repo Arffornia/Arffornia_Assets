@@ -16,9 +16,8 @@ export function material(s, r, b, seed = 0) {
   s.rect(0, 0, w, h, `${r}:${b}`);
   if (w < 2 && h < 2) return s;
   if (!STILL.has(r) && L >= 6 && T >= 3 && w * h >= 40) {
-    if (PAINTED.has(r)) { // enamel: one reflection cut in steps, a dirty foot
-      const n = Math.min(5, L >> 1); for (let c = 1; c < Math.min(T - 1, 5); c++) for (let a = 0; a < n; a++) put(1 + a + ((seed * 3) % 3) + (4 - c), c, 0.5);
-      for (let c = T - 2; c > 5; c -= 3) for (let a = 0; a < 4; a++) put((seed * 5 + c * 7) % (L - 4) + a, c, -0.5);
+    if (PAINTED.has(r)) { // enamel: one straight reflection along the lit edge, a foot half a tone darker. No patches: they read as stains
+      for (let a = 1; a < L - 1; a++) { put(a, 1, 0.5); if (T > 5) put(a, T - 2, -0.5); }
     } else if (r !== 'gm' || w * h < 60) for (let c = 1; c < T - 1; c++) { // rolled metal: strokes of 3 to 6 texels along the part, half a tone off
       const n = 3 + (c * 7 + seed) % 4, a0 = (c * 5 + seed * 3) % Math.max(1, L - n); for (let a = 0; a < n; a++) put(a0 + a, c, c % 2 ? 0.5 : -0.5);
     }

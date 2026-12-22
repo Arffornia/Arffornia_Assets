@@ -110,7 +110,7 @@ function flare(p, y, r) { // four tilted sheets, open to the sky
   p.box([2.6, y, 1], [3.6, y + L, 15], r, 3, { rot: { origin: [3.6, y, 8], axis: 'z', angle: 22.5 }, paint: inner('east') }).box([12.4, y, 1], [13.4, y + L, 15], r, 3, { rot: { origin: [12.4, y, 8], axis: 'z', angle: -22.5 }, paint: inner('west') });
 }
 // round things in vanilla boxes: a stepped circle cut in rows, none overlaps another
-export const ROWS = { 6: [[-6, -5, 2.5], [-5, -4, 4], [-4, -3, 5], [-3, -2, 5], [-2, 2, 6], [2, 3, 5], [3, 4, 5], [4, 5, 4], [5, 6, 2.5]], 4: [[-4, -3, 2], [-3, -2, 3], [-2, 2, 4], [2, 3, 3], [3, 4, 2]], 3: [[-3, -2, 1.5], [-2, 2, 3], [2, 3, 1.5]] };
+export const ROWS = { 5: [[-5, -4, 3], [-4, -3, 4], [-3, 3, 5], [3, 4, 4], [4, 5, 3]], 6: [[-6, -5, 2.5], [-5, -4, 4], [-4, -3, 5], [-3, -2, 5], [-2, 2, 6], [2, 3, 5], [3, 4, 5], [4, 5, 4], [5, 6, 2.5]], 4: [[-4, -3, 2], [-3, -2, 3], [-2, 2, 4], [2, 3, 3], [3, 4, 2]], 3: [[-3, -2, 1.5], [-2, 2, 3], [2, 3, 1.5]] };
 export function tube(p, x, y, R, z0, z1, r, b) { for (const [a, c, w] of ROWS[R]) p.box([x - w, y + a, z0], [x + w, y + c, z1], r, b, { paint: (s, d) => s.rect(0, 0, s.w, s.h, `${r}:${d === 'up' || a > 1 ? b + 1 : c < -1 ? b - 1 : b}`) }); }
 // a bolted ring around a bore; open = nothing in it but the dark
 function flange(p, x, y, z, r, open) {

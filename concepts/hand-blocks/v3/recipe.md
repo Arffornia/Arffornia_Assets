@@ -27,7 +27,7 @@ reference blocks were only measured and looked at.
    A mark that sits alone in the middle of a face is taken out: detail comes from relief first (gussets, sheds, hinges).
 3. **Contact shadow** is baked from the real neighbours: one tone where a part above hides the light, half a tone in corners.
 4. **Wear goes where something rubs**: slide foot, roller cheeks, lips, tooth tips, wheel rim, hearth.
-5. **On a wall, what repeats stays at half a tone.** Full steps are for the outline. Four flush rivets per block.
+5. **On a wall, what repeats stays at half a tone.** Full steps are for the outline. One flush rivet every 8 texels, twice as many on the end blocks only.
 6. Brass is for the controller only: it is the block to click.
 
 ## Materials

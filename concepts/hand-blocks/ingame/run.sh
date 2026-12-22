@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# In-game proof of the model technique on one casing and one port, and its frame time against vanilla stone, on the GPU.
+# In-game proof of the ten blocks and their motion, and their frame times against vanilla stone, on the GPU.
 # Run only when the game client is free. The pack goes in as uncommitted files and is always taken out again.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -9,16 +9,15 @@ exec 9> /run/user/"$(id -u)"/arffornia-mc.lock
 flock -w 240 9 || { echo "the game lock is busy"; exit 1; }
 exec 8> /tmp/arffornia-client.lock
 flock -w 240 8 || { echo "the client lock is busy"; exit 1; }
-BLOCKS=$W/src/main/java/fr/thegostsniperfr/arffornia/block/ModBlocks.java PORT=$W/src/main/java/fr/thegostsniperfr/arffornia/multiblock/PortBlock.java
 status=$(git -C "$W" status --porcelain)
 [ -z "$status" ] || { echo "worktree not clean: $W"; exit 1; }
 [ "$(free -g | awk '/Mem:/{print $7}')" -ge 8 ] || { echo "less than 8 GB available"; exit 1; }
-for t in "$PACK"/textures/block/*.png; do
+for t in "$PACK"/textures/block/*; do
   [ ! -e "$RES/textures/block/$(basename "$t")" ] || { echo "texture already in the mod: $t"; exit 1; }
 done
-KEEP=$(mktemp -d) TOUCHED=("$BLOCKS" "$PORT")
+KEEP=$(mktemp -d) TOUCHED=()
 for m in "$PACK"/models/block/*.json; do TOUCHED+=("$RES/models/block/$(basename "$m")"); done
-for t in "$PACK"/textures/block/*.png; do TOUCHED+=("$RES/textures/block/$(basename "$t")"); done
+for t in "$PACK"/textures/block/*; do TOUCHED+=("$RES/textures/block/$(basename "$t")"); done
 undo() { # every step runs whatever happens to the others, and a file someone edited meanwhile is never overwritten
   local code=$? f
   set +e
@@ -35,30 +34,12 @@ undo() { # every step runs whatever happens to the others, and a file someone ed
 trap undo EXIT
 trap 'exit 130' INT TERM HUP
 mkdir -p "$RES/textures/block"
-# a full-cube collision shape makes the game light straight faces from inside the next casing: black
-python3 -I - "$PORT" <<'PY'
-import sys
-path = sys.argv[1]
-code = open(path).read()
-anchor = "    public PortKind kind() {"
-assert code.count(anchor) == 1
-shape = "net.minecraft.world.phys.shapes.VoxelShape"
-code = code.replace(anchor, f"""    @Override
-    protected {shape} getShape(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level,
-                               net.minecraft.core.BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {{
-        return Block.box(0, 0, 0.5, 16, 16, 16);
-    }}
-
-{anchor}""")
-open(path, "w").write(code)
-PY
-# the port is no longer a full cube: its neighbours must keep the faces that look at it
-sed -i '/private static PortBlock port(/,/}/s/requiresCorrectToolForDrops()/requiresCorrectToolForDrops().noOcclusion()/' "$BLOCKS"
-grep -q 'requiresCorrectToolForDrops().noOcclusion());' "$BLOCKS" || { echo "ModBlocks.port not patched"; exit 1; }
 cp "$PACK"/models/block/*.json "$RES/models/block/"
-cp "$PACK"/textures/block/*.png "$RES/textures/block/"
+cp "$PACK"/textures/block/* "$RES/textures/block/"
+# STILL=1 freezes the animated textures, to price them against the same scene
+[ -z "${STILL:-}" ] || sed -i 's/"frames":.*/"frames":[0]}}/' "$RES"/textures/block/{item_in,firebox,fluid_out}_a.png.mcmeta
 for f in "${TOUCHED[@]}"; do cp "$f" "$KEEP/$(basename "$f")"; done
 systemd-run --user --wait --collect --pipe --unit="$UNIT" -p MemoryMax=8G -p RuntimeMaxSec=880 --working-directory="$W" \
-  -E PATH="$PATH" -E HOME="$HOME" nix develop -c make scene SCENE=hand_blocks SCENE_LANG=fr_fr SCENE_OUT="$HERE/images" \
+  -E PATH="$PATH" -E HOME="$HOME" nix develop -c make scene SCENE=hand_blocks SCENE_LANG=fr_fr SCENE_OUT="$HERE/images${STILL:+-still}" \
   XVFB_RUN="$W/tools/perf/gpu-run.sh"
-cat "$HERE/images/fps.txt"
+cat "$HERE/images${STILL:+-still}/fps.txt"

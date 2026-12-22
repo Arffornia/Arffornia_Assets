@@ -61,7 +61,7 @@ function hopper(p) {
   const drum = (first) => (s, d, f) => {
     if (d !== 'up' && d !== 'north') return;
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
-      const row = d === 'up' ? s.h - 1 - y : s.h + y, lit = d === 'up' ? (y === 0 && s.h > 1 ? 4.5 : 5) : 1.5, turn = (row + f + first) % 8;
+      const row = d === 'up' ? s.h - 1 - y : s.h + y, lit = d === 'up' ? (y === 0 && s.h > 1 ? 4 : 4.5) : 1.5, turn = (row + f + first) % 8;
       s.px(x, y, `st:${f && turn === 5 ? 2.5 : f && turn === 6 ? Math.min(6, lit + 0.5) : lit}`);
     }
     if (d === 'up') s.rect(0, 0, 1, s.h, 'st:2').rect(s.w - 1, 0, 1, s.h, 'st:2');
@@ -71,7 +71,6 @@ function hopper(p) {
   const plate = (s) => { bolt(s, 0, 2, 'bl', 5); bolt(s, 0, 9, 'bl', 5); }, post = on({ north: (s) => { bolt(s, 0, 2, 'bl', 5.5); bolt(s, 0, 8, 'bl', 5.5); }, west: plate, east: plate });
   p.box([0.4, 14.2, 0.8], [15.6, 15.8, 2.8], 'bl', 4, { paint: lipH }).box([0.4, 0.2, 0.8], [15.6, 1.8, 2.8], 'bl', 4, { paint: lipL }).box([0.4, 1.8, 0.8], [2, 14.2, 2.8], 'bl', 3.5, { paint: post, skip: ['up', 'down'] }).box([14, 1.8, 0.8], [15.6, 14.2, 2.8], 'bl', 3.5, { paint: post, skip: ['up', 'down'] });
   for (const x of [0, 13]) for (const y of [0, 13]) p.box([x, y, 0.4], [x + 3, y + 3, 3.2], 'st', 3.5, { paint: on({ north: (s) => { bolt(s, 1, 1, 'st', 6); s.px(2, 0, 'st:5.5'); }, up: (s) => s.shr(0, 1, 2, 1, 0.5) }) });
-  for (const x of [0.4, 14.2]) p.box([x, 3.4, 0.2], [x + 1.4, 5.4, 0.8], 'gm', 4, { skip: ['south'], paint: on({ north: (s) => s.px(0, 0, 'st:5.5') }) }); // bearing of the first roller, with its grease nipple
   p.box([3, 3, 8.8], [13, 13, 9.2], 'dk', 0, { flat: true, paint: on({ north: (s) => s.rect(0, 0, 10, 10, 'dk:0') }) });
   // rubber strips: matt, creased, their feet split and dusty from the goods
   [[4.1, 6.4], [6.1, 5.6], [8.1, 6], [10.1, 5.4]].forEach(([x, y], n) => p.box([x, y, 7.4], [x + 1.8, 12, 7.9], 'gm', 3, { paint: on({ north: (s) => { s.rect(0, 0, 2, s.h, 'gm:3').rect(0, 0, 1, s.h, 'gm:3.5').rect(0, 0, 2, 1, 'st:4').px(n % 2, 3, 'gm:2').px(n % 2, 4, 'gm:2.5').rect(0, s.h - 2, 2, 1, 'gm:4').rect(0, s.h - 1, 2, 1, 'gm:4.5').px((n + 1) % 2, s.h - 1, 'gm:2'); } }) }));
@@ -83,13 +82,12 @@ function slide(p) {
   const cheek = on({ east: (s) => { bolt(s, 1, 1, 'or', 5.5); bolt(s, 3, 4, 'or', 5.5); }, west: (s) => { bolt(s, 1, 1, 'or', 5.5); bolt(s, 3, 4, 'or', 5.5); }, north: (s) => { } });
   const rail = on({ up: (s) => s.rect(0, 0, 1, s.h, 'or:4.5').rect(0, 0, 1, 2, 'st:5'), east: (s) => bolts(s, [[2, 1], [7, 1]], 'or', 5), west: (s) => bolts(s, [[2, 1], [7, 1]], 'or', 5), north: (s) => chip(s, 0, 0) });
   for (const x of [2, 12.6]) p.box([x, 6.4, 4], [x + 1.4, 12.6, 8.5], 'or', 3, { paint: cheek }).box([x + 0.05, 1.2, 0.4], [x + 1.35, 3.8, 10.6], 'or', 3, { rot, paint: rail });
-  p.box([3.4, 1.2, 0.4], [12.6, 2.2, 10.6], 'or', 4, { rot, paint: on({ up: (s) => { // row 0 is the foot of the slide
+  p.box([3.4, 1.2, 0.4], [12.6, 2.2, 10.6], 'or', 4, { rot, flat: true, paint: on({ up: (s) => { // row 0 is the foot of the slide
     s.rect(0, 0, s.w, s.h, 'or:4').rect(0, s.h - 1, s.w, 1, 'or:2').rect(0, s.h - 3, s.w, 2, 'or:3').rect(0, 0, s.w, 1, 'st:5'); // out of the dark, down to a foot worn bare
-    s.rect(3, 1, 3, 2, 'or:4.5').rect(0, 1, 1, 5, 'or:3.5').rect(8, 1, 1, 5, 'or:3.5');
-    for (const x of [2, 6]) for (let y = 0; y < s.h; y++) s.px(x, y, `st:${y < 3 ? 5 : y < 7 ? 4.5 : 3.5}`).sh(x + 1, y, y ? -1 : 0); // skid rails
+    for (const x of [2, 6]) for (let y = 0; y < s.h; y++) s.px(x, y, `st:${y < 3 ? 5 : y < 7 ? 4.5 : 3.5}`); // skid rails
   }, north: (s) => { s.rect(0, 0, s.w, 1, 'st:5'); } }) });
   p.box([2, 12.6, 5], [14, 14, 8.5], 'gm', 4);
-  p.box([2.6, 11.6, 0.8], [13.4, 12.6, 6.6], 'or', 4, { rot: { origin: [8, 12.6, 6.6], axis: 'x', angle: 22.5 }, paint: on({ up: (s) => { seamH(s, 1, 4, s.w - 2); chip(s, 3, 0, 3); bolts(s, [[1, 2], [s.w - 2, 2]], 'or', 5.5); }, north: (s) => { chip(s, 4, 0, 2); }, down: (s) => s.shr(2, 1, 5, 1, -0.5) }) });
+  p.box([2.6, 11.6, 0.8], [13.4, 12.6, 6.6], 'or', 4, { rot: { origin: [8, 12.6, 6.6], axis: 'x', angle: 22.5 }, paint: on({ up: (s) => { seamH(s, 1, 4, s.w - 2); chip(s, 3, 0, 3); bolts(s, [[1, 2], [s.w - 2, 2]], 'or', 5.5); }, down: (s) => s.shr(2, 1, 5, 1, -0.5) }) });
   // hinge: three knuckles on one pin
   p.box([2.4, 13.1, 4.2], [13.6, 13.7, 4.8], 'st', 5); for (const x of [3, 7, 11]) p.box([x, 12.8, 4], [x + 2, 14, 5], 'gm', 4.5, { paint: on({ north: (s) => s.px(0, 0, 'gm:6').px(1, 0, 'gm:5') }) });
 }
@@ -100,7 +98,7 @@ function pipeIn(p) {
   ring(p, 8, 8, 6, 0.8, 3.4, 'bl', 3, BORE, (s, d, m, side) => {
     if (d !== 'north') { if (d === 'west' || d === 'east') s.px(1, 0, s.h > 1 ? 'st:3' : s.at(1, 0)); return; }
     const row = Math.round(m * 2) / 2; // machined face round the bore, bare steel, then the paint
-    if (Math.abs(m) < 3) { const e = side > 0 ? s.w - 1 : 0; s.rect(e, 0, 1, s.h, `st:${m > 0 ? 4.5 : 4}`);  }
+    if (Math.abs(m) < 3) { const e = side > 0 ? s.w - 1 : 0; s.rect(e, 0, 1, s.h, 'st:4.5');  }
     if (row === 3.5) s.rect(2, 0, s.w - 4, 1, 'st:5'); if (row === -3.5) s.rect(2, 0, s.w - 4, 1, 'st:3.5');
     if (row === 4.5) { s.px(1, 0, 'bl:5'); }
   });
@@ -113,35 +111,34 @@ function tap(p) {
   ring(p, 8, 8.5, 6, 8.6, Z, 'st', 3); ring(p, 8, 8.5, 4, 7.4, 8.6, 'or', 4); ring(p, 8, 8.5, 3, 4.6, 7.4, 'or', 3);
   const body = (s) => { seamV(s, s.w - 2, 1, s.h - 2); };
   p.box([4.6, 5.6, 1], [11.4, 11.6, 5.4], 'or', 3, { paint: on({ north: body, east: body, west: body }) }).box([5.4, 11.6, 1.8], [10.6, 12.4, 4.8], 'st', 4).box([5.2, 3, 1.4], [10.8, 5.6, 5], 'or', 2.5, { paint: on({ north: (s) => { s.shr(1, 1, 1, 2, 1); } }) });
-  p.box([4, 1, 0.4], [12, 3, 6], 'or', 4, { paint: (s, d) => { if (d === 'down') s.rect(1, 1, s.w - 2, s.h - 2, 'dk:0').rect(2, 2, s.w - 4, 1, 'dk:3'); else if (d === 'north') s.rect(2, 1, 4, 1, 'dk:0'); } });
+  p.box([4, 1, 0.4], [12, 3, 6], 'or', 4, { animated: ['north'], paint: (s, d, f) => { if (d === 'down') s.rect(1, 1, s.w - 2, s.h - 2, 'dk:0').rect(2, 2, s.w - 4, 1, 'dk:3'); else if (d === 'north') { s.rect(2, 1, 4, 1, 'or:0').px(2, 1, 'or:1'); if (f) s.rect(f > 1 ? 3 : 4, 1, f > 1 ? 2 : 1, 1, `bl:${[0, 2, 3, 5][f]}`); } } });
   // cast boss with its two screws
-  p.box([5.4, 6.4, 0.5], [10.6, 10.6, 1], 'or', 3.5, { skip: ['south'], paint: on({ north: (s) => s.px(1, 1, 'or:5').px(3, 2, 'or:2') }) });
+  p.box([5.4, 6.4, 0.5], [10.6, 10.6, 1], 'or', 3.5, { skip: ['south'] });
   p.box([7.4, 12.45, 2.4], [8.6, 13.8, 3.6], 'st', 5).box([6.6, 12.5, 1.6], [9.4, 13, 4.4], 'gm', 4);
   p.box([4.6, 13.8, 2.2], [11.4, 14.7, 3.7], 'st', 4).box([7.2, 13.9, 1.2], [8.8, 14.8, 4.7], 'st', 4).box([7, 14.8, 2], [9, 15.4, 4], 'or', 4, { paint: on({ up: (s) => s.px(0, 0, 'st:6').px(1, 1, 'or:2') }) });
   const rim = (s, d) => { if (d === 'up') { for (let x = 0; x < Math.max(s.w, s.h); x++) if (x > 1 && x < 6) s.w > s.h ? s.px(x, 0, 'st:5') : s.px(0, x, 'st:5'); } else if (s.w > 6) s.rect(3, 0, 3, 1, 'st:5.5'); };
   for (const [x, z, X, Q] of [[3.4, 0, 12.6, 1.2], [3.4, 4.7, 12.6, 5.9], [3.4, 1.2, 4.6, 4.7], [11.4, 1.2, 12.6, 4.7]]) p.box([x, 13.7, z], [X, 14.9, Q], 'st', 3.5, { paint: rim });
-  // one drop, then a long rest
-  p.anim = { frames: 6, meta: { frametime: 2, frames: [{ index: 0, time: 50 }, { index: 1, time: 8 }, { index: 2, time: 5 }, 3, 4, 5] } };
-  const D = [[], [0], [0, 1], [2], [4], [5]];
-  p.box([7.5, -5, 2.9], [8.5, 1, 3], 'st', 5, { ghost: true, animated: ['north'], skip: ['south', 'east', 'west', 'up', 'down'], paint: (s, d, f) => { s.rect(0, 0, 1, s.h, '-'); D[f].forEach((y, i) => s.px(0, y, i ? 'bl:4' : 'bl:5')); } });
+  // a bead swells in the mouth, lets go, then a long rest. It stays inside the block: a tap often stands on the floor
+  p.anim = { frames: 4, meta: { frametime: 6, frames: [{ index: 0, time: 50 }, 1, 2, { index: 3, time: 10 }] } };
 }
 // ------------------------------------------------------------------------------------------------ energy input: one bushing, one cable, one sign
 const BOLT = ['...kk.', '..kk..', '.kkkk.', '...kk.', '..kk..', '.kk...'];
 function terminal(p) {
   p.box([2, 2, 8], [14, 14, Z], 'bl', 3, { paint: on({ north: (s) => { bolts(s, [[1, 1], [10, 1], [1, 9], [10, 9]], 'bl', 5.5); } }) });
-  const y = 5.8, glaze = (s, d, m) => { if (d === 'up') s.rect(0, 0, s.w, s.h, 'iv:5').rect(1, 0, 3, 1, 'iv:6'); };
-  for (const [a, b] of [[2.6, 3.8], [5, 6.2], [7.4, 8]]) ring(p, 8, y, 3, a, b, 'iv', 2.5); // the neck, in the shade of the sheds
-  for (const z of [6.2, 3.8]) ring(p, 8, y, 4, z, z + 1.2, 'iv', 4, null, glaze);
-  ring(p, 8, y, 3, 1.6, 2.6, 'cu', 3.5); p.box([7, y - 1, 0.2], [9, y + 1, 1.6], 'cu', 4.5); // copper cap and the stud a cable bolts on
-  p.box([5, 9.9, 5], [11, 15.9, 5.8], 'yellow', 2, { paint: on({ north: (s) => { s.rect(0, 0, 6, 6, 'yellow:2').rect(0, 0, 6, 1, 'yellow:2.5').rect(0, 5, 6, 1, 'yellow:1.5'); BOLT.forEach((row, y) => [...row].forEach((c, x) => c === 'k' && s.px(x, y, 'dk:0'))); } }) });
+  const y = 5, glaze = (s, d, m) => { if (d === 'up') s.rect(0, 0, s.w, s.h, 'iv:5').rect(1, 0, s.w - 2, 1, 'iv:6'); };
+  p.box([6.1, 3.1, 2.4], [9.9, 6.9, 8], 'iv', 2.5, { skip: ['south'] }); // the neck, in the shade of the sheds
+  for (const z of [6.4, 4.6, 2.8]) ring(p, 8, y, 3, z, z + 0.9, 'iv', 4, null, glaze);
+  p.box([6.4, 3.4, 1.6], [9.6, 6.6, 2.4], 'cu', 3).box([7, 4, 0.2], [9, 6, 1.6], 'st', 5); // copper washer and the stud a cable bolts on
+  p.box([5, 8, 6.6], [11, 14, 7.6], 'yellow', 2, { paint: on({ north: (s) => { s.rect(0, 0, 6, 6, 'yellow:2').rect(0, 0, 6, 1, 'yellow:2.5').rect(0, 5, 6, 1, 'yellow:1.5'); BOLT.forEach((row, y) => [...row].forEach((c, x) => c === 'k' && s.px(x, y, 'dk:0'))); } }) });
 }
 // ------------------------------------------------------------------------------------------------ rotation input: gear and shaft
 export function gear(p, angle = 0) {
   const C = [8, 8, 4.5], teeth = (s, d) => { if (d !== 'north') return; s.rect(0, 0, s.w, s.h, 'st:4'); if (s.h > s.w) s.rect(0, 0, s.w, 1, 'st:5.5').rect(0, s.h - 1, s.w, 1, 'st:5.5').rect(0, 2, s.w, 1, 'st:3').rect(0, s.h - 3, s.w, 1, 'st:3'); else s.rect(0, 0, 1, s.h, 'st:5.5').rect(s.w - 1, 0, 1, s.h, 'st:5.5').rect(2, 0, 1, s.h, 'st:3').rect(s.w - 3, 0, 1, s.h, 'st:3'); }; // tips polished by the mesh, grease at the roots
   for (const base of [0, 45]) p.box([1, 6.8, 3.2], [15, 9.2, 5.8], 'st', 4, { rot: { origin: C, axis: 'z', angle: base + angle }, paint: teeth }).box([6.8, 1, 3.2], [9.2, 15, 5.8], 'st', 4, { rot: { origin: C, axis: 'z', angle: base + angle }, paint: teeth });
   const more = { rot: { origin: C, axis: 'z', angle } };
+  ring(p, 8, 8, 5, 3.4, 5.6, 'st', 3, null, null, more); // the web that carries the teeth
   ring(p, 8, 8, 4, 2.6, 8.2, 'bl', 3, null, null, more); ring(p, 8, 8, 3, 2, 2.6, 'bl', 4, null, null, more);
-  p.box([6.6, 6.6, 0], [9.4, 9.4, 2.4], 'st', 5, { ...more, paint: on({ north: (s) => { s.rect(0, 0, 3, 3, 'st:4').px(0, 0, 'st:6').px(1, 0, 'st:1').px(1, 1, 'st:3').px(2, 2, 'st:2'); }, up: (s) => s.px(1, 0, 'st:1').px(1, 1, 'st:1.5'), west: (s) => s.shr(0, 1, 2, 1, 1) }) }); // keyway: a turning shaft must show it
+  p.box([6.6, 6.6, 0], [9.4, 9.4, 2.4], 'st', 5, { ...more, paint: on({ north: (s) => { s.rect(0, 0, 3, 3, 'st:4').rect(0, 0, 3, 1, 'st:5').px(1, 0, 'st:1').px(1, 1, 'st:1'); }, up: (s) => s.px(1, 0, 'st:1').px(1, 1, 'st:1.5'), west: (s) => s.shr(0, 1, 2, 1, 1) }) }); // keyway: a turning shaft must show it
   return p;
 }
 function cog(p, opt) { ring(p, 8, 8, 6, 8.2, Z, 'bl', 3, null, (s, d, m) => { if (d === 'north' && m > 4) chip(s, 2, 0); }); if (!opt.noGear) gear(p, opt.cog || 0); }
@@ -162,18 +159,18 @@ function firedoor(p) {
   p.box([13.4, 5, 0], [14.6, 12.8, 3.4], 'gm', 3, { paint: (s, d) => { if (d === 'west' || d === 'east') { s.rect(0, 2, s.w, 1, 'gm:1.5').rect(0, 3, s.w, 1, 'gm:4.5').rect(0, 5, s.w, 1, 'gm:1.5').rect(0, 6, s.w, 1, 'gm:4.5'); if (d === 'west') s.shr(0, 0, s.w, s.h, -1); } if (d === 'north') { bolt(s, 0, 1, 'gm', 5.5); bolt(s, 0, 5, 'gm', 5.5); } } });
   for (const y of [6, 10.4]) p.box([13.2, y, 2.6], [15, y + 1.4, 4.4], 'st', 5);
   p.box([12.6, 7.4, 0.4], [13.4, 10.4, 1.2], 'st', 4.5);
-  p.box([2.6, 2, 3.4], [13.4, 3.8, 8.2], 'gm', 2, { paint: on({ north: (s) => { for (const x of [1, 3, 7, 9]) s.px(x, 1, 'dk:0').px(x, 0, 'gm:3.5'); } }) }).box([6, 2.4, 2.4], [10, 3.4, 3.4], 'st', 4); // ash drawer, air holes
+  p.box([2.6, 2, 3.4], [13.4, 3.8, 8.2], 'gm', 2, { paint: on({ north: (s) => { s.rect(1, 1, 2, 1, 'dk:0').rect(s.w - 3, 1, 2, 1, 'dk:0'); } }) }).box([6, 2.4, 2.4], [10, 3.4, 3.4], 'st', 4); // ash drawer, air holes
 }
 // ------------------------------------------------------------------------------------------------ controller
 function desk(p, opt, m) {
   const rot = { origin: [8, 3, 3], axis: 'x', angle: 22.5 }, side = on({ east: FLANK, west: FLANK, north: (s) => { bolt(s, 0, 2, 'gm', 5.5); bolt(s, 0, 8, 'gm', 5.5); } });
   p.box([1, 1.4, 2.4], [15, 4, 8.8], 'st', 3, { paint: on({ north: (s) => { for (const x of [4, 6, 8, 10]) s.px(x, 1, 'st:0').sh(x, 2, 1); } }) }).box([0, 0, 1.6], [16, 1.4, 9], 'gm', 3, { paint: on({ up: (s) => s.shr(4, 0, 6, 1, 1) }) }).box([0, 1.4, 3], [1, 14, 9], 'gm', 3, { paint: side }).box([15, 1.4, 3], [16, 14, 9], 'gm', 3, { paint: side }).box([0, 14, 5], [16, 16, 9], 'gm', 4, { paint: on({ north: (s) => { bolts(s, [[1, 0], [14, 0]], 'gm', 5.5); chip2(s, 9, 0); } }) }).box([1, 4, 8.2], [15, 13, 9], 'st', 2);
   p.box([1.4, 3, 3], [14.6, 13.6, 5.4], 'gm', 3, { rot, paint: on({ north: (s) => s.rect(0, 0, s.w, s.h, 'gm:2') }) });
-  const brass = on({ north: (s) => { const v = s.h > s.w; if (v) { s.px(0, 2, 'br:5').px(0, 3, 'br:5.5').px(0, 7, 'br:2'); } else { bolts(s, [[1, 0], [s.w - 2, 0]], 'br', 6); s.px(5, 0, 'br:6').px(6, 0, 'br:5.5'); } }, up: (s) => { s.px(4, 0, 'br:6').px(5, 0, 'br:6').shr(8, 1, 4, 1, -0.5); } });
+  const brass = on({ north: (s) => { const v = s.h > s.w; if (!v) s.px(1, 0, 'br:2').px(s.w - 2, 0, 'br:2'); }, up: (s) => { s.rect(3, 0, 5, 1, 'br:6'); } });
   p.box([1.05, 12.8, 2.2], [14.95, 14.2, 5.6], 'br', 4, { rot, paint: brass }).box([1.05, 2.4, 2.2], [14.95, 3.6, 5.6], 'br', 3, { rot, paint: brass }).box([1.05, 3.6, 2.2], [2.2, 12.8, 5.6], 'br', 3, { rot, paint: brass, skip: ['up', 'down'] }).box([13.8, 3.6, 2.2], [14.95, 12.8, 5.6], 'br', 3, { rot, paint: brass, skip: ['up', 'down'] });
   p.box([5.7, 5, 2.5], [13.7, 12.8, 3], 'iv', 4, { rot, paint: on({ north: (s) => { s.rect(0, 0, 8, 8, 'iv:4').rect(0, 0, 8, 1, 'iv:2').rect(0, 0, 1, 8, 'iv:2.5').rect(1, 7, 7, 1, 'iv:3.5').px(7, 7, 'iv:2').px(7, 1, 'st:5').px(7, 6, 'iv:3'); picto(s, 1, 1, m); } }) });
-  // gauge over the lever: brass case, plain dial, a needle with three rests
-  p.box([2.2, 9.4, 1.9], [5.6, 12.8, 3], 'br', 3.5, { rot }).box([2.5, 9.7, 1.6], [5.3, 12.5, 1.9], 'iv', 5, { rot, skip: ['south'], paint: on({ north: (s) => { const n = opt.needle ?? -1; s.rect(0, 0, 3, 3, 'iv:5').px(1, 2, 'dk:1').px(1 + n, n ? 1 : 0, 'rd:3'); if (!n) s.px(1, 1, 'rd:3'); } }) });
+  // gauge over the lever, flush in the bezel: a plain dial and a needle with three rests
+  p.box([2.5, 9.8, 2.5], [5.4, 12.8, 3], 'iv', 5, { rot, flat: true, skip: ['south'], paint: on({ north: (s) => { const n = opt.needle ?? -1; s.rect(0, 0, 3, 3, 'iv:4.5').px(1, 2, 'dk:1').px(1 + n, n ? 1 : 0, 'rd:3'); if (!n) s.px(1, 1, 'rd:3'); } }) });
   p.box([2.8, 5, 2.6], [5, 9.4, 3], 'dk', 1, { rot, paint: on({ north: (s) => s.rect(1, 0, 1, 1, 'dk:0').rect(0, 0, 1, 4, 'gm:4') }) }).box([3.4, 6.2, 0.8], [4.4, 7.2, 3], 'st', 5, { rot }).box([2.9, 5.7, 0], [4.9, 7.7, 1.4], 'rd', 3, { rot, paint: on({ north: (s) => s.px(0, 0, 'rd:5.5').px(1, 0, 'rd:4').px(0, 1, 'rd:3.5').px(1, 1, 'rd:2') }) });
   for (const [x, r] of [[7, 'br'], [10, 'br'], [12.6, 'rd']]) p.box([x - 0.7, 3.8, 2.2], [x + 0.7, 5, 3], r, 4, { rot });
 }
