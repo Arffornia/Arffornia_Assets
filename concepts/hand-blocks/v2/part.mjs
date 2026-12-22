@@ -27,7 +27,17 @@ export class Part {
   // a body closed on all six sides by drawn 16x16 faces
   shell(faces) { this.faces = faces; return this; }
 }
+// two straight boxes showing the same plane in the same place would flicker in game
+function flicker(name, boxes) {
+  const flat = boxes.filter((b) => !b.rot), side = { west: [0, 'from'], east: [0, 'to'], down: [1, 'from'], up: [1, 'to'], north: [2, 'from'], south: [2, 'to'] };
+  flat.forEach((a, i) => flat.slice(i + 1).forEach((b) => { for (const d of SIDES) {
+    const [ax, end] = side[d]; if (a.skip.includes(d) || b.skip.includes(d) || Math.abs(a[end][ax] - b[end][ax]) > 1e-3 || d === 'south') continue;
+    if ([0, 1, 2].filter((k) => k !== ax).every((k) => Math.min(a.to[k], b.to[k]) - Math.max(a.from[k], b.from[k]) > 1e-3)) console.warn(`${name}: ${d} faces overlap at ${a[end][ax]}: ${a.from}/${a.to} and ${b.from}/${b.to}`);
+  } }));
+  for (const b of flat) if ([...b.from, ...b.to].some((v) => v < 0 || v > 16)) console.warn(`${name}: leaves the block ${b.from}/${b.to}`);
+}
 export function writePart(pack, name, part) {
+  flicker(name, part.boxes);
   const textures = {}, elements = [], seen = new Map();
   for (const s of part.faces ? SIDES : []) {
     const a = part.faces[s] || (s === 'up' || s === 'down' ? part.faces.end : part.faces.side) || part.faces.all; if (!a) continue;

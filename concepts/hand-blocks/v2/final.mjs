@@ -5,13 +5,13 @@ import { boiler, picto, tube, ROWS } from './takes.mjs';
 
 const only = (face, f) => (s, d) => { if (d === face) f(s); };
 const Z = 10; // front of the plate
-function mount(z = Z, face = null) {
-  const p = new Part(), bolts = only('north', (s) => { if (face) s.rect(0, 0, 12, 12, face); s.rect(0, 0, 12, 1, 'st:1').rect(0, 0, 1, 12, 'st:1').rect(0, 11, 12, 1, 'st:4'); for (const [x, y] of [[1, 1], [10, 1], [1, 10], [10, 10]]) s.px(x, y, 'st:6'); });
+function mount(z, gussets) {
+  const p = new Part(), bolts = only('north', (s) => { s.rect(0, 0, 12, 1, 'st:1').rect(0, 0, 1, 12, 'st:1').rect(0, 11, 12, 1, 'st:4'); for (const [x, y] of [[1, 1], [10, 1], [1, 10], [10, 10]]) s.px(x, y, 'st:6'); });
   const flank = (s, d) => { if (d !== 'east' && d !== 'west') return; s.rect(2, 1, s.w - 4, s.h - 2, 'st:3').rect(2, 1, s.w - 4, 1, 'st:1').rect(2, s.h - 2, s.w - 4, 1, 'st:5'); for (const y of [3, s.h - 4]) s.px(s.w >> 1, y, 'st:5').px(s.w >> 1, y + 1, 'st:1'); };
   p.box([2, 2, z], [14, 14, 16], 'st', 3, { paint: bolts, skip: ['up', 'down', 'east', 'west'] });
   p.box([0, 14, z - 1], [16, 16, 16], 'gm', 4).box([0, 0, z - 1], [16, 2, 16], 'gm', 3).box([0, 2, z - 1], [2, 14, 16], 'gm', 3, { paint: flank, skip: ['up', 'down'] }).box([14, 2, z - 1], [16, 14, 16], 'gm', 3, { paint: flank, skip: ['up', 'down'] });
   // bright gusset on each corner, one thin step proud of the frame
-  for (const x of [0, 13]) for (const y of [0, 13]) p.box([x, y, z - 1.4], [x + 3, y + 3, z - 1], 'gm', 4, { paint: only('north', (s) => s.px(1, 1, 'gm:6')), skip: ['south'] });
+  if (gussets) for (const x of [0, 13]) for (const y of [0, 13]) p.box([x, y, z - 1.4], [x + 3, y + 3, z - 1], 'gm', 4, { paint: only('north', (s) => s.px(1, 1, 'gm:6')), skip: ['south'] });
   return p;
 }
 const ring = (p, x, y, R, z0, z1, r, b, bore = null) => { // stepped circle, optionally bored
@@ -22,29 +22,39 @@ const ring = (p, x, y, R, z0, z1, r, b, bore = null) => { // stepped circle, opt
 };
 const bolt = (p, x, y, z) => p.box([x - 0.75, y - 0.75, z - 0.6], [x + 0.75, y + 0.75, z], 'st', 5, { skip: ['south'] });
 
+const studs = (step, r) => (s) => { if (s.w >= s.h) for (let x = 2; x < s.w - 1; x += step) s.px(x, s.h >> 1, `${r}:5`); else for (let y = 2; y < s.h - 1; y += step) s.px(s.w >> 1, y, `${r}:5`); };
 function hopper(p) {
-  const L = 7.4, tilt = (axis, origin, angle) => ({ origin, axis, angle }), shade = (face, bright) => (s, d) => { if (d === face) for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) { const deep = face === 'up' || face === 'down' ? j : i, n = face === 'up' || face === 'down' ? s.h : s.w, t = face === 'down' || face === 'east' ? deep / n : deep / n; s.px(i, j, `bl:${bright - (face === 'up' ? (t > 0.6 ? 0 : t > 0.3 ? 1 : 2) : face === 'west' ? (t > 0.6 ? 0 : t > 0.3 ? 1 : 2) : (t < 0.4 ? 0 : t < 0.7 ? 1 : 2))}`); } };
-  const o = 4, i = 12, z1 = 9.4, z0 = z1 - L;
-  p.box([2.2, o - 1, z0], [13.8, o, z1], 'bl', 3, { rot: tilt('x', [8, o, z1], -22.5), paint: shade('up', 4) });
-  p.box([2.2, i, z0], [13.8, i + 1, z1], 'bl', 3, { rot: tilt('x', [8, i, z1], 22.5), paint: shade('down', 3) });
-  p.box([o - 1, 2.2, z0], [o, 13.8, z1], 'bl', 3, { rot: tilt('y', [o, 8, z1], 22.5), paint: shade('east', 3) });
-  p.box([i, 2.2, z0], [i + 1, 13.8, z1], 'bl', 3, { rot: tilt('y', [i, 8, z1], -22.5), paint: shade('west', 3) });
-  // rolled lip round the mouth: a thick rim says "drop it in here"
-  p.box([0, 14.6, 0.8], [16, 16, 2.8], 'bl', 4).box([0, 0, 0.8], [16, 1.4, 2.8], 'bl', 4).box([0, 1.4, 0.8], [1.4, 14.6, 2.8], 'bl', 4, { skip: ['up', 'down'] }).box([14.6, 1.4, 0.8], [16, 14.6, 2.8], 'bl', 4, { skip: ['up', 'down'] });
-  p.box([3, 3, 9], [13, 13, 9.4], 'dk', 0, { paint: only('north', (s) => s.rect(0, 0, 10, 10, 'dk:0')) });
-  for (const x of [4.5, 7.5, 10.5]) p.box([x, 3, 7.6], [x + 1, 13, 8.6], 'st', 5);
+  const o = 4, i = 12, z1 = 9.4, tone = { up: [2, 3, 5], down: [1, 1, 2], east: [1, 2, 3], west: [2, 3, 4] };
+  // each sheet is cut in two lengths, the wide one at the mouth, so the four close their corners
+  for (const [near, far, half] of [[0, 3.8, 5.6], [3.6, 7.4, 7]]) {
+    const L = 8 - half, R = 8 + half, a = z1 - far, b = z1 - near, inner = (face) => (s, d) => {
+      if (d !== face) return; const flat = face === 'up' || face === 'down', n = flat ? s.h : s.w;
+      for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { let k = flat ? y : x; if (face === 'up' || face === 'west') k = n - 1 - k; if (face === 'up') k = n - 1 - k; if (face === 'down') k = n - 1 - k; const depth = (face === 'up' || face === 'down' ? n - 1 - k : k) / n * 0.5 + (near ? 0.5 : 0); s.px(x, y, `bl:${tone[face][Math.min(2, Math.floor(depth * 3))]}`); }
+      if (face === 'up') for (const x of [half - 3, half + 2]) s.rect(Math.round(x), 0, 1, s.h, 'st:4');
+    };
+    p.box([L, o - 1, a], [R, o, b], 'bl', 3, { rot: { origin: [8, o, z1], axis: 'x', angle: -22.5 }, paint: inner('up') });
+    p.box([L, i, a], [R, i + 1, b], 'bl', 3, { rot: { origin: [8, i, z1], axis: 'x', angle: 22.5 }, paint: inner('down') });
+    p.box([o - 1, L, a], [o, R, b], 'bl', 3, { rot: { origin: [o, 8, z1], axis: 'y', angle: 22.5 }, paint: inner('east') });
+    p.box([i, L, a], [i + 1, R, b], 'bl', 3, { rot: { origin: [i, 8, z1], axis: 'y', angle: -22.5 }, paint: inner('west') });
+  }
+  // rolled lip round the mouth, steel shoes on its corners
+  const lip = studs(5, 'bl'); p.box([0.4, 14.2, 0.8], [15.6, 15.8, 2.8], 'bl', 4, { paint: lip }).box([0.4, 0.2, 0.8], [15.6, 1.8, 2.8], 'bl', 4, { paint: lip }).box([0.4, 1.8, 0.8], [2, 14.2, 2.8], 'bl', 4, { paint: lip, skip: ['up', 'down'] }).box([14, 1.8, 0.8], [15.6, 14.2, 2.8], 'bl', 4, { paint: lip, skip: ['up', 'down'] });
+  for (const x of [0, 13]) for (const y of [0, 13]) p.box([x, y, 0.4], [x + 3, y + 3, 3.2], 'st', 4);
+  p.box([3, 3, 8.8], [13, 13, 9.2], 'dk', 0, { paint: only('north', (s) => s.rect(0, 0, 10, 10, 'dk:0')) });
+  // rubber strips over the throat, as on a parcel belt: solid goods, not water
+  for (const [x, y] of [[4.1, 6.4], [6.1, 5.6], [8.1, 6], [10.1, 5.4]]) p.box([x, y, 7.4], [x + 1.8, 12, 7.9], 'gm', 3);
 }
 function slide(p) {
-  p.box([2, 3, 8.6], [14, 13, 9.6], 'dk', 0, { paint: only('north', (s) => s.rect(0, 0, 12, 10, 'dk:0')) });
-  for (const [x, X] of [[1, 3], [13, 15]]) p.box([x, 2, 1.6], [X, 6, 9], 'or', 3).box([x, 6, 4], [X, 13, 9], 'or', 3);
+  p.box([3, 3, 8.2], [13, 12.6, 8.8], 'dk', 0, { paint: only('north', (s) => s.rect(0, 0, 12, 10, 'dk:0')) });
+  for (const [x, X] of [[1, 3], [13, 15]]) p.box([x, 2, 1.6], [X, 6, 8.5], 'or', 3, { paint: studs(3, 'or') }).box([x, 6, 4], [X, 12.6, 8.5], 'or', 3, { paint: studs(3, 'or') });
   p.box([3, 1.2, 0.4], [13, 2.2, 10.6], 'or', 4, { rot: { origin: [8, 1.6, 0.8], axis: 'x', angle: -45 }, paint: (s, d) => { if (d === 'up') { for (let j = 0; j < s.h; j++) s.rect(0, j, s.w, 1, `or:${[2, 2, 3, 3, 3, 4, 4, 4, 5, 5][j] ?? 5}`); for (const x of [2, 7]) s.rect(x, 0, 1, s.h, 'st:4').px(x, s.h - 1, 'st:6'); } } });
   // lifted flap on its hinge pin
-  p.box([1, 12.6, 6.8], [15, 14.2, 9], 'gm', 4).box([3, 11.8, 1.6], [13, 12.8, 7.4], 'or', 4, { rot: { origin: [8, 12.8, 7.4], axis: 'x', angle: 22.5 } });
+  p.box([1, 12.6, 6.8], [15, 14.2, 8.5], 'gm', 4).box([3, 11.8, 1.6], [13, 12.8, 7.4], 'or', 4, { rot: { origin: [8, 12.8, 7.4], axis: 'x', angle: 22.5 } });
   for (const x of [4, 11]) p.box([x, 13.8, 6.6], [x + 1, 14.6, 8], 'st', 5);
 }
 const BORE = [3, 3, 2.4];
 function pipeIn(p) {
-  ring(p, 8, 8, 4, 3, Z, 'bl', 2); ring(p, 8, 8, 6, 8.6, Z, 'st', 3); ring(p, 8, 8, 6, 0.8, 3.4, 'bl', 3, BORE);
+  ring(p, 8, 8, 4, 3.4, 8.6, 'bl', 2); ring(p, 8, 8, 6, 8.6, Z, 'st', 3); ring(p, 8, 8, 6, 0.8, 3.4, 'bl', 3, BORE);
   p.box([4.8, 4.8, 2.7], [11.2, 11.2, 3], 'dk', 0, { paint: (s) => s.rect(0, 0, s.w, s.h, 'dk:0') });
   for (const [i, j] of [[-4.6, 0], [4.6, 0], [0, 4.6], [0, -4.6]]) bolt(p, 8 + i, 8 + j, 0.8);
 }
@@ -53,12 +63,17 @@ function tap(p) { // barrel, nozzle turned down, hand wheel on top: what comes o
   p.box([4.6, 5.6, 1], [11.4, 11.6, 5.4], 'or', 3).box([5.4, 11.6, 1.8], [10.6, 12.4, 4.8], 'or', 4).box([5.2, 3, 1.4], [10.8, 5.6, 5], 'or', 2);
   p.box([4, 1, 0.4], [12, 3, 6], 'or', 4, { paint: (s, d) => { if (d === 'down') s.rect(1, 1, s.w - 2, s.h - 2, 'dk:0'); } });
   p.box([5.6, 6.8, 0.6], [10.4, 10.4, 1], 'or', 4, { skip: ['south'] }).box([7.4, 12.4, 2.8], [8.6, 13.8, 4], 'st', 4);
-  p.box([3.4, 13.8, 2.6], [12.6, 14.8, 4.2], 'st', 4).box([7.2, 13.8, 0], [8.8, 14.8, 6.8], 'st', 4).box([7, 14.8, 2.4], [9, 15.4, 4.4], 'or', 4);
+  p.box([4.6, 13.8, 2.6], [11.4, 14.7, 4.2], 'st', 4).box([7.2, 13.9, 1.2], [8.8, 14.8, 5.6], 'st', 4).box([7, 14.8, 2.4], [9, 15.4, 4.4], 'or', 4);
   for (const [x, z, X, Q] of [[3.4, 0, 12.6, 1.2], [3.4, 5.6, 12.6, 6.8], [3.4, 1.2, 4.6, 5.6], [11.4, 1.2, 12.6, 5.6]]) p.box([x, 13.7, z], [X, 14.9, Q], 'st', 3);
 }
-function terminals(p) { // two ribbed porcelain insulators in a blue cradle, bare contact at the tip
-  p.box([1.6, 3, 8], [14.4, 13, Z], 'bl', 3).box([1.6, 11.6, 6.6], [14.4, 13, 8], 'bl', 4).box([1.6, 3, 6.6], [14.4, 4.4, 8], 'bl', 2);
-  for (const x of [4.9, 11.1]) { for (const a of [6.4, 4.4, 2.4]) { ring(p, x, 8, 3, a, a + 1.2, 'iv', 4); p.box([x - 1.6, 6.4, a + 1.2], [x + 1.6, 9.6, a + 2], 'iv', 2, { skip: ['north', 'south'] }); } p.box([x - 0.7, 7.3, 0.6], [x + 0.7, 8.7, 2.4], 'st', 4); }
+const BOLT = ['...kk..', '..kk...', '.kkkk..', '...kk..', '..kk...', '..k....'];
+function terminals(p) { // two ribbed porcelain insulators, copper lugs with a cable clamp, and the one bolt sign of the set
+  p.box([1.4, 6.2, 8.2], [14.6, 14, Z], 'bl', 3, { paint: only('north', studs(10, 'bl')) });
+  for (const x of [4.5, 11.5]) {
+    for (const a of [6.6, 4.8]) ring(p, x, 10, 3, a, a + 1, 'iv', 4);
+    p.box([x - 1.5, 8.5, 3.4], [x + 1.5, 11.5, 8.2], 'iv', 3, { skip: ['north', 'south'] }).box([x - 1.7, 8.3, 2.6], [x + 1.7, 11.7, 3.6], 'copper', 3).box([x - 0.8, 9.2, 0.4], [x + 0.8, 10.8, 2.6], 'copper', 4);
+  }
+  p.box([4.5, 0.6, 7.4], [11.5, 6.6, 8.6], 'dk', 2, { paint: only('north', (s) => { s.rect(0, 0, 7, 6, 'yellow:2').rect(0, 0, 7, 1, 'yellow:3'); BOLT.forEach((row, y) => [...row].forEach((c, x) => c === 'k' && s.px(x, y, 'dk:0'))); }) });
 }
 function cog(p) {
   ring(p, 8, 8, 6, 8.2, Z, 'bl', 3);
@@ -66,25 +81,27 @@ function cog(p) {
   ring(p, 8, 8, 4, 3.4, 8.2, 'st', 3); ring(p, 8, 8, 3, 2.6, 3.4, 'bl', 3);
   p.box([6.6, 6.6, 0], [9.4, 9.4, 3], 'st', 5, { paint: only('north', (s) => s.rect(0, 0, 3, 3, 'st:4').px(1, 1, 'st:1')) });
 }
-function firedoor(p) { // cast-iron door ajar on its grate, ash drawer below; the blue handle keeps "goes in"
-  p.box([2, 5, 8.4], [14, 14, 9.6], 'dk', 0, { paint: only('north', (s) => { s.rect(0, 0, 12, 9, 'dk:0').rect(0, 6, 12, 3, 'rd:0'); for (const [x, y] of [[2, 7], [3, 7], [6, 8], [7, 7], [9, 7], [4, 8], [10, 8]]) s.px(x, y, x % 3 ? 'rd:2' : 'rd:3'); }) });
-  p.box([1, 13.4, 6], [15, 15, 9], 'gm', 4).box([1, 5, 6], [2.6, 13.4, 9], 'gm', 3).box([13.4, 5, 6], [15, 13.4, 9], 'gm', 3).box([1, 4, 5], [15, 5.2, 9], 'gm', 4);
-  for (const x of [4.2, 6.4, 8.6, 10.8]) p.box([x, 5.2, 6.4], [x + 1, 13.4, 7.4], 'st', 3);
-  p.box([1.4, 5.4, 5], [8.2, 13.2, 6.2], 'gm', 2, { rot: { origin: [1.4, 9, 6.2], axis: 'y', angle: 45 }, paint: only('north', (s) => { s.rect(1, 1, s.w - 2, s.h - 2, 'gm:3'); s.rect(2, 2, s.w - 4, 1, 'gm:1').rect(2, 4, s.w - 4, 1, 'gm:1'); }) });
-  for (const y of [6, 11]) p.box([0.8, y, 4.6], [2.4, y + 1.6, 6.4], 'st', 4);
-  p.box([2.6, 1, 6], [13.4, 3.6, 9], 'gm', 2).box([5.6, 1.8, 4.6], [10.4, 2.8, 6], 'bl', 4);
+function firedoor(p) { // cast-iron stove mouth: the door stands open, the coals are in sight, the blue surround says "goes in"
+  p.box([2, 4.6, 8.2], [14, 13.6, 8.8], 'dk', 0, { paint: only('north', (s) => { const F = ['............', '............', '....e.......', '...ee...e...', '.e.eE..ee.e.', '.eeEEe.eEee.', 'eeEFEeeEFEEe', 'EEFFFEEFFFEE', 'gEgFEggEFgEg']; s.rect(0, 0, s.w, s.h, 'dk:0'); F.forEach((row, y) => [...row].forEach((c, x) => c !== '.' && s.px(x, y, { e: 'rd:2', E: 'or:3', F: 'or:5', g: 'dk:3' }[c]))); }) });
+  p.box([0, 14, 3], [16, 16, 9], 'gm', 4).box([0, 0, 3], [16, 2, 9], 'gm', 3).box([0, 2, 3], [1.6, 14, 9], 'gm', 3, { skip: ['up', 'down'] }).box([14.4, 2, 3], [16, 14, 9], 'gm', 3, { skip: ['up', 'down'] });
+  const s4 = studs(4, 'bl'); p.box([1.6, 12.6, 3.6], [14.4, 14, 8.2], 'bl', 4, { paint: s4 }).box([1.6, 5, 3.6], [3, 12.6, 8.2], 'bl', 3, { paint: s4, skip: ['up', 'down'] }).box([13, 5, 3.6], [14.4, 12.6, 8.2], 'bl', 3, { paint: s4, skip: ['up', 'down'] });
+  p.box([1.6, 3.8, 2.6], [14.4, 5, 8.2], 'st', 4); // hearth
+  for (const x of [4.6, 7.5, 10.4]) p.box([x, 5, 5.4], [x + 1, 7.4, 6.4], 'st', 3);
+  p.box([13.4, 5, -0], [14.6, 12.8, 3.4], 'gm', 3, { paint: (s, d) => { if (d === 'west') s.rect(1, 2, s.w - 2, 1, 'gm:1').rect(1, 5, s.w - 2, 1, 'gm:1'); } });
+  for (const y of [6, 10.4]) p.box([13.2, y, 2.6], [15, y + 1.4, 4.4], 'st', 5);
+  p.box([2.6, 2, 3.4], [13.4, 3.8, 8.2], 'gm', 2).box([6, 2.4, 2.4], [10, 3.4, 3.4], 'st', 4);
 }
 function desk(p, m) { // cabinet up to the full height, console tilted towards the player
-  const rot = { origin: [8, 3, 3], axis: 'x', angle: 22.5 }, X = [1, 15];
-  p.box([1, 1, 2.4], [15, 4, 9], 'st', 3).box([0, 0, 1.6], [16, 1.4, 9], 'gm', 3).box([1, 4, 8.2], [15, 13, 9], 'st', 2);
-  p.box([X[0], 3, 3], [X[1], 14.4, 5.6], 'gm', 3, { rot, paint: only('north', (s) => s.rect(0, 0, s.w, s.h, 'gm:2')) });
-  p.box([0.6, 13.6, 2.2], [15.4, 15, 5.6], 'br', 4, { rot }).box([0.6, 2.4, 2.2], [15.4, 3.6, 5.6], 'br', 3, { rot }).box([0.6, 3.6, 2.2], [1.8, 13.6, 5.6], 'br', 3, { rot, skip: ['up', 'down'] }).box([14.2, 3.6, 2.2], [15.4, 13.6, 5.6], 'br', 3, { rot, skip: ['up', 'down'] });
-  p.box([6, 5.4, 2.5], [14, 13.4, 3], 'iv', 4, { rot, paint: only('north', (s) => { s.rect(0, 0, 8, 8, 'iv:4').rect(0, 0, 8, 1, 'iv:2').rect(0, 0, 1, 8, 'iv:2'); picto(s, 1, 1, m); }) });
+  const rot = { origin: [8, 3, 3], axis: 'x', angle: 22.5 };
+  p.box([1, 1.4, 2.4], [15, 4, 8.8], 'st', 3).box([0, 0, 1.6], [16, 1.4, 9], 'gm', 3).box([0, 1.4, 3], [1, 14, 9], 'gm', 3).box([15, 1.4, 3], [16, 14, 9], 'gm', 3).box([0, 14, 5], [16, 16, 9], 'gm', 4).box([1, 4, 8.2], [15, 13, 9], 'st', 2);
+  p.box([1.4, 3, 3], [14.6, 13.6, 5.4], 'gm', 3, { rot, paint: only('north', (s) => s.rect(0, 0, s.w, s.h, 'gm:2')) });
+  p.box([1, 12.8, 2.2], [15, 14.2, 5.6], 'br', 4, { rot }).box([1, 2.4, 2.2], [15, 3.6, 5.6], 'br', 3, { rot }).box([1, 3.6, 2.2], [2.2, 12.8, 5.6], 'br', 3, { rot, skip: ['up', 'down'] }).box([13.8, 3.6, 2.2], [15, 12.8, 5.6], 'br', 3, { rot, skip: ['up', 'down'] });
+  p.box([5.7, 5, 2.5], [13.7, 12.8, 3], 'iv', 4, { rot, paint: only('north', (s) => { s.rect(0, 0, 8, 8, 'iv:4').rect(0, 0, 8, 1, 'iv:2').rect(0, 0, 1, 8, 'iv:2'); picto(s, 1, 1, m); }) });
   p.box([2.8, 5, 2.6], [5, 12.4, 3], 'dk', 1, { rot }).box([3.4, 6.6, 0.8], [4.4, 7.6, 3], 'st', 5, { rot }).box([2.9, 6.1, 0], [4.9, 8.1, 1.4], 'rd', 3, { rot });
   for (const [x, r] of [[7, 'br'], [10, 'br'], [12.6, 'rd']]) p.box([x - 0.7, 3.8, 2.2], [x + 0.7, 5, 3], r, 4, { rot });
 }
 export function build(pack) {
-  const out = { casing: pack.connected('casing', boiler) }, mk = (n, f, ...a) => { const p = mount(); f(p, ...a); out[n] = writePart(pack, n, p); };
+  const out = { casing: pack.connected('casing', boiler) }, mk = (n, f, ...a) => { const p = mount(Z, f !== desk && f !== firedoor); f(p, ...a); out[n] = writePart(pack, n, p); };
   mk('item_in', hopper); mk('item_out', slide); mk('fluid_in', pipeIn); mk('fluid_out', tap); mk('energy_in', terminals); mk('kinetic_in', cog); mk('firebox', firedoor);
   for (const m of ['smelter', 'assembler']) mk(`${m}_controller`, desk, m);
   return out;
