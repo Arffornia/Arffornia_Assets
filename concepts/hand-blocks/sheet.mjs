@@ -80,5 +80,5 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   reference();
   const [ids, shots] = [process.argv[2], process.argv[3]];
   const every = 'scene,set,cvd,front,formed,wall';
-  for (const id of ids && ids !== 'all' ? ids.split(',') : [...Object.keys(FAMILIES), 'current']) { const p = run(id, (shots || (id === 'current' ? 'scene,set,front' : every)).split(',')); console.log(id, Object.fromEntries(p.models)); }
+  for (const id of ids && ids !== 'all' ? ids.split(',') : [...Object.keys(FAMILIES), 'current']) { const p = run(id, (shots || every).split(',').filter((s) => id !== 'current' || ['scene', 'set', 'front'].includes(s))); console.log(id, Object.fromEntries(p.models)); }
 }
