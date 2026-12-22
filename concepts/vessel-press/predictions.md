@@ -29,7 +29,7 @@ Limits:
   finished plates. P1 and P2 led both rounds.
 - Third place of the press (P3 over P5) is not separated: opus ties them. P3 is kept as the most different from P1 and P2.
 - Changed after the judging, so not seen by the judges: V1's strip frames and hero moment, V3's lead screw (thicker, iron,
-  slower), P3's framing, and P5's ram, which stopped 1.4 to 2.3 px short of the plate in both press rounds.
+  slower), P3's framing, and P5's ram, which touched the plate in press-r1 but stopped 1.4 to 2.3 px short of it in press-r2, after my rework.
 
 Finalists: V3, V2, V1 and P1, P2, P3. My first vessel prediction, V4, is not among them, so it counts as a miss unless the
 owner asks for V4. Second prediction, among the finalists only: vessel V2, press P3. The judges' favourites are V3 and P1.
