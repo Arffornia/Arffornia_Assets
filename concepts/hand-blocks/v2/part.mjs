@@ -1,0 +1,60 @@
+// A block as a small machine part: drawn faces with deep pixel relief, plus free boxes that may tilt (as vanilla allows:
+// one axis, steps of 22.5 degrees). Every box face is its own little drawing, packed into one texture per block.
+import fs from 'node:fs';
+import path from 'node:path';
+import { Art, relief, pngOf, rgb, SIDES } from '../kit.mjs';
+import { toST } from '../render.mjs';
+
+export class Skin {
+  constructor(w, h, t) { this.w = w; this.h = h; this.c = Array(w * h).fill(t); }
+  px(x, y, t) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.c[y * this.w + x] = t; return this; }
+  rect(x, y, w, h, t) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, t); return this; }
+}
+// worn metal edge: the light runs along the top edge and breaks where hands and tools rub
+const WEAR = '...##.........#......###........';
+export function metal(s, r, b) {
+  s.rect(0, 0, s.w, s.h, `${r}:${b}`);
+  if (s.h > 2) { s.rect(0, 0, s.w, 1, `${r}:${b + 1}`).rect(0, s.h - 1, s.w, 1, `${r}:${b - 1}`); }
+  if (s.w > 2) { s.rect(0, 0, 1, s.h - 1, `${r}:${b + 1}`).rect(s.w - 1, 1, 1, s.h - 1, `${r}:${b - 1}`); }
+  if (s.w > 7 && s.h > 1) for (let x = 0; x < s.w; x++) if (WEAR[(x + s.h * 3) % 32] === '#') s.px(x, 0, `${r}:${b + 2}`);
+  if (s.w > 2 && s.h > 2) s.px(s.w - 1, s.h - 1, `${r}:${b - 2}`);
+  return s;
+}
+export class Part {
+  constructor() { this.boxes = []; }
+  // paint(skin, dir) overrides the plain metal of ramp r at level b
+  box(from, to, r, b = 3, { rot, paint, skip = [] } = {}) { this.boxes.push({ from, to, r, b, rot, paint, skip }); return this; }
+  // a body closed on all six sides by drawn 16x16 faces
+  shell(faces) { this.faces = faces; return this; }
+}
+export function writePart(pack, name, part) {
+  const textures = {}, elements = [], seen = new Map();
+  for (const s of part.faces ? SIDES : []) {
+    const a = part.faces[s] || (s === 'up' || s === 'down' ? part.faces.end : part.faces.side) || part.faces.all; if (!a) continue;
+    if (!seen.has(a)) { const k = `f${seen.size}`; seen.set(a, k); textures[k] = pack.tex(`${name}_${k}`, a); }
+    elements.push(...relief(s, `#${seen.get(a)}`, a));
+  }
+  if (part.boxes.length) {
+    const S = 128, atlas = Array(S * S).fill([255, 0, 255]); let X = 0, Y = 0, H = 0;
+    for (const b of part.boxes) {
+      const el = { from: b.from, to: b.to, faces: {} }; if (b.rot) el.rotation = b.rot;
+      for (const d of SIDES) {
+        if (b.skip.includes(d)) continue;
+        const p = toST[d](b.from), q = toST[d](b.to), fw = Math.abs(p[0] - q[0]), fh = Math.abs(p[1] - q[1]), w = Math.max(1, Math.round(fw)), h = Math.max(1, Math.round(fh));
+        const s = metal(new Skin(w, h, `${b.r}:${b.b}`), b.r, b.b); if (b.paint) b.paint(s, d);
+        if (X + w > S) { X = 0; Y += H; H = 0; } if (Y + h > S) throw new Error(`${name}: atlas full`);
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) atlas[(Y + j) * S + X + i] = rgb(s.c[j * w + i]);
+        el.faces[d] = { uv: [X, Y, X + w, Y + h].map((v) => v * 16 / S), texture: '#b' }; X += w; H = Math.max(H, h);
+      }
+      elements.push(el);
+    }
+    const f = path.join(pack.root, pack.ns, 'textures/block', `${name}_b.png`); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, pngOf(S, S, (x, y) => atlas[y * S + x])); textures.b = `${pack.ns}:block/${name}_b`;
+  }
+  textures.particle = Object.values(textures)[0];
+  const f = path.join(pack.root, pack.ns, 'models/block', `${name}.json`); fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify({ parent: 'minecraft:block/block', ambientocclusion: false, textures, elements }));
+  const n = elements.reduce((k, e) => k + Object.keys(e.faces).length, 0); pack.models.set(name, n);
+  if (n > 900) console.warn(`${name}: ${n} quads`);
+  return `${pack.ns}:block/${name}`;
+}
+export { Art };

@@ -14,9 +14,14 @@ export const RAMP = {
   ember: ['#3a1206', '#7e2608', '#c24c12', '#ea7e26', '#fbb860'],
   white: ['#70767d', '#a3a9b0', '#cfd3d7', '#e6e9eb', '#fafbfb'], graph: ['#0d0e12', '#1b1d23', '#2a2d36', '#3f434f', '#5d6370'],
   bronze: ['#2e1710', '#5c3121', '#7f4730', '#9c5f41', '#c08763'],
+  // hue-shifted metals of round 2: cool in the shade, warm in the light
+  st: ['#1f232c', '#343b47', '#4d5762', '#68747c', '#87918f', '#adb1a5', '#d6d3c0'], gm: ['#141217', '#242027', '#393338', '#544b49', '#74685d', '#9c8b74', '#c9b798'],
+  bl: ['#101c38', '#17315f', '#1f4e92', '#2f74c0', '#56a0dd', '#93cbef', '#d3ecf6'], or: ['#3d1512', '#712413', '#ab3f12', '#dd6a1a', '#f59a35', '#fcc866', '#fff0b8'],
+  br: ['#2e1c10', '#563614', '#85591d', '#b5832c', '#dcaf4a', '#f3d67d', '#fff3c0'], iv: ['#4b4640', '#7d766a', '#aba491', '#d0c9b2', '#e9e3cd', '#f8f4e3', '#ffffff'],
+  rd: ['#2c0d12', '#571419', '#8a1f1f', '#b93a2b', '#db6a45', '#f0a075', '#fbd3ae'], dk: ['#060608', '#0d0d11', '#16161b', '#212127', '#2f2f36', '#42424a', '#5a5a62'],
   deep: ['#17171a', '#27272c', '#3a3a41', '#50505a', '#6f6f7b'], brass: ['#3d2a0c', '#74551a', '#ab812d', '#d3aa4a', '#f3dc8c'],
 };
-const rgb = (t) => { const [r, i] = t.split(':'); const h = RAMP[r][Math.max(0, Math.min(4, +i))]; return [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)); };
+export const rgb = (t) => { const [r, i] = t.split(':'); const h = RAMP[r][Math.max(0, Math.min(RAMP[r].length - 1, +i))]; return [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)); };
 
 export class Art {
   constructor(token = 'soot:0', depth = 0) { this.c = Array(256).fill(token); this.d = Array(256).fill(depth); }
@@ -44,12 +49,13 @@ export class Art {
       if (up < d || le < d) { const [r, i] = c[y * 16 + x].split(':'); this.c[y * 16 + x] = `${r}:${Math.max(0, i - 1)}`; }
     } return this;
   }
-  png() {
-    const raw = Buffer.alloc(16 * 49); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) Buffer.from(rgb(this.c[y * 16 + x])).copy(raw, y * 49 + 1 + x * 3);
+  png() { return pngOf(16, 16, (x, y) => rgb(this.c[y * 16 + x])); }
+}
+export function pngOf(w, h, at) {
+    const row = w * 3 + 1, raw = Buffer.alloc(h * row); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) Buffer.from(at(x, y)).copy(raw, y * row + 1 + x * 3);
     const chunk = (n, b) => { const o = Buffer.alloc(12 + b.length); o.writeUInt32BE(b.length); o.write(n, 4); b.copy(o, 8); o.writeUInt32BE(zlib.crc32(o.subarray(4, 8 + b.length)), 8 + b.length); return o; };
-    const hd = Buffer.alloc(13); hd.writeUInt32BE(16); hd.writeUInt32BE(16, 4); hd[8] = 8; hd[9] = 2;
+    const hd = Buffer.alloc(13); hd.writeUInt32BE(w); hd.writeUInt32BE(h, 4); hd[8] = 8; hd[9] = 2;
     return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', hd), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
-  }
 }
 
 const NORMAL = { north: [0, 0, -1], south: [0, 0, 1], west: [-1, 0, 0], east: [1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
@@ -59,7 +65,7 @@ export function relief(dir, tex, art, quarter = null) {
   const inside = (x, y) => quarter == null || ((x > 7 ? 1 : 0) === quarter % 2 && (y > 7 ? 1 : 0) === quarter >> 1);
   const out = [], seen = Array.from({ length: 256 }, (_, i) => !inside(i & 15, i >> 4)), D = (x, y) => (x < 0 || y < 0 || x > 15 || y > 15 || !inside(x, y) ? null : art.d[y * 16 + x]);
   // deeper than its distance to the block edge, a pixel would cut into the relief of the next side (holes, flicker)
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (!art.open && D(x, y) > Math.min(x, y, 15 - x, 15 - y)) throw new Error(`${tex} ${dir}: depth ${D(x, y)} at ${x},${y} reaches the next side`);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (!art.open && !(art.deep && Math.min(x, y, 15 - x, 15 - y) > 1) && D(x, y) > Math.min(x, y, 15 - x, 15 - y)) throw new Error(`${tex} ${dir}: depth ${D(x, y)} at ${x},${y} reaches the next side`);
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
     if (seen[y * 16 + x]) continue;
     const d = D(x, y); let w = 1, h = 1;

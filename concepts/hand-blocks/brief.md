@@ -59,3 +59,31 @@ Render from the repository root with `node concepts/hand-blocks/sheet.mjs [all |
 not in this repository: `MC_ASSETS` (extracted `<ns>/{models,textures}` of Minecraft, Create, Oritech and Immersive
 Engineering), `ELEVATOR_ASSETS` (the `assets` folder of the mod), `ASSEMBLER` (its `.bbmodel`). `SMELTER` has a default.
 `ingame/run.sh` puts one casing and one port of direction A in the mod for a screenshot and frame time run, then takes them out.
+
+## Round 2 (2026-12-22): the owner's verdict on A and what follows
+Relayed by the coordinator: A is the base, rated 5 to 6 out of 10. Too uniform, arrows too big. Wanted: a use and a
+direction one understands at once, blue for input and orange for output, metal structure blocks, richer and prettier
+models. He liked two directions without naming them. This is correction round 1 of 2.
+
+Principles taken from the reference mods (nothing copied; textures and models of Create, Oritech, Immersive Engineering
+and Mekanism were looked at on disk, Modern Industrialization only through its public file list):
+- Create: one metal frame around a different heart per block; the mechanism itself is modelled (funnel, chute, spout).
+- Oritech: few saturated accents on dark metal, so the accent carries the meaning.
+- Immersive Engineering: visible fasteners, ribs and grilles tell the material; each side of a device states in or out.
+- Mekanism: the valve is the casing plus one coloured opening, so it stays part of the wall.
+- Modern Industrialization: ports are the machine's own casing with a small overlay, item and fluid each have one.
+
+Rules of the round: an intake is hollow (flared mouth, dark throat, guard bars), an outlet stands out (slide, lifted flap).
+Square = item, round bolted flange = fluid. Brass and a red lever belong to the controller only. No arrow.
+
+Takes, in `v2/` (`node v2/sheet.mjs <take> close,wall,built`, then `v2/board.sh`; same variables as `sheet.mjs`):
+- `cage`: full girder frame, the mechanism sits in the opening; ribbed steel casing.
+- `silhouette`: a low riveted base carries the mechanism, which gives the block its outline; strapped boiler casing.
+- `trappe`: a thick enamel surround carries the colour around a hatch; stamped panel casing.
+
+A blind tournament with A as calibration was stopped after 5 of 12 calls (quota), on earlier boards. It is not a ranking:
+cage beat trappe in both orders, trappe beat A in both, cage beat A in the one order judged, silhouette was never judged.
+Its remarks were used: calmer casings with aligned seams, a brass surround on the controller, an intake that no longer
+looks like a vent. The new boards (`boards/v2_*.jpg`) have not been judged.
+
+For the game: hopper and slide have a front, while PortBlock has none today. They need a purely visual six-way facing.
