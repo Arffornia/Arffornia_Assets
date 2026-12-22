@@ -81,9 +81,18 @@ Takes, in `v2/` (`node v2/sheet.mjs <take> close,wall,built`, then `v2/board.sh`
 - `silhouette`: a low riveted base carries the mechanism, which gives the block its outline; strapped boiler casing.
 - `trappe`: a thick enamel surround carries the colour around a hatch; stamped panel casing.
 
-A blind tournament with A as calibration was stopped after 5 of 12 calls (quota), on earlier boards. It is not a ranking:
-cage beat trappe in both orders, trappe beat A in both, cage beat A in the one order judged, silhouette was never judged.
-Its remarks were used: calmer casings with aligned seams, a brass surround on the controller, an intake that no longer
-looks like a vent. The new boards (`boards/v2_*.jpg`) have not been judged.
+Results (blind, images only):
+- `tourney/v2r1`, hero blocks: silhouette 6/6, cage 3/6, trappe 3/6, A 0/6. One pair flipped with the order (cage, trappe).
+- Silhouette was then rebuilt as the full demo set, `v2/final.mjs` (`mecanique` in `v2/sheet.mjs`): a collar fills the
+  block's opening, the mechanism stands out of it, so one model serves the six facings.
+- Two separate evaluators without labels, on two successive versions: 6.5 against 5 for A both times. The second named all ten blocks
+  and got every direction right, though it says pipe, energy and rotation lean on the colour. Both asked for flush seating.
+- `tourney/v2r2`, after the collar: the final and the version before it each beat A in both orders. Between the two the
+  verdict flips with the order, so it says nothing. Later touch, not judged: calmer slide, one gusset removed.
+- No evaluator gave the 8 that would mean "ready for a top mod".
 
-For the game: hopper and slide have a front, while PortBlock has none today. They need a purely visual six-way facing.
+In game (`ingame/run.sh`, casing and item input): walls join and match the offline renders. Two needs found there: the port
+must be `noOcclusion`, and its shape must not be a full cube, or the game lights its straight faces from inside the next
+casing and they turn black. 144 cubes of 27 blocks: 0.49 ms a frame against 0.31 ms in vanilla stone (RTX 5080).
+
+For the game: the ports have a front, while PortBlock has none today. They need a purely visual six-way facing.

@@ -37,6 +37,12 @@ export function shots(id, f, root, which) {
       for (const k of all) { const w = W(); ground(w); for (let x = -2; x < 3; x++) for (let z = -1; z < 3; z++) w.set(x, 0, z, stone); w.set(0, 1, 0, k === 'casing' ? cas('solo') : part(f[k])); w.bake(); draw(w, { eye: [-1.05, 2.45, -1.9], at: [0.47, 1.47, 0.42], fov: 34, size: [640, 600] }, path.join(OUT, id, 'near', `${k}.png`)); }
     },
     cvd() { S.set(true); },
+    formed() { // the blocks beside the finished machines they turn into
+      const w = W(); ground(w); const c = cas('c'), B = { model: 'minecraft:block/bricks' };
+      for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) { w.set(x, 0, z, c).set(x, 1, z, B).set(x, 2, z, B); }
+      w.set(1, 0, 0, part(f.firebox)).set(0, 0, 1, part(f.item_out, { facing: 3 })).set(1, 1, 0, part(f.smelter_controller)).set(1, 2, 1, part(f.item_in, { rx: 3 })); w.bake();
+      w.bbmodel(process.env.SMELTER, 5.9, 1.5); draw(w, { eye: [1.6, 4.4, -9.5], at: [3.7, 1.35, 1], fov: 34, size: [1500, 760] }, path.join(OUT, id, 'formed.png'));
+    },
     machines() { // both unformed machines as their templates on main, ports turned outwards
       const w = W(); ground(w); const c = cas('c'), B = { model: 'minecraft:block/bricks' }, P = (x, y, z, k, o) => w.set(x, y, z, part(f[k], o));
       for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) { w.set(x, 0, z, c).set(x, 1, z, B).set(x, 2, z, B); }
