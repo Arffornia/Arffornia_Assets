@@ -85,7 +85,7 @@ Results (blind, images only):
 - `tourney/v2r1`, hero blocks: silhouette 6/6, cage 3/6, trappe 3/6, A 0/6. One pair flipped with the order (cage, trappe).
 - Silhouette was then rebuilt as the full demo set, `v2/final.mjs` (`mecanique` in `v2/sheet.mjs`): a collar fills the
   block's opening, the mechanism stands out of it, so one model serves the six facings.
-- Two separate evaluators without labels, on two successive versions: 6.5 against 5 for A both times. The second named all ten blocks
+- Two separate evaluators without labels (`tourney/v2-evaluations.md`), on two successive versions: 6.5 against 5 for A both times. The second named all ten blocks
   and got every direction right, though it says pipe, energy and rotation lean on the colour. Both asked for flush seating.
 - `tourney/v2r2`, after the collar: the final and the version before it each beat A in both orders. Between the two the
   verdict flips with the order, so it says nothing. Later touch, not judged: calmer slide, one gusset removed.

@@ -16,14 +16,21 @@ status=$(git -C "$W" status --porcelain)
 for t in "$PACK"/textures/block/*.png; do
   [ ! -e "$RES/textures/block/$(basename "$t")" ] || { echo "texture already in the mod: $t"; exit 1; }
 done
-undo() {
-  git -C "$W" checkout -q -- "$BLOCKS" "$PORT"
-  systemctl --user stop "$UNIT" 2>/dev/null || true
-  for t in "$PACK"/textures/block/*.png; do rm -f "$RES/textures/block/$(basename "$t")"; done
-  for m in "$PACK"/models/block/*.json; do
-    f=$RES/models/block/$(basename "$m")
-    if cmp -s "$m" "$f"; then git -C "$W" checkout -q -- "$f" || echo "restore by hand: $f"; else echo "changed during the run, left as is: $f"; fi
+KEEP=$(mktemp -d) TOUCHED=("$BLOCKS" "$PORT")
+for m in "$PACK"/models/block/*.json; do TOUCHED+=("$RES/models/block/$(basename "$m")"); done
+for t in "$PACK"/textures/block/*.png; do TOUCHED+=("$RES/textures/block/$(basename "$t")"); done
+undo() { # every step runs whatever happens to the others, and a file someone edited meanwhile is never overwritten
+  local code=$? f
+  set +e
+  systemctl --user stop "$UNIT" 2>/dev/null
+  for f in "${TOUCHED[@]}"; do
+    [ -e "$f" ] || continue
+    if [ -e "$KEEP/$(basename "$f")" ] && ! cmp -s "$f" "$KEEP/$(basename "$f")"; then echo "changed during the run, left as is: $f"; continue; fi
+    if git -C "$W" ls-files --error-unmatch "$f" >/dev/null 2>&1; then git -C "$W" show "HEAD:${f#"$W"/}" > "$KEEP/head" && cat "$KEEP/head" > "$f"; else rm -f "$f"; fi
   done
+  rm -rf "$KEEP"
+  if ! left=$(git -C "$W" status --porcelain) || [ -n "$left" ]; then echo "worktree not back to clean, check $W: $left"; [ "$code" -ne 0 ] || code=1; fi
+  exit "$code"
 }
 trap undo EXIT
 trap 'exit 130' INT TERM HUP
@@ -50,6 +57,7 @@ sed -i '/private static PortBlock port(/,/}/s/requiresCorrectToolForDrops()/requ
 grep -q 'requiresCorrectToolForDrops().noOcclusion());' "$BLOCKS" || { echo "ModBlocks.port not patched"; exit 1; }
 cp "$PACK"/models/block/*.json "$RES/models/block/"
 cp "$PACK"/textures/block/*.png "$RES/textures/block/"
+for f in "${TOUCHED[@]}"; do cp "$f" "$KEEP/$(basename "$f")"; done
 systemd-run --user --wait --collect --pipe --unit="$UNIT" -p MemoryMax=8G -p RuntimeMaxSec=880 --working-directory="$W" \
   -E PATH="$PATH" -E HOME="$HOME" nix develop -c make scene SCENE=hand_blocks SCENE_LANG=fr_fr SCENE_OUT="$HERE/images" \
   XVFB_RUN="$W/tools/perf/gpu-run.sh"

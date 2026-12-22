@@ -45,22 +45,23 @@ export function writePart(pack, name, part) {
     elements.push(...relief(s, `#${seen.get(a)}`, a));
   }
   if (part.boxes.length) {
-    const S = 128, atlas = Array(S * S).fill([255, 0, 255]); let X = 0, Y = 0, H = 0;
+    const S = 256, G = 2, atlas = Array(S * S).fill(rgb('gm:3')); // a gutter of repeated edge pixels: no neighbour bleeds in from afar
+     let X = G, Y = G, H = 0;
     for (const b of part.boxes) {
       const el = { from: b.from, to: b.to, faces: {} }; if (b.rot) el.rotation = b.rot;
       for (const d of SIDES) {
         if (b.skip.includes(d)) continue;
         const p = toST[d](b.from), q = toST[d](b.to), fw = Math.abs(p[0] - q[0]), fh = Math.abs(p[1] - q[1]), w = Math.max(1, Math.round(fw)), h = Math.max(1, Math.round(fh));
         const s = metal(new Skin(w, h, `${b.r}:${b.b}`), b.r, b.b); if (b.paint) b.paint(s, d);
-        if (X + w > S) { X = 0; Y += H; H = 0; } if (Y + h > S) throw new Error(`${name}: atlas full`);
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) atlas[(Y + j) * S + X + i] = rgb(s.c[j * w + i]);
-        el.faces[d] = { uv: [X, Y, X + w, Y + h].map((v) => v * 16 / S), texture: '#b' }; X += w; H = Math.max(H, h);
+        if (X + w + G > S) { X = G; Y += H + 2 * G; H = 0; } if (Y + h + G > S) throw new Error(`${name}: atlas full`);
+        for (let j = -G; j < h + G; j++) for (let i = -G; i < w + G; i++) atlas[(Y + j) * S + X + i] = rgb(s.c[Math.max(0, Math.min(h - 1, j)) * w + Math.max(0, Math.min(w - 1, i))]);
+        el.faces[d] = { uv: [X, Y, X + w, Y + h].map((v) => v * 16 / S), texture: '#b' }; X += w + 2 * G; H = Math.max(H, h);
       }
       elements.push(el);
     }
     const f = path.join(pack.root, pack.ns, 'textures/block', `${name}_b.png`); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, pngOf(S, S, (x, y) => atlas[y * S + x])); textures.b = `${pack.ns}:block/${name}_b`;
   }
-  textures.particle = Object.values(textures)[0];
+  textures.particle = pack.tex('metal_particle', new Art('gm:3'));
   const f = path.join(pack.root, pack.ns, 'models/block', `${name}.json`); fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, JSON.stringify({ parent: 'minecraft:block/block', ambientocclusion: false, textures, elements }));
   const n = elements.reduce((k, e) => k + Object.keys(e.faces).length, 0); pack.models.set(name, n);

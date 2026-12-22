@@ -6,7 +6,7 @@ import { TAKES, buildTake } from './takes.mjs';
 import { build as buildFinal } from './final.mjs';
 import { bars } from '../sheet.mjs';
 import { FAMILIES, buildFamily } from '../families.mjs';
-const { MC_ASSETS: MC, ELEVATOR_ASSETS: ELEV, OUT } = process.env, GRASS = [124, 189, 107];
+const { MC_ASSETS: MC, ELEVATOR_ASSETS: ELEV, OUT = 'out/hand-blocks', SMELTER = 'concepts/pix/smelter_beehive_s1/smelter_beehive_s1.bbmodel' } = process.env, GRASS = [124, 189, 107];
 const ground = (w) => { for (let x = -14; x < 22; x++) for (let z = -9; z < 20; z++) w.set(x, -1, z, { model: 'minecraft:block/grass_block', tint: GRASS }); };
 const part = (model, o = {}) => ({ model, full: false, ...o }), stone = { model: 'minecraft:block/smooth_stone' };
 export const HEROES = ['smelter_controller', 'fluid_in', 'item_out', 'item_in'];
@@ -41,7 +41,7 @@ export function shots(id, f, root, which) {
       const w = W(); ground(w); const c = cas('c'), B = { model: 'minecraft:block/bricks' };
       for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) { w.set(x, 0, z, c).set(x, 1, z, B).set(x, 2, z, B); }
       w.set(1, 0, 0, part(f.firebox)).set(0, 0, 1, part(f.item_out, { facing: 3 })).set(1, 1, 0, part(f.smelter_controller)).set(1, 2, 1, part(f.item_in, { rx: 3 })); w.bake();
-      w.bbmodel(process.env.SMELTER, 5.9, 1.5); draw(w, { eye: [1.6, 4.4, -9.5], at: [3.7, 1.35, 1], fov: 34, size: [1500, 760] }, path.join(OUT, id, 'formed.png'));
+      w.bbmodel(SMELTER, 5.9, 1.5); draw(w, { eye: [1.6, 4.4, -9.5], at: [3.7, 1.35, 1], fov: 34, size: [1500, 760] }, path.join(OUT, id, 'formed.png'));
     },
     machines() { // both unformed machines as their templates on main, ports turned outwards
       const w = W(); ground(w); const c = cas('c'), B = { model: 'minecraft:block/bricks' }, P = (x, y, z, k, o) => w.set(x, y, z, part(f[k], o));
