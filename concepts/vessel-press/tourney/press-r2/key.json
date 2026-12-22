@@ -1,10 +1,10 @@
 {
  "candidates": {
-  "P1": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/p1_lying/judge.jpg",
-  "P2": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/p2_twin/judge.jpg",
-  "P3": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/p3_flywheel/judge.jpg",
-  "P4": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/p4_accumulator/judge.jpg",
-  "P5": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/p5_turret/judge.jpg"
+  "P1": "out/vessel-press/p1_lying/judge.jpg",
+  "P2": "out/vessel-press/p2_twin/judge.jpg",
+  "P3": "out/vessel-press/p3_flywheel/judge.jpg",
+  "P4": "out/vessel-press/p4_accumulator/judge.jpg",
+  "P5": "out/vessel-press/p5_turret/judge.jpg"
  },
  "jobs": {
   "06363c43": {
@@ -109,6 +109,6 @@
   }
  },
  "mode": "tournament",
- "reference": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/ref/assembler_judge.jpg",
+ "reference": "out/vessel-press/ref/assembler_judge.jpg",
  "seed": 2215693777
 }

@@ -1,10 +1,10 @@
 {
  "candidates": {
-  "V1": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/v1_bell/judge.jpg",
-  "V2": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/v2_crane/judge.jpg",
-  "V3": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/v3_saltline/judge.jpg",
-  "V4": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/v4_kettle/judge.jpg",
-  "V5": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/v5_globe/judge.jpg"
+  "V1": "out/vessel-press/v1_bell/judge.jpg",
+  "V2": "out/vessel-press/v2_crane/judge.jpg",
+  "V3": "out/vessel-press/v3_saltline/judge.jpg",
+  "V4": "out/vessel-press/v4_kettle/judge.jpg",
+  "V5": "out/vessel-press/v5_globe/judge.jpg"
  },
  "jobs": {
   "2876fb80": {
@@ -109,6 +109,6 @@
   }
  },
  "mode": "tournament",
- "reference": "/home/brian/Documents/arffornia/wt-assets-vessel-press/out/vessel-press/ref/smelter_beehive_s1_judge.jpg",
+ "reference": "out/vessel-press/ref/smelter_beehive_s1_judge.jpg",
  "seed": 334003015
 }
