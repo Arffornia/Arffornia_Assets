@@ -44,18 +44,18 @@ and white crust is left. Shared press process: fire, boiler, steam cylinder, kne
 | Vessel | Idea | How it opens | How the product leaves | Grid |
 |---|---|---|---|---|
 | V1 Bell | wide round pan, heavy copper bell between two steam lifts | the bell rises straight up | tap and stone trough at the front | 3x3x3 |
-| V2 Crane | upright pot, the lid carries an iron basket of bones | a ram crane lifts lid and basket, swings them to a drain table | drain table and tap | 4x2x3 |
+| V2 Crane | upright pot, the lid carries an iron basket of bones | a ram crane lifts lid and basket, swings them to a drain table | drain table and tap | 4x3x3 |
 | V3 Salt line | riveted horizontal digester on the firebox, long salt pan on its flue | both modes side by side, always visible | rake pushes the salt to a chute | 5x2x3 |
 | V4 Tilting kettle | kettle on trunnions over an open hearth, big gear and pinion | the lid swings back | the whole kettle tips and pours | 3x3x3 |
 | V5 Globe | eight-sided copper globe turning on hollow trunnions, steam fed through the axle | flat pan on top of the firebox | drains into a trough under the globe | 4x2x3 |
 
 | Press | Idea | What drives the knee | Path of the part | Grid |
 |---|---|---|---|---|
-| P1 Lying knee | long low frame, four tie bars, one knee | upright steam cylinder under the knee | drops in from above, falls out below | 5x2x2 |
-| P2 Two knees | low portal, one knee on each side of the ram | two lying cylinders, left and right | through the portal, front to back | 5x2x3 |
-| P3 Knuckle and flywheel | big flywheel, long connecting rod | crank | slides under the press head | 5x2x3 |
+| P1 Lying knee | long low frame, four tie bars, one knee | upright steam cylinder under the knee | drops in from above, falls out below | 5x2x3 |
+| P2 Two knees | low portal, one knee on each side of the ram | an upright steam cylinder under each knee | drops in from above, falls out in front | 5x3x3 |
+| P3 Flywheel | big flywheel, long connecting rod | crank | drops in from above, falls out in front | 4x3x3 |
 | P4 Accumulator | weight box in a tower feeds a cylinder on the knee | falling dead weight | drops in, falls out in front | 4x3x3 |
-| P5 Turret | four dies on a turntable, a lying knee presses into them | steam cylinder | load, heat, press, eject, a quarter turn each | 4x3x2 |
+| P5 Turret | four dies on a turntable, a lying knee presses into them | steam cylinder | load, heat, press, eject, a quarter turn each | 5x3x3 |
 
 ## v2: answers to the separate critique (`critique.md`)
 - **Pressing axis (P2, P3).** D7 (a) is a lying toggle press. All five press on a horizontal axis now; P2 closes from both
@@ -79,5 +79,5 @@ and white crust is left. Shared press process: fire, boiler, steam cylinder, kne
 | V3 | yoke and screw on the round door | fire under the drum, flue under the pan |
 | V4 | bar across the lid | open hearth |
 | V5 | barred hatch | steam through the axle |
-| P1 to P4 | knee past straight | steam-heated dies |
-| P5 | knee past straight | brick hearth at the second stop |
+| P1 to P4 | knee dead straight | steam-heated dies |
+| P5 | knee dead straight | brick hearth at the second stop |

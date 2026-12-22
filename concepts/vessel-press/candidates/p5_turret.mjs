@@ -20,7 +20,7 @@ export function build(b) {
   for (let i = 0; i < 4; i++) b.box(`fl${i}`, [cx - 6 + i * 3.4, 14.2, -20.4 + (i % 2)], [cx - 3.6 + i * 3.4, 17.4 + (i % 2) * 2, -18.4 + (i % 2)], M.flame); const st = chimney(b, cx, -18.2, 31, 48, 9);
   // knee
   head(b, 'back', [-38, -30], [6, 35], [cz - 9.4, cz + 10], { out: -1 });
-  const tg = toggle(b, 'k', [X, Y, cz], A, 1, 'y', { w: 8, d: 6, theta, platen: (p) => { b.box('ram', [p, 9, cz - 9], [p + 4, 28, cz + 9], M.iron); b.box('ram_f', [p + 0.6, 13, cz + 8.9], [p + 3.4, 25, cz + 9.8], M.sig); b.box('ram_s', [p + 4, 17, cz - 4], [p + 10, 25, cz + 4], M.steel); b.box('ram_d', [p + 10, 15.6, cz - 5.4], [p + 12.4, 26.4, cz + 5.4], M.die); } });
+  const tg = toggle(b, 'k', [X, Y, cz], A, 1, 'y', { w: 8, d: 6, theta, platen: (p) => { b.box('ram', [p, 9, cz - 9], [p + 4, 28, cz + 9], M.iron); b.box('ram_f', [p + 0.6, 13, cz + 8.9], [p + 3.4, 25, cz + 9.8], M.sig); b.box('ram_s', [p + 4, 17, cz - 4], [p + 12.2, 25, cz + 4], M.steel); b.box('ram_d', [p + 12.2, 15.6, cz - 5.4], [p + 14.6, 26.4, cz + 5.4], M.die); } });
   for (const s of [-1, 1]) { tie(b, `tie${s}`, -30, cx - 5, 32, cz + s * 6.6, 2.1); tie(b, `tieb${s}`, -30, -1, 6.4, cz + s * 6.6, 1.9); } b.box('yoke', [cx - 5, 29, cz - 9.4], [cx + 5, 35.6, cz + 9.4], M.sig); b.box('stop', [-1.4, 3, cz - 9], [1.6, 9, cz + 9], M.iron);
   lifter(b, 'rod', [KX - 0.6, Y, cz], { top: 7.8, d: 6, r: 4.8 });
   b.box('pipe', [KX - 2, 4, -10], [KX + 2, 7.4, cz - 4], M.cuPlain);

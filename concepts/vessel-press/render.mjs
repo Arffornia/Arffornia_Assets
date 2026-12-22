@@ -29,9 +29,9 @@ try {
   }
   for (const id of ids) {
     const mod = await import(path.join(HERE, 'candidates', `${id}.mjs`));
-    const b = new Model(id, { kind: 'machine', status: 'mock', texelsPerBlock: 16, tier: 1, ...mod.meta }); mod.build(b); b.meta = { ...b.meta, ...mod.meta };
+    const b = new Model(id, { kind: 'machine', status: 'mock', texelsPerBlock: 16, tier: 1, ...mod.meta }); const declared = Object.keys(mod.meta); mod.build(b); for (const k of declared) if (!(k in mod.meta)) delete b.meta[k]; b.meta = { ...b.meta, ...mod.meta };
     const { bbmodel } = b.build(); const dir = path.join(OUT, id); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, `${id}.bbmodel`), JSON.stringify(bbmodel));
-    const rules = load(path.join(ROOT, 'tools/lint/rules.json')), res = lintModel(bbmodel, rules, { id }), fnd = (res.findings || res).filter((f) => f.level === 'error' && !['overlap', 'zfight', 'budget'].includes(f.check));
+    const rules = load(path.join(ROOT, 'tools/lint/rules.json')), res = lintModel(bbmodel, rules, { id }), fnd = (res.findings || res).filter((f) => f.level === 'error');
     const by = {}; for (const f of fnd) (by[f.check] ||= []).push(f.msg);
     console.log(`${id}: ${bbmodel.elements.length} cubes, ${fnd.length} lint errors`, Object.entries(by).map(([k, m]) => `${k} ${m.length}`).join(', '));
     if (args.includes('--lint')) { const seen = new Set(); for (const [k, m] of Object.entries(by)) for (const x of m) { const key = k + x.replace(/#\d+/g, '').replace(/ \(.*|by .*/, ''); if (!seen.has(key)) { seen.add(key); console.log(`   ${k}: ${x.slice(0, 170)}`); } } }

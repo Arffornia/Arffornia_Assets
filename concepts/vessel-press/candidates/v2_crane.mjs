@@ -6,7 +6,7 @@ const lift = (t) => 12 * (ramp(t, 3.2, 4.1) - ramp(t, 5.4, 6) + ramp(t, 7.4, 8) 
 const swing = (t) => 90 * pulse(t, 4.15, 5.35, 8.05, 9.05);
 export const meta = {
   title: 'Crane', footprint: [4, 3], height: 3, shots: [1.4, 4.1, 4.8, 6.8], hero: { shot: 2, yaw: 22, pitch: 25 },
-  ports: [{ id: 'in', kind: 'item', face: 'east', cell: [2, 0] }, { id: 'out', kind: 'fluid', face: 'south', cell: [3, 0] }, { id: 'brine', kind: 'fluid', face: 'west', cell: [1, 0] }],
+  ports: [{ id: 'in', kind: 'item', face: 'east', cell: [1, 0] }, { id: 'out', kind: 'fluid', face: 'south', cell: [3, 0] }, { id: 'brine', kind: 'fluid', face: 'west', cell: [1, 0] }],
   joints: { mast: { type: 'prismatic', axis: 'y' }, crane: { type: 'revolute', axis: 'y' }, weight: { type: 'revolute', axis: 'z' }, dogs: { type: 'free', why: 'clamps' }, drip: { type: 'free', why: 'liquor' }, crust: { type: 'free', why: 'salt' } },
 };
 export function build(b) {
