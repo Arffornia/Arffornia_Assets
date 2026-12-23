@@ -79,7 +79,7 @@ const livery = metal('or', 3.2, plated(7));
 const MARK = ['..###..===.', '.#...#.....', '.#.#.#.===.', '.#...#.....', '..###..===.'];
 const maker = metal('br', 2.6, (s, f) => { if (f === 'south') MARK.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') s.px(x + 1, y + 1, c === '#' ? 'br:5' : 'st:5'); })); });
 // the window of the magazine: two guides and the blanks that wait their turn between them
-const sight = metal('gm', 4, (s, f) => { if (f !== 'south') return; cornerBolts(s); s.rect(2, 2, s.w - 4, s.h - 3, 'gm:0.4'); for (const x of [3, s.w - 4]) s.rect(x, 2, 1, s.h - 3, 'st:4.5'); for (const [y, k] of [[3, 4.4], [7, 5]]) { s.rect(4, y, s.w - 8, 3, `cu:${k}`); s.rect(4, y, s.w - 8, 1, `cu:${k + 0.8}`); s.rect(4, y + 2, s.w - 8, 1, `cu:${k - 1.2}`); } });
+const sight = metal('gm', 4, (s, f) => { if (f !== 'south') return; cornerBolts(s); s.rect(2, 2, s.w - 4, s.h - 3, 'gm:0.4'); for (const x of [3, s.w - 4]) s.rect(x, 2, 1, s.h - 3, 'st:4.5'); for (const [x, k] of [[4, 4.6], [8, 5.2]]) { s.rect(x, 3, 4, s.h - 4, `cu:${k}`); s.rect(x, 3, 4, 1, `cu:${k + 0.8}`); s.rect(x + 3, 4, 1, s.h - 5, `cu:${k - 1.4}`); } });
 const steel = metal('st', 4), bright = metal('st', 5), copper = metal('cu', 3, plated(7)), brass = metal('br', 3.5, rivets(6));
 const enamel = metal('or', 3.5, (s) => { if (s.w > 5 && s.h > 5) { s.shr(1, s.h - 2, s.w - 2, 1, -1); cornerBolts(s); } });
 // a turned part: its end is painted in rings round the axis, the same on every slab, so no seam shows
@@ -165,7 +165,7 @@ export function build(b) {
   b.box('post#1', [15.8, 4.4, -6.2], [18.6, 29.4, -3.4], frame); b.box('post#2', [14.8, 3, -7.2], [19.6, 4.4, -2.6], foot);
   b.box('beam', [15.4, 29.4, -7.6], [19, 32, 8.2], livery);
   b.box('magazine#1', [19, 29.4, -7.6], [26, 32, 0.8], cast); b.box('magazine#2', [19, 29.4, 6.2], [26, 32, 8.1], cast); b.box('magazine#3', [23, 29.4, 0.8], [26, 32, 6.2], cast);
-  b.box('sight#1', [17.4, 32.6, 8], [30.6, 44.6, 9], sight); b.box('sight#2', [16.6, 32, 8], [31.4, 33.4, 10], livery); b.box('ear#2', [18, 32, -9.2], [30, 39, -8], livery);
+  b.box('sight#1', [17.4, 32, 8], [30.6, 42, 9.2], sight); b.box('sight#2', [15.4, 29.4, 8.2], [26, 32, 10], livery); b.box('ear#2', [18, 32, -9.2], [30, 39, -8], livery);
   b.group('blank', [DIE, SILL, CZ], () => { b.box('blank#1', [DIE - THICK, SILL, CZ - 2.2], [DIE, SILL + 6, CZ + 2.2], sheet); });
 
   // ---- chute box: takes the plate from under the dies to the exit
@@ -185,7 +185,7 @@ export function build(b) {
   pipe(b, 'heat', { path: [[28, 24, -9.4], [28, 24, -3.2]], r: 1.5, carries: 'steam', from: 'boiler', to: 'head', cause: 'fire' });
   exhaust(b, 'safety', SAFETY);
 
-  const lit = (len, fn, more = {}) => ({ ...machine(len, fn), ...gaugeTracks(b, 'dial', DIAL, len, (t) => force(fn(t))), ...fireTracks('fire', len, more.fire), ...exhaustTracks(b, 'safety', { ...SAFETY, when: more.puff || [] }, len) });
+  const lit = (len, fn, more = {}) => ({ ...machine(len, fn), ...gaugeTracks(b, 'dial', DIAL, len, more.load || ((t) => force(fn(t)))), ...fireTracks('fire', len, more.fire), ...exhaustTracks(b, 'safety', { ...SAFETY, when: more.puff || [] }, len) });
   const noItem = { out_item: { scale: [[0, HIDDEN]] } }, clip = (name, len, tracks, once) => { b.anim(name, len, tracks); if (once) b.anims.at(-1).loop = 'hold'; };
   clip('working', L, { ...lit(L, phi), ...blankTracks(L, phi), ...exitTracks(b, 'out', OUT, { L, t0: 1.4, gone: 5.2 }) });
   clip('idle', 2, { ...lit(2, () => REST, { fire: () => false }), blank: { scale: [[0, HIDDEN]] }, ...noItem });
@@ -193,6 +193,6 @@ export function build(b) {
   clip('start', S, { ...lit(S, up, { fire: (t) => t > 0.6 }), ...blankTracks(S, up, { here: false }), ...noItem }, true);
   clip('stop', S, { ...lit(S, down, { fire: (t) => t < 6 }), ...blankTracks(S, down, { load: false }), ...exitTracks(b, 'out', OUT, { L: S, t0: 1.4, gone: 6 }) }, true);
   // a blank too hard to squeeze: the wheel rocks against it and the boiler blows off
-  const stuck = (t) => 335 + 3 * Math.sin(2 * Math.PI * t);
-  clip('blocked', 2, { ...lit(2, stuck, { puff: SAFETY.when }), blank: { scale: [[0, SHOWN]] }, ...noItem });
+  const stuck = (t) => 300 + 2.5 * Math.sin(2 * Math.PI * t);
+  clip('blocked', 2, { ...lit(2, stuck, { puff: SAFETY.when, load: (t) => 0.95 + 0.04 * Math.sin(2 * Math.PI * t) }), blank: { scale: [[0, SHOWN]] }, ...noItem });
 }
