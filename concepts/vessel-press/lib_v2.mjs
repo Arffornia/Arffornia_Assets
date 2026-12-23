@@ -40,10 +40,10 @@ const DETAIL = {
     if (isCap(p) && p.w > 20) for (let k = 0; k < (p.w * p.h) / 260; k++) { let x = (hsh(k, 1, p.seed) * p.w) | 0, y = ((hsh(k, 2, p.seed) * p.h) >> 3) * 8; for (let j = 0; j < 6; j++) { p.set(x, y + j, 'stone', 1); if (hsh(k, j + 9, p.seed) < 0.45) x += hsh(k, 4, p.seed) < 0.5 ? 1 : -1; } }
   },
   gun(p) {
-    if (Math.min(p.w, p.h) < 5) { flecks(p, 'gun', 'rust', 2, Math.floor(Math.max(p.w, p.h) / 14), along(p, 31, 2)); return; }
-    plates(p, 'gun', 11); patches(p, 'gun', 0.1, 0.05);
-    flecks(p, 'gun', 'rust', 2, Math.ceil((p.w * p.h) / 130), along(p, 31));
-    for (let k = 0; k < (p.w * p.h) / 240; k++) { const [x, y] = along(p, 47)(k); for (let j = 0; j < 3; j++) if (p.ramp(x + j, y - j) === 'gun') p.set(x + j, y - j, 'gun', 3); }
+    if (Math.min(p.w, p.h) < 5) { flecks(p, 'gun', 'rust', 2, Math.floor(Math.max(p.w, p.h) / 28), along(p, 31, 2)); return; }
+    plates(p, 'gun', 11); patches(p, 'gun', 0.07, 0.015);
+    flecks(p, 'gun', 'rust', 2, Math.ceil((p.w * p.h) / 260), along(p, 31));
+    for (let k = 0; k < (p.w * p.h) / 500; k++) { const [x, y] = along(p, 47)(k); for (let j = 0; j < 3; j++) if (p.ramp(x + j, y - j) === 'gun') p.set(x + j, y - j, 'gun', 3); }
   },
   sig(p) {
     if (Math.min(p.w, p.h) < 5) { flecks(p, 'sig', 'gun', 2, Math.floor(Math.max(p.w, p.h) / 9), (k) => [hsh(k, 3, p.seed) < 0.5 ? 0 : p.w - 1, Math.floor(hsh(k, 4, p.seed) * p.h), 2]); return; }
@@ -53,23 +53,23 @@ const DETAIL = {
   },
   cu(p) {
     if (Math.min(p.w, p.h) < 5) { flecks(p, 'cu', 'verd', 2, Math.floor(Math.max(p.w, p.h) / 12), along(p, 31, 2)); return; }
-    if (isCap(p)) plates(p, 'cu', 12); patches(p, 'cu', 0.12, 0.08);
+    if (isCap(p)) plates(p, 'cu', 12); patches(p, 'cu', 0.09, 0.03);
     // verdigris runs down from the seams, where water sits
-    for (let x = 1; x < p.w - 1; x++) { const t = hsh(x >> 1, 3, p.seed + 19); if (t < 0.13) for (let j = 0; j < 1 + Math.floor(t * 24); j++) if (p.ramp(x, 2 + j) === 'cu') p.set(x, 2 + j, 'verd', j === 0 ? 3 : 2); if (hsh(x, 8, p.seed) < 0.14 && p.ramp(x, p.h - 2) === 'cu') p.set(x, p.h - 2, 'verd', 1); }
+    for (let x = 1; x < p.w - 1; x++) { const t = hsh(x >> 1, 3, p.seed + 19); if (t < 0.08) for (let j = 0; j < 1 + Math.floor(t * 24); j++) if (p.ramp(x, 2 + j) === 'cu') p.set(x, 2 + j, 'verd', j === 0 ? 3 : 2); if (hsh(x, 8, p.seed) < 0.07 && p.ramp(x, p.h - 2) === 'cu') p.set(x, p.h - 2, 'verd', 1); }
   },
   steelb(p) { const v = p.h >= p.w, L = v ? p.h : p.w; for (let u = 3; u < L - 2; u++) { const t = hsh(u >> 1, 2, p.seed + 5); if (t < 0.12) for (let k = 1; k < (v ? p.w : p.h) - 1; k++) p.shift(v ? k : u, v ? u : k, -1, 'steelb'); } if (Math.min(p.w, p.h) > 6) patches(p, 'steelb', 0.1, 0.06); },
   brass(p) { if (Math.min(p.w, p.h) < 4) return; patches(p, 'brass', 0.14, 0.07); for (let x = 1; x < p.w - 1; x++) if (hsh(x, 6, p.seed) < 0.18) p.shift(x, p.h - 2, -2, 'brass'); },
 };
-// End faces of drums, wheels and domes: turned on a lathe, so the detail follows the circle (15 degree rivets, 45 degree
-// seams). The pattern repeats every 45 degrees, hence it matches across the crossed slabs of a prism.
+// End faces of drums, wheels and domes: turned on a lathe, so the detail follows the circle (45 degree rivets
+// and seams). The pattern repeats every 45 degrees, hence it matches across the crossed slabs of a prism.
 function turned(p, ramp) {
   const R = Math.max(p.w, p.h) / 2; if (R < 5) return;
   for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
     const dx = x + 0.5 - p.w / 2, dy = y + 0.5 - p.h / 2, d = Math.hypot(dx, dy), a = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 45, off = (t) => Math.min(Math.abs(a - t), 45 - Math.abs(a - t)) * d * Math.PI / 180;
-    let i = d > R - 1.1 ? 1 : 2 + (dy < -R * 0.15 && ramp !== 'gun' ? 1 : 0);
+    let i = d > R - 1.1 ? 1 : ramp === 'cu' ? 3 : 2;
     if (R > 9 && Math.abs(d - (R - 4.6)) < 0.5) i = 1; else if (R > 9 && Math.abs(d - (R - 5.6)) < 0.5) i = 3;
     if (d < R - 1.1 && d > R - 4.4 && off(22.5) < 0.55 && R > 9) i = 0;
-    const rr = R > 9 ? R - 2.7 : R - 2.4; if (Math.abs(d - rr) < 0.6 && (off(R > 9 ? 7.5 : 0) < 0.6 || (R > 9 && off(37.5) < 0.6))) i = 4;
+    const rr = R > 9 ? R - 2.7 : R - 2.4; if (Math.abs(d - rr) < 0.6 && off(0) < 0.6) i = 4;
     p.set(x, y, ramp, i);
   }
 }

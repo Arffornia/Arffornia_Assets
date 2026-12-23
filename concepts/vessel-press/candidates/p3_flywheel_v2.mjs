@@ -2,7 +2,7 @@
 // shaft on supports and drops through a stop valve into the motor; spent steam leaves by an open pipe beside it.
 import { M, oct, gear, boiler, chimney, portBox, toggle, head, tie, plate, plateTracks, tracksOf, rack, ramp } from '../lib.mjs';
 import { skin, pipe, valve, fire, V, clip, still, shown, flicker } from '../lib_v2.mjs';
-const L = 6, Y = 24, Z = 13, CZ = -4, R = 4, ROD = 13, A = 12, X = -9, KX = X + A, PY = Y - 14.14, PZ = CZ + 14.14, MX = -20.6, SY = 35.4, SZ = -10.4;
+const L = 6, Y = 24, Z = 13, CZ = -4, R = 4, ROD = 13, A = 12, X = -9, KX = X + A, PY = Y - 14.14, PZ = CZ + 14.14, MX = -20.6, DX = -19.5, SY = 35.4, SZ = -10.4;
 const phi = (t) => (360 * (t / L) + 180) * Math.PI / 180, pin = (t) => [R * Math.sin(phi(t)), CZ + R * Math.cos(phi(t))];
 const kz = (t) => { const [y, z] = pin(t); return z + Math.sqrt(ROD * ROD - y * y); }, theta = (t) => (Math.asin(Math.max(0, Math.min(1, (Z - kz(t)) / A))) * 180) / Math.PI;
 export const meta = { title: 'Flywheel', footprint: [4, 3], height: 3, shots: [0.4, 1.7, 3, 4.6], hero: { shot: 1, yaw: -38, pitch: 32, player: [-2.7, -1.3], tx: -0.25, dist: 10 },
@@ -12,7 +12,7 @@ export function build(raw) {
   const b = skin(raw);
   b.box('plinth', [-31.95, 0, -23.95], [31.95, 3, 23.95], M.stone);
   boiler(b, [9, 31], -15, { y: 12, r: 7.6, d: 8, door: 'north' }); b.box('dome', [17, 24, -18], [23, 30, -12], M.brass); const smoke = chimney(b, 4, -18, 3, 48, 9);
-  const mouth = b.elements.find((e) => e.name === 'fb_mouth'); mouth._mat = V.cold; mouth.from[2] = -23.6; fire(b, 'fire', [15.8, 3.3, -23.95], [24.2, 8.6, -23.4]);
+  const mouth = b.elements.find((e) => e.name === 'fb_mouth'); mouth._mat = V.cold; mouth.from[2] = -23.6; fire(b, 'fire', [15.8, 3.3, -23.95], [24.2, 8.6, -23.1]);
   b.box('safety', [26, 25, -16.4], [28.8, 28.6, -13.6], M.brass); oct(b, 'safety_lip', [27.4, 29, -15], 1.8, 1.2, 'y', M.iron);
   b.group('shaft', [0, Y, CZ], () => {
     gear(b, 'fly', [-26.6, Y, CZ], 'x', 16, 24, 4.4, { body: M.sig }); oct(b, 'shaft', [-15, Y, CZ], 2.6, 27, 'x', M.steel);
@@ -25,10 +25,10 @@ export function build(raw) {
   b.group('pinion', [0, PY, PZ], () => { gear(b, 'pin', [-26.6, PY, PZ], 'x', 4, 6, 4.4, { phase: 45 }); oct(b, 'pin_shaft', [-22.6, PY, PZ], 1.8, 7, 'x', M.steel); });
   oct(b, 'motor', [MX, PY, PZ], 5.6, 5.4, 'x', M.cyl); b.box('motor_f', [-23, 3, PZ - 0.4 - 4], [-18.2, 6, 18.4], M.iron);
   // live steam: dome, over the shaft, down through the valve into the top of the motor
-  pipe(b, 'main', [[20, 29.6, -15], [20, SY, -15], [20, SY, SZ], [MX, SY, SZ], [MX, SY, PZ], [MX, PY + 5, PZ]], { r: 1.7 });
-  valve(b, 'steam_valve', [MX, 24.6, PZ], 'z', 1, { body: 2.7, reach: 1.4, R: 3.2 });
-  b.box('post', [MX - 1.6, 3, SZ - 1.6], [MX + 1.6, SY - 2.2, SZ + 1.6], M.iron); b.box('post_foot', [MX - 2.6, 3, SZ - 2.6], [MX + 2.6, 4.6, SZ + 2.2], M.iron);
-  b.box('wall_arm', [1.6, SY - 4, -13.6], [6.4, SY - 1.6, SZ + 1.8], M.iron); b.box('main_strap', [-18.6, 31, PZ - 1.6], [-13, 33, PZ + 1.6], M.iron); b.box('main_clamp', [MX - 2.4, 29.8, PZ - 2.4], [MX + 2.4, 32.6, PZ + 2.4], M.iron);
+  pipe(b, 'main', [[20, 29.6, -15], [20, SY, -15], [20, SY, SZ], [DX, SY, SZ], [DX, SY, PZ], [DX, PY + 5, PZ]], { r: 1.7 });
+  valve(b, 'steam_valve', [DX, 24.6, PZ], 'z', 1, { body: 2.7, reach: 1.4, R: 2.4 });
+  b.box('post', [DX - 1.6, 3, SZ - 1.6], [DX + 1.6, SY - 2.2, SZ + 1.6], M.iron); b.box('post_foot', [DX - 2.6, 3, SZ - 2.6], [DX + 2.6, 4.6, SZ + 2.2], M.iron);
+  b.box('wall_arm', [1.6, SY - 4, -13.6], [6.4, SY - 1.6, SZ + 1.8], M.iron); b.box('main_strap', [-18.6, 31, PZ - 1.6], [-13, 33, PZ + 1.6], M.iron); b.box('main_clamp', [DX - 2.4, 29.8, PZ - 2.4], [DX + 2.4, 32.6, PZ + 2.4], M.iron);
   // spent steam: out of the front of the motor, straight up, open end
   b.box('ex_box', [MX - 2.2, PY - 2.2, PZ + 5.2], [MX + 2.2, PY + 2.2, 21.8], M.iron); oct(b, 'exhaust', [MX, 16.4, 19.6], 1.7, 9, 'y', M.iron); oct(b, 'ex_lip', [MX, 20.8, 19.6], 2.4, 1.4, 'y', M.brass);
   head(b, 'back', [-17, -10], [6, 31], [Z - 6, Z + 9.6]); head(b, 'front', [27, 30.4], [6, 32], [Z - 9, Z + 9.6], { out: 1 });

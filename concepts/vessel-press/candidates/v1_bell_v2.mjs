@@ -1,8 +1,8 @@
 // V1 Bell, second version: same bell, pan and lifts. An upright boiler in the front left corner shares the fire and
-// feeds both lifts through one copper main that runs across the front.
+// feeds both lifts through one copper main that runs straight across the pan, above the fire and the tap.
 import { M, oct, ring, chimney, portBox, pulse, ramp, hsh, HID } from '../lib.mjs';
 import { skin, pipe, valve, fire, V, clip, still, shown, flicker } from '../lib_v2.mjs';
-const L = 8, UP = 11, LX = 20.8, BX = -18.3, BZ = 18.3, PY = 15.2, PZ = 19.5;
+const L = 8, UP = 11, LX = 20.8, BX = -18.3, BZ = 18.3, PY = 15.2, MY = 22, PZ = 20;
 const lift = (t) => UP * pulse(t, 3.4, 4.6, 7, 7.9);
 export const meta = {
   title: 'Bell', footprint: [3, 3], height: 3, shots: [1.2, 2.5, 4, 6.5], hero: { shot: 3, yaw: 12, pitch: 27 },
@@ -24,7 +24,7 @@ export function build(raw) {
     b.box(`lift_foot${s}`, [s * 18, 3, -4], [s * 23.7, 6, 4], M.iron); b.box(`lift_cyl${s}`, [s * 17.6, 6, -3.2], [s * 23.7, 27, 3.2], M.cyl);
     b.box(`lift_tie${s}`, [s * 17, 14, -2], [s * 18.6, 24, 2], M.iron);
     // spent steam leaves by a short open pipe behind each lift when the bell comes down
-    b.box(`vent_box${s}`, [s * LX - 1.8, 16, -6.6], [s * LX + 1.8, 19.4, -3], M.iron); oct(b, `vent${s}`, [s * LX, 24, -4.9], 1.4, 9.4, 'y', M.iron); oct(b, `vent_lip${s}`, [s * LX, 28.6, -4.9], 1.9, 1.2, 'y', M.brass);
+    b.box(`vent_box${s}`, [s * LX - 1.8, 16, -6.6], [s * LX + 1.8, 19.4, -3], M.iron); oct(b, `vent${s}`, [s * LX, 29, -4.9], 1.4, 19.4, 'y', M.iron); oct(b, `vent_lip${s}`, [s * LX, 38.8, -4.9], 1.9, 1.2, 'y', M.brass);
   }
   b.group('bell', [0, 26, 0], () => {
     oct(b, 'skirt', [0, 27.4, 0], 17.6, 2.6, 'y', M.iron); oct(b, 'dome1', [0, 30, 0], 16, 3.6, 'y', M.cu); oct(b, 'dome2', [0, 32.4, 0], 12.4, 2.4, 'y', M.cu);
@@ -40,16 +40,16 @@ export function build(raw) {
   oct(b, 'boiler', [BX, 20.4, BZ], 5, 14.2, 'y', M.cu); for (const y of [15, 25.6]) oct(b, `boiler_hoop${y}`, [BX, y, BZ], 5.5, 1.5, 'y', M.strap);
   oct(b, 'boiler_top', [BX, 28.1, BZ], 4.2, 1.6, 'y', M.cu); b.box('steam_dome', [BX - 2.9, 28.8, BZ - 2.9], [BX + 2.9, 33.4, BZ + 2.9], M.brass); b.box('boiler_safety', [BX - 1.3, 33.2, BZ - 1.3], [BX + 1.3, 35.4, BZ + 1.3], M.iron); oct(b, 'boiler_lip', [BX, 35.6, BZ], 1.9, 1, 'y', M.brass);
   b.box('gauge', [BX - 3, 17.8, BZ + 4.8], [BX + 3, 23.8, BZ + 5.6], M.gauge);
-  // steam main: down through the stop valve, across the front, back to the right lift; the short branch feeds the left lift
-  pipe(b, 'main', [[BX + 2.6, 31, PZ], [-9.6, 31, PZ], [-9.6, PY, PZ], [LX, PY, PZ], [LX, PY, 3]]);
+  // steam main: straight from the boiler through the stop valve to the foot of the right lift; the branch feeds the left one
+  pipe(b, 'main', [[BX + 4.4, MY, PZ], [LX, MY, PZ], [LX, MY, 8], [LX, PY, 8], [LX, PY, 3]]);
   pipe(b, 'branch', [[-LX + 0.6, 31, BZ - 2.6], [-LX + 0.6, 31, 9], [-LX + 0.6, PY, 9], [-LX + 0.6, PY, 3]]);
-  valve(b, 'steam_valve', [-9.6, 23, PZ], 'z', 1, { body: 2.4, reach: 0.6, R: 3.4 });
-  for (const x of [-1, 16]) b.box(`hanger${x}`, [x - 1.2, 12.9, 17.6], [x + 1.2, 14.2, PZ + 1.8], M.iron);
-  b.box('tap', [9, 16.6, 14], [13, 19.8, 22.6], M.brass); b.box('trough#1', [6, 8.4, 17.6], [24, 9.6, 23.9], M.stone); b.box('trough#2', [6, 9.6, 22.7], [24, 11.6, 23.9], M.stone); b.box('trough#3', [6, 9.6, 17.6], [7.4, 11.6, 22.7], M.stone);
-  b.group('pour', [11, 16.8, 21.8], () => { b.box('stream', [9.8, 10, 20.9], [12.2, 16.8, 22.6], M.liquid('glue')); }); b.box('puddle', [7.4, 9.6, 17.8], [23.6, 10.6, 22.7], M.liquid('glue'));
+  valve(b, 'steam_valve', [-8, MY, PZ], 'z', 1, { body: 2.4, reach: 0.2, R: 3.2 });
+  b.box('hanger', [1.8, MY - 2.6, 16.4], [4.2, MY - 1.2, PZ + 1.6], M.iron);
+  b.box('tap', [9, 15.8, 14], [13, 19, 22.4], M.brass); b.box('trough#1', [6, 8.4, 17.6], [24, 9.6, 23.9], M.stone); b.box('trough#2', [6, 9.6, 22.7], [24, 11.6, 23.9], M.stone); b.box('trough#3', [6, 9.6, 17.6], [7.4, 11.6, 22.7], M.stone);
+  b.group('pour', [11, 16, 21.4], () => { b.box('stream', [9.8, 10, 20.4], [12.2, 16, 22.4], M.liquid('glue')); }); b.box('puddle', [7.4, 9.6, 17.8], [23.6, 10.6, 22.7], M.liquid('glue'));
   portBox(b, 'out', 'south', 16, 5.6, 24, 'item', 6); b.box('chute', [8, 3, 17.8], [10.4, 8.4, 23], M.iron);
   portBox(b, 'in', 'west', -24, 8, 0); b.box('in_pipe', [-21, 4.5, -10], [-17, 11, 10], M.iron); portBox(b, 'brine', 'east', 24, 8, 0, 'fluid'); b.box('brine_pipe', [17, 4.5, -10], [21, 11, 10], M.iron);
-  const smoke = chimney(b, -13, -17.8, 3), steam = (o) => ({ kind: 'steam', ...o }), vents = (when, anims) => [-1, 1].map((s) => steam({ at: [s * LX, 30, -4.9], rise: 9, spread: 1.4, life: 0.8, count: 5, size: 0.75, when, anims }));
+  const smoke = chimney(b, -13, -17.8, 3), steam = (o) => ({ kind: 'steam', ...o }), vents = (when, anims) => [-1, 1].map((s) => steam({ at: [s * LX, 40.4, -4.9], rise: 9, spread: 1.4, life: 0.8, count: 5, size: 0.75, when, anims }));
   meta.fx = [{ ...smoke, anims: ['working', 'blocked'] }, { ...smoke, count: 6, when: [[0.8, 4]], anims: ['start'] }, { ...smoke, count: 6, when: [[0, 1.2]], anims: ['stop'] },
     steam({ at: [0, 36, 9], rise: 14, spread: 2, life: 1, count: 6, size: 0.9, when: [[0.4, 2.8]], anims: ['working'] }), steam({ at: [0, 24, 0], rise: 22, spread: 14, life: 2, count: 14, size: 1.3, when: [[3.8, 6.8]], anims: ['working'] }),
     ...vents([[7, 7.8]], ['working']), ...vents([[1, 2.4]], ['stop']),
