@@ -1,7 +1,9 @@
 // Materials and helpers of the ground modules. One texel = 1 px = 1/16 block. Every mark has a cause: joint, rivet, chip, drip, grime.
-import { cyl, cone } from './c5_kit.mjs';
+import { cyl, cone as cone5 } from './c5_kit.mjs';
 import { bar, hsh, range } from './lib.mjs';
-export { cyl, cone, bar, hsh, range };
+export { cyl, bar, hsh, range };
+// inside: also draw the inner face, for a shade seen from below
+export const cone = (b, n, at, y0, y1, r0, r1, m, o = {}) => cone5(o.inside ? { box: (k, f, t, q, p) => b.box(k, f, t, q, { ...p, hide: p.hide.filter((h) => h !== 'north') }) } : b, n, at, y0, y1, r0, r1, m, o);
 
 // seven tones each, darkest first, shadows cooler and lights warmer
 const PAL = Object.fromEntries(Object.entries({
@@ -9,7 +11,7 @@ const PAL = Object.fromEntries(Object.entries({
   orange: '4f1d0c 7c2f0e a84410 cf5c15 ea7a22 f79c40 ffc878', teal: '08272c 0d3d42 13595c 1b7a78 2a9c93 56bfae a0e3d0', copper: '33130c 58220f 823817 a85427 c97643 e59f6d f8cfa4', brass: '3a2609 5e400f 866018 ad8326 cfa63e e9c968 f9e9a8',
   stone: '3d3f44 505358 63666b 75787c 878a8c 9a9c9b b1b2ae', sand: '514b45 6a635b 827a70 988f83 aca395 bfb7a7 d5cebf', wood: '2e1c10 4a2f1a 694526 875d35 a47648 bf9260 d9b384', rubber: '0c0c0f 16161a 212127 2e2e36 3e3e48 53535f 6d6d7a',
   canvas: '4b4335 6a604d 8a7e67 a69a80 bfb398 d4caaf e8e0c9', rust: '35170d 54240f 733513 90491c a9602b be7c42 d49d64', glass: '0d1b22 14303a 1f4a55 2f6a74 4f929a 84bfc2 c9ebea', blood: '3a0c0a 5e1410 8a2017 b43322 d5513a ea7f64 f8b7a0',
-  warm: 'b4470d ee7d1c ffa93c ffc766 ffe09a fff0c8 fffaf0', cyan: '0c6d68 128a80 19a89b 4fe0cb 8af3e2 b2fff0 f4fffd', red: '6a0d08 8f150c b01c10 f03a22 ff6a4c ff9a80 ffe0d6',
+  moss: '1f2b16 2f4020 41562c 566f3a 6e894b 8aa463 a9bf83', warm: 'b4470d ee7d1c ffa93c ffc766 ffe09a fff0c8 fffaf0', cyan: '0c6d68 128a80 19a89b 4fe0cb 8af3e2 b2fff0 f4fffd', red: '6a0d08 8f150c b01c10 f03a22 ff6a4c ff9a80 ffe0d6',
 }).map(([k, v]) => [k, v.split(' ').map((h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)))]));
 
 class Skin {
@@ -60,6 +62,7 @@ export const brick = (ramp = 'rust', { k = 3.4, joint = ['sand', 1.6] } = {}) =>
 // cut stone or cast concrete
 export const stone = (ramp = 'stone', k = 4) => skin((s, c) => { s.fill(ramp, k + (c.face === 'up' ? 0.6 : 0)); const { w, h } = s; if (Math.min(w, h) < 3) return s.shr(0, 0, w, 1, 0.8);
   for (let q = 0; q < (w * h) / 60; q++) { const x = Math.floor(s.r(q) * w), y = Math.floor(s.r(q + 50) * h), n = 2 + Math.floor(s.r(q + 90) * 4); s.shr(x, y, n, 1 + (n > 3 ? 1 : 0), s.r(q + 130) < 0.5 ? -0.6 : 0.5); }
+  if (!s.side && Math.min(w, h) > 40) for (let j = 0; j < h; j += 32) for (let i = 0; i < w; i += 32) { s.shr(i, j, 32, 32, (hsh(i, j, 4) - 0.5) * 1.3).shr(i, j, 32, 1, 0.9).shr(i, j, 1, 32, 0.7).shr(i, j + 31, 32, 1, -1.8).shr(i + 31, j, 1, 32, -1.8); for (const [a, q] of [[3, 3], [27, 27]]) s.rect(i + a, j + q, 2, 2, 'iron', 1); }
   s.lift(0, 0, w, h, 1.1); if (s.side && h > 7) for (let x = 6; x < w - 4; x += 12) s.rect(x, 3, 2, 2, ramp, 1).sh(x, 5, -1.2).sh(x, 6, -0.7);
   if (w > 9 && s.r(7) < 0.7) { let x = 3 + Math.floor(s.r(8) * (w - 6)); for (let y = 0; y < Math.min(h - 1, 7); y++) { s.sh(x, y, -1.5); if (s.r(60 + y) < 0.5) x += s.r(61 + y) < 0.5 ? 1 : -1; } } });
 export const planks = (k = 3.4, across = false) => skin((s, c) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const a = across ? x : y, l = across ? y : x, i = Math.floor(a / 5), v = a % 5, t = hsh(i, 3, c.seed), g = hsh(l >> 2, a, c.seed + 2); s.px(x, y, 'wood', k + (t - 0.5) * 1.6 + (v === 0 ? 0.8 : v === 4 ? -1.8 : g < 0.16 ? -0.8 : 0)); } if (s.w > 6 && s.h > 4) for (const x of [1, s.w - 2]) for (let y = 1; y < s.h; y += 5) (across ? s.px(y, x, 'iron', 4) : s.px(x, y, 'iron', 4)); });
