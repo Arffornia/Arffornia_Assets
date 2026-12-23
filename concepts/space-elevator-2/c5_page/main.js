@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildWorld, heightAt } from './world.js';
-import { atlas, buildModel, applyPose } from './model.js';
+import { atlas, SITE, buildModel, applyPose } from './model.js';
 import { env, puffs, show, flame, halo, cone, hotTrench } from './fx.js';
 import { makeSound } from './sound.js';
 import { film } from './film.js';
@@ -21,10 +21,10 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.1
 const world = buildWorld(scene), json = data('c5'), A = json.arffornia.anchors, sound = makeSound(); let at, model, fxs = {}, idle, flames, halos = {}, spots, pts, hot, starList = [];
 
 const tall = () => (PAD + 508 + LEVELS[S.level].top) / 16, VIEWS = { // name: fov, eye, target
-  peint: () => [44, [30, tall() - 18, 44], [5, tall() - 20, 0]], large: () => [60, [-31, 7, 62 + S.level * 4], [0, tall() * 0.6, 0]], sol: () => [76, [8.5, 1.62, 27], [0, 27, 0]], tour: () => { const y = (PAD + 300 + LEVELS[S.level].top + LEVELS[S.level].lift) / 16; return [64, [22, y + 1, 34], [0, y, -3]]; }, loin: () => [34, [-14, 9, 190], [0, 45, 0]], quai: () => [64, [-1.6, 2.2, 25], [2.2, 6, 0]], parc: () => [60, [[0, 0, 0, -8][S.level], 11, 40 + S.level * 6], [[0, -7, 0, -4][S.level], 5, 9]],
+  peint: () => [44, [30, tall() - 18, 44], [5, tall() - 20, 0]], large: () => [60, [-31, 7, 62 + S.level * 4], [0, tall() * 0.55, 0]], sol: () => [76, [8.5, 1.62, 27], [0, 27, 0]], tour: () => { const y = (PAD + 300 + LEVELS[S.level].top + LEVELS[S.level].lift) / 16; return [64, [22, y + 1, 34], [0, y, -3]]; }, loin: () => [34, [-14, 9, 190], [0, 45, 0]], quai: () => [64, [-1.6, 2.2, 25], [2.2, 6, 0]], parc: () => [60, [[0, 0, 0, -8][S.level], 11, 40 + S.level * 6], [[0, -7, 0, -4][S.level], 5, 9]],
 };
 const near = (k) => k === 'sol' || k === 'quai';
-function view(k, keep = false) { S.view = k; if (!keep) S.guided = false; const [f, e, t] = VIEWS[k](), w = camera.aspect < 0.9 ? 1.5 : 1; free.fov = f; free.position.set(...e.map((v, i) => t[i] + (v - t[i]) * (near(k) ? 1 : w))); controls.target.set(...t); free.updateProjectionMatrix(); controls.update(); if (!window.SHOT && !keep) blend = 1; ui(); }
+function view(k, keep = false) { S.view = k; if (!keep && S.grade !== null) S.guided = false; const [f, e, t] = VIEWS[k](), w = camera.aspect < 0.9 ? 1.5 : 1; free.fov = f; free.position.set(...e.map((v, i) => t[i] + (v - t[i]) * (near(k) ? 1 : w))); controls.target.set(...t); free.updateProjectionMatrix(); controls.update(); if (!window.SHOT && !keep) blend = 1; ui(); }
 
 async function start() {
   at = await atlas(json); model = buildModel(json, at.tex); scene.add(model.root); paint();
@@ -117,13 +117,15 @@ let lastT = 0, slow = 0; function loop(now) {
 }
 function draw(dt = 1) { world.set(S.sky); shoot(pose(), dt); render(); }
 function finish() { if (S.grade === 2) S.stages = Math.min(5, S.stages + 1); S.flights++; const guided = onFilm(); S.grade = null; S.fill = Math.round(S.more * unitsOf(S.level)) / unitsOf(S.level); S.more = 0; S.load = 0; S.t = 0; S.speed = 1; wear(); if (guided) { view('large', true); blend = 1; } controlsUi(); ui(); }
-function launch(g) { if (S.grade === null && S.load < 0.995 && !window.SHOT) { S.next = g; S.filling = true; S.playing = true; ui(); return; } S.next = null; S.fill = 1; S.load = 1; S.more = 0; S.speed = 1; S.grade = g; S.t = 0; S.playing = true; S.filling = false; fxFor(g); if (S.guided) blend = 1; ui(); }
+function launch(g) { if (S.grade === null && S.load < 0.995 && !window.SHOT) { S.next = g; S.filling = true; S.playing = true; ui(); return; } S.next = null; S.guided = true; S.fill = 1; S.load = 1; S.more = 0; S.speed = 1; S.grade = g; S.t = 0; S.playing = true; S.filling = false; fxFor(g); if (S.guided) blend = 1; ui(); }
 
 // ------------------------------------------------------------------ words
+// what the level on show really draws, hidden parts left out
+function faces() { let fixed = 0, moving = 0, parts = 0; const walk = (o, still) => { if (!o.visible) return; if (o.isMesh && o.geometry.index && o.material.blending !== THREE.AdditiveBlending) { const n = o.geometry.index.count / 6; parts++; if (still) fixed += n; else moving += n; } for (const c of o.children) walk(c, still && (c.isMesh || SITE.test(c.name))); }; walk(model.root, true); return { fixed, moving, parts }; }
 function tick() {
   const n = unitsOf(S.level), done = Math.round(S.fill * n), idle = S.load >= 0.999 ? { label: 'Prête à partir', next: 'baisse le levier du poste de tir', share: 1, count: `${n}/${n}` } : S.load > 0 || S.fill >= 0.999 ? { label: 'La grue charge la fusée', next: 'le départ', share: S.load, count: `${n}/${n}` } : { label: done ? 'Livraisons en cours' : 'Rien n\'est livré', next: 'quand tout est là, la grue charge', share: S.fill, count: `${done}/${n}` };
   hud({ grade: S.grade, t: S.t, level: S.level, idle, force: S.hudOn }); if (S.grade !== null) $('#bar').value = S.t;
-  if (!tick.n || ++tick.n > 30) { tick.n = 1; const i = R.info.render, a = S.grade === null ? 0 : fxFor(S.grade).userData.alive(S.t); $('#cost').innerHTML = `En ce moment : <b>${a.toLocaleString('fr')}</b> bouffées de fumée, jamais plus de <b>${Q().cap.toLocaleString('fr')}</b>. Partie fixe <b>${model.still.toLocaleString('fr')}</b> faces, parties mobiles <b>${(model.quads - model.still).toLocaleString('fr')}</b>.`; void i; }
+  if (!tick.n || ++tick.n > 30) { tick.n = 1; const f = faces(), a = S.grade === null ? 0 : fxFor(S.grade).userData.alive(S.t); $('#cost').innerHTML = `En ce moment : <b>${a.toLocaleString('fr')}</b> bouffées de fumée, jamais plus de <b>${Q().cap.toLocaleString('fr')}</b>. À ce niveau : partie fixe <b>${f.fixed.toLocaleString('fr')}</b> faces, parties mobiles <b>${f.moving.toLocaleString('fr')}</b>.`; }
 }
 function ui() {
   const press = (sel, f) => { for (const b of document.querySelectorAll(sel)) b.setAttribute('aria-pressed', !!f(b.dataset)); }; press('[data-g]', (d) => +d.g === (S.grade ?? S.next)); press('[data-v]', (d) => !onFilm() && d.v === S.view); press('[data-sky]', (d) => +d.sky === S.sky); press('[data-q]', (d) => d.q === S.q);
@@ -152,6 +154,6 @@ function seen(o, cams) {
   for (const [e, t] of cams) { const b = { ship: model.bones.get('ship'), r: model.bones.get('booster_r'), l: model.bones.get('booster_l') }[o.on], d = b ? b.position : V(0, 0, 0); cam.position.set(e[0] + d.x, e[1] + d.y, e[2] + d.z); cam.lookAt(t[0] + d.x, t[1] + d.y, t[2] + d.z); R.setRenderTarget(rt); R.setClearColor(0, 1); R.clear(); R.render(lone, cam); R.readRenderTargetPixels(rt, 0, 0, 1400, 1000, px); for (let i = 0; i < px.length; i += 4) { const v = px[i] + px[i + 1] * 256 + px[i + 2] * 65536; if (v && v < n) hit[v]++; } }
   R.setRenderTarget(null); return [...hit];
 }
-window.FUSEE = { S, R, scene, camera, get model() { return model; }, seen, view, launch, paint, wear, quality, level, stopsOf, timing, info: () => { R.info.autoReset = false; R.info.reset(); draw(); const i = { ...R.info.render }; R.info.autoReset = true; return i; }, puffs: () => (S.grade === null ? 0 : fxFor(S.grade).userData.alive(S.t)), quads: () => [model.quads, model.still],
+window.FUSEE = { S, R, scene, camera, get model() { return model; }, seen, view, launch, paint, wear, quality, level, stopsOf, timing, info: () => { R.info.autoReset = false; R.info.reset(); draw(); const i = { ...R.info.render }; R.info.autoReset = true; return i; }, puffs: () => (S.grade === null ? 0 : fxFor(S.grade).userData.alive(S.t)), quads: () => model.quads, faces,
   snap(o = {}) { const s = o.S || {}; if (s.q && s.q !== S.q) quality(s.q); if (s.level !== undefined && s.level !== S.level) level(s.level); if (s.grade === null) S.grade = null; Object.assign(S, s); S.guided = false; blend = 0; controls.enableDamping = false; if (o.livery) { Object.assign(S.livery, o.livery); paint(); } if (o.wear) wear(); size(); if (o.view) view(o.view, true); if (o.film) S.guided = true; if (o.cam) { const [f, e, t] = o.cam; free.fov = f; free.position.set(...e); controls.target.set(...t); } if (S.grade !== null) { const G = timing(S.grade, S.level); if (o.S?.more === undefined) S.more = Math.min(0.5, 0.55 * ramp(S.t, G.W, G.S)); fxFor(S.grade); } S.hudOn = !!o.hud; ui(); draw(); tick(); return o.page ? '' : canvas.toDataURL('image/jpeg', 0.93); } };
 start().catch((e) => { $('#err').hidden = false; $('#err').textContent = 'La 3D ne démarre pas : ' + (e?.message || e) + '. Envoie-moi ce message.'; console.error(e); });
