@@ -10,7 +10,8 @@ const mask = file.replace('.bbmodel', '_glowmask.png'), glow = process.argv.incl
 const VIEWS = {
   front: { yaw: 28, pitch: 24 }, left: { yaw: -42, pitch: 22 }, back: { yaw: 208, pitch: 24 }, right: { yaw: 118, pitch: 24 }, top: { yaw: 0.01, pitch: 84 }, face: { yaw: 0.01, pitch: 6 },
   eye: { yaw: 14, pitch: 7, dist: 5.6, target: [0, 1.25, 0] }, eyeback: { yaw: 196, pitch: 7, dist: 5.6, target: [0, 1.25, 0] },
-  crank: { yaw: -18, pitch: 26, dist: 3.4, target: [-0.45, 1.5, 0.2] }, dies: { yaw: -22, pitch: 30, dist: 3.1, target: [1.1, 1.45, 0.3] }, exit: { yaw: 30, pitch: 18, dist: 3, target: [1.4, 0.7, 0.9] }, wheel: { yaw: 214, pitch: 12, dist: 3.6, target: [-0.9, 1.3, -0.4] }, head: { yaw: 70, pitch: 16, dist: 3.4, target: [1.7, 1.4, 0.1] },
+  crank: { yaw: -18, pitch: 26, dist: 3.4, target: [-0.45, 1.5, 0.2] }, dies: { yaw: -22, pitch: 30, dist: 3.1, target: [1.1, 1.45, 0.3] }, exit: { yaw: 30, pitch: 18, dist: 3, target: [1.4, 0.7, 0.9] }, wheel: { yaw: 214, pitch: 12, dist: 3.6, target: [-0.9, 1.3, -0.4] }, mesh: { yaw: -30, pitch: 20, dist: 3, target: [-1.4, 0.75, -0.2] }, fire: { yaw: 105, pitch: 14, dist: 3.6, target: [1.7, 1, -0.9] },
+  head: { yaw: 70, pitch: 16, dist: 3.4, target: [1.7, 1.4, 0.1] },
 };
 fs.mkdirSync(dir, { recursive: true });
 const v = await openViewer({ page: 'concepts/vessel-press/stage/stage.html' }), times = opt('--t', '3.6').split(',').map(Number), clip = opt('--clip', 'working');
