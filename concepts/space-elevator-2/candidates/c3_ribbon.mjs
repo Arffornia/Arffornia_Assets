@@ -18,7 +18,7 @@ export function build(b) {
   }
   // crown: a stepped bowl, the ribbon's anchor drum in its open middle, a glazed control gallery round it
   for (const [i, y, h, r, m] of [[0, 560, 14, 58, T.plate], [1, 574, 8, 66, T.orange], [2, 582, 12, 74, T.plate]]) drum(b, `bowl${i}`, [0, y + h / 2, 0], r, h, 'y', m, 8, { spin: 0 });
-  hoop(b, 'gallery_floor', [0, 0], 592, 600, 76, 22, T.white, 8); hoop(b, 'gallery_glass', [0, 0], 600, 622, 88, 6, X.glass, 8); hoop(b, 'gallery_wall', [0, 0], 600, 622, 78, 4, T.plate, 8); hoop(b, 'gallery_roof', [0, 0], 622, 629, 76, 23, T.orange, 8);
+  hoop(b, 'gallery_floor', [0, 0], 592, 600, 73, 25, T.white, 8); hoop(b, 'gallery_glass', [0, 0], 600, 622, 88, 6, X.glass, 8); hoop(b, 'gallery_wall', [0, 0], 600, 622, 78, 4, T.plate, 8); hoop(b, 'gallery_roof', [0, 0], 622, 629, 76, 23, T.orange, 8);
   for (const i of range(8)) { const [x, z] = ring8(100, i * 45 + 22.5); b.box(`gallery_post${i}`, [x - 4, 592, z - 4], [x + 4, 630, z + 4], T.white, { origin: [x, 592, z], rotation: [0, i * 45 + 22.5, 0] }); }
   hoop(b, 'well', [0, 0], 594, 640, 60, 8, T.plate, 8); drum(b, 'pad', [0, 634, 0], 60, 10, 'y', T.hub, 8); hoop(b, 'pad_edge', [0, 0], 629, 643, 62, 6, X.hazard, 8);
   // eight clamp arms: they hold the cabin like a flower and open for the climb
@@ -50,7 +50,7 @@ export function build(b) {
     drum(b, 'st_dock', [0, STATION - 50, 0], 60, 40, 'y', X.tile, 12); drum(b, 'st_hub', [0, STATION, 0], 84, 70, 'y', T.white, 12); drum(b, 'st_belt', [0, STATION, 0], 90, 20, 'y', T.orange, 12); drum(b, 'st_top', [0, STATION + 60, 0], 50, 60, 'y', T.plate, 12);
     hoop(b, 'st_wheel', [0, 0], STATION - 26, STATION + 26, 270, 48, T.white, 16); hoop(b, 'st_wheel_in', [0, 0], STATION - 12, STATION + 12, 262, 10, X.glass, 16); hoop(b, 'st_wheel_rim', [0, 0], STATION - 8, STATION + 8, 318, 7, T.orange, 16);
     for (const i of range(4)) { const a = i * 90, o = { origin: [0, STATION, 0], rotation: [0, a, 0] }; b.box(`st_spoke${i}`, [-14, STATION - 14, 80], [14, STATION + 14, 272], T.plate, o); }
-    for (const s of [-1, 1]) { b.box(`st_boom${s}`, [s * 320, STATION - 6, -6], [s * 620, STATION + 6, 6], T.white); for (const q of [-1, 1]) b.box(`st_panel${s}${q}`, [s * 380, STATION - 2, q > 0 ? 14 : -134], [s * 610, STATION + 2, q > 0 ? 134 : -14], X.glass); }
+    for (const s of [-1, 1]) { b.box(`st_boom${s}`, [s * 320, STATION - 6, -6], [s * 620, STATION + 6, 6], T.white); for (const q of [-1, 1]) b.box(`st_panel${s}${q}`, [s * 380, STATION - 2, q > 0 ? 5 : -134], [s * 610, STATION + 2, q > 0 ? 134 : -5], X.glass); }
   });
 
   meta.fx = [];

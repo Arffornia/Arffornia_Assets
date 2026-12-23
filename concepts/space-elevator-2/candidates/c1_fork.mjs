@@ -47,7 +47,7 @@ export function build(b) {
   // capacitor stacks: glass jar, copper plates, a weighted electrode on top that lifts as the charge builds
   CAPS.forEach(([sx, sz], i) => {
     const x = sx * 127, z = sz * 56, n = `cap${i}`;
-    b.box(`${n}_foot`, [x - 23, 0, z - 23], [x + 23, 10, z + 23], T.plate); b.box(`${n}_trim`, [x - 20, 10, z - 20], [x + 20, 14, z + 20], T.orange);
+    b.box(`${n}_foot`, [x - 23, 0, z - 23], [x + 23, 10, z + 23], T.plate); b.box(`${n}_trim`, [x - 20, 10, z - 20], [x + 20, 17.2, z + 20], T.orange);
     for (const k of range(5)) { drum(b, `${n}_can${k}`, [x, 23 + k * 16, z], 16, 12, 'y', k % 2 ? T.white : X.coil); drum(b, `${n}_fin${k}`, [x, 31 + k * 16, z], 19, 4, 'y', T.plate); }
     for (const [ax, az] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) b.box(`${n}_rod${ax}${az}`, [x + ax * 18 - 1.5, 14, z + az * 18 - 1.5], [x + ax * 18 + 1.5, 128, z + az * 18 + 1.5], X.steel);
     b.box(`${n}_cap`, [x - 21, 128, z - 21], [x + 21, 133, z + 21], T.hub); drum(b, `${n}_gland`, [x, 137, z], 9, 8, 'y', X.copper);
