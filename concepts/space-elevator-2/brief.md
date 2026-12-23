@@ -98,6 +98,7 @@ Same grid, pivots, bones, clips and cycle as C5. The two halves, rocket and grou
 
 | `c6_ground`, `c6_ground_spec`, `c6_ground_motion`, `c6_floor`, `c6_lamp`, `c6_pipes`, `c6_pipe_kit`, `c6_tank`, `c6_winch`, `c6_power`, `c6_fence`, `c6_goods` | the ground: quays around the tower, slab that grows with the level, installations left and right |
 | `c6_heads.mjs` | the four tops of the ship: capsule, cabin, chequered needle, command dome |
+| `c6_flicker.mjs` | finds two drawn faces in one plane, which flicker |
 | `c6_bones.mjs`, `c6_groups.mjs`, `models/c6_groups.json` | the bones of the two draws; the list is measured, not guessed |
 | `c5_page/near.js` | the stops of "Regarder de près" |
 

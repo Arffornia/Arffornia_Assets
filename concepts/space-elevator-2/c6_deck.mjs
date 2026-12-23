@@ -22,7 +22,7 @@ export function deck(b) {
   for (const s of [-1, 1]) { const z = s * 62, out = s > 0 ? 'south' : 'north', inn = s > 0 ? 'north' : 'south';
     for (const q of [-1, 1]) b.box(`tr_wall${s}${q}`, [q * 132, y0 - 5, z - 4], [0, top, z + 4], pick({ [out]: armour, [inn]: lining, all: armour }), { hide: ['up', q > 0 ? 'west' : 'east'] }); b.box(`tr_cap${s}`, [-134, top, z - 6], [134, top + 6, z + 6], plate('sig', { s: 44, worn: 1 }));
     for (const x of [-127, -83, -39, 39, 83, 127]) b.box(`tr_rib${s}${x}`, [x - 5, y0 - 5, s * 66], [x + 5, top - 2, s * 76], white, { hide: [inn] });
-    b.box(`tr_sill${s}`, [-134, y0 - 9, s * 58], [134, y0 - 4, s * 78], plate('sig', { s: 44 }), { hide: ['up'] });
+    b.box(`tr_sill${s}`, [-134, y0 - 9, s * 57.4], [134, y0 - 4, s * 78], plate('sig', { s: 44 }), { hide: ['up'] });
     // water main with a brass sprinkler head over the wall in every bay
     b.box(`tr_main${s}`, [-130, top - 13, s * 67], [130, top - 4, s * 75.8], main, { hide: [inn, 'east', 'west'] });
     for (const x of [-105, -61, 0, 61, 105]) { b.box(`tr_head${s}${x}`, [x - 3, top + 6, s * 57], [x + 3, top + 12, s * 67], nozzle, { hide: ['down'] }); }

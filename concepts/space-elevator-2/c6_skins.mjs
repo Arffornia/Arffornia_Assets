@@ -24,6 +24,8 @@ export const lattice = mk((d) => d.fill((x, y) => { if (!d.side) return null; if
 // quilted blanket: pillows stitched at the corners
 export const quilt = (r) => mk((d) => d.fill((x, y) => { const u = x % 9, v = y % 9, e = Math.min(u, v); if (u === 8 || v === 8) return [r, 0]; if ((u === 0 && v === 0) || (u === 7 && v === 7)) return [r, 1]; return [r, e === 0 ? 4 : u + v < 6 ? 3 : u + v > 11 ? 1 : 2]; }));
 // tank foam of the drop tanks: sprayed in turns, trimmed at the joints
+// painted tank of the second level: large white and graphite squares, a seam every course
+export const checks = mk((d) => d.fill((x, y) => { if (!d.side) return ['pnt', 2]; const r = Math.floor(y / 15), c = (r + (/#[24]$/.test(d.name || '') ? 1 : 0) + (d.face === 'south' || d.face === 'east' ? 1 : 0)) % 2, v = y % 15; return [c ? 'pnt' : 'til', v === 0 ? 4 : v === 14 ? 1 : x === 0 ? 3 : 2]; }));
 export const foam = mk((d) => d.fill((x, y) => { if (!d.side) return ['foam', 2]; const v = (y + (x >> 3)) % 6; return ['foam', y % 30 === 29 ? 0 : v === 0 ? 4 : v === 5 ? 1 : v < 3 ? 3 : 2]; }));
 // frost: long needles hang from the filling level, then a white coat combed downwards, thicker and whiter towards the bottom
 const NEEDLE = [9, 5, 13, 8, 4, 16, 11, 6, 14, 7, 10, 4], RUN = [31, 47, 23, 58, 37, 29, 52, 41, 26, 61, 34];

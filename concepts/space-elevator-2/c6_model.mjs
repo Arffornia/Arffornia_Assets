@@ -18,7 +18,7 @@ export function build(b) {
   const mine = /^(leg_|deck|bay|core|line_|roof|foot_|gbeam|rail_|cart_|dock_(stop|rail|tie|bed|post)|fpod|q)/;
   const T = base(b, { drop: mine }); prune(b, /^(cargo|freight|cart|leg_.*|deck|bay|core|line_.*)$/); meta.anchors.floods.length = 0;
   // the old footings are poured after the drop filter, so they go here
-  { const gone = new Set(b.elements.filter((e) => /^(foot_|gbeam)/.test(e.name)).map((e) => e.uuid)); b.elements = b.elements.filter((e) => !gone.has(e.uuid)); b.root.splice(0, b.root.length, ...b.root.filter((g) => !gone.has(g))); }
+  { const gone = new Set(b.elements.filter((e) => /^(foot_|gbeam|dock_stop)/.test(e.name)).map((e) => e.uuid)); b.elements = b.elements.filter((e) => !gone.has(e.uuid)); b.root.splice(0, b.root.length, ...b.root.filter((g) => !gone.has(g))); }
   legs(b); deck(b); tower(b); arms(b); b.group('tw_top', [0, TOWER, GZ], () => { head(b, flood, T); waitColumn(b); crane(b); }); umbilicals(b); for (const s of [-1, 1]) flood(b, T, `g${s > 0 ? 'r' : 'l'}`, s * (GM + 38), 712, GZ + 22, s * -14, 24); guides(b, T); ship(b); for (const s of [-1, 1]) booster(b, s);
   meta.anchors.ground = b.elements.length; ground(b); for (const s of [-1, 1]) meta.anchors.floods.push(aim(null, [s * 144, 149, 182], s * -141.6, -68));
   Object.assign(meta.anchors, { vents: { ship: [[RS * 0.7, PAD + 196, RS * 0.7], [-RS * 0.7, PAD + 197, RS * 0.7]], boost: [0, PAD + 214, RB], tank: [[92, 178, FARM_Z], [-92, 178, FARM_Z]] } });

@@ -1,7 +1,7 @@
 // Fences and signs. A mesh fence keeps players out of the flame outlets; its barrier comes down and the beacon turns before a launch. A staked plot shows where the next installation will stand.
 import { M, bar, box, hazard, mesh, metal, only, paint, picture, planks, range, skin, stone } from './c6_ground_kit.mjs';
 
-const wire = mesh(['#......#', '.#....#.', '..#..#..', '...##...', '...##...', '..#..#..', '.#....#.', '#......#'], { '#': ['steel', 4.4] }), rail = metal('orange', 4, { step: 8 });
+const wire = mesh(['#......#', '.#....#.', '..#..#..', '...##...', '...##...', '..#..#..', '.#....#.', '#......#'], { '#': ['steel', 6] }), rail = metal('orange', 4, { step: 8 });
 const FLAME = ['.......r.......', '......rRr......', '......rRr......', '.....rROr......', '....rROORr.....', '....rROORr.r...', '...rROOORrrRr..', '...rROwOORRRr..', '..rROOwwOOORr..', '..rROwwwwOORr..', '..rROwwwwOORr..', '...rROwwOORr...', '....rRRRRRr....'];
 const warn = skin((s, c) => { if (c.face !== 'south') return void s.fill('iron', 3).lift(0, 0, s.w, s.h, 1); s.fill('brass', 5); s.lift(0, 0, s.w, s.h, 1); for (let x = 0; x < s.w; x++) for (const y of [0, 1, s.h - 2, s.h - 1]) s.px(x, y, x % 6 < 3 ? 'iron' : 'brass', x % 6 < 3 ? 1 : 5); s.art((s.w - 15) >> 1, 3, FLAME, { r: ['blood', 1], R: ['blood', 4], O: ['orange', 5], w: ['warm', 4] }); });
 const capped = skin((s, c) => { s.fill('iron', 4).lift(0, 0, s.w, s.h, 1); if (c.face === 'up') return void s.fill('orange', 5); s.rect(0, 0, s.w, 5, 'orange', 4).shr(0, 0, s.w, 1, 1).shr(0, 4, s.w, 1, -1.4); s.rect(0, 9, s.w, 2, 'cream', 5); s.bolt(1, 16, 1.6); });

@@ -4,8 +4,9 @@ import { rod } from './c6_pipe_kit.mjs';
 import { M, box, cone, cyl, bar, lit, metal, only, paint, picture, range, skin, stone, tube, R8 } from './c6_ground_kit.mjs';
 
 const mast = skin((s, c) => { s.fill('cream', 4); for (let y = 0; y < s.h; y++) { const wy = Math.round(c.y1 - y) % 22; if (wy === 0) s.shr(0, y, s.w, 1, -2); if (wy === 1) s.shr(0, y, s.w, 1, 1); } s.shr(0, 0, 1, s.h, 0.8).shr(s.w - 1, 0, 1, s.h, -0.8); });
-// enamelled steel: green outside with a rolled edge, white inside so that it throws the light down
-const enamel = skin((s, c) => { const inn = c.face === 'north'; s.fill(inn ? 'cream' : 'teal', inn ? 6 : 3.4); for (let y = 0; y < s.h; y++) s.shr(0, y, s.w, 1, inn ? -y * 0.12 : 0.9 - y * 0.28); s.shr(0, 0, 1, s.h, 0.6).shr(s.w - 1, 0, 1, s.h, -0.6); });
+// enamelled steel, spun in steps: green above with a worn white lip, cream below so that it throws the light down
+const enamel = skin((s, c) => { if (c.face === 'down') { s.fill('cream', 6); return; } s.fill('teal', c.face === 'up' ? 4.6 : 4); if (!s.side) return; s.shr(0, 0, s.w, 1, 1.2).shr(0, s.h - 1, s.w, 1, -1.4).shr(0, 0, 1, s.h, 0.5).shr(s.w - 1, 0, 1, s.h, -0.6); });
+const lip = skin((s, c) => { s.fill('cream', c.face === 'down' ? 6 : 5); if (s.side) { s.shr(0, s.h - 1, s.w, 1, -1.6); if (s.r(3) < 0.5) s.px(2, 0, 'iron', 2).px(3, 0, 'iron', 3); } });
 const base = paint('orange', { mean: 30, deco(s) { if (s.side && s.h > 9) { s.shr(0, 3, s.w, 1, -1.6).shr(0, 4, s.w, 1, 1).shr(0, s.h - 4, s.w, 1, -1.6); } } });
 // fluted cast iron, with the founder's band
 const flute = skin((s) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, 'iron', [5.4, 4, 2][x % 3] - (y === 0 ? -0.6 : y > s.h - 3 ? 1 : 0)); if (s.h > 14) s.rect(0, s.h >> 1, s.w, 3, 'brass', 4).shr(0, s.h >> 1, s.w, 1, 1.4).shr(0, (s.h >> 1) + 2, s.w, 1, -1.6); });
@@ -36,9 +37,9 @@ export function lamp(b, n, { h = 80, quay, twin = false } = {}) {
   // a swan neck in four lengths, a scroll that carries it, a bell of enamelled steel, a glass globe behind its guard
   const reach = (s) => { const k = s > 0 ? '' : 'b', z = 20 * s, N = [[h, 0], [h + 9, 2], [h + 14, 8], [h + 14, 14], [h + 9, 20]]; N.slice(1).forEach(([y, d], i) => rod(b, `${n}_neck${k}${i}`, [0, N[i][0] - 0.3, s * N[i][1]], [0, y, s * d], 1.7, M.pole));
     N.slice(1, 4).forEach(([y, d], i) => box(b, `${n}_knot${k}${i}`, [-2.2, y - 2.2, s * d - 2.2], [2.2, y + 2.2, s * d + 2.2], M.brass)); bar(b, `${n}_scroll${k}`, [0, h - 12, s * 2], [0, h + 2, s * 9], 1.4, 1.6, M.brass); bar(b, `${n}_scroll2${k}`, [0, h + 2, s * 9], [0, h + 12.6, s * 9.4], 1.4, 1.6, M.brass); box(b, `${n}_curl${k}`, [-1, h - 1, s * 10 - 1.6], [1, h + 2.6, s * 10 + 1.6], M.brass);
-    cyl(b, `${n}_cap${k}`, [0, z], h + 3, h + 9, 3, M.brass, { ...R8, cap: 'up' }); cone(b, `${n}_bell${k}`, [0, z], h - 1, h + 3.4, 6.4, 3, enamel, { sides: 8, t: 1, hide: ['east', 'west', 'up', 'down'] }); cone(b, `${n}_shade${k}`, [0, z], h - 6, h - 1, 10.4, 6.4, enamel, { sides: 8, t: 1, hide: ['east', 'west', 'up', 'down'], inside: true });
-    cyl(b, `lit_yard_${n}${k}`, [0, z], h - 8, h, 3.5, globe, { ...R8, cap: 'none' }); cyl(b, `lit_yard_${n}${k}x`, [0, z], h - 9.6, h - 8, 2.2, globe, { ...R8, cap: 'down' });
-    for (const a of [0, 90, 180, 270]) b.box(`${n}_guard${k}${a}`, [-0.5, h - 10, z + 4], [0.5, h - 1, z + 5], M.ironL, { origin: [0, h, z], rotation: [0, a + 45, 0], hide: ['up'] }); for (const a of [45, 135]) b.box(`${n}_guardx${k}${a}`, [-0.5, h - 10.8, z - 5], [0.5, h - 9.8, z + 5], M.ironL, { origin: [0, h, z], rotation: [0, a, 0] }); };
+    cyl(b, `${n}_cap${k}`, [0, z], h + 3, h + 9, 3, M.brass, { ...R8, cap: 'up' }); for (const [q, r, y0, y1, m] of [[0, 4.4, 1.2, 3.4, enamel], [1, 6.6, -0.8, 1.2, enamel], [2, 8.8, -2.8, -0.8, enamel], [3, 10.6, -4.6, -2.8, enamel], [4, 11.2, -5.8, -4.6, lip]]) cyl(b, `${n}_bell${k}${q}`, [0, z], h + y0, h + y1, r, m, { ...R8, cap: 'both' });
+    cyl(b, `lit_yard_${n}${k}`, [0, z], h - 10.4, h - 5.8, 4, globe, { ...R8, cap: 'none' }); cyl(b, `lit_yard_${n}${k}x`, [0, z], h - 12, h - 10.4, 2.6, globe, { ...R8, cap: 'down' });
+    for (const a of [0, 90, 180, 270]) b.box(`${n}_guard${k}${a}`, [-0.5, h - 13, z + 5], [0.5, h - 5.8, z + 6], M.ironL, { origin: [0, h, z], rotation: [0, a + 45, 0], hide: ['up'] }); for (const a of [45, 135]) b.box(`${n}_guardx${k}${a}`, [-0.5, h - 13.8 + a / 900, z - 6], [0.5, h - 12.8 + a / 900, z + 6], M.ironL, { origin: [0, h, z], rotation: [0, a, 0] }); };
   reach(1); if (twin) reach(-1);
   if (quay === undefined) { for (const [i, y] of [50, 58, 66].entries()) box(b, `${n}_peg${i}`, [-6, y, -0.7], [6, y + 1.4, 0.7], M.steel, { hide: [] }); return; }
   // signal case on two straps: a hood with cheeks over each lens

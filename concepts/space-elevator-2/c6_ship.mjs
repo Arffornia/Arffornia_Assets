@@ -4,7 +4,7 @@ import { PAD, RS, FROST, HOSE_Y } from './c5_spec.mjs';
 import { unit } from './c5_model.mjs';
 import { shipEngines } from './c6_engines.mjs';
 import { capsule, cabin, needle, dome } from './c6_heads.mjs';
-import { panel, isogrid, tiles, band, arch, plumb, lattice, quilt, foam, frost } from './c6_skins.mjs';
+import { panel, isogrid, tiles, band, arch, plumb, lattice, quilt, foam, checks, frost } from './c6_skins.mjs';
 
 const hull = panel(), UD = ['up', 'down'], EW = ['east', 'west'], T = RS * Math.tan(Math.PI / 12), RAD = Math.PI / 180;
 // hold lining: a padded blanket between aluminium rails, a pocket and a strap on some of the pillows
@@ -29,7 +29,7 @@ export function ship(b) {
     b.group('sg_extra', [0, PAD + 119, 0], () => { ring('x', 119, 184); race('x', 119, 184); cyl(b, 'hoop_x', o, PAD + 118.5, PAD + 123.5, RS + 1.2, band('acc')); });
     b.group('sg_long', [0, PAD + 119, 0], () => { ring('b', 119, 184); race('b', 119, 183); cyl(b, 'hoop_b', o, PAD + 118, PAD + 123, RS + 1.4, band('hul')); });
     // stage 2 straps two foam covered drop tanks to the small rocket, before there are real boosters
-    b.group('sg_pods', [0, PAD, 0], () => { for (const s of [-1, 1]) { const q = [s * 63, 0], k = s > 0 ? 'r' : 'l'; cone(b, `pod_cone${k}`, q, PAD + 4, PAD + 16, 12, 17, plate('gun'), { ...q8, hide: ['up'] }); cyl(b, `pod_tank${k}`, q, PAD + 16, PAD + 106, 16.5, foam, { ...q8, cap: 'none' }); for (const y of [16, 60]) cyl(b, `pod_band${k}${y}`, q, PAD + y, PAD + y + 6, 17.5, band('bnd'), q8); cone(b, `pod_nose${k}`, q, PAD + 106, PAD + 128, 16.5, 5, band('acc', 2), { ...q8, hide: UD }); cyl(b, `pod_tip${k}`, q, PAD + 126, PAD + 130, 5.4, steel('alu'), { ...q8, cap: 'up' }); b.box(`pod_pipe${k}`, [s * 63 - 2.5, PAD + 10, 15.5], [s * 63 + 2.5, PAD + 98, 20.5], tube('alu', { s: 22 }), { hide: ['north', 'down'] }); for (const y of [30, 84]) b.box(`pod_link${k}${y}`, [s * 38, PAD + y, -4], [s * 48, PAD + y + 6, 4], steel('chr'), { hide: EW }); } });
+    b.group('sg_pods', [0, PAD, 0], () => { for (const s of [-1, 1]) { const q = [s * 63, 0], k = s > 0 ? 'r' : 'l'; cone(b, `pod_cone${k}`, q, PAD + 4, PAD + 16, 12, 17, plate('gun'), { ...q8, hide: ['up'] }); cyl(b, `pod_tank${k}`, q, PAD + 16, PAD + 106, 16.5, checks, { ...q8, cap: 'none' }); for (const y of [16, 60]) cyl(b, `pod_band${k}${y}`, q, PAD + y, PAD + y + 6, 17.5, band('bnd'), q8); cone(b, `pod_nose${k}`, q, PAD + 106, PAD + 128, 16.5, 5, band('acc', 2), { ...q8, hide: UD }); cyl(b, `pod_tip${k}`, q, PAD + 126, PAD + 130, 5.4, steel('alu'), { ...q8, cap: 'up' }); b.box(`pod_pipe${k}`, [s * 63 - 2.5, PAD + 10, 15.5], [s * 63 + 2.5, PAD + 98, 20.5], tube('alu', { s: 22 }), { hide: ['north', 'down'] }); for (const y of [30, 84]) b.box(`pod_link${k}${y}`, [s * 38, PAD + y, -4], [s * 48, PAD + y + 6, 4], steel('chr'), { hide: EW }); } });
     b.group('sg_cap', [0, PAD + 119, 0], () => cyl(b, 'cap_ring', o, PAD + 119, PAD + 124, RS + 1.4, band('acc')));
     b.group('sg_inter', [0, PAD + 184, 0], () => {
       cyl(b, 'tank_top', o, PAD + 184, PAD + 189, RS + 1.4, band('hul')); cyl(b, 'inter', o, PAD + 189, PAD + 222, RS - 2, lattice, { cap: 'none' }); cyl(b, 'inter_core', o, PAD + 189, PAD + 222, 20, quilt('foil'), { ...q8, cap: 'none' }); cyl(b, 'lit_core', o, PAD + 204, PAD + 206, 20.6, lamp('lampT'), { ...q8, cap: 'none' });
