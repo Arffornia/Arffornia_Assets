@@ -1,0 +1,114 @@
+{
+ "candidates": {
+  "V1": "out/vessel-press/v1_bell/judge.jpg",
+  "V2": "out/vessel-press/v2_crane/judge.jpg",
+  "V3": "out/vessel-press/v3_saltline/judge.jpg",
+  "V4": "out/vessel-press/v4_kettle/judge.jpg",
+  "V5": "out/vessel-press/v5_globe/judge.jpg"
+ },
+ "jobs": {
+  "2876fb80": {
+   "A": "V1",
+   "B": "V2",
+   "pair": "V1|V2"
+  },
+  "2a298233": {
+   "A": "V5",
+   "B": "V4",
+   "pair": "V4|V5"
+  },
+  "46ee6b4a": {
+   "A": "V4",
+   "B": "V1",
+   "pair": "V1|V4"
+  },
+  "4cdd4aee": {
+   "A": "V1",
+   "B": "V4",
+   "pair": "V1|V4"
+  },
+  "50200f8e": {
+   "A": "V3",
+   "B": "V5",
+   "pair": "V3|V5"
+  },
+  "5bee6b93": {
+   "A": "V4",
+   "B": "V5",
+   "pair": "V4|V5"
+  },
+  "8e1b38be": {
+   "A": "V2",
+   "B": "V4",
+   "pair": "V2|V4"
+  },
+  "9bfcc8bc": {
+   "A": "V5",
+   "B": "V2",
+   "pair": "V2|V5"
+  },
+  "a1421b87": {
+   "A": "V5",
+   "B": "V1",
+   "pair": "V1|V5"
+  },
+  "a26170f9": {
+   "A": "V2",
+   "B": "V5",
+   "pair": "V2|V5"
+  },
+  "aae8a1a3": {
+   "A": "V3",
+   "B": "V1",
+   "pair": "V1|V3"
+  },
+  "acd4c239": {
+   "A": "V1",
+   "B": "V3",
+   "pair": "V1|V3"
+  },
+  "ae30aeef": {
+   "A": "V2",
+   "B": "V3",
+   "pair": "V2|V3"
+  },
+  "b8aa2ea1": {
+   "A": "V1",
+   "B": "V5",
+   "pair": "V1|V5"
+  },
+  "c2ffed2d": {
+   "A": "V4",
+   "B": "V2",
+   "pair": "V2|V4"
+  },
+  "d2f9c21d": {
+   "A": "V3",
+   "B": "V4",
+   "pair": "V3|V4"
+  },
+  "d56981ed": {
+   "A": "V5",
+   "B": "V3",
+   "pair": "V3|V5"
+  },
+  "de74a896": {
+   "A": "V4",
+   "B": "V3",
+   "pair": "V3|V4"
+  },
+  "f758d3f3": {
+   "A": "V3",
+   "B": "V2",
+   "pair": "V2|V3"
+  },
+  "fa2c3abe": {
+   "A": "V2",
+   "B": "V1",
+   "pair": "V1|V2"
+  }
+ },
+ "mode": "tournament",
+ "reference": "out/vessel-press/ref/smelter_beehive_s1_judge.jpg",
+ "seed": 334003015
+}

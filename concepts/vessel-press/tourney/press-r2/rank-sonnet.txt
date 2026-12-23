@@ -1,0 +1,23 @@
+P1|P2: [P1 | P2] -> B, [P2 | P1] -> B
+P1|P3: [P3 | P1] -> B, [P1 | P3] -> B
+P1|P4: [P1 | P4] -> A, [P4 | P1] -> B
+P1|P5: [P1 | P5] -> A, [P5 | P1] -> B
+P2|P3: [P2 | P3] -> B, [P3 | P2] -> B
+P2|P4: [P4 | P2] -> B, [P2 | P4] -> A
+P2|P5: [P2 | P5] -> A, [P5 | P2] -> B
+P3|P4: [P3 | P4] -> A, [P4 | P3] -> B
+P3|P5: [P5 | P3] -> B, [P3 | P5] -> B
+P4|P5: [P5 | P4] -> A, [P4 | P5] -> B
+
+position bias: 4/10 pairs flipped with the order (first image picked 0.3) -> POSITION-BIASED, do not trust this ranking
+  flipped: P1|P2 (picked the second image both times)
+  flipped: P1|P3 (picked the second image both times)
+  flipped: P2|P3 (picked the second image both times)
+  flipped: P3|P5 (picked the second image both times)
+
+Bradley-Terry ranking (p_first / p_top3 / 90% rank range from 1000 bootstraps):
+  1. P1: strength 3.596, score 6/8, p_first 0.38, p_top3 0.99, rank 1-3
+  2. P2: strength 3.596, score 6/8, p_first 0.43, p_top3 0.99, rank 1-3
+  3. P3: strength 2.136, score 5/8, p_first 0.18, p_top3 0.86, rank 1-4
+  4. P5: strength 0.729, score 3/8, p_first 0.0, p_top3 0.15, rank 3-4
+  5. P4: strength 0.05, score 0/8, p_first 0.0, p_top3 0.0, rank 5-5
