@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createFx } from './fx.js';
 
 const RAD = Math.PI / 180;
+const SPREAD = 0.9;
 const BACKDROP = '#a7a3b4';
 export const VIEWS = { trois: null, face: [0, 6], cote: [90, 6], dos: [180, 6], dessus: [0, 86] };
 
@@ -114,14 +115,12 @@ export class Stage {
     this.scene.add(this.group);
     const [w, , d] = asset.size;
     this.floor.position.set((w % 2) / 2, -0.002, (d % 2) / 2);
-    this.player.position.set(w / 2 + 0.85, 0, d / 2 - 0.45);
     this.player.rotation.y = 0.35;
 
     asset.pose(asset.clips[0]?.name, 0);
-    const middle = new THREE.Vector3(0, asset.size[1] * 0.4, 0);
     this.parts = asset.root.children.map((part) => ({
       part, moves: Boolean(part.userData.rest), base: part.position.clone(),
-      away: new THREE.Box3().setFromObject(part).getCenter(new THREE.Vector3()).sub(middle),
+      away: new THREE.Box3().setFromObject(part).getCenter(new THREE.Vector3()),
     }));
     this.edges = null;
     this.setOptions({});
@@ -141,6 +140,8 @@ export class Stage {
     Object.assign(this.options, options);
     this.player.visible = this.options.player;
     if (this.asset) {
+      const [w, , d] = this.asset.size, spread = 1 + this.options.explode * SPREAD;
+      this.player.position.set((w / 2) * spread + 0.85, 0, (d / 2) * spread - 0.45);
       this.grid.visible = this.options.grid;
       this.fx.group.visible = !this.options.wire && this.options.explode < 0.02;
       this.showEdges(this.options.wire);
@@ -173,6 +174,7 @@ export class Stage {
     this.scene.background.set(on ? '#1d1528' : BACKDROP);
     this.scene.fog.color.set(on ? '#1d1528' : BACKDROP);
     this.floor.visible = !on;
+    this.grid.material.color.set(on ? '#2fd1c1' : '#2b1d3d');
   }
 
   pose(clip, time, length) {
@@ -185,7 +187,7 @@ export class Stage {
     const k = this.options.explode;
     for (const { part, moves, base, away } of this.parts) {
       if (!moves) part.position.copy(base);
-      if (k) part.position.addScaledVector(away, k * 0.9);
+      if (k) part.position.addScaledVector(away, k * SPREAD);
     }
     this.fx.update(clip, time, length);
     this.dirty = true;
@@ -208,10 +210,9 @@ export class Stage {
 
   // Places the camera at the exact distance where the machine (and the player, if shown) fills the view.
   frame({ yaw, pitch, size = this.asset.size, margin = 1.08 }) {
-    const [w, h, d] = size;
+    const [w, h, d] = size.map((blocks) => blocks * (1 + this.options.explode * SPREAD));
     const min = [-w / 2, 0, -d / 2], max = [w / 2, h, d / 2];
-    if (this.options.player) { max[0] += 1.35; max[2] = Math.max(max[2], d / 2); }
-    const spread = 1 + this.options.explode * 0.9;
+    if (this.options.player) max[0] += 1.35;
     const centre = new THREE.Vector3((min[0] + max[0]) / 2, h / 2, 0);
     const towards = new THREE.Vector3(Math.sin(yaw * RAD) * Math.cos(pitch * RAD), Math.sin(pitch * RAD), Math.cos(yaw * RAD) * Math.cos(pitch * RAD));
     const right = new THREE.Vector3(Math.cos(yaw * RAD), 0, -Math.sin(yaw * RAD));
@@ -219,7 +220,7 @@ export class Stage {
     const tanV = Math.tan((this.camera.fov / 2) * RAD), tanH = tanV * this.camera.aspect;
     let distance = 0;
     for (const x of [min[0], max[0]]) for (const y of [min[1], max[1]]) for (const z of [min[2], max[2]]) {
-      const corner = new THREE.Vector3(x, y, z).sub(centre).multiplyScalar(spread);
+      const corner = new THREE.Vector3(x, y, z).sub(centre);
       const depth = corner.dot(towards);
       distance = Math.max(distance, depth + Math.abs(corner.dot(right)) / tanH, depth + Math.abs(corner.dot(up)) / tanV);
     }

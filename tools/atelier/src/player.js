@@ -25,6 +25,7 @@ export function createPlayer({ clipNames, marks = [], onMark }) {
       h('button', { class: 'square', title: 'Image suivante', 'aria-label': 'Image suivante', onclick: () => step(1) }, icon('next')),
       loopButton, time, speedRow));
 
+  const order = (name) => { const rank = Object.keys(clipNames).indexOf(name); return rank < 0 ? 99 : rank; };
   const longest = () => Math.max(...assets.map((a) => clipOf(a)?.length || 0), 0.05);
   const clipOf = (asset) => asset.clips.find((c) => c.name === clip);
 
@@ -71,7 +72,8 @@ export function createPlayer({ clipNames, marks = [], onMark }) {
     setAssets(next) {
       const previous = clip;
       assets = next;
-      clips = assets[0].clips.map((c) => c.name).filter((name) => assets.every((a) => a.clips.some((c) => c.name === name)));
+      clips = assets[0].clips.map((c) => c.name).filter((name) => assets.every((a) => a.clips.some((c) => c.name === name)))
+        .sort((a, b) => order(a) - order(b));
       clipRow.replaceChildren(...clips.map((name) => h('button', { 'data-clip': name, onclick: () => select(name) }, clipNames[name] || name)));
       markRow.replaceChildren(...marks.map((mark, i) => {
         const button = h('button', { title: `Étape ${i + 1}`, 'aria-label': `Étape ${i + 1}`, onclick: () => this.seek(mark) }, String(i + 1));

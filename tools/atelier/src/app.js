@@ -118,7 +118,7 @@ function tools(panes, reframe) {
   explode.addEventListener('change', () => reframe());
   apply();
   return h('div', { class: 'tools' },
-    h('div', { class: 'segment', role: 'group', 'aria-label': 'Vue' }, [['trois', 'Trois quarts'], ['face', 'Face'], ['cote', 'Côté'], ['dos', 'Dos'], ['dessus', 'Dessus']].map(([name, text]) => h('button', { 'data-view': name, onclick: () => reframe(name) }, text))),
+    h('div', { class: 'segment', role: 'group', 'aria-label': 'Vue' }, [['trois', '3/4'], ['face', 'Face'], ['cote', 'Côté'], ['dos', 'Dos'], ['dessus', 'Dessus']].map(([name, text]) => h('button', { 'data-view': name, onclick: () => reframe(name) }, text))),
     h('div', { class: 'segment', role: 'group', 'aria-label': 'Affichage' }, toggle('player', 'Joueur'), toggle('grid', 'Blocs'), toggle('wire', 'Filaire')),
     h('label', { class: 'explode' }, h('span', {}, 'Vue éclatée'), explode));
 }

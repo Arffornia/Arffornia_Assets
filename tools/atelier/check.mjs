@@ -76,7 +76,7 @@ async function walk(name, options) {
     await ready(frame);
     const animations = JSON.parse(readFileSync(join(output, 'site/models', version.file), 'utf8')).animations;
     const buttons = await frame.locator('.clips button').evaluateAll((all) => all.map((b) => b.dataset.clip));
-    expect(JSON.stringify(buttons) === JSON.stringify(animations.map((a) => a.name)), `${name} ${id}: clip buttons ${buttons}`);
+    expect(JSON.stringify(buttons.sort()) === JSON.stringify(animations.map((a) => a.name).sort()), `${name} ${id}: clip buttons ${buttons}`);
     for (const animation of animations) {
       await frame.locator(`.clips [data-clip="${animation.name}"]`).click();
       const before = await frame.locator('.time').textContent();
@@ -118,13 +118,20 @@ async function walk(name, options) {
   await still();
   await shot('tool-exploded');
 
-  await goto(frame, '#comparer/p3-flywheel/v1-bell');
+  await goto(frame, '#comparer');
   await frame.waitForSelector('.duo');
+  await ready(frame, 2);
+  await page.waitForTimeout(500);
+  await shot('compare-versions');
+
+  await goto(frame, '#comparer/p3-flywheel/v1-bell');
+  await frame.waitForFunction(() => document.querySelector('.duo select')?.value.startsWith('p3-flywheel'));
   await ready(frame, 2);
   await page.waitForTimeout(500);
   await fits(frame, `${name} compare`);
   await shot('compare');
   await frame.getByRole('button', { name: 'Pause' }).click();
+  await frame.evaluate(() => scrollTo(0, 0));
   const right = () => frame.locator('.pane canvas').nth(1).screenshot().then((b) => b.toString('base64'));
   await page.waitForTimeout(200);
   const unturned = await right();
@@ -141,7 +148,7 @@ async function walk(name, options) {
 
 try {
   await walk('desktop', { viewport: { width: 1400, height: 900 } });
-  await walk('phone', { viewport: { width: 400, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await walk('phone', { viewport: { width: 400, height: 860 }, hasTouch: true });
   if (!only.length) {
     const { frame, page } = await open('site', { viewport: { width: 1400, height: 900 } }, '/site/');
     await goto(frame, '#assembler');
