@@ -14,6 +14,22 @@ const LOOP = { loop: true, hold: 'hold_on_last_frame', once: false };
 const LERP = new Set(['linear', 'catmullrom']);
 const round = (v) => Math.round(v * 1e4) / 1e4 + 0;
 const vec = (a) => a.map(round);
+// GeckoLib searches a channel key by key on every frame: a key the line between its neighbours already gives is left out.
+// The tolerance is per axis, in the channel's unit (px, degrees, factor)
+const THIN = { position: 0.01, rotation: 0.02, scale: 0.001 };
+function thin(keys, tolerance) {
+  const kept = [];
+  for (let i = 0; i < keys.length;) {
+    kept.push(keys[i]);
+    let next = i + 1;
+    const [t0, v0] = keys[i], straight = (end) => keys.slice(i + 1, end).every(([t, v]) => v.every((c, k) => Math.abs(v0[k] + (keys[end][1][k] - v0[k]) * ((t - t0) / (keys[end][0] - t0)) - c) <= tolerance));
+    while (next + 1 < keys.length && straight(next + 1)) next++;
+    i = next;
+  }
+  return kept;
+}
+// GeckoLib plays keys in file order, and a JavaScript object lists "1" before "0.5" but not "1.0"
+const at = (t) => (Number.isInteger(t) ? t.toFixed(1) : String(t));
 const mirrorX = (p) => [round(-p[0]), round(p[1]), round(p[2])];
 const mirrorRot = (r) => [round(-r[0]), round(-r[1]), round(r[2])];
 const isZero = (v) => !v || v.every((x) => Math.abs(x) < 1e-9);
@@ -96,17 +112,18 @@ export function toGeckoLib(bb, name) {
         const ch = (channels[k.channel] ||= {});
         ch[String(round(k.time))] = k.interpolation === 'catmullrom' ? { post: vec(v), lerp_mode: 'catmullrom' } : vec(v);
       }
-      for (const ch of Object.values(channels)) {
-        const sorted = Object.entries(ch).sort((x, y) => Number(x[0]) - Number(y[0]));
+      for (const [channel, ch] of Object.entries(channels)) {
+        const all = Object.entries(ch).map(([t, v]) => [Number(t), v]).sort((x, y) => x[0] - y[0]);
+        const sorted = all.every(([, v]) => Array.isArray(v)) ? thin(all, THIN[channel]) : all;
         for (const key of Object.keys(ch)) delete ch[key];
-        for (const [t, v] of sorted) ch[t] = v;
+        for (const [t, v] of sorted) ch[at(t)] = v;
       }
       boneTracks[animator.name] = channels;
     }
     // a puff of steam belongs to a moment of the clip: a particle keyframe, its place (model px, as in the source) as the locator
     const puffs = {};
-    for (const { kind, at, anims, when } of (bb.arffornia?.fx || []).filter((f) => f.kind === 'steam' && f.when && f.anims.includes(a.name))) {
-      for (const [t] of when) { let k = round(t); while (puffs[k]) k = round(k + 0.001); puffs[k] = { effect: kind, locator: vec(at).join(' ') }; }
+    for (const { kind, at: vent, anims, when } of (bb.arffornia?.fx || []).filter((f) => f.kind === 'steam' && f.when && f.anims.includes(a.name))) {
+      for (const [t] of when) { let k = round(t); while (puffs[at(k)]) k = round(k + 0.001); puffs[at(k)] = { effect: kind, locator: vec(vent).join(' ') }; }
     }
     animations[`animation.${name}.${a.name}`] = { loop: LOOP[a.loop], animation_length: round(a.length), ...(Object.keys(puffs).length ? { particle_effects: puffs } : {}), bones: boneTracks };
   }

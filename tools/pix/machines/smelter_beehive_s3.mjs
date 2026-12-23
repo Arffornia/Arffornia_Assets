@@ -4,7 +4,7 @@
 // the mould rolls under its hood, drops the ingot into the port, and it leaves through the curtain just below.
 import { addRamp, GLOW, hsh, RAMPS } from '../pix.mjs';
 import { blockTexture } from '../blockpart.mjs';
-import { brick, chimney, exitTracks, fallen, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, port, rivets, SHOWN } from '../kit.mjs';
+import { brick, chimney, exitTracks, fallen, fireClips, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, port, rivets, SHOWN } from '../kit.mjs';
 
 addRamp('amber', ['#5c1c04', '#b4460c', '#ff8a1e', '#ffc24e', '#fff2c4'], null, { glow: true });
 addRamp('flame', ['#c42e1a', '#d0661c', '#dd7b2a', '#f1a652', '#fad290'], null, { glow: true });
@@ -167,11 +167,10 @@ export function build(b) {
   b.anim('jam', JAM, jam); b.anims.at(-1).loop = 'once';
   b.anim('blocked', 1, Object.fromEntries(Object.entries(jam).map(([bone, track]) => [bone, last(track)])));
   // the fire has clips of its own: it burns as long as there is fuel, whether or not something melts
-  const FIRE = 3, flames = fireTracks('fire', FIRE), grow = (from, to, D) => Object.fromEntries(Object.entries(flames).map(([bone, { scale }]) => [bone, { scale: keysOf((t) => { const k = from + (to - from) * ease(t, [0, D]), [w, h] = scale[0][1]; return k < 0.03 ? HIDDEN : [w * (0.5 + 0.5 * k), h * k, w * (0.5 + 0.5 * k)]; }, 0, D) }]));
-  const glowing = { scale: Array.from({ length: FIRE * 4 + 1 }, (_, i) => [i / 4, [1, i % (FIRE * 4) ? 0.92 + 0.08 * hsh(i, 1, 3) : 1, 1]]) };
-  b.anim('fire', FIRE, { ...flames, glow: glowing });
-  b.anim('light', 1, { ...grow(0, 1, 1), glow: { scale: [[0, HIDDEN], [0.5, HIDDEN], [0.51, SHOWN], [1, SHOWN]] } }); b.anims.at(-1).loop = 'once';
-  b.anim('die', 1.5, { ...grow(1, 0, 1.5), glow: { scale: [[0, SHOWN], [1.2, SHOWN], [1.21, HIDDEN], [1.5, HIDDEN]] } }); b.anims.at(-1).loop = 'once';
-  b.anim('cold', 1, Object.fromEntries(['glow', 'fire_fire0', 'fire_fire1', 'fire_fire2'].map((n) => [n, off])));
+  const FIRE = 3, glows = {
+    fire: { scale: Array.from({ length: FIRE * 4 + 1 }, (_, i) => [i / 4, [1, i % (FIRE * 4) ? 0.92 + 0.08 * hsh(i, 1, 3) : 1, 1]]) },
+    light: { scale: [[0, HIDDEN], [0.5, HIDDEN], [0.51, SHOWN], [1, SHOWN]] }, die: { scale: [[0, SHOWN], [1.2, SHOWN], [1.21, HIDDEN], [1.5, HIDDEN]] }, cold: off,
+  };
+  fireClips(b, 'fire', (clip) => ({ glow: glows[clip] }));
   b.anim('idle', 1, { ...Object.fromEntries(['glow', 'stream', 'ingot_hot', 'out_item', 'fire_fire0', 'fire_fire1', 'fire_fire2'].map((n) => [n, off])) });
 }
