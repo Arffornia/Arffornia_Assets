@@ -32,7 +32,7 @@ export const meta = {
     flame_a: { type: 'free', light: true, drawing: true, why: 'first drawing of the flames' },
     flame_b: { type: 'free', light: true, drawing: true, why: 'second drawing of the flames' },
     flame_c: { type: 'free', light: true, drawing: true, why: 'third drawing of the flames' },
-    embers: { type: 'free', light: true, why: 'the coal bed glows while it burns' },
+    embers: { type: 'free', light: true, why: 'the coal bed glows while it burns, and the slag stays red' },
     stream: { type: 'free', light: true, why: 'the metal stream from the tap' },
     melt: { type: 'free', light: true, why: 'fresh metal in the mould, until it sets' },
     ingot: { type: 'free', respawn: true, why: 'the cast ingot slides down the chute, then is taken away' },
@@ -42,8 +42,9 @@ export const meta = {
     { a: 'chimney#*', b: 'dome_*', check: 'overlap', why: 'the chimney is built into the courses' },
     { a: 'hoop_*', b: 'chimney#*', check: 'overlap', why: 'the band runs round the chimney foot' },
     { a: 'port_out#*', b: 'base#*', check: 'overlap', why: 'the player\'s port block is built into the wall' },
+    { a: 'mould#*', b: 'port_out#*', check: 'overlap', why: 'the mould drops its ingot through the roof of the port' },
     { a: 'slag_spout', b: 'base#*', check: 'overlap', why: 'the slag notch runs through the wall' },
-    ...['flame_*', 'ember#*', 'melt#*', 'stream', 'slag_drip'].map((a) => ({ a, b: a, check: 'thin', why: 'fire, metal or slag, not a driving part' })),
+    ...['flame_*', 'ember#*', 'slag_hot', 'melt#*', 'stream', 'slag_drip'].map((a) => ({ a, b: a, check: 'thin', why: 'fire, metal or slag, not a driving part' })),
     { a: 'neck#*', b: 'port_in#*', check: 'overlap', why: 'the neck strap holds the mouth of the player\'s port' },
   ] },
 };
@@ -135,7 +136,13 @@ export function build(b) {
   blockPart(b, 'firebox', 'firebox', 'south', [0, 8, 16], { keep: (el, i) => i > 0 && i !== 5, clip: [[-8, 0, 15.6], [8, 16, 24]] });
   const cold = (g) => { const h = hsh(g.x >> 1, g.y >> 1, g.seed); return g.y >= g.h - 2 ? ['soot', h < 0.4 ? 4 : 3] : ['soot', h < 0.25 ? 2 : (g.x + (g.y >> 2) * 3) % 6 === 5 ? 0 : 1]; };
   // the Firebox block's own flame texture: 12 x 9 texels per frame, frames 64 px apart
-  const flames = (frame, dx = 0) => (g) => { const t = blockTexture('firebox_a'), o = ((frame * 64 + 2 + Math.min(8, g.y + (9 - g.h))) * t.w + 2 + Math.min(11, g.x + dx)) * 4, c = [t.data[o], t.data[o + 1], t.data[o + 2]]; return c[0] < 60 ? ['soot', 1] : c[0] > 200 ? ['amber', c[1] > 150 ? 3 : 2] : c; };
+  // the tongues are stretched upwards, since the coals and the grate bars hide the lowest rows
+  const ROWS = [2, 3, 4, 5, 6, 6, 7, 7, 8];
+  const flames = (frame, dx = 0) => (g) => {
+    const t = blockTexture('firebox_a'), row = ROWS[Math.min(8, g.y + 9 - g.h)], o = ((frame * 64 + 2 + row) * t.w + 2 + Math.min(11, g.x + dx)) * 4, [red, green, blue] = [t.data[o], t.data[o + 1], t.data[o + 2]];
+    if (red < 60) return ['soot', row > 6 ? 2 : 0];
+    return green < 60 ? [196, 46, 26] : [red, green, blue].map((v) => Math.min(255, Math.round(v * 1.06)));
+  };
   box('fire_back', [-6, 4.6, 15.9], [6, 13.6, 16.1], cold);
   for (const [i, id] of ['flame_a', 'flame_b', 'flame_c'].entries()) b.group(id, [0, 5, 16], () => {
     const d = 0.06 * (i + 1);
@@ -145,9 +152,13 @@ export function build(b) {
   });
   const lump = (g) => { const h = hsh(g.x >> 1, g.y, g.seed + 3); return ['soot', g.y === 0 ? 4 : h < 0.3 ? 3 : 1]; };
   const hot = (g) => { const h = hsh(g.x, g.y, g.seed + 1); return h < 0.35 ? ['soot', 2] : ['amber', h < 0.6 ? 1 : h < 0.85 ? 2 : 3]; };
-  const coals = [[-4.6, 16.9, 1.3], [-1.9, 17, 1.6], [1.2, 16.8, 1.3], [4.1, 17, 1.5]];
+  const coals = [[-4.6, 16.9, 0.9], [-1.9, 17, 1.2], [1.2, 16.8, 0.9], [4.1, 17, 1.1]];
   coals.forEach(([x, z, s], i) => box(`coal#${i + 1}`, [x - s, 4.9, z - 0.6], [x + s, 4.9 + s, z + 0.9], lump));
-  b.group('embers', [0, 5, 17], () => coals.forEach(([x, z, s], i) => box(`ember#${i + 1}`, [x - s - 0.08, 4.95, z - 0.65], [x + s + 0.08, 4.98 + s, z + 0.98], hot)));
+  b.group('embers', [0, 5, 17], () => {
+    coals.forEach(([x, z, s], i) => box(`ember#${i + 1}`, [x - s - 0.08, 4.95, z - 0.65], [x + s + 0.08, 4.98 + s, z + 0.98], hot)); 
+    // while it works the slag in the pot is still red under its skin
+    box('slag_hot', [8.98, 9.4, 17.78], [14.22, 10.64, 22.82], (g) => { const h = hsh(g.x >> 1, g.y >> 1, 77); return h < 0.45 ? ['crust', h < 0.2 ? 1 : 3] : ['amber', h < 0.75 ? 1 : 2]; }, { hide: ['down'] });
+  });
 
   // ---------------------------------------------------------------- stoke holes on the two blind sides: brick arch, bars, the same fire
   const arch = (side) => (g) => {
@@ -169,6 +180,7 @@ export function build(b) {
   box('tap#3', [17.6, 20.4, -1.5], [21.4, 21.8, 1.5], gutter);
   box('mould#1', [16, 16.05, -5.4], [23.4, 17.2, 5.4], gun);
   box('mould#2', [16, 17.2, -5.4], [23.4, 18.8, -4], sheet); box('mould#3', [16, 17.2, 4], [23.4, 18.8, 5.4], sheet); box('mould#4', [22.2, 17.2, -4], [23.4, 18.8, 4], sheet); box('mould#5', [16, 17.2, -4], [17.6, 18.8, 4], sheet); box('mould#6', [17.6, 17.2, -0.6], [22.2, 18.2, 0.6], sheet);
+  box('mould#7', [18.2, 12.6, -3.2], [21, 16.05, 3.2], sheet); // the throat that drops the set ingot into the port
   for (const s of [-1, 1]) box(`mould_strut${s}`, [17.6, 13.8, s * 6 - 0.8], [19.4, 16.3, s * 6 + 0.8], gun);
   const metal = (g) => { const h = hsh(g.x >> 1, g.y, g.seed + 4); return ['amber', h < 0.2 ? 2 : h > 0.75 ? 4 : 3]; };
   const setMetal = (g) => { const h = hsh(g.x >> 1, g.y >> 1, g.seed); return ['ironbar', (g.y === 0 || g.x === 0 ? 3 : 2) + (h < 0.2 ? -1 : h > 0.88 ? 1 : 0)]; };
@@ -181,10 +193,11 @@ export function build(b) {
 
   // ---------------------------------------------------------------- slag: notch, spout and pot, right of the firebox
   const slagTop = (g) => { const h = hsh(g.x >> 1, g.y >> 1, g.seed + 2); return ['crust', h < 0.18 ? 0 : h < 0.55 ? 1 : h < 0.85 ? 2 : 4]; };
+  const runny = (g) => ['amber', hsh(g.x, g.y >> 1, g.seed) < 0.4 ? 1 : 2];
   box('slag_spout', [9.7, 13.6, 13.6], [12.7, 15, 20.6], gutter);
   box('slag_pot#1', [8.6, 3, 17.4], [14.6, 9, 23.2], gun); box('slag_pot#2', [8.15, 8, 16.9], [15.1, 9.6, 23.7], sheet); box('slag_pot#3', [8.15, 4.2, 16.95], [15.05, 5.4, 23.65], sheet);
   box('slag#1', [9, 9.4, 17.8], [14.2, 10.6, 22.8], slagTop); box('slag#2', [10, 10.6, 18.6], [13.2, 11.8, 21.8], slagTop, { origin: [11.6, 11, 20.2], rotation: [0, 25, 0] });
-  b.group('slag_drip', [11.2, 13.7, 19.8], () => box('slag_drip', [10.6, 11.6, 19.2], [11.8, 13.7, 20.4], slagTop));
+  b.group('slag_drip', [11.2, 13.7, 19.8], () => { box('slag_drip', [10.5, 11.5, 19.1], [11.9, 13.7, 20.5], runny); });
 
   // ---------------------------------------------------------------- animation
   const L = 8, hide = [0.02, 0.02, 0.02], show = [1, 1, 1], off = { scale: [[0, hide], [1, hide]] };

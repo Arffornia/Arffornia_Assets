@@ -35,7 +35,7 @@ Rules 1 to 3 are errors for a model whose `meta` says `density: true`. Every new
 | Bell vessel, version 2 | liked | 0.38 | 0.65 | 0.05 |
 | Great wheel press, version 2 | liked | 0.39 | 0.61 | 0.05 |
 | Assembler | accepted | 0.28 | 0.64 | 0.11 |
-| Smelter, second finish | to be judged | @FLAT | @REPEAT | @LONE |
+| Smelter, second finish | to be judged | 0.24 | 0.54 | 0.09 |
 
 The limits sit between the liked and the disliked models. Six models are a small sample: when the owner's verdict and
 the numbers disagree, his verdict is right and the limit moves. The bare share does not separate them (great wheel

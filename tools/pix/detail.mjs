@@ -56,9 +56,9 @@ export const iron = (ramp = 'gun', o = {}) => (g) => {
   if (n > 1) { if (h(k, 1, 1) < 0.35) i -= 1; if (k > 0 && a === s) return [ramp, 0]; if (k > 0 && a === s + 1) i = 3; }
   const riv = o.rivets ?? 5, rows = W >= 9 ? [1, W - 2] : W >= 3 ? [W >> 1] : W === 2 ? [0] : [];
   if (riv && L >= 6 && (a - s) % riv === 2 && a < L - 1) { if (rows.includes(b)) return [ramp, 4]; if (rows.includes(b - 1)) return h(a, b, 3) < (o.rust ?? 0.3) ? ['rust', 2] : [ramp, 0]; }
-  const t = h(g.x >> 1, g.y >> 1, 5); if (t < 0.09) i -= 1; else if (t > 0.96) i += 1;
-  if (h(g.x >> 1, g.y, 6) < (o.rust ?? 0.3) * (g.y >= g.h - 2 ? 0.3 : 0.04)) return ['rust', i];
-  if ((g.x === 0 || g.x === g.w - 1) && h(g.x, g.y, 8) < 0.07) return [ramp, 4];
+  const t = h(g.x >> 1, g.y >> 1, 5); if (t < 0.05) i -= 1; else if (t > 0.985) i += 1;
+  if (h(g.x >> 1, g.y, 6) < (o.rust ?? 0.3) * (g.y >= g.h - 2 ? 0.25 : 0.02)) return ['rust', i];
+  if ((g.x === 0 || g.x === g.w - 1) && h(g.x, g.y, 8) < 0.03) return [ramp, 4];
   return [ramp, i];
 };
 
@@ -71,10 +71,10 @@ export function deck(p, seed, { ramp = 'sheet', wear = () => 0, row = 8 } = {}) 
   if (x === w - 1 || z === row - 1) return dirt > 0.3 && h < 0.5 ? ['rust', 0] : [ramp, 0];
   let i = 2 + (hsh(id, r, seed + 3) < 0.3 ? -1 : 0); if (x === 0 || z === 0) i += 1;
   const cx = Math.min(x, w - 2 - x), cz = Math.min(z, row - 2 - z);
-  if (cx === 1 && cz === 1) return [ramp, 4];
+  if (cx === 1 && cz === 1) return [ramp, 3 + (i > 1 ? 1 : 0)];
   if (hsh(id, r, seed + 4) < 0.4 && cx > 1 && cz > 0) { if (z % 2 === 1 && (x + (z & 2)) % 4 < 2) i += 1; }
-  if (h < 0.05) i -= 1; else if (h > 0.98) i += 1;
-  if (dirt > 0) { const d = hsh(X >> 1, Z >> 1, seed + 8); if (d < dirt * 0.3) return ['soot', 3 + (i > 2 ? 1 : 0)]; if (d < dirt * 0.45) return ['rust', i]; if (d < dirt) i -= 1; }
+  if (h < 0.03) i -= 1;
+  if (dirt > 0) { const d = hsh(X >> 1, Z >> 1, seed + 8); if (d < dirt * 0.2) return ['soot', 3 + (i > 2 ? 1 : 0)]; if (d < dirt * 0.3) return ['rust', i]; if (d < dirt) i -= 1; }
   return [ramp, i];
 }
 
