@@ -3,9 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
-import { GRADES, timing, idlePose, launchPose } from './c5_motion.mjs';
+import { GRADES, timing, idlePose, launchPose } from './c6_motion.mjs';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname), j = JSON.parse(fs.readFileSync(path.join(HERE, 'models/c5_rocket.bbmodel'), 'utf8')), by = new Map(j.elements.map((e) => [e.uuid, e])), RAD = Math.PI / 180, STEP = +process.argv[2] || 0.4, DEEP = 2.5; // px a hinge may bite into its own seat
+const HERE = path.dirname(new URL(import.meta.url).pathname), j = JSON.parse(fs.readFileSync(path.join(HERE, `models/${process.env.ROCKET || 'c6'}_rocket.bbmodel`), 'utf8')), by = new Map(j.elements.map((e) => [e.uuid, e])), RAD = Math.PI / 180, STEP = +process.argv[2] || 0.4, DEEP = 2.5; // px a hinge may bite into its own seat
 const T = (v) => new THREE.Matrix4().makeTranslation(...v), E = (r) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...r.map((v) => v * RAD), 'ZYX')), neg = (v) => v.map((x) => -x);
 // rollers run on their rails; light, frost and soot are not bodies; ropes, slings and curtains are soft; a delivery waits inside its hut, the arm's head slides on the arm
 const SOFT = /^(lit_|frost_|soot_|rope|cable|pal_|st_cur|winch)/, parts = [];
@@ -20,6 +20,6 @@ const bad = new Map(), run = (label, len, at) => { for (let t = 0; t <= len; t +
 for (const L of process.argv[3] ? [+process.argv[3]] : [0, 1, 2, 3]) {
   rest = new Set(); touch(idlePose(1, 0, 1, L).bones, (id, i, k, d) => { rest.add(id); if (process.env.REST && d > 6) console.log('rest', L, d.toFixed(1), parts[i].name, parts[k].name); }); touch(idlePose(1, 0, 0, L).bones, (id) => rest.add(id));
   run(`L${L} delivery`, 24, (t) => idlePose(t / 24, 0, 0, L).bones); run(`L${L} loading`, 36, (t) => idlePose(1, 0, t / 36, L).bones);
-  for (const g of [0, 1]) { const G = timing(g, L), f = (t) => launchPose(g, t, 0, L).bones; run(`L${L} ${GRADES[g].id}`, G.F + 12, f); if (G.C) run(`L${L} ${GRADES[g].id} catch`, 14, (t) => f(G.C - 6 + t)); run(`L${L} ${GRADES[g].id} home`, G.end - G.S + 10, (t) => f(G.S - 10 + t)); }
+  for (const g of [0, 1, 2]) { const G = timing(g, L), f = (t) => launchPose(g, t, 0, L).bones; run(`L${L} ${GRADES[g].id}`, G.F + 12, f); if (G.C) run(`L${L} ${GRADES[g].id} catch`, 14, (t) => f(G.C - 6 + t)); run(`L${L} ${GRADES[g].id} home`, G.end - G.S + 10, (t) => f(G.S - 10 + t)); }
 }
 for (const [k, o] of [...bad].sort((a, b) => b[1].d - a[1].d)) console.log(`${o.d.toFixed(1)} px  ${o.a.toFixed(1)}-${o.z.toFixed(1)} s  ${k}`); console.log(`${bad.size} kinds of contact deeper than ${DEEP} px`); process.exitCode = bad.size ? 1 : 0;

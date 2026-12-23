@@ -11,7 +11,7 @@ export async function atlas(json) {
   return { canvas: c, ctx: x, base: x.getImageData(0, 0, c.width, c.height), tex: t };
 }
 // Bones that ever move, scale or come with a level. Everything else is melted into its parent: one static mesh for the whole fixed part.
-const MOVES = /^(ship|booster_|sg_|nm_|bell[13]$|b[xt]_|gridfin|gf_yaw|flap_[lr]$|door_|load\d|badge|mark|soot|frost|hold\d|tw_top|bay\d|carriage|arms$|arm_[lr]$|fore_|head_|jaw_|finger_|claw_|counterweight|winch$|cable|tl_on|cd_on|slew|boom|trolley|hang|rope|hook|sling|hose_|lever|stand\d|pal\d|unit|cur\d|in_|plot_|yard|wheel|pinion|portk|bst|fl_m)/;
+const MOVES = /^(ship|booster_|sg_|nm_|bell[13]$|b[xt]_|gridfin|gf_yaw|flap_[lr]$|door_|load\d|badge|mark|soot|frost|hold\d|tw_top|bay\d|carriage|arms$|arm_[lr]$|fore_|head_|jaw_|finger_|claw_|counterweight|winch$|cable|tl_on|cd_on|slew|boom|trolley|hang|rope|hook|sling|hose_|lever|stand\d|pal\d|unit|cur\d|in_|plot_|yard|wheel|pinion|portk|bst|fl_m|mv_)/;
 // of those, the ones that only wait for a level and then stay where they are
 export const SITE = /^(bst|bay\d|tw_top|in_|plot_|yard|stand\d)/;
 export function buildModel(json, tex) {

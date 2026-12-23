@@ -151,7 +151,7 @@ export function pack(model) {
     if (el._hide.has(face)) { el.faces[face] = { uv: [0, 0, 0, 0], texture: null }; continue; }
     const w = Math.max(1, Math.round(el.to[i] - el.from[i])), h = Math.max(1, Math.round(el.to[j] - el.from[j])), px = new Uint8Array(w * h * 4), own = /^decal_/.test(el.name);
     const put = (x, y, c, a = 255) => { if (x < 0 || y < 0 || x >= w || y >= h) return; const o = (y * w + x) * 4; for (const k of [0, 1, 2]) px[o + k] = Math.max(0, Math.min(255, Math.round(c[k]))); px[o + 3] = a; };
-    const ctx = { w, h, face, side: j === 1, y0: el.from[1], y1: el.to[1], name: el.name, seed: own ? 1 : model.seedOf(el.name) % 2, put, get: (x, y) => { const o = (y * w + x) * 4; return [px[o], px[o + 1], px[o + 2]]; }, glow() {}, text() {} };
+    const ctx = { w, h, face, side: j === 1, y0: el.from[1], y1: el.to[1], name: el.name, seed: own || model.oneSeed ? 1 : model.seedOf(el.name) % 2, put, get: (x, y) => { const o = (y * w + x) * 4; return [px[o], px[o + 1], px[o + 2]]; }, glow() {}, text() {} };
     el._mat.paint(ctx); if (el._decal) el._decal(ctx);
     let any = false; for (let k = 3; k < px.length; k += 4) if (px[k]) { any = true; break; }
     if (!any) { el.faces[face] = { uv: [0, 0, 0, 0], texture: null }; continue; }

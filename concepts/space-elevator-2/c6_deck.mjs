@@ -1,0 +1,56 @@
+// Launch table and flame pit: the splitter throws the fire to both sides, the mains flood it, the clamps let go only when the thrust is there.
+import { mk, beam, plate, armour, tube, chrome, chequer, grating, railing, steel, hazard, lamp, black, bar, range, DECK, pick } from './c6_kit.mjs';
+import { PAD, BX } from './c5_spec.mjs';
+import { handwheel } from './c6_legs.mjs';
+
+const white = beam('pnt', { s: 30, solid: 1 }), orange = plate('sig', { worn: 1 }), gun = plate('gun', { s: 28 }), main = tube('oxy', { s: 22 });
+// firebrick laid in a running bond; `hot` is the shade near the splitter, where the glaze has melted
+const brick = (hot) => mk((d) => { const u = d.w > d.h; d.fill((x, y) => { const a = u ? y : x, l = u ? x : y, r = Math.floor(l / 5), s = (a + (r % 2) * 6) % 12, q = (Math.floor((a + (r % 2) * 6) / 12) + r * 2) % 5; if (l % 5 === 4 || s === 11) return ['chrd', 1]; const k = q === 0 ? 1 : q === 3 ? 3 : 2; return [hot ? 'heat' : 'brk', l % 5 === 0 ? k + 1 : k]; }); });
+// lining of the pit walls: bricks at the bottom, a steel lip, soot licking up from the floor
+const lining = mk((d) => { d.fill((x, y) => { const r = Math.floor(y / 5), s = (x + (r % 2) * 6) % 12, q = (Math.floor((x + (r % 2) * 6) / 12) + r * 3) % 7, soot = y > d.h - 16 - ((x >> 3) % 4) * 4; if (y < 4) return ['gun', y === 0 ? 4 : 2]; if (y % 5 === 4 || s === 11) return ['chrd', soot ? 0 : 1]; return soot ? ['chrd', y % 5 === 0 ? 4 : 3] : ['brk', (q === 2 ? 1 : q === 5 ? 3 : 2) + (y % 5 === 0 ? 1 : 0)]; }); });
+const glass = mk((d) => { d.fill((x, y) => ['cop', (x >> 1) % 2 ? 1 : 0]); d.hl(0, 0, d.w, 'gun', 1); d.hl(1, 1, 5, 'cop', 3); });
+const bulb = mk((d) => { d.fill((x, y) => ['lampO', (x >> 1) % 2 ? 3 : 2]); d.r(3, 3, d.w - 6, d.h - 6, 'lampO', 4); });
+const nozzle = mk((d) => { d.relief(0, 0, d.w, d.h, 'brs', 2); if (d.w > 5 && d.h > 4) d.r(2, d.h - 3, d.w - 4, 2, 'blk', 1); });
+const scorched = (deep) => mk((d) => d.fill((x, y) => { const a = d.w > d.h ? y : x, l = d.w > d.h ? x : y, L = Math.max(d.w, d.h), t = Math.abs(a - Math.min(d.w, d.h) / 2) + [0, 5, 2, 7, 3, 6][(l >> 3) % 6], e = l / L; if (t > (deep ? 34 : 22) * (0.55 + e * 0.8)) return null; if (t > (deep ? 26 : 15) && (a >> 1) % 3 === 0) return null; return ['chrd', deep ? (l % 5 === 0 ? 2 : 1) : l % 5 === 0 ? 3 : 2, 255]; }));
+const duck = (e) => mk((d) => { d.fill((x, y) => ['foil', y === 0 ? 4 : y > d.h - 2 ? 2 : 3]); if (e && d.side && d.w > 3) { d.p(1, 1, 'blk', 1); d.p(d.w - 2, 1, 'blk', 1); } });
+
+export function deck(b) {
+  const y0 = DECK + 6, top = PAD - 14;
+  for (const s of [-1, 1]) { const z = s * 62, out = s > 0 ? 'south' : 'north', inn = s > 0 ? 'north' : 'south', back = { hide: [inn] };
+    b.box(`tr_wall${s}`, [-132, y0 - 5, z - 4], [132, top, z + 4], pick({ [out]: armour, [inn]: lining, all: armour }), { hide: ['up'] }); b.box(`tr_cap${s}`, [-134, top, z - 6], [134, top + 6, z + 6], plate('sig', { s: 44, worn: 1 }));
+    for (const x of [-127, -83, -39, 39, 83, 127]) b.box(`tr_rib${s}${x}`, [x - 5, y0 - 5, s * 66], [x + 5, top - 2, s * 76], white, { hide: [inn] });
+    b.box(`tr_sill${s}`, [-134, y0 - 9, s * 58], [134, y0 - 4, s * 78], plate('sig', { s: 44 }), { hide: ['up'] });
+    // water main with a brass sprinkler head over the wall in every bay
+    b.box(`tr_main${s}`, [-130, top - 13, s * 67], [130, top - 4, s * 75.8], main, { hide: [inn, 'east', 'west'] });
+    for (const x of [-105, -61, 0, 61, 105]) { b.box(`tr_head${s}${x}`, [x - 3, top + 6, s * 57], [x + 3, top + 12, s * 67], nozzle, { hide: ['down'] }); b.box(`tr_feed${s}${x}`, [x - 2, top - 4, s * 68.4], [x + 2, top + 10, s * 72.4], tube('brs', { plain: 1 }), { hide: ['down', inn] }); }
+    // one bay, one job: louvres, a locker, the sign, a gauge board, louvres
+    const bays = [[-105, 17, plate('pnt', { s: 40, f: 'v', worn: 1 })], [-61, 17, plate('pnt', { s: 40, f: 'h', worn: 1 })], [0, 33, hazard], [61, 17, plate('pnt', { s: 40, f: 'g', worn: 1 })], [105, 17, plate('pnt', { s: 40, f: 'v', worn: 1 })]];
+    bays.forEach(([x, w, m], i) => b.box(`tr_panel${s}${i}`, [x - w, y0 + 24, s * 66], [x + w, y0 + 45, s * 69], m, { hide: [inn, 'down'] }));
+    b.box(`wk_floor${s}`, [-134, top + 2, s * 74], [134, top + 5, s * 92], grating, { hide: [inn] }); b.box(`wk_rail${s}`, [-134, top + 5, s * 91], [134, top + 23, s * 92], railing, { hide: ['up', 'down', 'east', 'west'] }); for (const q of [-1, 1]) b.box(`wk_end${s}${q}`, [q * 134, top + 5, s * 74], [q * 133, top + 23, s * 92], railing, { hide: ['up', 'down', 'north', 'south'] });
+    for (const x of [-83, 83]) bar(b, `wk_strut${s}${x}`, [x, y0 + 30, s * 74], [x, top + 2, s * 88], 5, 4, steel('gun'), { hide: ['up', 'down'] }); void back;
+  }
+  // the splitter: three plates a side make a curve from the ridge to the open end
+  const P = [[0, y0 + 46], [17, y0 + 25], [48, y0 + 12], [126, y0 + 6]];
+  for (const s of [-1, 1]) { P.slice(1).forEach(([x, y], i) => { const [px, py] = P[i], L = Math.hypot(x - px, py - y), a = (Math.atan2(py - y, x - px) * 180) / Math.PI; b.box(`tr_floor${s}${i}`, [0, y0 - 1, -58], [s * (L + 1), y0 + 5, 58].map((v, k) => (k === 1 ? y0 + 5 : v)), brick(i === 0), { hide: ['down', 'north', 'south', 'east', 'west'], origin: [0, y0 + 5, 0], rotation: undefined }); const e = b.elements.at(-1); e.from[0] += s * px; e.to[0] += s * px; e.from[1] += py - y0 - 5; e.to[1] += py - y0 - 5; e.origin = [s * px, py, 0]; e.rotation = [0, 0, -s * a]; });
+    b.box(`tr_lip${s}`, [s * 126, y0 - 1, -58], [s * 136, y0 + 8, 58], plate('gun', { s: 29 }), { hide: ['north', 'south', 'down'] }); b.box(`tr_under${s}`, [s * 50, y0 - 6, -58], [s * 128, y0 - 1, 58], plate('gun', { s: 58, f: 'x' }), { hide: ['up', 'north', 'south'] });
+    // burnt a little deeper with every flight
+    [1, 2].forEach((n) => b.group(`soot_pit${n}${s > 0 ? 'r' : 'l'}`, [s * 48, y0 + 12, 0], () => { const a = (Math.atan2(6, 78) * 180) / Math.PI; b.box(`soot_p${n}${s}`, [s * 48, y0 + 12.1 + n * 0.12, -48], [s * 125, y0 + 12.2 + n * 0.12, 48], scorched(n === 2), { hide: ['down', 'north', 'south', 'east', 'west'], origin: [s * 48, y0 + 12, 0], rotation: [0, 0, -s * a] }); })); }
+  b.box('tr_ridge', [-4, y0 + 40, -58], [4, y0 + 48, 58], steel('chr'), { origin: [0, y0 + 44, 0], rotation: [0, 0, 45], hide: ['north', 'south', 'down', 'west'].slice(0, 2) });
+  // table: four beams across the pit, a chequered tread on each
+  for (const x of [-122, -57, 57, 122]) b.box(`tb_beam${x}`, [x - 7, top + 1, -57], [x + 7, PAD - 1, 57], pick({ up: chequer('gun'), all: beam('gun', { s: 28 }) }), { hide: ['north', 'south'] });
+  for (const s of [-1, 1]) b.box(`tb_long${s}`, [-50, top + 1.1, s * 47], [50, PAD - 3.1, s * 57], pick({ up: chequer('gun'), all: beam('gun', { s: 33 }) }), { hide: ['east', 'west'] });
+  // clamps: a jaw on a slide, its polished ram, and the lever that must fall over before the jaw can open
+  for (const [i, sx, sz] of [[0, 1, 1], [1, 1, -1], [2, -1, -1], [3, -1, 1]]) { const yaw = (Math.atan2(sx, sz) * 180) / Math.PI, q = { origin: [0, PAD, 0], rotation: [0, yaw, 0] }, R = 75;
+    b.group(`hold${i}`, [sx * 53, PAD - 4, sz * 53], () => { b.box(`hd_body${i}`, [-9, PAD - 5, R - 6], [9, PAD + 10, R + 8], orange, { ...q, hide: ['down'] }); b.box(`hd_jaw${i}`, [-6, PAD + 6, R - 17], [6, PAD + 14, R - 2], steel('chr'), q); b.box(`hd_rod${i}`, [-3, PAD - 1, R + 8], [3, PAD + 5, R + 15], chrome, { ...q, hide: ['north'] });
+      const c = [(sx * (R + 2)) / Math.SQRT2, PAD + 12, (sz * (R + 2)) / Math.SQRT2]; b.group(`mv_latch${i}`, c, () => { b.box(`hd_lever${i}`, [c[0] - 2.5, c[1] - 1, c[2] - 13], [c[0] + 2.5, c[1] + 4, c[2] + 4], plate('blk'), {}); b.box(`hd_grip${i}`, [c[0] - 4, c[1] + 0.4, c[2] - 17], [c[0] + 4, c[1] + 5, c[2] - 13], plate('sig'), {}); }, [0, yaw, 0]); }); }
+  b.group('bst', [0, PAD, 0], () => { for (const s of [-1, 1]) for (const z of [-1, 1]) { b.box(`bs_seat${s}${z}`, [s * BX - 16, PAD - 6, z * 27], [s * BX + 16, PAD + 7, z * 36], orange, { hide: ['down'] }); b.box(`bs_beam${s}${z}`, [s * 63, PAD - 12, z * 27.5], [s * 116, PAD - 6, z * 35.5], beam('gun', { s: 26 }), { hide: ['east', 'west'] }); b.box(`bs_pin${s}${z}`, [s * BX - 4, PAD - 2, z * 36], [s * BX + 4, PAD + 4, z * 42], steel('chr'), { hide: [z > 0 ? 'north' : 'south'] }); } });
+  // ten countdown lamps along the front, each under its own hood
+  for (const i of range(10)) { const x = [-114, -96, -70, -52, -14, 14, 52, 70, 96, 114][i]; b.box(`cd_case${i}`, [x - 8, y0 + 3, 66], [x + 8, y0 + 19, 70], black, { hide: ['north', 'down'] }); b.box(`cd_hood${i}`, [x - 8.6, y0 + 19, 66], [x + 8.6, y0 + 21, 76], plate('sig'), { hide: ['north'] }); b.box(`cd_glass${i}`, [x - 6, y0 + 5, 70], [x + 6, y0 + 17, 71], glass, { hide: ['north', 'up', 'down', 'east', 'west'] }); b.group(`cd_on${i}`, [x, y0 + 11, 71], () => b.box(`lit_cd${i}`, [x - 6, y0 + 5, 71], [x + 6, y0 + 17, 71.6], bulb, { hide: ['north', 'up', 'down', 'east', 'west'] })); }
+  for (const s of [-1, 1]) { b.box(`wl_case${s}`, [s * 46 - 11, y0 - 15, 62], [s * 46 + 11, y0 - 9, 78], orange, { hide: ['up'] }); b.box(`lit_dock${s}`, [s * 46 - 8, y0 - 16, 64], [s * 46 + 8, y0 - 15, 76], lamp('lampW2'), { hide: ['up'] }); }
+  // two valves that open for the flood
+  for (const s of [-1, 1]) b.group(`mv_valve_${s > 0 ? 'r' : 'l'}`, [s * 27, top - 8.5, 77], () => b.box(`tr_wheel${s}`, [s * 27 - 7, top - 15.5, 76.4], [s * 27 + 7, top - 1.5, 77.6], handwheel, { hide: ['up', 'down', 'east', 'west'] }));
+  // raking props between the trunk and the pit
+  for (const s of [-1, 1]) { for (const z of [-44, 0, 44]) { bar(b, `prop${s}${z}`, [s * 48, 216, z * 0.75], [s * 112, y0 - 6, z], 11, 11, beam('pnt', { s: 40 }), { hide: ['up', 'down'] }); b.box(`prop_h${s}${z}`, [s * 101, y0 - 12, z - 8], [s * 121, y0 - 6, z + 8], orange, { hide: ['up'] }); } for (const x of [-30, 30]) bar(b, `propz${s}${x}`, [x, 222, s * 50], [x, y0 - 8, s * 66], 9, 9, beam('pnt', { s: 24 }), { hide: ['up', 'down'] }); }
+  // seen only from close: a bath duck sits on the water main
+  b.box('duck_body', [24, top + 5, 80], [30, top + 9, 85], duck(0), { hide: ['down'] }); b.box('duck_head', [25.5, top + 9, 82], [29.5, top + 13, 86], duck(1), { hide: ['down'] }); b.box('duck_beak', [26.5, top + 10, 86], [28.5, top + 11, 87.6], plate('sig'), {});
+}

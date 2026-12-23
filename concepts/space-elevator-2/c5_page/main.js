@@ -6,7 +6,7 @@ import { env, puffs, show, flame, halo, cone, hotTrench } from './fx.js';
 import { makeSound } from './sound.js';
 import { film } from './film.js';
 import { hud, stopsOf, wake } from './hud.js';
-import { timing, unitsOf, idlePose, launchPose, ramp, mix } from '../c5_motion.mjs';
+import { timing, unitsOf, idlePose, launchPose, ramp, mix } from '../c6_motion.mjs';
 import { launchFx, idleFx, place, CAPS } from '../c5_fx.mjs';
 import { PAD, BX, BELLS, BOOM, STANDS, LEVELS } from '../c5_spec.mjs';
 import { WHEEL } from './site-const.js';
@@ -41,7 +41,7 @@ async function start() {
   $('#load').hidden = true; quality(S.q); level(S.level); size(); view('large', true); blend = 0; controlsUi(); ui(); requestAnimationFrame(loop); window.FUSEE.ready = true;
 }
 function paint() { const d = new ImageData(new Uint8ClampedArray(at.base.data), at.canvas.width, at.canvas.height); paintLivery(d.data, at.canvas.width, json.arffornia.slots, S.livery); at.ctx.putImageData(d, 0, 0); at.tex.needsUpdate = true; wear(); }
-function wear() { const f = S.flights, on = (k, v) => { S.wear = { ...S.wear, [k]: { s: v ? [1, 1, 1] : [0, 0, 0] } }; }; on('soot_ship', f >= 4); on('soot_l', f >= 2); on('soot_r', f >= 2); on('soot2_l', f >= 10); on('soot2_r', f >= 10); for (let i = 0; i < 10; i++) on(`mark${i}`, i < Math.min(10, f)); for (let i = 0; i < 5; i++) on(`badge${i}`, i < S.stages); }
+function wear() { const f = S.flights, on = (k, v) => { S.wear = { ...S.wear, [k]: { s: v ? [1, 1, 1] : [0, 0, 0] } }; }; on('soot_ship', f >= 4); on('soot_l', f >= 2); on('soot_r', f >= 2); on('soot2_l', f >= 10); on('soot2_r', f >= 10); for (const k of ['l', 'r']) { on('soot_pit1' + k, f >= 3); on('soot_pit2' + k, f >= 12); } for (let i = 0; i < 10; i++) on(`mark${i}`, i < Math.min(10, f)); for (let i = 0; i < 5; i++) on(`badge${i}`, i < S.stages); }
 function fxFor(g) { const k = `${g}${S.level}`; if (!fxs[k]) { drop(); fxs[k] = show(launchFx(g, Q().cap, S.level)); scene.add(fxs[k]); } return fxs[k]; }
 function drop() { for (const [k, m] of Object.entries(fxs)) { scene.remove(m); for (const c of m.children) { c.geometry.dispose(); c.material.dispose(); } delete fxs[k]; } }
 // one level of the site: everything shown or moved is in levelPose, only the paving, the lamps and the cold breath are set here
