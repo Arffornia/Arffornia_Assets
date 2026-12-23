@@ -37,7 +37,7 @@ export function build(b) {
   b.box('cylinder#1', [7, 34, -8], [16, 41, 1], copper); b.box('cylinder#2', [6.4, 33, -8.6], [16.6, 34.4, 1.6], brass); b.box('cylinder#3', [6.4, 40, -8.6], [16.6, 41.4, 1.6], brass);
   b.box('anvil', [7, 24, -7], [16, 25, 0], metal('st', 3, rivets(4)));
   b.group('ram', [11.5, 33, -3.5], () => { b.box('ram#1', [10, 32, -5], [13, 40, -2], metal('st', 5)); b.box('ram#2', [8, 30, -6.4], [15, 32.7, -0.6], metal('or', 3, rivets(4))); b.box('ram#3', [8.6, 28.4, -5.8], [14.4, 30, -1.2], metal('st', 4)); });
-  pipe(b, 'main', { path: [[-16, 31, 0], [-16, 37.5, 0], [7, 37.5, 0]], r: 1.4, carries: 'steam', from: 'boiler', to: 'cylinder', cause: 'fire' });
+  pipe(b, 'main', { path: [[-16, 31, 0], [-16, 37.5, 0], [7, 37.5, 0]], r: 1.4, carries: 'steam', from: 'boiler', to: 'cylinder', cause: 'fire', clear: [[-6, 37.5, 0]] });
   valve(b, 'stop', { at: [-6, 37.5, 0], face: 'south', pipe: 'main', r: 1.4 });
   exhaust(b, 'spent', SPENT);
   pipe(b, 'spent_run', { path: [[12, 36.6, -8], [12, 36.6, -14], [17, 36.6, -14]], r: 1.1, carries: 'steam', from: 'cylinder', to: 'spent', cause: 'ram' });
