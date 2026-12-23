@@ -1947,9 +1947,11 @@
    "yard_pt",
    "yard_lp_q",
    "yard_lp_gate",
+   "yard_lp_gatet",
    "yard_lp_gatex",
    "yard_lp_w",
    "yard_lp_back",
+   "yard_lp_backt",
    "yard_lp_backx"
   ],
   "gauge": [

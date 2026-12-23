@@ -13,8 +13,6 @@ const lace = skin((s, c) => LACE.forEach((l, y) => [...l].forEach((ch, x) => { c
 // lantern: one glazing bar down each pane, the mantle burns behind it; smoke has browned the top of the glass
 const pane = skin((s) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const d = Math.hypot((x - (s.w - 1) / 2) / 1.1, (y - s.h * 0.56) / 1.5), g = (x + y) % 13 < 2; const m = Math.abs(x - (s.w - 1) / 2) < 1; s.px(x, y, m ? 'iron' : 'warm', m ? (x < s.w / 2 ? 4.4 : 2.4) : Math.max(1.8, 6 - d * 0.5) + (g ? 0.8 : 0) - (y < 2 ? 1.2 : 0)); } });
 const mantle = skin((s) => { s.fill('warm', 6); });
-// hipped roof of old copper, its vent and its spike
-const hip = skin((s, c) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const v = x % 5, old = y > s.h - 3 && hsh(x >> 1, 5, c.seed) > 0.5; s.px(x, y, old ? 'copper' : 'verdi', (old ? 3 : 4) + (v === 0 ? 1.6 : v === 1 ? -1.4 : 0) - (y > s.h - 2 ? 1.6 : 0) + (y === 0 ? 1 : 0)); } });
 const fuses = skin((s) => { s.fill('iron', 1).lift(0, 0, s.w, s.h, -1); for (const i of [0, 1, 2]) s.rect(1, 1 + i * 3, 3, 2, 'cream', 4).px(2, 1 + i * 3, 'brass', 5).px(2, 2 + i * 3, 'brass', 3); });
 const door = skin((s, c) => { s.fill('pine', 4).lift(0, 0, s.w, s.h, 1); if (c.face === 'south') s.lift(1, 1, s.w - 2, s.h - 2, -0.9).rect(s.w - 2, 4, 1, 3, 'brass', 5); });
 // three round lenses in a black plate, a bright spot on each
@@ -43,7 +41,7 @@ export function lamp(b, n, { h = 88, quay } = {}) {
   const y0 = h - 23, y1 = h - 5, R = 8.4, r = 6.2, ym = h - 11;
   for (const [i, g, a0, a1] of [[0, 5.2, y0, ym], [1, 6.8, ym + 1.4, y1]]) { box(b, i ? `lit_yard_${n}t` : `lit_yard_${n}`, [-g, a0, z - g], [g, a1, z + g], pane, { hide: ['up', 'down'] }); for (const [p, q] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(b, `${n}_post${i}${p}${q}`, [p * g - 0.9, a0, z + q * g - 0.9], [p * g + 0.9, a1, z + q * g + 0.9], M.ironL, { hide: ['up', 'down'] }); }
   box(b, `${n}_belt`, [-7.8, ym, z - 7.8], [7.8, ym + 1.4, z + 7.8], M.brass);
-  box(b, `${n}_eave`, [-R - 1.6, y1 - 0.6, z - R - 1.6], [R + 1.6, y1 + 1.2, z + R + 1.6], M.ironL); cone(b, `${n}_hip`, [0, z], y1 + 1.2, y1 + 6.4, R + 1.2, 3, hip, { sides: 4, t: 1, hide: ['east', 'west', 'up', 'down'] }); box(b, `${n}_vent`, [-2.8, y1 + 5.4, z - 2.8], [2.8, y1 + 8, z + 2.8], M.brass);
+  box(b, `${n}_eave`, [-R - 1.6, y1 - 0.6, z - R - 1.6], [R + 1.6, y1 + 1.2, z + R + 1.6], M.ironL); for (const [i, w] of [[0, 9], [1, 6.8], [2, 4.6]]) box(b, `${n}_hip${i}`, [-w, y1 + 1.2 + i * 1.6, z - w], [w, y1 + 2.8 + i * 1.6, z + w], patina, { hide: ['down'] }); box(b, `${n}_vent`, [-2.8, y1 + 5.4, z - 2.8], [2.8, y1 + 8, z + 2.8], M.brass);
   box(b, `${n}_tray`, [-r - 0.9, y0 - 1.6, z - r - 0.9], [r + 0.9, y0 + 0.4, z + r + 0.9], M.ironL); box(b, `lit_yard_${n}x`, [-3.4, y0 - 2.4, z - 3.4], [3.4, y0 - 1.5, z + 3.4], mantle, only('down', 'south', 'north', 'east', 'west')); box(b, `${n}_drop`, [-1, y0 - 4.6, z - 1], [1, y0 - 2.4, z + 1], M.brass);
   if (quay === undefined) { box(b, `${n}_peg`, [-9, 66, -0.8], [9, 67.6, 0.8], M.steel); for (const s of [-1, 1]) box(b, `${n}_pegk${s}`, [s * 9 - 1.1, 65.6, -1.1], [s * 9 + 1.1, 68, 1.1], M.brass); return; }
   // signal case on two straps: a hood with cheeks over each lens
