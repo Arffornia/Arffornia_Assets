@@ -187,3 +187,26 @@ test('an exhaust that names a clip the machine does not have is refused', () => 
 
   assert.match(check(json, 'pipes').join(), /spent .* clip blocked/);
 });
+const cut = (more = () => {}) => small((b) => { port(b, 'tar', { kind: 'fluid_in', face: 'north', cell: [0, 0], depth: 7 }); more(b); });
+test('a cut port whose depth was made too small by hand is refused', () => {
+  const json = cut(); json.arffornia.kit[0].o.depth = 4;
+
+  assert.match(check(json, 'copy').join(), /the kit refuses port tar: depth 4 is not between 7 and 16/);
+});
+test('a cut port that lost the plate behind it is refused', () => {
+  const json = cut(); json.elements = json.elements.filter((e) => e.name !== 'port_tar#0');
+
+  const found = check(json, 'ports').join();
+
+  assert.match(found, /tar: [\d.]+% of its front is not the block/); assert.match(found, /the player sees through it/);
+});
+test('a cube inside the drawn part of a cut port is refused, and one behind it is not', () => {
+  const inside = cut((b) => b.box('rod', [-10, 6, -13], [-6, 10, -4], metal())), behind = cut((b) => b.box('rod', [-10, 6, -9], [-6, 10, -4], metal()));
+
+  assert.match(check(inside, 'ports').join(), /rod goes 4\.0 px into the 7 px/); assert.deepEqual(check(behind, 'ports'), []);
+});
+test('a part that moves through the drawn part of a cut port is refused', () => {
+  const json = cut((b) => { b.group('arm', [-8, 8, -4], () => b.box('arm#1', [-10, 6, -8], [-6, 10, -4], metal())); b.anim('working', 1, { arm: { position: [[0, [0, 0, 0]], [0.5, [0, 0, -5]], [1, [0, 0, 0]]] } }); });
+
+  assert.match(check(json, 'ports').join(), /arm#1 goes [\d.]+ px into the 7 px that are drawn \(working/);
+});

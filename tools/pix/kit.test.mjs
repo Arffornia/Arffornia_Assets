@@ -155,3 +155,21 @@ test('a chimney without room for a band above its door has no band and no waiver
 
   assert.ok(!json.elements.some((e) => e.name.startsWith('c_band')) && !(json.arffornia.lint?.allow || []).some((w) => w.a === 'c_band*'));
 });
+for (const face of ['north', 'south', 'east', 'west']) for (const kind of ['fluid_in', 'energy_in']) test(`a ${kind} port cut to 7 px facing ${face} keeps the front of the block and is closed behind`, () => {
+  const b = model(); port(b, 'p', { kind, face, cell: [1, 0], depth: 7 });
+
+  const found = lintModel(JSON.parse(JSON.stringify(b.build().bbmodel)), rules).findings.filter((f) => f.check === 'kit-ports' || f.check === 'kit-copy');
+
+  assert.deepEqual(found.map((f) => f.msg), []);
+});
+for (const depth of [0, 3, 6.9, 17, NaN]) test(`a port cut to ${depth} px is refused`, () => {
+  assert.throws(() => port(model(), 'p', { kind: 'fluid_in', face: 'south', cell: [1, 0], depth }), /is not between 7 and 16/);
+});
+for (const kind of ['item_in', 'item_out', 'fluid_out', 'kinetic_in', 'firebox']) test(`a ${kind} port is only drawn whole`, () => {
+  assert.throws(() => port(model(), 'p', { kind, face: 'south', cell: [1, 0], depth: 8 }), /only drawn whole/);
+});
+test('a depth of 16 draws the same port as no depth', () => {
+  const draw = (o) => { const b = model(); port(b, 'p', { kind: 'fluid_in', face: 'south', cell: [1, 0], ...o }); const { bbmodel, texPng } = b.build(); return [JSON.stringify(bbmodel.elements), texPng.toString('base64')]; };
+
+  assert.deepEqual(draw({ depth: 16 }), draw({}));
+});

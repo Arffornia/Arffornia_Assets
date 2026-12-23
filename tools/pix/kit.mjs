@@ -7,7 +7,7 @@
 // Units: px, 16 px = 1 block, origin at the footprint centre, y up. A part with a `face` is drawn facing south.
 import { rgb } from '../../concepts/hand-blocks/kit.mjs';
 import { bolt, Face, material } from '../../concepts/hand-blocks/v3/material.mjs';
-import { blockPart, blockTexture, facePoint } from './blockpart.mjs';
+import { blockPart, blockTexture, cannotCut, cutPlate, facePoint } from './blockpart.mjs';
 import { hsh } from './pix.mjs';
 
 export const PARTS = {};
@@ -171,11 +171,23 @@ function declarePort(b, name, o) {
   const c = cellCentre(b, o.face, o.cell);
   return { ...p, at: cellCentre(b, o.face, o.cell, p.pull), clip: [c.map((v) => v - 8), c.map((v) => v + 8)] };
 }
-// o: kind (a key of PORTS), face, cell. The kinetic port has its gear on the bone `<name>_gear`, which turns about the
+// Ports whose front stays pixel for pixel the same when only it is drawn. The others are slanted, move, or have details
+// finer than a texel behind the rim
+const CUTS = ['fluid_in', 'energy_in'];
+// The cell of a port, or only its front `depth` px: [low corner, high corner]
+export function portBox(b, face, cell, depth = 16) {
+  const c = cellCentre(b, face, cell), n = FACES[face], lo = c.map((v, k) => v - 8 + (n[k] > 0 ? 16 - depth : 0)), hi = c.map((v, k) => v + 8 - (n[k] < 0 ? 16 - depth : 0));
+  return [lo, hi];
+}
+// o: kind (a key of PORTS), face, cell, depth (16: the whole block; less: only its front, for a machine whose mechanism
+// needs the rest of the cell). The kinetic port has its gear on the bone `<name>_gear`, which turns about the
 // port's axis; the firebox burns while `<name>_fire` has its full size.
 export const port = define('port', (b, name, o) => {
+  const cut = o.depth !== undefined && o.depth !== 16, why = cut && PORTS[o.kind] && (CUTS.includes(o.kind) ? cannotCut(PORTS[o.kind].block, o.depth) : `${o.kind} is only drawn whole, only ${CUTS.join(' and ')} can be cut`);
+  if (why) throw new Error(`${name}: ${why}`);
   const p = declarePort(b, name, o), stem = `port_${name}`;
-  blockPart(b, stem, p.block, o.face, p.at, { clip: p.clip, ...(o.kind === 'firebox' ? { keep: (el, i) => i !== 5 } : {}) });
+  if (cut) cutPlate(b, `${stem}#0`, p.block, o.face, p.at, o.depth, metal('gm', 1.5));
+  blockPart(b, stem, p.block, o.face, p.at, { clip: cut ? portBox(b, o.face, o.cell, o.depth) : p.clip, ...(o.kind === 'firebox' ? { keep: (el, i) => i !== 5 } : {}) });
   if (o.kind === 'item_in' || o.kind === 'fluid_out') allow(b, { a: `${stem}#*`, check: 'floating', why: 'a cube of the hand-placed block, drawn as in the block' });
   if (o.kind === 'kinetic_in') {
     const f = framed(b, o.face, p.at), axis = f.axis('z');

@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { Model } from '../da/kit.mjs';
 import { readPng } from '../pix/png.mjs';
-import { hasBlock } from '../pix/blockpart.mjs';
-import { brickAt, PARTS } from '../pix/kit.mjs';
+import { faceUv, hasBlock } from '../pix/blockpart.mjs';
+import { brickAt, PARTS, port, portBox } from '../pix/kit.mjs';
 import { PX, TOL, skeleton, poseAt, obbs, aabb, sat, stemOf } from './geom.mjs';
 
 const glob = (pat) => new RegExp(`^${pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
@@ -26,7 +26,7 @@ export function lintKit(json, rules, only, onWaived = () => {}) {
   const meta = json.arffornia || {}, out = [], read = texels(json), parts = meta.kit || [];
   const add = (check, msg, names = [], extra = {}) => { if (!only || only.includes(check)) out.push({ check: `kit-${check}`, level: 'error', msg, parts: names, ...extra }); };
   const ctx = { json, meta, rules, add, onWaived, read, parts, sk: skeleton(json), made: new Set() };
-  checkCopies(ctx); checkPorts(ctx); checkBrick(ctx); checkFloor(ctx); checkPipes(ctx); checkThrough(ctx); checkItems(ctx);
+  checkCopies(ctx); checkPorts(ctx); checkCutPorts(ctx); checkBrick(ctx); checkFloor(ctx); checkPipes(ctx); checkThrough(ctx); checkItems(ctx);
   return out;
 }
 
@@ -34,7 +34,7 @@ export function lintKit(json, rules, only, onWaived = () => {}) {
 function checkCopies({ json, meta, add, read, parts, made }) {
   if (!parts.length || !read) return;
   const { kit, ports, joints, lint, fx, masonry, pipes, contacts, sources, ...own } = meta, b = new Model(json.name, own);
-  for (const p of parts) { if (!PARTS[p.part]) { add('copy', `${p.name}: the kit has no part called ${p.part}.`); continue; } b.kitDepth = 1; PARTS[p.part](b, p.name, p.o); }
+  for (const p of parts) { if (!PARTS[p.part]) { add('copy', `${p.name}: the kit has no part called ${p.part}.`); continue; } b.kitDepth = 1; try { PARTS[p.part](b, p.name, p.o); } catch (e) { add('copy', `the kit refuses ${p.part} ${e.message}.`, [p.name]); } }
   const fresh = b.build().bbmodel, readFresh = texels(fresh), mine = new Map(json.elements.map((e) => [e.name, e])), same = (a, c) => (a || []).length === (c || []).length && (a || []).every((v, i) => Math.abs(v - c[i]) < 1e-3), wrong = new Map();
   for (const e of fresh.elements) {
     made.add(e.name); const m = mine.get(e.name), owner = parts.find((p) => e.name === p.name || e.name.startsWith(`${p.name}_`) || e.name.startsWith(`${p.name}#`) || e.name.startsWith(`port_${p.name}`))?.name || e.name;
@@ -49,6 +49,34 @@ function checkCopies({ json, meta, add, read, parts, made }) {
 function checkPorts({ meta, add, parts }) {
   const made = new Set(parts.filter((p) => p.part === 'port' || p.part === 'itemExit').map((p) => p.name));
   for (const p of meta.ports || []) if (!made.has(p.id)) add('ports', `port ${p.id} (${p.kind}, ${p.face}) is not from the kit${p.block && hasBlock(p.block) ? `: it copies ${p.block} by hand` : ': it does not look like the block the player places'}. Use port() or itemExit().`, [`port_${p.id}`]);
+}
+
+// A port cut to its front: seen from the front it is the whole block, pixel for pixel; it is closed at the back; and
+// nothing else stands in, or moves through, the part that is drawn.
+function checkCutPorts({ json, meta, add, read, parts, sk }) {
+  for (const { name, o } of parts.filter((p) => p.part === 'port' && p.o.depth !== undefined && p.o.depth !== 16)) {
+    const { ports, kit, ...own } = meta, b = new Model('whole', { ...own, lint: {}, joints: {} }); port(b, name, { ...o, depth: 16 });
+    const whole = b.build().bbmodel, readWhole = texels(whole), [lo, hi] = portBox({ meta }, o.face, o.cell, o.depth), k = NORMAL[o.face].findIndex((v) => v), s = NORMAL[o.face][k], [u, v] = [0, 1, 2].filter((i) => i !== k), front = s > 0 ? hi[k] : lo[k];
+    const mine = json.elements.filter((e) => e.name.startsWith(`port_${name}#`)), over = (e, p) => p[u] > e.from[u] && p[u] < e.to[u] && p[v] > e.from[v] && p[v] < e.to[v];
+    const seen = (list, get, p) => {
+      const e = list.filter((q) => over(q, p) && q.faces[o.face]?.uv && q.faces[o.face].texture !== null).sort((q, r) => (s > 0 ? r.to[k] - q.to[k] : q.from[k] - r.from[k]))[0]; if (!e) return null;
+      const t = get(e.faces[o.face]), [x, y] = faceUv[o.face](p, e.from, e.to); return t.get(Math.min(t.w - 1, Math.floor(x * t.w)), Math.min(t.h - 1, Math.floor(y * t.h)));
+    };
+    let wrong = 0, open = 0; const back = front - s * (o.depth - 0.3);
+    for (let i = 0; i < 64; i++) for (let j = 0; j < 64; j++) {
+      const p = [0, 0, 0]; p[u] = lo[u] + (i + 0.5) / 4; p[v] = lo[v] + (j + 0.5) / 4;
+      if (read && seen(mine, read, p) !== seen(whole.elements, readWhole, p)) wrong++;
+      if (!mine.some((e) => over(e, p) && back > e.from[k] && back < e.to[k])) open++;
+    }
+    if (wrong) add('ports', `port ${name}: ${((100 * wrong) / 4096).toFixed(1)}% of its front is not the block the player places.`, [name]);
+    if (open) add('ports', `port ${name}: cut at ${o.depth} px, ${((100 * open) / 4096).toFixed(1)}% of it is open at the back, so the player sees through it.`, [name]);
+    const box = { c: new THREE.Vector3(...lo.map((q, i) => ((q + hi[i]) / 2) * PX)), e: lo.map((q, i) => ((hi[i] - q) / 2) * PX), u: [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)] }, hits = new Map();
+    for (const an of json.animations?.length ? json.animations : [null]) for (let i = 0, L = an?.length || 0; i <= L * 40; i++) {
+      if (an) poseAt(sk, Math.min(i / 40, Math.max(0, L - 1e-6)), an.name); else sk.root.updateMatrixWorld(true);
+      for (const q of obbs(sk)) { if (q.name.startsWith(`port_${name}#`) || Math.max(...q.e) < 0.1 * PX) continue; const pen = sat(q, box); if (pen > PX + TOL && pen > (hits.get(q.name)?.pen || 0)) hits.set(q.name, { pen, t: i / 40, clip: an?.name || 'rest' }); }
+    }
+    for (const [n, h] of hits) add('ports', `port ${name}: ${n} goes ${px(h.pen)} px into the ${o.depth} px that are drawn (${h.clip}, ${at(h.t)}).`, [name, n]);
+  }
 }
 
 // One brick, one colour, on all its faces (K3, K4).

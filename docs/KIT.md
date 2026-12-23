@@ -23,7 +23,7 @@ ports, joints, waivers and effects to `b.meta`. **Do not declare them a second t
 
 | Part | Options | Notes |
 |---|---|---|
-| `port` | `kind`: `item_in`, `energy_in`, `fluid_in`, `fluid_out`, `kinetic_in`, `firebox`; `face`; `cell` | The very block the player places, a whole block of 16 px. Leave its cell empty. `kinetic_in` turns the bone `<name>_gear` about the axis of its face; `firebox` burns with `fireTracks(name, L, lit?)`. Only `item_in` is meant for `face: 'up'`. |
+| `port` | `kind`: `item_in`, `energy_in`, `fluid_in`, `fluid_out`, `kinetic_in`, `firebox`; `face`; `cell`; `depth` (16) | The very block the player places, a whole block of 16 px. Leave its cell empty. `depth` from 7 to 16 draws only the front of `fluid_in` or `energy_in`, for a mechanism that needs the rest of the cell. The other ports are slanted, move or have details finer than a texel, and stay whole. `kinetic_in` turns the bone `<name>_gear` about the axis of its face; `firebox` burns with `fireTracks(name, L, lit?)`. Only `item_in` is meant for `face: 'up'`. |
 | `itemExit` | `face`, `cell`, `closing`: `curtain` or `flap`, `item`: `{ size: [across, height, along], metal: [ramp, level] }` | The Item Output Port with a real mouth. Needs the cell behind its front free. Largest item: 8 x 2.4 x 4.4, smallest: 2 x 0.5 x 2; the kit refuses any other. |
 | `exitTracks` | same options, then `{ L, t0, gone, ready, g }` | The item is there at full size, hidden, `ready` s before `t0`; pushed from `t0`; it speeds up on the chute; taken away at `gone`. Start the mould or press so that it ends just before `t0 - ready`. The clip lasts until the pusher is back: `L` is at least `t0 + 2.15`. |
 | `brick` | `from`, `to`, `cut` (cut corners, every side stays 3 px or longer), `palette`: `orange`, `red`, `fire`; `seed`, `hide` | One flat colour per brick, on every face and round the corners. A wall is 3 px thick or more, or a brick could not turn its corners. Heights in multiples of 3 end on a joint. |
@@ -48,7 +48,7 @@ They bind a model as soon as it uses one part of the kit. Code `tools/lint/kit.m
 | Check | Rule | Why |
 |---|---|---|
 | `kit-copy` | A part that says it comes from the kit has the cubes and texels the kit makes. | A part is judged once. Change its options, or the kit for everybody. |
-| `kit-ports` | Every port is made by `port` or `itemExit`. | K2 |
+| `kit-ports` | Every port is made by `port` or `itemExit`. One cut with `depth` shows the whole block's front, pixel for pixel, is closed at the back, and nothing goes more than 1 px into it in any clip. | K2 |
 | `kit-brick` | One brick, one colour on all its faces. No brickwork painted by hand. | K3, K4 |
 | `kit-floor` | A machine of two blocks or more stands on `floor`. | K1 |
 | `kit-pipes` | Every pipe or vent, by its name (`pipe`, `vent`, `steam_main`, `water_feed`...), says what it carries, `from`, `to` and `cause`; it touches both ends; an open end lets something out, and its cause moves in the second before, or all the time when `when` is not given. | M1 |
