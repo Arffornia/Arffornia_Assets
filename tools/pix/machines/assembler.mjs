@@ -410,11 +410,6 @@ export function build(b, { mat: plainMat }) {
       side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 1 : (x >> 1) % 3 === 0 ? 2 : 3]); },
       up(d) { d.fill((x, y) => (x === 0 || y === 0 ? ['ir', 4] : x === d.w - 1 || y === d.h - 1 ? ['ir', 2] : ['soot', (x + y) % 3 === 0 ? 1 : 0])); },
     }),
-    // darker than the deck with a soot top, so the opening reads as a hole the stack passes through, not a box on the roof
-    flashing: mat('ir', {
-      side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x >> 1) % 2 ? 1 : 2]); },
-      up(d) { d.fill((x, y) => ['soot', (x + y) % 3 === 0 ? 2 : 1]); d.rings(0, 0, d.w, d.h, [['ir', 4], ['ir', 2]]); d.bolt(0, 0, 'ir'); d.bolt(d.w - 2, 0, 'ir'); d.bolt(0, d.h - 2, 'ir'); d.bolt(d.w - 2, d.h - 2, 'ir'); },
-    }),
     // the raised roof: louvred sides (slat, shadow, slat) under an orange trim
     lantern: mat('ir', {
       side(d) { d.fill((x, y) => (y === 0 ? ['sig', 3] : (y % 2) ? ['ir', x % 8 === 0 ? 1 : 3] : ['soot', 1])); },
@@ -458,8 +453,6 @@ export function build(b, { mat: plainMat }) {
   const stack = (name, box, o) => {
     const at = [(box.x[0] + box.x[1]) / 2, (box.z[0] + box.z[1]) / 2];
     chimney(b, name, { at, y1: STACK_TOP, w: 6, top: 'crown', foot: false, bands: 0, cause: 'drive', ...o });
-    const [x0, x1] = box.x, [z0, z1] = box.z, y = [HOOD.y[1], HOOD.y[1] + 1], collar = `${name === 'chimney' ? 'boiler' : 'hearth'}_flashing`;
-    [[x0 - 1.6, z1, x1 + 1.6, z1 + 1.5], [x0 - 1.6, z0 - 1.6, x1 + 1.6, z0], [x0 - 1.6, z0, x0, z1], [x1, z0, x1 + 1.6, z1]].forEach(([a, c, d, e], i) => b.box(`${collar}#${i + 1}`, [a, y[0], c], [d, y[1], e], M.stackCap));
   };
   stack('chimney', CHIM, { y0: 32, from: 'firebox_band', seed: 4 });
   brick(b, 'hearth_neck', { from: [-25, 22, -3.4], to: [-21, 28, -0.4], hide: [], seed: 5 });
@@ -495,30 +488,30 @@ export function build(b, { mat: plainMat }) {
   b.group('line_shaft', [-10.25, CY, SZ], () => {
     let n = 1; const next = (k) => { const s = n; n += k; return s; };
     b.prism('line_shaft', [7.9, CY, SZ], 1.3, 64.2, 'x', M.shaft, 8, { start: next(4) });
-    b.prism('g_shaft', [(GEAR_X[0] + GEAR_X[1]) / 2, CY, SZ], GEAR.rg - 1, 1.8, 'x', M.gearBody, 12);
+    b.prism('g_shaft', [(GEAR_X[0] + GEAR_X[1]) / 2, CY, SZ], GEAR.rg - 1, 1.8, 'x', M.gearBody, 8);
     teeth(b, 'g_shaft', [(GEAR_X[0] + GEAR_X[1]) / 2, CY, SZ], 'x', GEAR.rg + 1, GEAR.tg / 2, 1.7, 1.4, M.tooth, { start: 7 });
     for (const c of CRANKS) b.prism('line_shaft', [c.x + BEV.dx, CY, SZ], BEV.R1, 1.4, 'x', M.bevel, 8, { start: next(4) });
     // hammer: a timber log with two wipers
     b.prism('line_shaft', [(WIPER.x[0] + WIPER.x[1]) / 2, CY, SZ], 2.2, 4.6, 'x', M.wood, 8, { start: next(4) });
     PHIS.forEach((phi, i) => b.box(`line_shaft#${next(1)}`, [WIPER.x[0] + i * 0.01, CY + 1.5, SZ - WIPER.w / 2], [WIPER.x[1] - i * 0.01, CY + WIPER.r, SZ + WIPER.w / 2], M.link, { origin: [0, CY, SZ], rotation: [phi, 0, 0] }));
     // press: the Scotch-yoke disk and its crank pin
-    b.prism('line_shaft', [18.6, CY, SZ], 5.4, 1.4, 'x', M.disk, 12, { start: next(6) });
+    b.prism('line_shaft', [18.6, CY, SZ], 5.4, 1.4, 'x', M.disk, 8, { start: next(6) });
     // pusher face cam and tank cam at the east end
-    b.prism('line_shaft', [34.2, CY, SZ], 2.3, 1.4, 'x', M.cam, 8, { start: next(4) });
+    b.prism('line_shaft', [34.2, CY, SZ], 1.8, 1.4, 'x', M.cam, 4, { start: next(4) });
     b.box(`line_shaft#${next(1)}`, [34.9, CY - 2.5, SZ - 1], [35.3, CY - 0.8, SZ + 1], M.iron, { origin: [0, CY, SZ], rotation: [-shaftDeg(T.push[1]), 0, 0] });
-    b.prism('line_shaft', [39.1, CY, SZ], 2, 1.6, 'x', M.cam, 8, { start: next(4) });
+    b.prism('line_shaft', [39.1, CY, SZ], 1.75, 1.6, 'x', M.cam, 4, { start: next(4) });
     b.box(`line_shaft#${next(1)}`, [38.3, CY - 2.6, SZ - 1], [39.9, CY - 1.5, SZ + 1], M.iron, { origin: [0, CY, SZ], rotation: [-shaftDeg((T.tank[1] + T.tank[2]) / 2), 0, 0] });
   });
 
   // ---------------------------------------------------------------- cross shafts and cranks: they carry the walking beam
   for (const c of CRANKS) {
     b.group(c.id, [c.x, CY, 0], () => {
-      b.prism(c.id, [c.x, CY, (SZ + BEV.dz + CRANK_Z[0]) / 2 - 0.3], 1, CRANK_Z[0] - SZ - BEV.dz + 0.6, 'z', M.shaft, 8);
+      b.prism(c.id, [c.x, CY, (SZ + BEV.dz + CRANK_Z[0]) / 2 - 0.3], 1, CRANK_Z[0] - SZ - BEV.dz + 0.6, 'z', M.shaft, 4);
       b.prism(c.id, [c.x, CY, SZ + BEV.dz], BEV.R2, 1.4, 'z', M.bevel, 8, { start: 5 });
       b.prism(c.id, [c.x, CY, (CRANK_Z[0] + CRANK_Z[1]) / 2], 2.3, CRANK_Z[1] - CRANK_Z[0], 'z', M.hub, 8, { start: 9 });
       b.box(`${c.id}#13`, [c.x - CR, CY - 1.5, CRANK_Z[0]], [c.x, CY + 1.5, CRANK_Z[1]], M.crank);
       b.box(`${c.id}#14`, [c.x + 0.5, CY - 1.3, CRANK_Z[0] + 0.01], [c.x + 2.6, CY + 1.3, CRANK_Z[1] - 0.01], M.iron);
-      b.prism(c.id, [c.x - CR, CY, (CRANK_Z[1] + BEAM_Z[1]) / 2], 1, BEAM_Z[1] - CRANK_Z[1] + 0.3, 'z', M.shaft, 8, { start: 15 });
+      b.prism(c.id, [c.x - CR, CY, (CRANK_Z[1] + BEAM_Z[1]) / 2], 1, BEAM_Z[1] - CRANK_Z[1] + 0.3, 'z', M.shaft, 4, { start: 15 });
     });
   }
 
@@ -604,7 +597,7 @@ export function build(b, { mat: plainMat }) {
     b.box('tank_lever#1', [38.4, LEVER_P[0] - 1.5, SZ - 0.5], [39.85, LEVER_P[0] + 1.5, LZ + 1.5], M.wood, ang);
     b.box('tank_lever#2', [38.3, LEVER_P[0] - 1, LEVER_P[1] - 1], [40, LEVER_P[0] + 1, LEVER_P[1] + 1], M.iron);
   });
-  pipe(b, 'tar_pipe', { path: [[30, 5.5, -9.2], [30, 5.5, -3.4], [30, 2.6, -3.4]], r: 1.1, carries: 'tar', from: 'fluid', to: 'pit_back', cause: 'tank' });
+  pipe(b, 'tar_pipe', { path: [[30, 4.6, -9.2], [30, 4.6, -1.3]], r: 1.1, carries: 'tar', from: 'fluid', to: 'pit_back', cause: 'tank' });
 
   // ---------------------------------------------------------------- out: sweep arm on a vertical pin pushes the part into the out port
   b.box('pusher_bearing#1', [35, DECK, -3.6], [37.4, 8, -1.2], M.iron);
@@ -657,7 +650,6 @@ export function build(b, { mat: plainMat }) {
     // the last one stands on the fluid port
     BCOL.forEach((xs, k) => column(add, xs, BZ, GY[0], k === 3 ? 16 : DECK));
     add([-20, GY[0], BZ[0]], [40, GY[1], BZ[1]], M.girder);
-    for (let x = -17; x < 37; x += 9) add([x, GY[0] + 0.5, -16], [x + 1.2, GY[1], BZ[0]], M.iron);
     BCOL.forEach(([x0, x1], k) => {
       // braces only across bays wide enough for two of them
       if (k > 0 && x0 - BCOL[k - 1][1] >= 10) brace(add, 'z', [x0, 0], -1, [BZ[0] + 0.3, BZ[1] - 0.3]);
@@ -709,14 +701,13 @@ export function build(b, { mat: plainMat }) {
   }
   {
     let n = 0; const corbel = (x, z) => b.box(`roof_rib#${++n}`, [x, HOOD.y[0] + 0.5, z[0]], [x + 1.5, HOOD.y[1] - 0.5, z[1]], M.iron);
-    for (const x of [-10, -2, 6, 14, 22, 30, 37.5]) corbel(x, [-16, -15.5]);
     for (const x of [-9, -3, 3, 24, 30, 36]) corbel(x, [HOOD.z, HOOD.z + 0.5]);
   }
   const LAN = { x: [-8, 22], z: [-12, 6.5], y: [HOOD.y[1], HOOD.y[1] + 2.5] };
   b.box('lantern#1', [LAN.x[0], LAN.y[0], LAN.z[0]], [LAN.x[1], LAN.y[1], LAN.z[1]], M.lantern);
   b.box('lantern#2', [LAN.x[0] - 0.5, LAN.y[1], LAN.z[0] - 0.5], [LAN.x[1] + 0.5, LAN.y[1] + 1.2, LAN.z[1] + 0.5], M.hood);
-  let lan = 3;
-  for (const x of [LAN.x[0] + 1, 6.25, LAN.x[1] - 2.5]) for (const z of [[LAN.z[0] - 0.5, LAN.z[0]], [LAN.z[1], LAN.z[1] + 0.5]]) b.box(`lantern#${lan++}`, [x, LAN.y[0], z[0]], [x + 1.5, LAN.y[1], z[1]], M.iron);
+
+
   // ---------------------------------------------------------------- the item locators (empty for the mod) with their review stand-ins
   const ingot = (name, m) => {
     b.box(`${name}#1`, [-ITEM.w / 2, 0, -ITEM.d / 2], [ITEM.w / 2, ITEM.h * 0.7, ITEM.d / 2], m);
