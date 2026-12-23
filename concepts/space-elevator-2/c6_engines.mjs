@@ -3,7 +3,8 @@ import { mk, plate, tube, chrome, cyl, cone, inside } from './c6_kit.mjs';
 import { PAD, BELLS, BX } from './c5_spec.mjs';
 
 // tubes side by side; the metal is bare at the throat, copper in the middle, blued and straw coloured where it has been hot
-const wall = (y0, y1) => mk((d) => d.fill((x, y) => { const h = y0 + ((y1 - y0) * (d.h - 1 - y)) / Math.max(1, d.h - 1), t = x % 3, k = t === 0 ? 4 : t === 1 ? 3 : 1; if (y % 7 === 0) return ['alu', 4]; if (y % 7 === 1) return ['gun', t === 0 ? 2 : 1]; return h > 0.62 ? ['alu', k - 1] : h > 0.4 ? ['cop', k] : h > 0.24 ? ['blu', k] : ['foil', k - 1]; }));
+const TINT = [[0.1, 'chrd', 0], [0.2, 'brs', -1], [0.31, 'brs', 0], [0.43, 'cop', 0], [0.55, 'cop', -1], [0.66, 'gun', 1], [9, 'alu', -1]];
+const wall = (y0, y1) => mk((d) => d.fill((x, y) => { const h = y0 + ((y1 - y0) * (d.h - 1 - y)) / Math.max(1, d.h - 1), t = x % 3, k = [4, 3, 1][t]; if (y1 < 1 && y === d.h - 5) return ['gun', 4]; if (y1 < 1 && y === d.h - 4) return ['gun', 1]; const g = Math.floor(x / 3), q = h + (((g * 7) % 5) - 2) * 0.016, [, r, o] = TINT.find(([m]) => q < m); return [r, k + o]; }));
 const lip = mk((d) => { d.fill((x, y) => ['gun', d.side ? (y === 0 ? 4 : y === d.h - 1 ? 1 : 3) : 2]); if (d.side) for (let x = 2; x < d.w; x += 5) d.p(x, 1, 'chr', 3); });
 // looking up the bell: rings that close on the injector plate
 const throat = mk((d) => d.fill((x, y) => { const r = Math.hypot(x - d.w / 2 + 0.5, y - d.h / 2 + 0.5), R = Math.max(d.w, d.h) / 2, q = r / R; if (q > 0.94) return ['gun', 4]; if (q > 0.45) return ['cop', Math.max(0, Math.round((q - 0.45) * 5)) - (Math.floor(r) % 3 === 0 ? 1 : 0)]; if (q > 0.38) return ['alu', 3]; const a = Math.floor(((Math.atan2(y - d.h / 2 + 0.5, x - d.w / 2 + 0.5) + Math.PI) * 8) / Math.PI); return ['gun', a % 2 ? 1 : 0]; }));

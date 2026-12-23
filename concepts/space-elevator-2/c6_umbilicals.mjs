@@ -5,7 +5,7 @@ import { handwheel } from './c6_legs.mjs';
 
 const f = GZ + GM, UD = ['up', 'down'], L = 62;
 // frost on the cold line: a white coat with icicles along its lower edge
-const coat = mk((d) => d.fill((x, y) => ['ice', (x * 3 + y * 5) % 11 < 2 ? 2 : (x + y * 2) % 7 < 3 ? 4 : 3]));
+const coat = mk((d) => d.fill((x, y) => { const v = d.h > d.w, l = v ? y : x, L = v ? d.h : d.w, e = Math.min(l, L - 1 - l); return e < 1 + ((v ? x : y) * 5) % 3 && L > 5 ? ['ice', 2] : ['ice', l % 5 === 1 ? 3 : 4]; }));
 const rime = mk((d) => { const D = [3, 5, 2, 6, 4, 7, 3, 5]; d.fill((x, y) => { const drip = d.h - 8 + D[(x >> 1) % 8]; if (d.side && y > drip) return null; return ['ice', d.side ? (y > drip - 2 ? 1 : y === 0 ? 4 : (x + y * 2) % 9 < 3 ? 4 : 3) : 4]; }); });
 const flange = (r) => mk((d) => { d.fill(() => ['alu', 2]); d.hl(0, 0, d.w, 'alu', 4); d.vl(0, 0, d.h, 'alu', 4); d.hl(0, d.h - 1, d.w, 'alu', 0); d.vl(d.w - 1, 0, d.h, 'alu', 1); if (d.w > 12 && d.h > 12) { d.r(4, 4, d.w - 8, d.h - 8, 'blk', 1); d.r(5, 5, d.w - 10, d.h - 10, r, 3); for (const [x, y] of [[1, 1], [d.w - 3, 1], [1, d.h - 3], [d.w - 3, d.h - 3]]) d.bolt(x, y, 'chr'); } });
 
@@ -13,7 +13,7 @@ const flange = (r) => mk((d) => { d.fill(() => ['alu', 2]); d.hl(0, 0, d.w, 'alu
 const swivel = mk((d) => { if (!d.side) { d.fill(() => ['pnt', 3]); return; } d.fill((x, y) => ['pnt', x === 0 ? 3 : x === d.w - 1 ? 1 : 2]); for (const y of [0, 9, 18]) { d.hl(0, y, d.w, 'pnt', 4); d.hl(0, y + 1, d.w, 'pnt', 2); } for (const y of [8, 17]) d.hl(0, y, d.w, 'gun', 1); d.r(0, 11, d.w, 5, 'sig', 2); d.hl(0, 11, d.w, 'sig', 4); d.hl(0, 15, d.w, 'sig', 0); d.hl(0, d.h - 1, d.w, 'pnt', 0); });
 const lacing = mk((d) => d.fill((x, y) => { const p = d.w > d.h, l = p ? x : y, a = p ? y : x, T = p ? d.h : d.w, u = l % (2 * T), t = u < T ? u : 2 * T - 1 - u; return Math.abs(a - t) < 1.1 ? ['alu', a < t ? 4 : 2] : null; }));
 const tread = mk((d) => d.fill((x, y) => (x === 0 || x === d.w - 1 ? ['gun', 4] : y % 3 === 0 ? ['gun', 4] : y % 12 === 1 ? ['gun', 2] : null))), chordM = beam('sig', { s: 17, solid: 1 });
-const wireM = mk((d) => d.fill((x, y) => { const v = d.h >= d.w; return ['alu', ((v ? y : x) + (v ? x : y)) % 3 === 0 ? 1 : 3]; }));
+const wireM = mk((d) => d.fill((x, y) => { const v = d.h >= d.w; const a = v ? x : y, l = v ? y : x; return ['gun', a === 0 ? 4 : (l + a) % 6 === 0 ? 1 : 3]; }));
 // foil cladding over the cold line: wrapped turns, dented, held by bright bands
 const clad = mk((d) => { const v = d.h >= d.w; d.fill((x, y) => { const l = v ? y : x, a = v ? x : y, T = v ? d.w : d.h; return l % 9 === 0 ? ['oxy', 4] : l % 9 === 1 ? ['oxy', 1] : ['alu', (a === 0 ? 4 : a === T - 1 ? 1 : 3) - ((l * 5 + a * 3) % 11 < 2 ? 1 : 0)]; }); });
 export function umbilicals(b) {
