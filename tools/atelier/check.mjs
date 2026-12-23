@@ -107,6 +107,7 @@ async function walk(name, options) {
     }
     await wireframe.click();
     await fits(frame, `${name} ${id}`);
+    expect(await frame.locator('.versions a').evaluateAll((all) => all.every((a) => a.children[0].scrollWidth <= a.children[0].clientWidth + 1)), `${name} ${id}: a version name runs over its text`);
     await shot(id);
   }
   if (only.length) return page.context().close();
