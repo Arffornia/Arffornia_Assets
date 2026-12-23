@@ -64,7 +64,7 @@ function screen(m, { working }) {
   const p = housing(8), rot = { origin: [8, 2, 3], axis: 'x', angle: 22.5 };
   p.box([1.45, 2, 2.6], [14.55, 14, 5.6], 'gm', 2.5, { rot, skip: ['south', 'down'], paint: on({ north: (s) => bolts(s, [[0, 0], [12, 0]], 'gm', 5) }) });
   bezel(p, 1.5, 4, 14.5, 13.8, 1.8, 2.8, 1.1, { rot });
-  p.anim = working && { frames: 8, size: 64, meta: { frametime: 4 } };
+  p.anim = working && { frames: 8, size: 64, meta: { frametime: 3 } };
   p.box([2.5, 5, 2.3], [13.5, 12.8, 2.6], 'dk', 0, { rot, flat: true, dense: 2, ...(working ? { light: 13, animated: ['north'] } : {}), skip: ['south', 'up', 'down', 'east', 'west'], paint: (s, d, f) => screenArt(s, m, working, f || 0) });
   for (const [x, r] of [[4, 'st'], [6.6, 'st'], [9.2, 'st']]) p.box([x - 0.9, 2.4, 2], [x + 0.9, 3.6, 2.7], r, 4.5, { rot, skip: ['south'] });
   p.box([11.4, 2.3, 2], [13.4, 3.7, 2.7], working ? 'or' : 'rd', working ? 5 : 2, { rot, skip: ['south'], ...(working ? { light: 13 } : {}) });
@@ -77,7 +77,7 @@ function showcase(m, { working }) {
   bezel(p, 1.4, 2, 14.6, 14, 2.4, 3.4, 1.1);
   p.box([2.5, 3, 11.8], [13.5, 13, 12], 'iv', 3, { light: working ? 9 : 0, flat: true, skip: ['south', 'up', 'down', 'east', 'west'], paint: on({ north: (s) => { for (let y = 0; y < s.h; y++) s.rect(0, y, s.w, 1, `bl:${1.5 + y * 0.18}`); } }) }); // backcloth, lit when the machine works
   p.box([1.4, 2, 3.4], [14.6, 3.6, 12], 'gm', 3, { skip: ['south', 'down', 'east', 'west'], paint: on({ up: (s) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, (x % 4 === 0 || y % 4 === 0) ? 'gm:2' : 'gm:4'); } }) });
-  p.anim = working && { frames: 8, size: 64, meta: { frametime: 4 } };
+  p.anim = working && { frames: 8, size: 64, meta: { frametime: 3 } };
   const courses = (s, d) => { if (d === 'up') return; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, `or:${[2.5, 1.8, 3, 2.2][(x + (y % 2) * 2 + (y >> 1)) % 4]}`); };
   if (m === 'smelter') {
     p.box([3.6, 3.6, 5.4], [12.4, 4.6, 11.4], 'gm', 4);
@@ -95,8 +95,6 @@ function showcase(m, { working }) {
     const ram = (s, d, f) => { const y = working ? [0, 0, 1, 2, 2, 1, 0, 0][f || 0] : 0; s.rect(0, 0, s.w, s.h, '-'); s.rect(1, 0, 2, 1 + y, 'st:5').rect(0, y, 4, 2, 'st:5').rect(0, y + 1, 4, 1, 'st:2'); };
     p.box([6, 6.2, 6.6], [10, 10, 8.2], 'st', 4, { flat: true, animated: working ? ['north'] : [], skip: ['south', 'up', 'down', 'east', 'west'], paint: ram });
   }
-  // two streaks of light on the pane
-  p.box([2.5, 3.1, 2.7], [13.5, 12.9, 2.75], 'iv', 5, { flat: true, skip: ['south', 'up', 'down', 'east', 'west'], paint: (s) => { s.rect(0, 0, s.w, s.h, '-'); for (let i = 0; i < 3; i++) s.px(3 - i, i, 'iv:4'); s.px(1, 4, 'iv:3').px(0, 5, 'iv:3'); } });
   return p;
 }
 
@@ -106,7 +104,7 @@ function tubes(m, { working }) {
   p.box([1.4, 2, 5], [14.6, 14, 7], 'gm', 2.5, { skip: ['south', 'up', 'down', 'east', 'west'] });
   bezel(p, 1.4, 2, 7.6, 14, 3.6, 5, 0.8);
   p.box([2.2, 2.8, 4.2], [6.8, 13.2, 5], 'iv', 4, { skip: ['south', 'up', 'down', 'east', 'west'], paint: on({ north: (s) => { s.rect(0, 0, s.w, s.h, 'iv:4'); picto(s, -1, 2, m); } }) });
-  p.anim = working && { frames: 8, size: 64, meta: { frametime: 5 } };
+  p.anim = working && { frames: 8, size: 64, meta: { frametime: 3 } };
   [[8.4, 'st:5', 5, 3], [10.5, 'or:4', 7, 1], [12.6, 'bl:4', 3, 0]].forEach(([x, t, full, rest], n) => {
     p.box([x - 0.2, 12, 2.8], [x + 1.8, 13.6, 5], 'cu', 4).box([x - 0.2, 2.4, 2.8], [x + 1.8, 4, 5], 'cu', 3);
     p.box([x, 4, 3.2], [x + 1.6, 12, 4.8], 'dk', 1, { flat: true, dense: 1, light: working ? 10 : 0, animated: working ? ['north', 'east', 'west'] : [], skip: ['south', 'up', 'down'], paint: (s, d, f) => {

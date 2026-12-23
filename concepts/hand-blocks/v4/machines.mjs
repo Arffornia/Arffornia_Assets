@@ -18,7 +18,7 @@ export function machines(root, f, ctl = (m) => f[`${m}_controller`]) {
   w.bake(); return w;
 }
 export const VIEWS = { smelter: { eye: [0.4, 1.62, -2.9], at: [1.5, 1.05, 0] }, assembler: { eye: [5.0, 1.62, -2.9], at: [6.4, 1.2, 0] } };
-export const LAMPS = (working) => [[4, 3, -2, 12], ...(working ? [[1.5, 0.5, -0.2, 13]] : [])];
+export const LAMPS = (working) => [[3.8, 2.6, -1.6, 14], ...(working ? [[1.5, 0.5, -0.2, 13]] : [])];
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const { OUT } = process.env, size = [640, 480];
   for (const working of [false, true]) {

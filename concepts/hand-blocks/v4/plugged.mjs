@@ -15,13 +15,14 @@ export const LINKS = {
   fluid_in: ['fluid_in', run((w) => { createPipe(w, 1, 1, -1, N, ['south']); createPipe(w, 1, 1, -2, ['south', 'down']); createPipe(w, 1, 0, -2, ['up', 'east']); createPipe(w, 2, 0, -2, ['east', 'west']); createPipe(w, 3, 0, -2, ['east', 'west']); })],
   fluid_in_mek: ['fluid_in', after((w) => { mek(w, 1, 1, -1, 'pipe', ['north', 'south']); mek(w, 1, 1, -2, 'pipe', ['south', 'down']); mek(w, 1, 0, -2, 'pipe', ['up', 'east']); mek(w, 2, 0, -2, 'pipe', ['east', 'west']); mek(w, 3, 0, -2, 'pipe', ['east', 'west']); })],
   // a line with the two new blocks: gauge, then valve
-  fluid_out: ['fluid_out', run((w, f) => { createPipe(w, 1, 1, -1, ['south', 'west'], ['south']); w.set(0, 1, -1, { model: f.gauge, full: false }); createPipe(w, -1, 1, -1, ['east', 'west'], ['east', 'west']); w.set(-2, 1, -1, { model: f.valve, full: false }); createPipe(w, -3, 1, -1, ['east', 'down'], ['east']); createPipe(w, -3, 0, -1, ['up', 'west']); })],
+  fluid_out: ['fluid_out', run((w, f) => { createPipe(w, 1, 1, -1, N, N); w.set(1, 1, -2, { model: f.gauge, full: false, facing: 3 }); createPipe(w, 1, 1, -3, N, N); w.set(1, 1, -4, { model: f.valve, full: false, facing: 3 }); createPipe(w, 1, 1, -5, ['south', 'down'], ['south']); createPipe(w, 1, 0, -5, ['up', 'north']); })],
   item_in: ['item_in', run((w) => { aeCable(w, 1, 1, -1, ['north'], { south: 'export' }); aeCable(w, 1, 1, -2, ['south', 'down']); aeCable(w, 1, 0, -2, ['up', 'east']); aeCable(w, 2, 0, -2, ['east', 'west']); aeCable(w, 3, 0, -2, ['east', 'west']); })],
   item_out: ['item_out', run((w) => { aeCable(w, 1, 1, -1, ['north'], { south: 'import' }); aeCable(w, 1, 1, -2, ['south', 'down']); aeCable(w, 1, 0, -2, ['up', 'east']); aeCable(w, 2, 0, -2, ['east', 'west']); aeCable(w, 3, 0, -2, ['east', 'west']); })],
   kinetic_in: ['kinetic_in', run((w) => { for (const z of [-1, -2, -3]) createShaft(w, 1, 1, z, 'z'); })],
 };
+export const camera = (n) => (n === 'fluid_out' ? { eye: [-3, 1.62, -4.1], at: [1.3, 1.15, -1.7], fov: 56, size: [800, 560] } : { eye: [-0.75, 1.62, -3.3], at: [1.45, 1.15, -0.7], fov: 52, size: [800, 560] });
 export function scene(root, f, [name, put]) {
-  const w = world(root, { x: [-4, 5], z: [-5, 3] });
+  const w = world(root, { x: [-4, 7], z: [-5, 3] });
   for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) for (let z = 0; z < 2; z++) w.set(x, y, z, { connected: f.casing, group: 'c' });
   w.set(1, 1, 0, { model: f[name], full: false }); put.before?.(w, f); w.bake(); put.after?.(w);
   return w;
@@ -29,7 +30,7 @@ export function scene(root, f, [name, put]) {
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const which = (process.argv[2] || Object.keys(LINKS).join()).split(','), dark = process.argv[3] === 'night', root = path.join(OUT, 'plug/assets'), f = build(new Pack(root, 'arffornia'), { working: true, open: true, level: 2 }, []);
   for (const n of which) {
-    const w = scene(root, f, LINKS[n]), wide = n === 'fluid_out'; if (dark) night(w, [[-1.5, 2.5, -2.5, 13]]);
-    draw(w, { eye: wide ? [-2.4, 1.62, -4.9] : [-0.75, 1.62, -3.3], at: wide ? [-0.4, 1.3, -0.5] : [1.45, 1.15, -0.7], fov: wide ? 50 : 52, size: [800, 600], frame: at(6), ...(dark ? { sky: NIGHT_SKY } : {}) }, path.join(OUT, 'plug', `${n}${dark ? '_night' : ''}.png`));
+    const w = scene(root, f, LINKS[n]); if (dark) night(w, [[0, 2.6, -2.5, 14]]);
+    draw(w, { ...camera(n), frame: at(6), ...(dark ? { sky: NIGHT_SKY } : {}) }, path.join(OUT, 'plug', `${n}${dark ? '_night' : ''}.png`));
   }
 }

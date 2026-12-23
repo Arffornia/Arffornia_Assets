@@ -68,18 +68,18 @@ function belt(p) {
   const step = (f) => (s, d) => {
     if (d !== 'up') return;
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
-      const row = CLEAT[(y - f + 5) % 5] || '', edge = x === 0 || x === s.w - 1, cx = x - Math.floor((s.w - 10) / 2);
+      const row = CLEAT[(y - f + 6) % 6] || '', edge = x === 0 || x === s.w - 1, cx = x - Math.floor((s.w - 10) / 2);
       s.px(x, y, edge ? 'gm:1' : row[cx] === 'k' ? 'st:6' : 'dk:3');
     }
   };
-  p.anim = { frames: 5, meta: { frametime: 2 } };
+  p.anim = { frames: 6, meta: { frametime: 2 } };
   const o = 4, z1 = 9.4, rot = { origin: [8, o, z1], axis: 'x', angle: -22.5 };
   for (const b of drums) b.paint = drum(drums.indexOf(b));
   p.box([2.4, 4.4, 1.9], [13.6, 5.2, 9], 'gm', 2, { rot, flat: true, animated: ['up'], skip: ['south', 'down'], paint: (s, d, f) => step(f)(s, d) });
 }
 const drum = (n) => (s, d, f) => { // two light bands and two dark ones, a texel further every frame
   if (d !== 'up' && d !== 'north') return;
-  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, (x + f + n) % 5 < 2 ? 'st:2' : d === 'up' ? 'st:5' : 'st:3');
+  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, (x + f + n) % 6 < 2 ? 'st:2' : d === 'up' ? 'st:5' : 'st:3');
 };
 
 // ------------------------------------------------------------------------------------------------ firebox: cold when empty, a fire with depth when it burns
