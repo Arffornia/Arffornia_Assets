@@ -1,0 +1,8 @@
+With no labels, is it obvious at a glance which blocks take something in and which let something out, from the shape of the mechanism first and from the colour second?
+Does each block look like its own small machine part with its own silhouette or real depth, rather than the same cube with a different sticker?
+Seen close up, are the blocks beautiful and rich: material, edge wear, light on the metal, a mechanism one wants to look at?
+Is the structure casing clearly metal, and does a wall of it look rich without being noisy?
+Do all the blocks belong to one family (same frame, palette and pixel density)?
+Does the controller stand out as the one block to click?
+Would the blocks hold their own next to the Create, Oritech and Immersive Engineering blocks of the reference?
+Are the pixels clean and deliberate, without noise, and is nothing glowing or cheap?

@@ -1,0 +1,42 @@
+{
+ "candidates": {
+  "c1": "/home/brian/Documents/arffornia/wt-assets-elev-ctrl/concepts/elevator-console-r1/cand/c1.jpg",
+  "c2": "/home/brian/Documents/arffornia/wt-assets-elev-ctrl/concepts/elevator-console-r1/cand/c2.jpg",
+  "c3": "/home/brian/Documents/arffornia/wt-assets-elev-ctrl/concepts/elevator-console-r1/cand/c3.jpg"
+ },
+ "jobs": {
+  "4cf496cb": {
+   "A": "c3",
+   "B": "c1",
+   "pair": "c1|c3"
+  },
+  "62b93b11": {
+   "A": "c1",
+   "B": "c3",
+   "pair": "c1|c3"
+  },
+  "726c6125": {
+   "A": "c1",
+   "B": "c2",
+   "pair": "c1|c2"
+  },
+  "b4339f12": {
+   "A": "c2",
+   "B": "c1",
+   "pair": "c1|c2"
+  },
+  "b4f362e8": {
+   "A": "c3",
+   "B": "c2",
+   "pair": "c2|c3"
+  },
+  "e126181e": {
+   "A": "c2",
+   "B": "c3",
+   "pair": "c2|c3"
+  }
+ },
+ "mode": "tournament",
+ "reference": "/home/brian/Documents/arffornia/wt-assets-elev-ctrl/concepts/elevator-console-r1/refs/elevator_base.jpg",
+ "seed": 2242279908
+}
