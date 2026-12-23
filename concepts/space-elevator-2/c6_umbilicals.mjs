@@ -1,0 +1,29 @@
+// The two arms that feed the ship: a swivel, a truss, a pipe that sags between its hangers, and a plate that lets go in one movement.
+import { mk, beam, plate, tube, hose, chrome, steel, lamp, black, bar } from './c6_kit.mjs';
+import { GZ, GM, HOSE_A, HOSE_Y } from './c5_spec.mjs';
+import { handwheel } from './c6_legs.mjs';
+
+const f = GZ + GM, UD = ['up', 'down'], L = 62;
+// frost on the cold line: a white coat with icicles along its lower edge
+const rime = mk((d) => { const D = [3, 5, 2, 6, 4, 7, 3, 5]; d.fill((x, y) => { const drip = d.h - 8 + D[(x >> 1) % 8]; if (d.side && y > drip) return null; return ['ice', d.side ? (y > drip - 2 ? 1 : y === 0 ? 4 : (x + y * 2) % 9 < 3 ? 4 : 3) : 4]; }); });
+const flange = (r) => mk((d) => { d.fill(() => ['alu', 2]); d.hl(0, 0, d.w, 'alu', 4); d.vl(0, 0, d.h, 'alu', 4); d.hl(0, d.h - 1, d.w, 'alu', 0); d.vl(d.w - 1, 0, d.h, 'alu', 1); if (d.w > 12 && d.h > 12) { d.r(4, 4, d.w - 8, d.h - 8, 'blk', 1); d.r(5, 5, d.w - 10, d.h - 10, r, 3); for (const [x, y] of [[1, 1], [d.w - 3, 1], [1, d.h - 3], [d.w - 3, d.h - 3]]) d.bolt(x, y, 'chr'); } });
+
+export function umbilicals(b) {
+  for (const s of [-1, 1]) { const x = s * 33, y = HOSE_Y, r = s > 0 ? 'oxy' : 'cop', pipe = tube(r, { s: 26 }), n = s > 0 ? 'ox' : 'fuel', out = s > 0 ? 'west' : 'east';
+    b.box(`ln_${n}`, [s * 17, 24, GZ - 20], [s * 23, y - 3, GZ - 14], pipe, { hide: UD }); b.box(`ln_out${s}`, [s * 17, y - 3, GZ - 20], [x + s * 3, y + 3, GZ - 14], tube(r, { plain: 1 })); b.box(`ln_fwd${s}`, [x - 3, y - 3.1, GZ - 14], [x + 3, y + 3.1, f + 2], pipe, { hide: ['north', 'south'] });
+    // stop valve at the foot of the tower: bonnet, stem and wheel
+    b.box(`ln_valve${s}`, [s * 15.5, 58, GZ - 21.5], [s * 24.5, 70, GZ - 12.5], plate('sig')); b.box(`ln_stem${s}`, [s * 24.5, 62, GZ - 18.5], [s * 40, 66, GZ - 15.5], chrome, { hide: ['east', 'west'] }); b.group(`mv_tap_${n}`, [s * 40, 64, GZ - 17], () => b.box(`ln_wheel${s}`, [s * 39.6, 57, GZ - 24], [s * 40.8, 71, GZ - 10], handwheel, { hide: [...UD, 'north', 'south'] }));
+    b.group(`hose_${n}`, [x, y, f + 5], () => {
+      b.prism(`hs_knuckle${s}`, [x, y - 1, f + 5], 7.5, 28, 'y', plate('pnt', { s: 40 }), 8); b.box(`hs_cap${s}`, [x - 5, y + 13, f], [x + 5, y + 17, f + 10], plate('sig'), { hide: ['down'] });
+      // carrying truss under the pipe, a tie above it
+      b.box(`hs_beam${s}`, [x - 4, y - 15, f + 11], [x + 4, y - 8, f + L - 7], beam('sig', { s: 21 }), { hide: ['north'] }); bar(b, `hs_tie${s}`, [x, y + 15, f + 8], [x, y + 5, f + L - 10], 2, 2, steel('alu'), { hide: UD });
+      // three lengths of corrugated hose, the middle one hangs lower; two hangers
+      const seg = (i, z0, z1, d) => b.box(`hs_pipe${s}${i}`, [x - 3.5, y - 3.5 - d, f + z0], [x + 3.5, y + 3.5 - d, f + z1], i === 1 ? hose(r) : tube(r, { s: 14 }), { hide: i === 1 ? [] : ['south', 'north'] }); seg(0, 11, 25, 0); seg(1, 24, 41, 2.6); seg(2, 40, L - 8, 0); for (const z of [24, 41]) b.box(`hs_hanger${s}${z}`, [x - 5, y - 8, f + z - 1.5], [x + 5, y + 5, f + z + 1.5], plate('gun'), { hide: ['down'] });
+      b.box(`hs_head${s}`, [x - 8, y - 8, f + L - 9], [x + 8, y + 8, f + L - 3], plate('gun', { s: 40 })); b.box(`hs_face${s}`, [x - 7, y - 7, f + L - 3], [x + 7, y + 7, f + L], flange(r), { hide: ['north'] });
+      // the latches that spring open just before the arm swings away
+      for (const q of [-1, 1]) b.group(`mv_qd_${n}${q > 0 ? 'a' : 'b'}`, [x, y + q * 9, f + L - 7], () => { b.box(`hs_latch${s}${q}`, [x - 3, y + q * 7.6, f + L - 8], [x + 3, y + q * 10.4, f + L + 2], plate('sig')); });
+      b.box(`lit_um${s}`, [x + s * 8, y + 2, f + L - 8], [x + s * 9, y + 6, f + L - 4], lamp(s > 0 ? 'lampT' : 'lampO'), { hide: [out, ...UD] });
+      if (s > 0) b.group('mv_rime', [x, y, f + 11], () => { b.box('hs_rime', [x - 4.2, y - 9, f + 12], [x + 4.2, y + 4.2, f + 23], rime, { hide: ['down'] }); b.box('hs_rime2', [x - 4.2, y - 9, f + 43], [x + 4.2, y + 4.2, f + L - 9.5], rime, { hide: ['down'] }); });
+    }, [0, -s * HOSE_A, 0]); }
+  void black; void lamp;
+}
