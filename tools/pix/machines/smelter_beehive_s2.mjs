@@ -128,7 +128,7 @@ export function build(b) {
   box('neck#1', [-4, TOP - 0.5, -4], [4, 41, 4], gun); box('neck#2', [-5.2, 38, -5.2], [5.2, 39.2, 5.2], strap); box('neck#3', [-6.4, 40.2, -6.4], [6.4, 41.6, 6.4], strap);
   blockPart(b, 'port_in', 'item_input_port', 'up', [0, 40, 0], { keep: (el, i) => (i >= 5 && i <= 12) || (i >= 17 && i <= 24) });
   const oreFn = (g) => { const h = hsh(g.x >> 1, g.y >> 1, g.seed + 5), q = g.y === 0 || g.x === 0 ? 1 : 0; return h < 0.16 ? ['gun', 3] : h > 0.9 ? ['ironbar', 4] : ['ore', (h < 0.4 ? 1 : 2) + q]; };
-  box('ore#1', [-5.4, 40.5, -5.4], [5.4, 45, 5.4], oreFn);
+  box('ore#1', [-5.4, 41.6, -5.4], [5.4, 45, 5.4], oreFn);
   [[-2.6, 45.4, -2.2, 2.4, 20], [2.4, 45.2, 1.6, 2.6, 50], [-1.8, 45, 2.8, 2, 70], [2.6, 44.9, -3, 1.9, 10], [0.2, 46, -0.2, 1.9, 35], [-4, 44.8, 0.6, 1.5, 60]].forEach(([x, y, z, s, a], i) => box(`ore#${i + 2}`, [x - s, y - s * 0.8, z - s], [x + s, y + s * 0.8, z + s], oreFn, { origin: [x, y, z], rotation: [0, a, 0] }));
 
   // ---------------------------------------------------------------- front: the Firebox block, its flames drawn frame by frame
