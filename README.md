@@ -19,6 +19,8 @@ npm run concepts:render   # their hero renders and silhouettes -> out/da/
 npm run concepts:prompts  # concept image prompts (brief x machines x tiers) -> out/concepts/r1/prompts.md
 npm run concepts:generate # render them through image-generation-lab (LAB_URL, LAB_TOKEN), see tools/concepts/README.md
 npm run concepts:test     # prompt pack, lineage and lab-client tests
+npm run atelier           # 3D viewer of the machine models -> out/atelier/, see tools/atelier/README.md
+npm run atelier:check     # opens that viewer and plays every model (CI gate)
 node early/line.mjs       # round 3 early window: the assembly line as a 20 fps sheet -> out/early/
 tools/scenes/website-hero/build.sh  # website hero factory loops, physics-gated -> out/website-hero/
 node early/window-line.mjs # early-window layers (backdrop, logo + wordmark overlay) at 1x, 2x, 4x -> out/early/
