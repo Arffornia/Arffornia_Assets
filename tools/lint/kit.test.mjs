@@ -39,8 +39,8 @@ test('a cube added by hand under the name of a kit part is refused', () => {
 
   for (const name of ['port_ore#99', 'port_ore#22', 'port_ore']) assert.match(extra(name), /port_ore.* is not a cube the kit makes/, name);
 });
-test('a part of the machine whose name only starts like a kit part is accepted', () => {
-  const json = small((b) => { port(b, 'ore', { kind: 'energy_in', face: 'south', cell: [0, 0] }); b.box('ore_shelf', [-8, 0, -8], [8, 3, -6], metal()); });
+test('the ore that lies behind the port called ore, and a shelf beside it, are parts of the machine', () => {
+  const json = small((b) => { port(b, 'ore', { kind: 'energy_in', face: 'south', cell: [0, 0] }); b.box('ore_shelf', [-8, 0, -8], [8, 3, -6], metal()); b.box('ore#1', [-2, 0, -2], [2, 3, 2], metal()); });
 
   assert.deepEqual(check(json, 'copy'), []);
 });
