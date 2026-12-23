@@ -6,11 +6,11 @@ import { hsh, M, oct, pulse, ramp, ring } from '../../../concepts/vessel-press/l
 import { V } from '../../../concepts/vessel-press/lib_v2.mjs';
 import { brick, chimney, dark, exhaust, exhaustTracks, exitTracks, fireTracks, floor, gauge, gaugeTracks, HIDDEN, itemExit, keysOf, metal, pipe, plated, port, rivets } from '../kit.mjs';
 
-const L = 8, UP = 10, RX = 20.6, PY = 18.6, FZ = 21.4, BOIL = [-18.6, 16.4];
+const L = 8, UP = 10, RX = 20.6, PY = 19, FZ = 19.6, BOIL = [-18.6, 16.4];
 const DOWN = [6.15, 7.4];
 const OUT = { face: 'south', cell: [2, 0], closing: 'curtain', item: { size: [6, 2.2, 4.2], metal: ['iv', 4.5] } };
-const SPENT = { at: [20.5, -13], y0: 16, y1: 31.6, r: 1.7, face: 'east', carries: 'steam', from: 'spent_run', cause: 'bell', when: [[DOWN[0] + 0.1, DOWN[1]]] };
-const DIAL = { at: [BOIL[0], 20.6, BOIL[1] + 4.5], face: 'south' };
+const SPENT = { at: [20.5, -14], y0: 16, y1: 31.6, r: 1.7, face: 'east', carries: 'steam', from: 'spent_run', cause: 'bell', when: [[DOWN[0] + 0.1, DOWN[1]]] };
+const DIAL = { at: [BOIL[0] - 1, 20.6, BOIL[1] + 4.5], face: 'south' };
 
 export const meta = {
   title: 'Settling vat', footprint: [3, 3], height: 3, tier: 1, density: true, hero: { yaw: 28, pitch: 24 },
@@ -31,9 +31,9 @@ export const meta = {
 
 const iron = metal('gm', 3, plated(9)), frame = metal('gm', 3.5, rivets(4)), steel = metal('st', 4), brass = metal('br', 3.5, rivets(4)), copper = metal('cu', 2.6, plated(8)), orange = metal('or', 3, plated(10));
 
-// copper sheets of the pan: a light band above, one seam per sheet, one row of rivets under the rim
-const sheet = metal('cu', 3, (s, face) => { if (face === 'up' || face === 'down') return; s.shr(0, s.h - 2, s.w, 2, -1).shr(0, 3, s.w, 1, 0.8).shr(s.w - 1, 0, 1, s.h, -1.6); for (let x = 2; x < s.w - 2; x += 4) s.sh(x, 5, 1.6).sh(x, 6, -1.2); });
-const hoop = metal('gm', 3.2, rivets(8));
+// calm sheet for the large round parts: three steps of light from top to bottom, one row of rivets
+const smooth = (ramp, top, step) => metal(ramp, top, (s, face) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, `${ramp}:${face === 'up' ? top + 0.6 : face === 'down' ? top - 1.4 : top - 0.45 * Math.floor((3 * y) / s.h) + (y === 0 ? 0.7 : 0)}`); if (step && face !== 'up' && face !== 'down' && s.w > 5) for (let x = 2; x < s.w - 1; x += step) s.sh(x, 1, 1.3); });
+const sheet = smooth('cu', 3.6, 4), hoop = smooth('gm', 3.6, 6), enamel = smooth('or', 3.6);
 
 export function build(b) {
   floor(b, 'floor', { variant: 'slabs', holes: [[0, 1], [2, 1], [1, 2], [2, 2]] });
@@ -43,14 +43,14 @@ export function build(b) {
   itemExit(b, 'out', OUT);
 
   // brick: the hearth behind, the boiler's foot in front, the chimney in its corner
-  brick(b, 'hearth', { from: [-11.9, 3, -20], to: [23, 15, -8], seed: 3 });
+  brick(b, 'hearth', { palette: 'red', from: [-11.9, 3, -20], to: [23, 15, -8], seed: 3 });
   b.box('hearth_top', [-11.9, 15, -20.6], [23.6, 16, -8], frame);
   // ash door of the hearth, on the back
   b.box('ash_frame', [1, 3.6, -20.8], [13, 13.2, -20], frame); b.box('ash_door', [2.4, 4.8, -21.5], [11.6, 12, -20.8], metal('gm', 2, (s, face) => { if (face === 'north') for (const y of [2, 4]) s.shr(2, y, s.w - 4, 1, -2).shr(2, y + 1, s.w - 4, 1, 1); }));
   for (const y of [5.6, 10]) b.box(`ash_hinge${y > 8 ? 2 : 1}`, [10.4, y, -22], [13.6, y + 1.2, -20.82], steel); b.box('ash_latch', [1.6, 7.6, -22.1], [4.2, 9, -20.81], brass);
-  brick(b, 'foot', { from: [-23.4, 3, 9], to: [-8.4, 15, 21.6], seed: 5 });
+  brick(b, 'foot', { palette: 'red', from: [-23.4, 3, 9], to: [-8.4, 15, 21.6], seed: 5 });
   b.box('foot_top', [-23.8, 15, 8.4], [-8.02, 16, 22.2], frame);
-  chimney(b, 'chimney', { at: [-17.9, -17.9], y0: 3, y1: 47.8, w: 8, top: 'pot', from: 'hearth', cause: 'fire', door: 'north', seed: 4 });
+  chimney(b, 'chimney', { at: [-17.9, -17.9], y0: 3, y1: 47.8, w: 7, top: 'crown', palette: 'red', from: 'hearth', cause: 'fire', door: 'north', seed: 4 });
 
   // the vat
   oct(b, 'bed', [0, 16.5, 0], 18, 1, 'y', iron);
@@ -63,7 +63,7 @@ export function build(b) {
   for (const [s, n] of [[-1, 'w'], [1, 'e']]) {
     const x = (a, c) => (s > 0 ? [a, c] : [-c, -a]), bx = (name, [x0, x1], y0, y1, z, mat) => b.box(name, [x0, y0, -z], [x1, y1, z], mat);
     bx(`ram_seat_${n}`, x(18.2, 23.8), 16, 17.4, 4.6, frame);
-    bx(`ram_cyl_${n}#1`, x(18.6, 23.4), 17.4, 29.4, 3, orange);
+    bx(`ram_cyl_${n}#1`, x(18.6, 23.4), 17.4, 29.4, 3, enamel);
     bx(`ram_cyl_${n}#2`, x(18.4, 23.7), 22, 23.6, 3.3, frame); bx(`ram_cyl_${n}#3`, x(18.4, 23.7), 27.8, 29.42, 3.3, brass);
   }
 
@@ -79,11 +79,11 @@ export function build(b) {
     b.box('safety_post', [-9.4, 34.6, 7], [-6.8, 36.9, 11], frame);
     b.group('weight', [-8, 37, 9], () => { b.box('safety_cap', [-5, 36.25, 7.2], [-1.4, 36.9, 10.8], brass); b.box('safety_lever#1', [-9.2, 36.4, 7.6], [6, 37.9, 10.4], steel); b.box('safety_lever#2', [2.4, 35.1, 7.2], [5.8, 37.8, 10.8], metal('or', 3)); });
   });
-  // four guides keep the bell centred; a bolt through the front ones holds it down under pressure
-  for (const [s, n] of [[1, 'front'], [-1, 'back']]) {
-    const z = (a, c) => (s > 0 ? [a, c] : [-c, -a]), bx = (name, x0, x1, y0, y1, [z0, z1], mat) => b.box(name, [x0, y0, z0], [x1, y1, z1], mat);
-    for (const [i, x] of [-4.5, 4.5].entries()) bx(`lug_${n}${i}`, x - 2, x + 2, 23.4, 32.6, z(18.1, 19.9), frame);
-    if (s > 0) b.group(`bolts_${n}`, [0, 30.6, s * 19], () => { for (const [i, x] of [-4.5, 4.5].entries()) bx(`bolt_${n}#${i + 1}`, x - 1.2, x + 1.2, 29.72, 31.6, z(16.6, 20.6), brass); bx(`bolt_${n}#3`, -6.2, 6.2, 29.9, 31.4, z(19.95, 21.2), steel); bx(`bolt_${n}#4`, -2.2, 2.2, 29.4, 31.9, z(19.9, 21.4), metal('rd', 3.5)); });
+  // a double bolt slides over the rim of the bell and holds it down under pressure
+  {
+    const bx = (name, x0, x1, y0, y1, [z0, z1], mat) => b.box(name, [x0, y0, z0], [x1, y1, z1], mat);
+    for (const [i, x] of [-4.5, 4.5].entries()) bx(`lug${i}`, x - 2, x + 2, 23.4, 32.6, [18.1, 19.9], metal('gm', 4.2, rivets(5)));
+    b.group('bolts_front', [0, 30.6, 19], () => { for (const [i, x] of [-4.5, 4.5].entries()) bx(`bolt_front#${i + 1}`, x - 1.2, x + 1.2, 29.72, 31.6, [16.6, 20.6], brass); bx('bolt_front#3', -6.2, 6.2, 29.9, 31.4, [19.95, 21.2], steel); bx('bolt_front#4', -2.2, 2.2, 29.4, 31.9, [19.9, 21.4], metal('rd', 3.5)); });
   }
 
   // the boiler, on its foot
@@ -92,21 +92,24 @@ export function build(b) {
   gauge(b, 'dial', DIAL);
 
   // steam in: one level from the boiler to each ram; steam out: the right ram's lid, the left one's draught in the chimney
-  pipe(b, 'main', { path: [[BOIL[0] + 3.6, PY, FZ], [RX, PY, FZ], [RX, PY, 3]], r: 1.3, carries: 'steam', from: 'boiler', to: 'ram_cyl_e', cause: 'fire' });
+  pipe(b, 'main', { path: [[BOIL[0] + 3.95, PY, FZ], [RX, PY, FZ], [RX, PY, 3]], r: 1.3, carries: 'steam', from: 'boiler', to: 'ram_cyl_e', cause: 'fire' });
   pipe(b, 'branch', { path: [[-RX, PY, 11.95], [-RX, PY, 3]], r: 1.3, carries: 'steam', from: 'boiler', to: 'ram_cyl_w', cause: 'fire' });
   exhaust(b, 'spent', SPENT);
-  pipe(b, 'spent_run', { path: [[RX, 21, -3], [RX, 21, -11.6]], r: 1.4, carries: 'steam', from: 'ram_cyl_e', to: 'spent', cause: 'bell' });
+  pipe(b, 'spent_run', { path: [[RX, 21, -3], [RX, 21, -12.6]], r: 1.4, carries: 'steam', from: 'ram_cyl_e', to: 'spent', cause: 'bell' });
   pipe(b, 'draught', { path: [[-RX, 21, -3], [-RX, 21, -14]], r: 1.4, carries: 'steam', from: 'ram_cyl_w', to: 'chimney', cause: 'bell' });
   const vx = -9.4; b.box('valve_body', [vx - 2.3, PY - 2.3, FZ - 2.3], [vx + 2.3, PY + 2.3, FZ + 2.3], brass);
-  b.group('steam_valve', [vx, 22, FZ], () => { b.box('valve_wheel#3', [vx - 0.7, 20.6, FZ - 0.7], [vx + 0.7, 23.5, FZ + 0.7], steel); b.box('valve_wheel#1', [vx - 2.4, 22, FZ - 0.8], [vx + 2.4, 23.2, FZ + 0.8], metal('rd', 3.5)); b.box('valve_wheel#2', [vx - 0.8, 22.01, FZ - 2.4], [vx + 0.8, 23.19, FZ + 2.4], metal('rd', 3.5)); });
+  b.group('steam_valve', [vx, 22.4, FZ], () => { b.box('valve_wheel#3', [vx - 0.7, 21, FZ - 0.7], [vx + 0.7, 23.3, FZ + 0.7], steel); b.box('valve_wheel#1', [vx - 2.4, 22, FZ - 0.8], [vx + 2.4, 23.2, FZ + 0.8], metal('rd', 3.5)); b.box('valve_wheel#2', [vx - 0.8, 22.01, FZ - 2.4], [vx + 0.8, 23.19, FZ + 2.4], metal('rd', 3.5)); });
 
-  // the tap over the trough: the liquor sets inside the exit block and comes out as a cake
-  const turn = { origin: [0, 20, 0], rotation: [0, 45, 0] };
-  b.box('tap#1', [-1.5, 20.6, 16.4], [1.5, 23, 22.6], brass, turn); b.box('tap#2', [-1.1, 19.8, 20.4], [1.1, 20.6, 22.4], brass, turn); b.box('tap#3', [-0.8, 23, 18.6], [0.8, 24.4, 20.2], steel, turn);
-  const [tx0, tx1, tz0, tz1] = [12, 18.2, 14, 18.9];
-  b.box('trough#1', [tx0, 16, tz0], [tx1, 16.6, tz1], frame); b.box('trough#2', [tx0, 16.6, tz1 - 0.9], [tx1, 18.2, tz1], frame); b.box('trough#3', [tx0, 16.6, tz0], [tx1, 18.2, tz0 + 0.9], frame); b.box('trough#4', [tx0, 16.6, tz0 + 0.9], [tx0 + 0.9, 18.2, tz1 - 0.9], frame); b.box('trough#5', [tx1 - 0.9, 16.6, tz0 + 0.9], [tx1, 18.2, tz1 - 0.9], frame);
-  b.box('puddle', [tx0 + 0.9, 16.6, tz0 + 0.9], [tx1 - 0.9, 17.4, tz1 - 0.9], M.liquid('bone'));
-  b.group('pour', [15.1, 19.8, 15.1], () => b.box('stream', [14.3, 17.4, 14.95], [15.9, 19.8, 16.1], M.liquid('bone')));
+  // the tap reaches over the steam main and pours, in plain view, into the trough on the exit: the liquor sets inside and
+  // comes out below as a cake
+  b.box('tap#1', [12.4, 20.9, 10.6], [15.6, 23.5, 23.2], brass); b.box('tap#2', [12.8, 19.8, 21.6], [15.2, 20.9, 23.2], brass); b.box('tap#3', [13.3, 23.5, 19], [14.7, 24.3, 20.4], steel); b.box('tap#4', [11.8, 24.3, 19], [16.2, 25.3, 20.4], metal('rd', 3.5));
+  const [tx0, tx1, tz0, tz1] = [10.4, 17.6, 20.9, 23.9];
+  b.box('trough#1', [tx0, 16, tz0], [tx1, 16.5, tz1], brass); b.box('trough#2', [tx0, 16.5, tz1 - 0.6], [tx1, 17.4, tz1], brass); b.box('trough#3', [tx0, 16.5, tz0], [tx1, 17.4, tz0 + 0.6], brass); b.box('trough#4', [tx0, 16.5, tz0 + 0.6], [tx0 + 0.8, 17.4, tz1 - 0.6], brass); b.box('trough#5', [tx1 - 0.8, 16.5, tz0 + 0.6], [tx1, 17.4, tz1 - 0.6], brass);
+  b.box('puddle', [tx0 + 0.8, 16.5, tz0 + 0.6], [tx1 - 0.8, 17.1, tz1 - 0.6], M.liquid('bone'));
+  b.group('pour', [14, 19.8, 22.5], () => b.box('stream', [13, 17.1, 21.9], [15, 19.8, 23.1], M.liquid('bone')));
+
+  // the kit's exhaust is 5 px too tall to rise with the bell, so this outlet is declared by hand
+  b.meta.pipes.push({ name: 'safety', carries: 'steam', from: 'dome2', to: 'air', cause: 'weight', when: [[0.4, 2.7]] });
 
   clips(b);
 }
@@ -127,10 +130,10 @@ function clips(b) {
   b.anim('start', 4, { ...quiet(4), ...fireTracks('fire', 4, (t) => t > 0.4), ...gaugeTracks(b, 'dial', DIAL, 4, (t) => 0.05 + 0.57 * ramp(t, 1, 3.9)) }); b.anims.at(-1).loop = 'hold';
   b.anim('blocked', 2, { ...quiet(2), ...fireTracks('fire', 2), weight: { rotation: T((t) => [0, 0, 4.5 + 1.5 * Math.sin(2 * Math.PI * t * 2)], 2) }, ...gaugeTracks(b, 'dial', DIAL, 2, (t) => 0.94 + 0.03 * Math.sin(2 * Math.PI * t * 2)) });
   b.anim('stop', 4, { ...quiet(4), ...fireTracks('fire', 4, (t) => t < 1.6), ...gaugeTracks(b, 'dial', DIAL, 4, (t) => 0.05 + 0.57 * (1 - ramp(t, 0.6, 3.8))) }); b.anims.at(-1).loop = 'hold';
-  const steam = (o) => ({ kind: 'steam', ...o }), at = [-3.2, 37, 9], [smoke] = b.meta.fx.filter((f) => f.id === 'chimney_smoke');
+  const steam = (o) => ({ kind: 'steam', ...o }), at = [-3.2, 36.6, 11.4], [smoke] = b.meta.fx.filter((f) => f.id === 'chimney_smoke');
   b.meta.fx.push(
-    steam({ id: 'safety', at, rise: 16, spread: 2.4, life: 0.9, count: 9, size: 0.9, when: [[0.4, 2.7]], anims: ['working'] }), steam({ id: 'safety_blocked', at, rise: 20, spread: 3, life: 0.67, count: 10, size: 1.1, anims: ['blocked'] }),
-    steam({ id: 'vat', at: [0, 25, 0], rise: 22, spread: 13, life: 1.8, count: 14, size: 1.3, when: [[3.8, 6.2]], anims: ['working'] }),
+    steam({ id: 'safety', at, rise: 16, spread: 1.4, life: 0.9, count: 9, size: 0.9, when: [[0.4, 2.7]], anims: ['working'] }), steam({ id: 'safety_blocked', at, rise: 20, spread: 3, life: 0.67, count: 10, size: 1.1, anims: ['blocked'] }),
+    ...[-1, 1].map((q) => steam({ id: `vat${q}`, at: [0, 27.4, q * 14], rise: 9, spread: 7, life: 1.2, count: 7, size: 1, when: [[4, 6]], anims: ['working'] })),
     steam({ id: 'draught_steam', at: smoke.at, rise: 30, spread: 2.4, life: 1, count: 8, size: 1.3, when: SPENT.when, anims: ['working'] }),
     { ...smoke, id: 'smoke_blocked', anims: ['blocked'] }, { ...smoke, id: 'smoke_start', anims: ['start'], when: [[0.8, 4]] }, { ...smoke, id: 'smoke_stop', anims: ['stop'], when: [[0, 1.6]] });
 }
