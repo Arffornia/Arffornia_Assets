@@ -1,0 +1,42 @@
+{
+ "candidates": {
+  "A": "/home/brian/Documents/arffornia/wt-assets-blocks/concepts/hand-blocks/boards/full_A.jpg",
+  "final": "/home/brian/Documents/arffornia/wt-assets-blocks/concepts/hand-blocks/boards/full_final.jpg",
+  "previous": "/home/brian/Documents/arffornia/wt-assets-blocks/concepts/hand-blocks/boards/full_previous.jpg"
+ },
+ "jobs": {
+  "2c1da9aa": {
+   "A": "A",
+   "B": "previous",
+   "pair": "A|previous"
+  },
+  "2d3dcb94": {
+   "A": "previous",
+   "B": "final",
+   "pair": "final|previous"
+  },
+  "5654a164": {
+   "A": "previous",
+   "B": "A",
+   "pair": "A|previous"
+  },
+  "9bb984c0": {
+   "A": "final",
+   "B": "previous",
+   "pair": "final|previous"
+  },
+  "a4cee248": {
+   "A": "A",
+   "B": "final",
+   "pair": "A|final"
+  },
+  "be75e162": {
+   "A": "final",
+   "B": "A",
+   "pair": "A|final"
+  }
+ },
+ "mode": "tournament",
+ "reference": "/home/brian/Documents/arffornia/wt-assets-blocks/concepts/hand-blocks/refs/reference.png",
+ "seed": 3416293030
+}
