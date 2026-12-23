@@ -1,0 +1,73 @@
+{
+ "candidates": {
+  "blindage1": "concepts/hand-blocks/boards/blindage.jpg",
+  "blindage2": "concepts/hand-blocks/boards/blindage_v2.jpg",
+  "exo1": "concepts/hand-blocks/boards/exo.jpg",
+  "exo2": "concepts/hand-blocks/boards/exo_v2.jpg"
+ },
+ "jobs": {
+  "0dd3e8f4": {
+   "A": "exo2",
+   "B": "exo1",
+   "pair": "exo1|exo2"
+  },
+  "17f5265e": {
+   "A": "exo1",
+   "B": "exo2",
+   "pair": "exo1|exo2"
+  },
+  "36930475": {
+   "A": "blindage2",
+   "B": "blindage1",
+   "pair": "blindage1|blindage2"
+  },
+  "3b5daea4": {
+   "A": "exo1",
+   "B": "blindage2",
+   "pair": "blindage2|exo1"
+  },
+  "523724b7": {
+   "A": "exo2",
+   "B": "blindage2",
+   "pair": "blindage2|exo2"
+  },
+  "69e42f82": {
+   "A": "blindage2",
+   "B": "exo1",
+   "pair": "blindage2|exo1"
+  },
+  "b4108a9f": {
+   "A": "blindage1",
+   "B": "blindage2",
+   "pair": "blindage1|blindage2"
+  },
+  "ca08c1e4": {
+   "A": "blindage1",
+   "B": "exo2",
+   "pair": "blindage1|exo2"
+  },
+  "d419b9ec": {
+   "A": "exo1",
+   "B": "blindage1",
+   "pair": "blindage1|exo1"
+  },
+  "da91e6bd": {
+   "A": "blindage1",
+   "B": "exo1",
+   "pair": "blindage1|exo1"
+  },
+  "e0c79bb7": {
+   "A": "exo2",
+   "B": "blindage1",
+   "pair": "blindage1|exo2"
+  },
+  "f6a7dc71": {
+   "A": "blindage2",
+   "B": "exo2",
+   "pair": "blindage2|exo2"
+  }
+ },
+ "mode": "tournament",
+ "reference": "concepts/hand-blocks/refs/reference.png",
+ "seed": 1046986012
+}

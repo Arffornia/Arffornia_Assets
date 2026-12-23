@@ -1,0 +1,73 @@
+{
+ "candidates": {
+  "blindage": "concepts/hand-blocks/boards/blindage.jpg",
+  "ceramique": "concepts/hand-blocks/boards/ceramique.jpg",
+  "exo": "concepts/hand-blocks/boards/exo.jpg",
+  "pierre": "concepts/hand-blocks/boards/pierre.jpg"
+ },
+ "jobs": {
+  "0dff1ce0": {
+   "A": "ceramique",
+   "B": "exo",
+   "pair": "ceramique|exo"
+  },
+  "1787d600": {
+   "A": "exo",
+   "B": "blindage",
+   "pair": "blindage|exo"
+  },
+  "2ac60dc0": {
+   "A": "pierre",
+   "B": "exo",
+   "pair": "exo|pierre"
+  },
+  "317b41f5": {
+   "A": "pierre",
+   "B": "ceramique",
+   "pair": "ceramique|pierre"
+  },
+  "5ce65a85": {
+   "A": "exo",
+   "B": "ceramique",
+   "pair": "ceramique|exo"
+  },
+  "5f7f2b6c": {
+   "A": "blindage",
+   "B": "ceramique",
+   "pair": "blindage|ceramique"
+  },
+  "6ae1160b": {
+   "A": "exo",
+   "B": "pierre",
+   "pair": "exo|pierre"
+  },
+  "caae098f": {
+   "A": "ceramique",
+   "B": "blindage",
+   "pair": "blindage|ceramique"
+  },
+  "de26874a": {
+   "A": "blindage",
+   "B": "exo",
+   "pair": "blindage|exo"
+  },
+  "e815d0f4": {
+   "A": "blindage",
+   "B": "pierre",
+   "pair": "blindage|pierre"
+  },
+  "f439529d": {
+   "A": "pierre",
+   "B": "blindage",
+   "pair": "blindage|pierre"
+  },
+  "f902522e": {
+   "A": "ceramique",
+   "B": "pierre",
+   "pair": "ceramique|pierre"
+  }
+ },
+ "mode": "tournament",
+ "reference": "concepts/hand-blocks/refs/reference.png",
+ "seed": 434400969
+}

@@ -5,22 +5,72 @@
  "phases": {
   "P1": {
    "name": "blockout",
-   "status": "blocked",
+   "status": "pass",
    "errors": 0,
    "warnings": 1,
-   "loops": 5,
-   "maxLoops": 5,
+   "loops": 8,
+   "maxLoops": 7,
    "scores": [
     5,
     6,
     6,
     5,
-    6
+    6,
+    6,
+    5,
+    7
    ],
-   "score": 6,
-   "notes": "loop 5 (extension 2): front reads as a chibi fox and the 215 deg silhouette matches the concept; side still an upright column, no rounded rump or haunch mass over the hind feet; tail base too big, reads as a crate in the 35 deg view; snout and inner ear step barely visible from the front",
-   "build": "5f4aef95b7",
-   "date": "2026-12-08T20:01:05.757Z"
+   "score": 7,
+   "notes": "2026-12-09 viewer review: likes the body and the tail; picked head D (flat Minecraft-fox face) out of four",
+   "build": "57ccd201b0",
+   "date": "2026-12-09T17:12:28.929Z",
+   "extensions": [
+    {
+     "loops": 2,
+     "by": "coordinator",
+     "notes": "main session: one more P1 pass with concrete shape rules (two masses, neck notch, pear body, plump 3-mass tail, splayed fin ears, wedge snout, legs), max 2 loops, then stop",
+     "date": "2026-12-08T19:58:26.521Z"
+    },
+    {
+     "loops": 2,
+     "by": "coordinator",
+     "notes": "Brian 2026-12-09 on the fox: head too big, too flat and square on top. Agents own the model end to end; 2 more loops with a smaller domed head, then stop",
+     "date": "2026-12-09T08:54:45.786Z"
+    }
+   ]
+  },
+  "P2": {
+   "name": "shape",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 1,
+   "maxLoops": 3,
+   "scores": [
+    7
+   ],
+   "score": 7,
+   "notes": "2026-12-09: shape accepted on the owner's verdict in the 3D viewer (body, tail, head D)",
+   "build": "57ccd201b0",
+   "date": "2026-12-09T17:12:36.814Z"
+  },
+  "P3": {
+   "name": "texture",
+   "status": "pass",
+   "errors": 0,
+   "warnings": 1,
+   "loops": 3,
+   "maxLoops": 3,
+   "scores": [
+    5,
+    5,
+    10
+   ],
+   "score": 10,
+   "notes": "2026-12-16 owner approved the fox as is",
+   "build": "65de93e993",
+   "date": "2026-12-09T17:15:00.808Z",
+   "extensions": []
   }
  }
 }
