@@ -35,7 +35,7 @@ try {
     const by = {}; for (const f of fnd) (by[f.check] ||= []).push(f.msg);
     console.log(`${id}: ${bbmodel.elements.length} cubes, ${fnd.length} lint errors`, Object.entries(by).map(([k, m]) => `${k} ${m.length}`).join(', '));
     if (args.includes('--lint')) { const seen = new Set(); for (const [k, m] of Object.entries(by)) for (const x of m) { const key = k + x.replace(/#\d+/g, '').replace(/ \(.*|by .*/, ''); if (!seen.has(key)) { seen.add(key); console.log(`   ${k}: ${x.slice(0, 170)}`); } } }
-    const [fx, fz] = mod.meta.footprint, H = mod.meta.height, L = bbmodel.animations[0].length, S = Math.max(fx, fz, H + 0.6), anim = 'working';
+    const [fx, fz] = mod.meta.footprint, H = mod.meta.height, anim = args.includes('--clip') ? args[args.indexOf('--clip') + 1] : 'working', L = bbmodel.animations.find((a) => a.name === anim).length, S = Math.max(fx, fz, H + 0.6);
     const off = [(fx % 2) / 2, (fz % 2) / 2], shots = mod.meta.shots, me = { model: bbmodel, anim }, hero = mod.meta.hero || {};
     const base0 = hero.player ? -35 : 25;
     const base = { items: [me], floorOffset: off, target: [hero.tx ?? 0.45, H * 0.4, 0], yaw: hero.yaw ?? 28, pitch: hero.pitch ?? 24, dist: hero.dist ?? S * 2.15 + 1.6, players: [{ at: hero.player || [fx / 2 + 0.95, -fz / 2 + 0.7], yaw: base0 }] };

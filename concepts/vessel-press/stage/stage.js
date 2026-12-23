@@ -48,7 +48,7 @@ async function init(o) {
     model.root.traverse((n) => { if (!n.isMesh) return; n.castShadow = !/^glass/.test(n.name); for (const m of [].concat(n.material)) { if (m.transparent) { m.opacity = 0.25; m.color = new THREE.Color('#cfe6ee'); } if (o.clay) { m.map = null; m.color = new THREE.Color('#b9b2a6'); } } });
     const g = new THREE.Group(); g.add(model.root); g.position.set(q.at?.[0] || 0, 0, q.at?.[1] || 0); g.rotation.y = THREE.MathUtils.degToRad(q.yaw || 0); scene.add(g); items.push({ model, anim: q.anim, t: q.t });
     const an = q.model.animations.find((a) => a.name === q.anim);
-    for (const e of (an && o.fx !== false ? q.model.arffornia.fx || [] : [])) { const ps = []; for (let i = 0; i < (e.count || 8); i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: e.color || (e.kind === 'smoke' ? '#77716c' : '#f1f3f4'), roughness: 1, transparent: true, depthWrite: false })); m.renderOrder = 4; g.add(m); ps.push(m); } fx.push({ e, ps, life: e.life || 2, g, len: an.length }); }
+    for (const e of (an && o.fx !== false ? q.model.arffornia.fx || [] : [])) { if (e.anims && !e.anims.includes(q.anim)) continue; const ps = []; for (let i = 0; i < (e.count || 8); i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: e.color || (e.kind === 'smoke' ? '#77716c' : '#f1f3f4'), roughness: 1, transparent: true, depthWrite: false })); m.renderOrder = 4; g.add(m); ps.push(m); } fx.push({ e, ps, life: e.life || 2, g, len: an.length }); }
   }
   for (const p of o.players || []) { const g = player(); g.position.set(p.at[0], 0, p.at[1]); g.rotation.y = THREE.MathUtils.degToRad(p.yaw || 0); scene.add(g); }
   poseAll(o.t || 0);
