@@ -3,8 +3,8 @@
 // Ore goes in through the port sunk in the crown. The tap pours into a mould on rails, on the roof of the output port;
 // the mould rolls under its hood, drops the ingot into the port, and it leaves through the curtain just below.
 import { addRamp, GLOW, hsh, RAMPS } from '../pix.mjs';
-import { blockTexture, facePoint } from '../blockpart.mjs';
-import { brick, brickAt, chimney, exitTracks, fallen, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, port, rivets, SHOWN } from '../kit.mjs';
+import { blockTexture } from '../blockpart.mjs';
+import { brick, chimney, exitTracks, fallen, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, port, rivets, SHOWN } from '../kit.mjs';
 
 addRamp('amber', ['#5c1c04', '#b4460c', '#ff8a1e', '#ffc24e', '#fff2c4'], null, { glow: true });
 addRamp('flame', ['#c42e1a', '#d0661c', '#dd7b2a', '#f1a652', '#fad290'], null, { glow: true });
@@ -13,7 +13,7 @@ addRamp('rock', ['#1f2023', '#3a3b3f', '#5a5b60', '#7d7e83', '#a6a7ab'], null);
 addRamp('ore', ['#3a2418', '#6e4532', '#a4704f', '#d0a07c', '#f0cfae'], null);
 
 const L = 6;
-const OUT = { face: 'east', cell: [1, 0], closing: 'curtain', item: { size: [5.6, 2.2, 4.4], metal: ['st', 6] } };
+const OUT = { face: 'east', cell: [1, 0], closing: 'curtain', item: { size: [5.6, 2.2, 4.4], metal: ['st', 5], hot: true } };
 const POUR = [0.3, 1.7], ROLL = [2.2, 2.95], DROP = 3.02, BACK = [3.45, 4.4], TRAVEL = 8;
 // [name, y0, y1, half width, corner cut]
 const COURSES = [['dome_1', 21, 27, 15.4, 7.7], ['dome_2', 27, 33, 14.2, 7.1], ['dome_3', 33, 39, 12.4, 6]];
@@ -25,14 +25,14 @@ export const meta = {
   density: true,
   process: [
     { name: 'ore mouth', parts: ['port_ore#*', 'ore#*'] },
-    { name: 'firebox', parts: ['port_fire#*', 'fire_hearth'] },
+    { name: 'firebox', parts: ['port_fire#*', 'fire_*'] },
     { name: 'stoke holes', parts: ['stoke_*'] },
     { name: 'tap and mould', parts: ['tap#*', 'mould#*', 'hood#*', 'bench#*'] },
     { name: 'output port', parts: ['port_out#*'] },
     { name: 'slag pot', parts: ['slag_pot#*', 'slag#*', 'slag_spout'] },
   ],
   joints: {
-    glow: { type: 'free', light: true, drawing: true, why: 'the fire and what it keeps red: coal bed, stoke holes, slag' },
+    glow: { type: 'free', light: true, drawing: true, why: 'what the fire keeps red: stoke holes, slag' },
     stream: { type: 'free', light: true, why: 'the metal stream from the tap' },
     ingot_hot: { type: 'free', light: true, drawing: true, why: 'the metal rises in the mould, then sets there' },
     mould: { type: 'prismatic', axis: 'z' },
@@ -56,38 +56,19 @@ meta.fx = [{ id: 'hood_steam', kind: 'steam', at: [19.7, 22.6, -4], anims: ['wor
 export const look = { glow: 1.2 };
 
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const NORMAL = { north: [0, 0, -1], south: [0, 0, 1], west: [-1, 0, 0], east: [1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
 const ramp = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const [name, level] = pick(x, y, c), colour = hexRgb(RAMPS[name][Math.max(0, Math.min(4, level))]); c.put(x, y, colour); if (GLOW.has(name)) c.glow(x, y, colour); } } });
 
 export function build(b) {
-  // The kit's brick is a full mass. The kiln stands round three port blocks, so these two walls take the kit's bricks
-  // (brickAt) on slabs that leave the cells of the ports empty.
-  const shell = (name, wall, slabs, depth) => {
-    const w = { ...wall, name }; (b.meta.masonry ||= []).push(w); let n = 0;
-    const put = (from, to, hide, turn = {}) => b.box(`${name}#${++n}`, from, to, { paint(c) {
-      const a = ((turn.rotation?.[1] || 0) * Math.PI) / 180, [cs, sn] = [Math.cos(a), Math.sin(a)], spin = ([X, Y, Z]) => [X * cs + Z * sn, Y, Z * cs - X * sn];
-      for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
-        const p = facePoint[c.face]((x + 0.5) / c.w, (y + 0.5) / c.h, from, to), q = a ? spin(p.map((v, i) => v - turn.origin[i])).map((v, i) => v + turn.origin[i]) : p;
-        c.put(x, y, hexRgb(brickAt(w, q, spin(NORMAL[c.face])).colour));
-      }
-    } }, { hide: ['down', ...hide], ...turn });
-    for (const [from, to, hide] of slabs) put(from, to, hide);
-    const { from: [, y0], to: [r, y1], cut } = w, m = r - cut / 2, half = cut / Math.SQRT2;
-    CORNERS.forEach(([sx, sz, a], i) => { const o = [sx * m, y0, sz * m]; put([o[0] - half, y0, o[2] - depth], [o[0] + half, y1 - 0.02, o[2]], ['north', 'east', 'west'], { origin: o, rotation: [0, a, 0] }); });
-  };
-
   floor(b, 'floor', { variant: 'slabs', holes: [[1, 1], [1, 2], [2, 1]], seed: 4 });
   port(b, 'ore', { kind: 'item_in', face: 'up', cell: [1, 1] });
   port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] });
   itemExit(b, 'out', OUT);
 
   // ---------------------------------------------------------------- the kiln
-  shell('drum', { from: [-16, 3, -16], to: [16, 21, 16], cut: 8, palette: 'orange', seed: 2 }, [
-    [[-8, 3, -16], [8, 15, 8], ['south', 'east', 'west', 'up']], [[-16, 3, -8], [-8, 15, 8], ['south', 'north', 'east', 'up']],
-    [[-8, 15, -16], [8, 21, 16], ['east', 'west', 'down']], [[-16, 15, -8], [16, 20.99, 8], ['north', 'south', 'down']]], 1.5);
+  // the walls go round the port blocks
+  brick(b, 'drum', { from: [-16, 3, -16], to: [16, 21, 16], cut: 8, palette: 'orange', seed: 2, openings: [[[-8, 0, 8], [8, 15, 24]], [[8, 0, -8], [24, 15, 8]]] });
   COURSES.forEach(([name, y0, y1, r, cut], i) => brick(b, name, { from: [-r, y0, -r], to: [r, y1, r], cut, palette: 'orange', seed: 3 + i }));
-  const { from: [, c0], to: [R, c1], cut } = CROWN, k = R - cut;
-  shell('crown', CROWN, [[[-k, c0, 8], [k, c1, R], ['north', 'east', 'west']], [[-k, c0, -R], [k, c1, -8], ['south', 'east', 'west']], [[8, c0, -k], [R, c1 - 0.01, k], ['north', 'south', 'west']], [[-R, c0, -k], [-8, c1 - 0.01, k], ['north', 'south', 'east']]], 1.8);
+  brick(b, 'crown', { ...CROWN, openings: [[[-8, 0, -8], [8, 48, 8]]] });
   const band = (id, y, r, q, h) => {
     const strap = metal('gm', 3.5, rivets(7)), w = r + 0.5, s = q / Math.SQRT2 + 0.3, m = r - q / 2 + 0.36;
     b.box(`${id}#1`, [-(r - q) - 0.1, y, -w], [r - q + 0.1, y + h, w], strap, { hide: ['east', 'west'] }); b.box(`${id}#2`, [-w, y + 0.01, -(r - q) - 0.1], [w, y + h - 0.01, r - q + 0.1], strap, { hide: ['north', 'south'] });
@@ -120,10 +101,8 @@ export function build(b) {
   };
   const W = ([u, y, d]) => [-16 - d, y, u], N = ([u, y, d]) => [u, y, -16 - d];
   stoke('w', W); stoke('n', N);
-  const ember = ramp((x, y, c) => hsh(x, y, c.seed) < 0.3 ? ['crust', 1] : ['amber', hsh(x, y, c.seed + 1) < 0.5 ? 2 : 1]), runny = ramp((x, y, c) => ['amber', hsh(x >> 1, y >> 1, c.seed) < 0.75 ? 1 : 2]), tongue = ramp((x, y, c) => ['amber', y === 0 ? 1 : y < c.h / 2 ? 2 : 3]);
+  const runny = ramp((x, y, c) => ['amber', hsh(x >> 1, y >> 1, c.seed) < 0.75 ? 1 : 2]);
   b.group('glow', [0, 5.4, 0], () => {
-    b.box('hot_bed', [-4.9, 4.95, 16.1], [4.9, 6, 17], ember);
-    [[-4.1, 1.9, 8.3], [-1.6, 2.9, 11.8], [1.5, 1.9, 9], [3.9, 2.1, 10.6]].forEach(([x, w, y], i) => b.box(`hot_flame${i}`, [x - w / 2, 5.9, 16.2 + (i % 2) * 0.2], [x + w / 2, y, 16.7 + (i % 2) * 0.2], tongue));
     b.box('hot_run#1', [10.5, 14.5, 12], [12.1, 14.75, 20.42], runny, { hide: ['down'] }); b.box('hot_run#2', [10.6, 10.2, 20.41], [12, 14.74, 21.2], runny);
     b.box('hot_slag', [9.8, 10.3, 18.1], [14.2, 10.6, 22.5], ramp((x, y) => (hsh(x >> 1, y >> 1, 77) < 0.4 ? ['crust', 2] : ['amber', hsh(x >> 1, y >> 1, 78) < 0.6 ? 1 : 2])), { hide: ['down'] });
     b.box('stoke_fire_w', W([-3, 5.4, 0.62]), W([3, 12.4, 0.68]), fire(1), { hide: ['east', 'up', 'down', 'north', 'south'] });
