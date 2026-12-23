@@ -8,6 +8,8 @@ import { blockPart, blockTexture, facePoint } from '../blockpart.mjs';
 import { brick, CORNERS, cutBox, deck, iron, paintAt } from '../detail.mjs';
 
 addRamp('amber', ['#5c1c04', '#b4460c', '#ff8a1e', '#ffc24e', '#fff2c4'], null, { glow: true });
+// the Firebox block's own flame colours, lit in the dark
+addRamp('flame', ['#c42e1a', '#d0661c', '#dd7b2a', '#f1a652', '#fad290'], null, { glow: true });
 addRamp('crust', ['#0d0908', '#1d1411', '#33241d', '#54402f', '#8a7a6c'], null);
 addRamp('ore', ['#3a2418', '#6e4532', '#a4704f', '#d0a07c', '#f0cfae'], null);
 addRamp('ironbar', ['#2a2c30', '#474b51', '#6b7077', '#959ba2', '#c4c9ce'], null);
@@ -139,9 +141,9 @@ export function build(b) {
   // the tongues are stretched upwards, since the coals and the grate bars hide the lowest rows
   const ROWS = [2, 3, 4, 5, 6, 6, 7, 7, 8];
   const flames = (frame, dx = 0) => (g) => {
-    const t = blockTexture('firebox_a'), row = ROWS[Math.min(8, g.y + 9 - g.h)], o = ((frame * 64 + 2 + row) * t.w + 2 + Math.min(11, g.x + dx)) * 4, [red, green, blue] = [t.data[o], t.data[o + 1], t.data[o + 2]];
+    const t = blockTexture('firebox_a'), row = ROWS[Math.min(8, g.y + 9 - g.h)], o = ((frame * 64 + 2 + row) * t.w + 2 + Math.min(11, g.x + dx)) * 4, [red, green] = [t.data[o], t.data[o + 1]];
     if (red < 60) return ['soot', row > 6 ? 2 : 0];
-    return green < 60 ? [196, 46, 26] : [red, green, blue].map((v) => Math.min(255, Math.round(v * 1.06)));
+    return ['flame', green < 60 ? 0 : green < 110 ? 1 : green < 150 ? 2 : green < 200 ? 3 : 4];
   };
   box('fire_back', [-6, 4.6, 15.9], [6, 13.6, 16.1], cold);
   for (const [i, id] of ['flame_a', 'flame_b', 'flame_c'].entries()) b.group(id, [0, 5, 16], () => {
