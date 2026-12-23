@@ -32,15 +32,21 @@ class Atlas {
   write(file, anim) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, pngOf(this.S, this.S * this.n, (x, y) => this.px[y * this.S + x], true)); if (anim) fs.writeFileSync(`${file}.mcmeta`, `${JSON.stringify({ animation: anim })}\n`); }
 }
 export const stats = {};
-// part.anim = { frames: number of drawings, order: mcmeta frame list }
-export function writePart(pack, name, part, { quiet } = {}) {
+// part.anim = { frames: number of drawings, meta: mcmeta animation, size: side of its texture (64) }
+// box options: light = 1 to 15, seen lit in the dark (NeoForge face data); dense = texels per px, 1 but for a screen
+// fit: the smallest square texture that holds the block, in place of 256
+export function writePart(pack, name, part, { quiet, fit } = {}) {
+  if (fit) for (const size of [64, 128]) try { return write(pack, name, part, size, quiet); } catch (e) { if (e.message !== 'atlas full') throw e; }
+  return write(pack, name, part, 256, quiet);
+}
+function write(pack, name, part, size, quiet) {
   if (!quiet) flicker(name, part.boxes.filter((b) => !b.ghost));
-  const still = new Atlas(256), moving = part.anim && new Atlas(64, part.anim.frames), textures = {}, elements = [], count = { texels: 0, change: 0 };
+  const still = new Atlas(size), moving = part.anim && new Atlas(part.anim.size || 64, part.anim.frames), textures = {}, elements = [], count = { texels: 0, change: 0 };
   part.boxes.forEach((b, at) => {
-    const el = { from: b.from, to: b.to, faces: {} }; if (b.rot) el.rotation = b.rot;
+    const el = { from: b.from, to: b.to, faces: {} }; if (b.rot) el.rotation = b.rot; if (b.light) Object.assign(el, { shade: false, neoforge_data: { block_light: b.light, sky_light: b.light } }); const D = b.dense || 1;
     for (const d of SIDES) {
       if (b.skip.includes(d)) continue;
-      const p = toST[d](b.from), q = toST[d](b.to), fw = Math.abs(p[0] - q[0]), fh = Math.abs(p[1] - q[1]), w = Math.max(1, Math.round(fw)), h = Math.max(1, Math.round(fh));
+      const p = toST[d](b.from), q = toST[d](b.to), fw = Math.abs(p[0] - q[0]), fh = Math.abs(p[1] - q[1]), w = Math.max(1, Math.round(fw * D)), h = Math.max(1, Math.round(fh * D));
       const s0 = Math.min(p[0], q[0]), t0 = Math.min(p[1], q[1]), deep = { north: b.from[2], south: 16 - b.to[2], west: b.from[0], east: 16 - b.to[0], up: 16 - b.to[1], down: b.from[1] }[d], n = turn(DIRS[d], b.rot && { ...b.rot, origin: [0, 0, 0] });
       const animated = b.animated?.includes(d), skins = Array.from({ length: animated ? part.anim.frames : 1 }, (_, f) => {
         const s = material(new Face(w, h, `${b.r}:${b.b}`), b.r, b.b, (at * 7 + SIDES.indexOf(d)) % 16); if (b.paint) b.paint(s, d, f);
