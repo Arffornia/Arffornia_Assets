@@ -37,18 +37,18 @@ export function build(raw) {
   // boiler: brick foot built into the hearth, copper drum, brass dome with its own weighted valve, gauge
   b.box('boiler_foot', [BX - 5.4, 2.96, BZ - 5.4], [BX + 5.4, 12.4, BZ + 5], M.brick); b.box('boiler_band', [BX - 5.6, 11.8, BZ - 5.6], [BX + 5.6, 13.4, BZ + 5.6], M.strap);
   b.box('boiler_mouth', [BX - 3.6, 3.4, BZ + 4.6], [BX + 3.6, 10, BZ + 5.3], V.cold); fire(b, 'boiler_fire', [BX - 3, 3.5, BZ + 4.9], [BX + 3, 9.4, BZ + 5.55]);
-  oct(b, 'boiler', [BX, 20.4, BZ], 5, 14.2, 'y', V.cuDark); for (const y of [15, 25.6]) oct(b, `boiler_hoop${y}`, [BX, y, BZ], 5.5, 1.5, 'y', M.strap);
+  oct(b, 'boiler', [BX, 20.4, BZ], 5, 14.2, 'y', V.cuDark); for (const y of [15, 25.6]) oct(b, `boiler_hoop${y}`, [BX, y, BZ], 5.5, 1.5, 'y', M.brass);
   oct(b, 'boiler_top', [BX, 28.1, BZ], 4.2, 1.6, 'y', V.cuDark); b.box('steam_dome', [BX - 2.9, 28.8, BZ - 2.9], [BX + 2.9, 33.4, BZ + 2.9], V.cuDark); b.box('boiler_safety', [BX - 1.3, 33.2, BZ - 1.3], [BX + 1.3, 35.4, BZ + 1.3], M.iron); openEnd(b, 'boiler', [BX, 36.2, BZ], 2);
   b.box('gauge', [BX - 3, 17.8, BZ + 4.8], [BX + 3, 23.8, BZ + 5.6], M.gauge);
   // live steam: a valve on the boiler, then a dark copper main under the pan and above the fire to the right lift;
   // the left lift takes its own short pipe from the steam dome
-  const line = { r: 1.3, m: V.pipeDark, joint: M.strap, elbow: V.cuDark, lip: 0.6 };
+  const line = { r: 1.3, m: V.pipeDark, joint: M.brass, elbow: V.elbow, lip: 0.6 };
   pipe(b, 'main', [[BX + 4.4, MY, PZ], [VX, MY, PZ], [VX, LY, PZ], [LX, LY, PZ], [LX, LY, 9], [LX, PY, 9], [LX, PY, 3]], line);
   pipe(b, 'branch', [[-LX, 30.8, BZ - 2.6], [-LX, 30.8, 9], [-LX, PY, 9], [-LX, PY, 3]], line);
   valve(b, 'steam_valve', [VX, MY, PZ], 'z', 1, { body: 2.2, reach: 0.2, R: 2.8 });
-  b.box('tap', [9, 15.8, 14], [13, 19, 22], M.brass); b.box('trough#1', [6, 8.4, 17.6], [23.9, 9.6, 22.98], M.stone); b.box('trough#2', [6, 9.6, 21.9], [23.9, 11.6, 22.98], M.stone); b.box('trough#3', [6, 9.6, 17.6], [7.4, 11.6, 21.9], M.stone);
-  b.group('pour', [11, 16, 21], () => { b.box('stream', [9.8, 10, 20.2], [12.2, 16, 21.8], M.liquid('glue')); }); b.box('puddle', [7.4, 9.6, 17.8], [23.7, 10.6, 21.9], M.liquid('glue'));
-  portBox(b, 'out', 'south', 16, 5.6, 24, 'item', 1); b.box('chute', [8.4, 3, 17.8], [23, 8.4, 22.6], M.iron);
+  b.box('tap', [9, 16.8, 14], [13, 20, 22.6], M.brass); b.box('trough#1', [6, 8.4, 17.6], [18.4, 9.6, 22.98], M.stone); b.box('trough#2', [6, 9.6, 22.1], [18.4, 11.6, 22.98], M.stone); b.box('trough#3', [6, 9.6, 17.6], [7.4, 11.6, 22.1], M.stone); b.box('trough#4', [17, 9.6, 17.6], [18.4, 11.6, 22.1], M.stone);
+  b.group('pour', [11, 17, 21.6], () => { b.box('stream', [9.8, 10, 21], [12.2, 17, 22.04], M.liquid('glue')); }); b.box('puddle', [7.4, 9.6, 17.8], [17, 10.6, 22.1], M.liquid('glue'));
+  portBox(b, 'out', 'south', 16, 5.6, 24, 'item', 1); b.box('chute', [8.4, 3, 17.8], [17.9, 8.4, 22.6], M.iron);
   portBox(b, 'in', 'west', -24, 8, 0); portBox(b, 'brine', 'east', 24, 8, 0, 'fluid');
   const smoke = chimney(b, -13, -17.8, 3), steam = (o) => ({ kind: 'steam', ...o }), vents = (when, anims) => [-1, 1].map((s) => steam({ at: [s * LX, 41.4, EZ], rise: 13, spread: 1.6, life: 0.9, count: 8, size: 1, when, anims }));
   meta.fx = [{ ...smoke, anims: ['working', 'blocked'] }, { ...smoke, count: 6, when: [[0.8, 4]], anims: ['start'] }, { ...smoke, count: 6, when: [[0, 1.2]], anims: ['stop'] },

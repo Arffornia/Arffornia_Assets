@@ -104,7 +104,9 @@ export const V = {
   wheel: disc('wheelred', (x, y, R) => { const d = Math.max(Math.abs(x), Math.abs(y)); return d < 1.1 ? ['brass', 4] : d > R - 1.1 ? ['wheelred', y < 0 ? 4 : 2] : Math.abs(x) < 0.8 || Math.abs(y) < 0.8 ? ['wheelred', 3] : ['soot', 1]; }),
   flames: mat('fire', { all: (d) => d.fill((x, y) => { const top = d.h * (0.1 + 0.45 * hsh(x >> 1, 3, d.seed)), f = (y - top) / (d.h - top); return x % 4 === 3 ? ['gun', 1] : f < 0 ? ['soot', 1] : ['fire', f < 0.3 ? 1 : f < 0.6 ? 2 : f < 0.85 ? 3 : 4]; }) }, { raw: true }),
   pipeDark: mat('cudark', { all: (d) => { const v = d.h >= d.w; d.fill((x, y) => { const u = v ? y : x, w = v ? x : y; return ['cudark', u % 9 === 8 ? 1 : w === 0 ? 4 : 3]; }); } }),
-  cuDark: mat('cudark', { side(d) { d.fill((x, y) => ['cudark', y < d.h * 0.22 ? 3 : y < d.h * 0.72 ? 2 : 1]); if (d.w >= 7 && d.h >= 7) for (const y of [1, d.h - 3]) d.rivets(1, y, d.w - 2, 'cudark', { step: 3, shadow: 0 }); }, top: (d) => d.fill(() => ['cudark', 2]) }),
+  cuDark: mat('cudark', { side(d) { d.fill((x, y) => ['cudark', y < d.h * 0.22 ? 3 : y < d.h * 0.72 ? 2 : 1]); if (d.w >= 7 && d.h >= 7) { d.vline(d.w - 1, 1, d.h - 2, 'cudark', 0); d.vline(0, 1, d.h - 2, 'cudark', 4); for (const y of [1, d.h - 3]) d.rivets(1, y, d.w - 2, 'cudark', { step: 3, shadow: 0 }); } }, top: (d) => d.fill(() => ['cudark', 2]) }),
+  // cast elbow: raised frame, four bolts
+  elbow: mat('cudark', { all(d) { d.fill((x, y) => ['cudark', y < d.h / 2 ? 3 : 2]); if (Math.min(d.w, d.h) < 4) return; d.rings(0, 0, d.w, d.h, [['cudark', 1]]); for (let x = 0; x < d.w; x++) d.px(x, 0, 'cudark', 4); } }),
   // polished bell: broad clean bands of light, one row of rivets, rings and eight seams on top
   bell: mat('polish', {
     side(d) { d.fill((x, y) => ['polish', y === 0 ? 4 : y < d.h * 0.45 ? 3 : y < d.h - 1 ? 2 : 1]); if (d.h >= 5) for (let x = 2; x < d.w - 1; x += 4) { d.px(x, d.h - 3, 'polish', 4); d.px(x, d.h - 2, 'polish', 0); } },
@@ -123,7 +125,7 @@ export function pipe(b, id, pts, { r = 1.5, m = V.pipe, joint = M1.brass, elbow 
   pts.slice(1).forEach((q, s) => {
     const a = pts[s], k = [0, 1, 2].find((i) => Math.abs(q[i] - a[i]) > 0.01), dir = Math.sign(q[k] - a[k]), lo = a[k] + (s ? dir * (e - 0.4) : 0), hi = q[k] - (s < pts.length - 2 ? dir * (e - 0.4) : 0), len = Math.abs(hi - lo), at = (v) => a.map((c, i) => (i === k ? v : c));
     oct(b, `${id}_run${s}`, at((lo + hi) / 2), r, len, AX[k], m);
-    const n = Math.max(1, Math.round(len / every)), short = len < 3; for (let i = 0; i <= (short ? 0 : n); i++) { const v = lo + dir * (short ? len / 2 : 1.1 + ((len - 2.2) * i) / n); oct(b, `${id}_fl${s}_${i}`, at(v), r + lip, 1.4, AX[k], joint); }
+    const n = Math.max(1, Math.round(len / every)), short = len < 3; for (let i = 0; i <= (len < 1.4 ? -1 : short ? 0 : n); i++) { const v = lo + dir * (short ? len / 2 : 1.1 + ((len - 2.2) * i) / n); oct(b, `${id}_fl${s}_${i}`, at(v), r + lip, 1.4, AX[k], joint); }
     if (s < pts.length - 2) b.box(`${id}_elbow${s}`, q.map((v) => v - e), q.map((v) => v + e), elbow);
   });
 }

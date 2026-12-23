@@ -30,15 +30,15 @@ export function build(raw) {
   b.box('post', [DX - 1.6, 3.02, SZ - 1.6], [DX + 1.6, SY - 2.2, SZ + 1.6], M.iron); b.box('post_foot', [DX - 2.6, 3, SZ - 2.6], [DX + 2.6, 4.6, SZ + 2.2], M.iron);
   b.box('wall_arm', [1.6, SY - 4, -13.6], [6.4, SY - 1.6, SZ + 1.8], M.iron); b.box('main_strap', [-18.6, 30.9, PZ - 1.6], [-13, 32.9, PZ + 1.6], M.iron); b.box('main_clamp', [DX - 2.4, 29.8, PZ - 2.4], [DX + 2.4, 32.6, PZ + 2.4], M.iron);
   // spent steam: out of the front of the motor, straight up, open end
-  b.box('ex_box', [MX - 2.2, 4.4, PZ + 2], [MX + 1.6, 8.4, 20], M.iron); b.box('ex_elbow', [EX - 2, 4.2, 19], [EX + 2, 8.6, 23.4], M.iron); oct(b, 'exhaust', [EX, 13, 21.4], 1.7, 10, 'y', M.iron); openEnd(b, 'ex', [EX, 18.6, 21.4], 2.5);
+  b.box('ex_box', [MX - 2.2, 4.4, PZ + 2], [MX + 1.6, 8.4, 20], M.iron); b.box('ex_elbow', [EX - 2, 4.2, 19], [EX + 2, 8.6, 23.4], M.iron); oct(b, 'exhaust', [EX, 10.6, 21.4], 1.7, 5.2, 'y', M.iron); openEnd(b, 'ex', [EX, 14, 21.4], 2.5);
   head(b, 'back', [-17, -10], [6, 31], [Z - 6, Z + 9.6]); head(b, 'front', [27, 30.4], [6, 32], [Z - 9, Z + 9.6], { out: 1 });
   tie(b, 'tie_f', -10, 27, 13.4, Z + 7.4, 1.9); tie(b, 'tie_b', -10, 27, 29, Z - 7.4, 1.9);
   const tg = toggle(b, 'k', [X, Y, Z], A, 1, 'z', { w: 7.6, d: 5, theta, platen: (p) => { b.box('platen', [p, 9, Z - 8.4], [p + 4.6, 32, Z + 9.4], M.iron); b.box('platen_f', [p + 0.6, 15, Z + 9.3], [p + 4, 29, Z + 10.2], M.sig); b.box('die_m', [p + 4.6, 17, Z - 6], [p + 7.4, 31, Z + 6.6], M.die); } });
   b.box('die_f', [24.4, 17, Z - 6], [27.1, 31, Z + 6.6], M.die); plate(b, [23.4, Y, Z], { t: 1.8, s: 5.6 }); b.box('bed', [-8, 3, 6], [15, 5, 12], M.stone); b.box('slide', [16, 7, 6], [26.6, 9, 20], M.steel);
-  b.box('hop', [20, 32.6, Z - 7.6], [30.6, 37, Z + 7.6], M.iron); b.box('hop_h', [21.2, 36.9, Z - 6], [29.4, 37.2, Z + 6], M.hole); b.box('hop_p', [23, 37, Z - 5], [26, 39.4, Z + 5], M.part('bone'));
+  b.box('hop', [20, 31.5, Z - 7.6], [30.6, 37, Z + 7.6], M.iron); b.box('hop_h', [21.2, 36.9, Z - 6], [29.4, 37.2, Z + 6], M.hole); b.box('hop_p', [23, 37, Z - 5], [26, 39.4, Z + 5], M.part('bone'));
   portBox(b, 'out', 'south', 24, 8, 24, 'item', 3); portBox(b, 'fuel', 'east', 32, 8, -16, 'item', 2.4);
   rack(b, [9, 17.6]);
-  const puff = { kind: 'steam', at: [EX, 19.6, 21.4], rise: 14, spread: 1.4, life: 0.75, count: 5, size: 0.8 };
+  const puff = { kind: 'steam', at: [EX, 15, 21.4], rise: 14, spread: 1.4, life: 0.75, count: 5, size: 0.8 };
   meta.fx = [{ ...smoke, anims: ['working', 'blocked'] }, { ...smoke, count: 6, when: [[0.8, 8]], anims: ['start'] }, { ...smoke, count: 6, when: [[0, 5]], anims: ['stop'] },
     { ...puff, anims: ['working'] }, { ...puff, life: 1.1, when: [[1.4, 8]], anims: ['start'] }, { ...puff, life: 1.1, when: [[0, 5]], anims: ['stop'] },
     { kind: 'steam', at: [27.4, 30.6, -15], rise: 18, spread: 2, life: 0.67, count: 9, size: 1, anims: ['blocked'] }];
