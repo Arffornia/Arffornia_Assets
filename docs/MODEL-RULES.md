@@ -29,8 +29,10 @@ Every other status gates. `--strict` makes mocks gate too.
 | `kinematics` | Joints declared in `arffornia.joints` (`revolute`, `prismatic`, `fixed` or `free` with a why). A hinge only turns about its axis (0.5°), with no translation (0.25 px), inside `min`/`max`. A slide only translates along its axis, inside its limits. A hinge pivot sits on a part that moves **and** a part that holds it (1.5 px): no hinges in thin air. **Scale** over 5% is an error (parts do not grow) unless the joint is `free` with a reason (a flame, a glow, a fluid). No part moves more than **2 px in one 1/80 s step** (no step keys, no teleport). A looping animation closes (0.5 px at the seam). A `deploy`/`setup`/`unfold` animation ends on the bind pose and starts where `packaged` ends. An animated bone with no declared joint is a warning. | Brian asked for animations that are possible: no parts through each other (the `sweep`), but also no arms that bend the wrong way, stretch, pop or snap. Oritech's machines deploy from a `packaged` pose and then blend into `idle` (5 ticks), so the two ends of the deploy must meet those poses. |
 | `deploy` | A machine (`arffornia.kind` not `scenery`) bigger than one block, with `arffornia.tier` ≥ 2 (`deployFromTier`), has a `packaged` animation and a `deploy` animation. Without `arffornia.tier` it is a warning: the rule cannot be checked. | Brian's decision P6 (2026-11-01): every multiblock from tier 2 unfolds when it forms, like Oritech's machines. The `kinematics` check then verifies the two seams. |
 | `ports` | Each port in `arffornia.ports` (`id`, `kind`, `face`, `cell`) has a collar element `port_<id>`. The collar is flush with the boundary, centred on the block cell within 1 px, and 6–16 px across. | Belts and pipes from the next block must meet the machine. Same-size collars read at a glance. |
-| `texel` | Every face is mapped at **32 px per block** (D5, chosen by Brian). An error past ±25% of that density, a warning past ±10%. | Mixed texel density is the first thing that makes a model look cheap. |
-| `budget` | Triangles, elements, animated bones and texture pixels per size class (`tools/lint/rules.json`). A warning at 80%. | A factory has dozens of each machine on screen. |
+| `texel` | Every face is mapped at the density the model declares in `arffornia.texelsPerBlock`: **16 px per block** for the machines of `tools/pix` (their build sets it), **32** for the older mocks (D5, the default). An error past ±25% of that density, a warning past ±10%. | Mixed texel density is the first thing that makes a model look cheap. |
+| `density` | For models with `arffornia.density: true` (every new machine): at most 40% of the texels in one-colour patches of more than 20, 70% repetition on wide faces, 12% lone texels. Specification and measures: `docs/TEXTURE-DENSITY.md`. | The owner found the assembled Smelter's textures big and uniform (2026-12-23) and asked for a specification valid for every machine. |
+| `kit-*` | Ports, brick, floor, pipes, contacts and items follow the shared kit: `docs/KIT.md`. | The same defects came back from one machine to the next (owner, 2026-12-23, K7). |
+| `budget` | 400 cubes and 48 bones in the export, `body` included (spec 032, reasons and the Space Elevator's exception in `docs/KIT.md`), triangles and texture pixels per size class (`tools/lint/rules.json`). A warning at 80%. | A factory has dozens of each machine on screen. |
 | `meta` | The footprint is declared, every waiver has a reason, and no waiver is unused. | Waivers must stay honest. |
 
 ## Conventions the checks rely on
@@ -51,6 +53,10 @@ Every other status gates. `--strict` makes mocks gate too.
 - **Joints**: `arffornia.joints = { "<bone>": { "type": "revolute", "axis": "x", "min": -10, "max": 90 } }`.
   Angles in degrees and distances in px, in the bone's own channel values (what Blockbench shows).
   `min`/`max` are optional (a shaft turns forever). `"free"` needs a `"why"`.
+- **Flame drawings**: a joint with `light: true, drawing: true` is one drawing of a flame. It may swap with the others
+  from one frame to the next; the jump and loop checks skip it.
+- **The player's port**: `{ id, kind, face, cell, block }` in `arffornia.ports` says the port is the hand-placed block
+  itself (`port_<id>#*`). The whole block is measured for flush, centre and size.
 - **Belts**: `arffornia.belts = [{ "id": "main", "pulleys": ["motor_pulley", { "part": "flywheel", "r": 9 }], "segments": ["belt_top", "belt_bottom"], "crossed": false }]`.
   A pulley is an element, a compound stem or a bone. Its axis is the direction all its boxes share;
   its radius is the apothem (half the width across flats) unless `r` (px) is given.

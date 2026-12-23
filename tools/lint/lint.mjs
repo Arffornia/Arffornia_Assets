@@ -5,6 +5,7 @@
 //   node tools/lint/lint.mjs                 every model in models/ and concepts/
 //   node tools/lint/lint.mjs smelter         only the models whose id contains "smelter"
 //   node tools/lint/lint.mjs --snap          also render out/lint/<id>.png with the faulty parts in magenta
+//   node tools/lint/lint.mjs --shard 2/4     the second quarter of the models (CI runs the quarters side by side)
 //   node tools/lint/lint.mjs --strict        legacy mocks gate too (status "mock" is report-only by default)
 //
 // Writes out/lint/<id>.json, out/lint/<id>.md and out/lint/README.md (the summary).
@@ -18,8 +19,15 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const OUT = path.join(ROOT, 'out/lint');
 const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
-const filters = args.filter((a) => !a.startsWith('--'));
+const part = flag('--shard') ? args[args.indexOf('--shard') + 1] : null;
+const filters = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--shard');
 const rules = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/lint/rules.json'), 'utf8'));
+
+/** The i-th of n parts of the list, for `--shard i/n`: CI runs them side by side. */
+export function shard(list, spec) {
+  const [, i, n] = /^(\d+)\/(\d+)$/.exec(spec || '') || []; if (!(+i >= 1 && +i <= +n)) throw new Error(`--shard ${spec}: expected i/n, with i from 1 to n`);
+  return list.filter((_, k) => k % +n === +i - 1);
+}
 
 export function discover(root = ROOT) {
   const found = [];
@@ -58,7 +66,7 @@ export function summary(results) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
-  const list = discover().filter((m) => !filters.length || filters.some((f) => m.id.includes(f)));
+  const chosen = discover().filter((m) => !filters.length || filters.some((f) => m.id.includes(f))), list = flag('--shard') ? shard(chosen, part) : chosen;
   fs.mkdirSync(OUT, { recursive: true });
   const results = [];
   for (const m of list) {
