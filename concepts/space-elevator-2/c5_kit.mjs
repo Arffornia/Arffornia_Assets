@@ -4,6 +4,7 @@ import { hex, png } from '../../tools/da/kit.mjs';
 import { X as L, hsh, range } from './lib.mjs';
 
 const { addRamp, RAMPS } = P;
+addRamp('foil', ['#5a3410', '#8f5a1c', '#c98a2e', '#e9b75a', '#ffe7a6']);
 // hul, bnd and acc are the three livery ramps: nothing but the rocket uses them, so a team can swap their exact colours.
 addRamp('hul', ['#80868c', '#b1b7bb', '#d8dcde', '#e8ebec', '#fbfcfc']);
 addRamp('bnd', ['#5c210c', '#a94313', '#e2691b', '#f38c32', '#ffb964']);
@@ -85,7 +86,25 @@ export const X = {
   // soot climbs in tongues; its edge only is broken
   sootLow: tx((x, y, c) => { if (!side(c)) return HOLE; const h = c.h - y, t = c.h * (0.25 + 0.45 * hsh(x >> 2, 1, c.seed) + 0.25 * hsh(x, 2, c.seed)); if (h > t || (h > t * 0.7 && hsh(x, y >> 2, c.seed) < 0.5)) return HOLE; return ['sut', cl(Math.round((h / t) * 3.4 + hsh(x >> 1, y >> 3, c.seed) - 0.6))]; }),
   sootHigh: tx((x, y, c) => { if (!side(c)) return HOLE; const w = hsh(x >> 2, 1, c.seed) + hsh(x, 2, c.seed) * 0.4; if (w < 0.72) return HOLE; const t = c.h * (0.35 + 0.6 * hsh(x >> 1, 3, c.seed)); return y > t || (y > t * 0.7 && hsh(x, y >> 2, c.seed) < 0.5) ? HOLE : ['sut', cl(2 + Math.round((y / t) * 2))]; }),
-  glassO: tx((x, y, c) => (rim(c, x, y) ? ['gph', 1] : (x + y) % 7 < 2 ? ['bnd', 1] : ['bnd', 0])),
+  glassO: tx((x, y, c) => (rim(c, x, y) ? ['gph', 1] : (x + y) % 7 < 2 ? ['cop', 1] : ['cop', 0])),
+  // ribs that stand out of the tanks, lit on one edge, bolted
+  rib: tx((x, y, c) => (!side(c) ? ['hul', 3] : x === 0 ? ['hul', 4] : x === c.w - 1 ? ['hul', 0] : wy(c, y) % 16 === 5 ? ['hul', 0] : ['hul', wy(c, y) % 32 === 0 ? 1 : 2])),
+  // engine skirt: a tiled wall with an arched opening in every side, the pipes show behind
+  arch: tx((x, y, c) => { if (!side(c)) return ['blu', 1]; const m = 4, u = Math.min(x, c.w - 1 - x), top = 6 + Math.max(0, m + 3 - u); if (u >= m && y >= top) return HOLE; if (u >= m - 1 && y >= top - 1) return ['stl', 3]; return ['blu', (x + (y >> 2) * 3) % 6 === 0 || y % 5 === 0 ? 0 : 2]; }),
+  // inside of the engine bay: copper and steel pipes, clamps
+  plumb: tx((x, y, c) => { if (!side(c)) return ['gph', 0]; const q = Math.floor(x / 5), v = x % 5, r = ['cop', 'stl', 'cop', 'oxy'][(q + c.seed) % 4]; if (y % 12 < 2) return ['gph', y % 12 ? 2 : 4]; return v === 4 ? ['gph', 0] : [r, 3 - v]; }),
+  // crinkled gold foil round what must not freeze
+  foil: tx((x, y, c) => { const k = hsh(x >> 2, y >> 2, c.seed), d = (x + y * 2 + Math.floor(k * 5)) % 7; return ['foil', cl((k < 0.3 ? 1 : k > 0.75 ? 3 : 2) + (d === 0 ? 1 : d === 4 ? -1 : 0))]; }),
+  // open lattice of the interstages
+  lattice: tx((x, y, c) => { if (!side(c)) return HOLE; if (y < 3 || y > c.h - 4) return ['stl', y === 0 || y === c.h - 3 ? 4 : 2]; if (x < 2 || x > c.w - 3) return ['stl', x === 0 ? 4 : 1]; const S = c.w - 4, p = (y - 3) % (2 * S), t = p < S ? p : 2 * S - p; return Math.abs(x - 2 - t) < 1.6 ? ['stl', x - 2 - t < 0 ? 4 : 2] : HOLE; }),
+  // deliveries: bars, drums, coils
+  bars: tx((x, y, c) => { const o = side(c), v = o ? y % 6 : x % 6, w = o ? x + ((y / 6) | 0) * 5 : y; if (v === 5) return ['stl', 0]; return w % 17 === 16 ? ['stl', 1] : ['stl', v === 0 ? 4 : v === 4 ? 2 : 3]; }),
+  drum: tx((x, y, c) => (!side(c) ? ['oxy', (x + y) % 9 === 0 ? 1 : 3] : y % 6 === 0 ? ['oxy', 4] : y % 6 === 1 ? ['oxy', 0] : y > 6 && y < 12 ? ['wht', 3] : ['oxy', 2])),
+  coil: tx((x, y, c) => { const e = c.face === 'east' || c.face === 'west'; if (e) { const u = Math.abs(x - c.w / 2 + 0.5), v = Math.abs(y - c.h / 2 + 0.5), m = Math.max(u, v); return m < 3 ? ['gph', 0] : m < 4 ? ['stl', 3] : ['cop', (m | 0) % 2 ? 1 : 3]; } return ['cop', x % 3 === 0 ? 4 : x % 3 === 1 ? 2 : 1]; }),
+  // hut the deliveries come out of: three dark mouths behind the curtains
+  hut: tx((x, y, c) => { if (rim(c, x, y)) return ['wht', rim(c, x, y) > 0 ? 4 : 1]; if (c.face === 'south') { const q = (x - 3) % 19; if (y > 4 && x > 2 && x < c.w - 3 && q >= 0 && q < 18) return ['gph', 0]; return ['wht', 2]; } if (!side(c)) return ['wht', y % 8 === 0 ? 1 : 3]; return ['wht', x % 16 === 0 ? 1 : hsh(x >> 1, y >> 1, c.seed) < 0.1 ? 2 : 3]; }),
+  curtain: tx((x, y, c) => (side(c) ? (x % 4 === 3 ? HOLE : ['gph', y < 2 ? 4 : x % 4 === 0 ? 3 : y > c.h - 4 ? 1 : 2]) : ['gph', 2])),
+  pallet: tx((x, y, c) => (side(c) ? (y === 0 ? ['sig', 4] : ['sig', x % 20 < 3 ? 1 : 2]) : x % 19 === 0 ? ['gph', 0] : y % 5 === 0 ? ['stl', 1] : ['stl', 2])),
   blank: tx(() => ['hul', 3]), mark: tx((x, y, c) => ['bnd', rim(c, x, y) < 0 ? 1 : 2]), badge: tx((x, y, c) => (rim(c, x, y) ? ['gph', 1] : ['acc', x + y < c.w ? 4 : 2])),
 };
 

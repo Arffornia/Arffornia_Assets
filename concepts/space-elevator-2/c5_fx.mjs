@@ -1,7 +1,7 @@
 // Concept 5 particles: every puff is four vectors drawn once from a seed, then moved by age alone (see the vertex shader in c5_page/fx.js).
 // birth = x y z t0 | vel = vx vy vz life | size = s0 s1 drag gravity | misc = seed kind floor roll.   Blocks and seconds.
 import { PAD, BX, HZ, HX, REACH, A_OPEN, GRIP, LIFT, FROST, RS, RB, BELLS, HOSE_A } from './c5_spec.mjs';
-import { GRADES, launchPose } from './c5_motion.mjs';
+import { GRADES, STEP, launchPose } from './c5_motion.mjs';
 
 export const KIND = { smoke: 0, steam: 1, water: 2, ice: 3, fire: 4, spark: 5, trail: 6, dust: 7 };
 const RAD = Math.PI / 180;
@@ -38,7 +38,7 @@ export function launchFx(grade, q = 1) {
   // hoses let go in a breath of cold gas
   const h0 = I - (g ? 2.6 : 1.2); for (let i = 0; i < N(130); i++) { const s = i % 2 ? 1 : -1; add([(s * 21) / 16, (PAD + 147) / 16, -2.9], h0 + r() * 0.8, [s * R(1, 6), R(-3, 2), R(-4, 3)], R(0.8, 1.8), 0.25, R(0.9, 1.9), 1.6, 2, KIND.steam); }
   // trail: equal steps of height, so it stays dense while the rocket speeds up
-  const top = F + (g ? 9 : 7.2); let last = null, acc = 0; const step = (g ? 0.036 : 0.06) / q;
+  const top = F + 9; let last = null, acc = 0; const step = (g ? 0.036 : 0.06) / q;
   for (let t = F; t < top; t += 0.01) {
     const o = pose(t), three = g && t < Ts, p = place('ship', o.ship, [0, PAD - 70 - 105 * Math.min(1, Math.max(0, o.ship.p[1] - 500) / 1500), 0]); if (last) { acc += Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]); } last = p; const hi = (p[1] - 20) / 250, dens = step * (1 + hi * 3.2) * (t < Ts ? 1 : 1.8);
     while (acc > dens) { acc -= dens; const x = three ? [0, BX, -BX][Math.floor(r() * 3)] / 16 : 0, w = 0.8 + hi * 2; add([p[0] + x + R(-w, w), p[1] - R(0, 1.5), p[2] + R(-w, w)], t + R(0, 0.05), [R(-2, 2), R(-9, -2) * (1 - Math.min(1, hi)), R(-2, 2)], (g ? R(4, 7) + 15 * Math.min(1, hi) * r() : R(2.2, 4)), R(0.5, 1) * (1 + hi), R(1.1, 2.3) * (1 + hi * 1.5), 0.9, -0.03, KIND.trail, 0, 0); }
@@ -54,6 +54,14 @@ export function launchFx(grade, q = 1) {
       for (let i = 0; i < N(230); i++) { const a = r() * 6.283, v = R(5, 17); add([hx + Math.sin(a) * 1.4, R(0.2, 1), hz + Math.cos(a) * 1.4], R(Ck - 1.9, Ck + 0.1), [Math.sin(a) * v, R(0, 3), Math.cos(a) * v], R(1.8, 4.2), 0.6, R(1.4, 3), 1.2, 0.4, KIND.dust, 0, 0.8); }
       for (let i = 0; i < N(90); i++) { const a = r() * 6.283; add([hx + Math.sin(a) * 1.9, hy + 0.2, hz + Math.cos(a) * 1.9], Ck - 0.04 + r() * 0.12, [Math.sin(a) * R(2, 9), R(1, 7), Math.cos(a) * R(2, 9)], R(0.4, 1.1), 0.14, 0.05, 0.4, 19, KIND.spark, 0); }
       for (let i = 0; i < N(70); i++) { const t = Ck + r() * 5, tr = pose(t)[b], p = place(b, tr, [s * BX, PAD - 10, 0]); add([p[0] + R(-1, 1), p[1], p[2] + R(-1, 1)], t, [R(-0.6, 0.6), R(-1.5, 0), R(-0.6, 0.6)], R(0.8, 1.7), 0.18, R(0.35, 0.8), 0.5, 5, KIND.steam); } void x0; }
+  }
+  if (g) {
+    // the reassembly: seats take the weight, the trench is washed and steams, full boosters breathe
+    const at = (k, u) => C + STEP[k][0] + (STEP[k][1] - STEP[k][0]) * u;
+    for (let i = 0; i < N(160); i++) { const s = i % 2 ? 1 : -1, a = r() * 6.283; add([(s * BX) / 16 + Math.sin(a) * 1.6, 21.3, Math.cos(a) * 1.6], at('seat', 0.97) + r() * 0.2, [Math.sin(a) * R(2, 7), R(0, 2), Math.cos(a) * R(2, 7)], R(0.8, 1.9), 0.25, R(0.6, 1.2), 1.6, 3, KIND.dust, 17.6); }
+    for (let i = 0; i < N(3400); i++) { const s = r() < 0.5 ? 1 : -1, t = at('wash', r() * 0.95); r() < 0.45 ? add([s * 8.6, 17.4, R(-3.4, 3.4)], t, [s * R(2, 4), R(-0.5, 0.3), 0], 1.6, 0.3, 0.24, 0.1, 22, KIND.water, 0) : add([R(-8, 8), 20, s * 3.7], t, [R(-0.6, 0.6), R(0, 2), -s * R(3, 7)], 0.75, 0.24, 0.16, 0.1, 20, KIND.water, 17); }
+    for (let i = 0; i < N(1100); i++) { const s = r() < 0.5 ? 1 : -1; add([s * R(1, 9), 18.6, R(-3.4, 3.4)], at('wash', r() ** 1.3 * 1.05), [s * R(0, 4), R(1.5, 5), R(-1.5, 1.5)], R(2, 4.5), 0.35, R(0.9, 2.1), 0.8, -0.4, KIND.steam, 0, 0.6); }
+    for (let i = 0; i < N(1500); i++) { const s = i % 2 ? 1 : -1; add([(s * (BX + RB)) / 16, (PAD + 208) / 16, 0.2], R(C + STEP.fuel[0] + 12, S + 4), [s * R(1.6, 3.8), R(-0.5, 0.5), R(-1, 1.6)], R(1.4, 3), 0.12, R(0.4, 0.95), 1.2, 2.4, KIND.steam); }
   }
   // the ship comes down on its flame: a small version of the launch
   const w = g ? 1 : 0.8; for (let i = 0; i < N(2400 * w); i++) { const s = i % 2 ? 1 : -1; add([s * R(7.6, 9), end + R(-1, 1), R(-3.2, 3.2)], R(S - 1.7, S + 0.15), [s * R(9, 26), R(-2, 3), R(-14, 14)], R(2.6, 5), 0.4, 0.5 + 1.8 * r() ** 2.4, 1, R(13, 24), KIND.smoke, r() * 1.6, R(1, 3.4)); }
