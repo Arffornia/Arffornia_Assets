@@ -48,9 +48,9 @@ export const beam = (ramp, o = {}) => mk((d) => {
   const f = n >= 12 ? 3 : n >= 8 ? 2 : 1, m = n - 2 * f; t.r(0, 0, L, f, ramp, 3); t.r(0, 0, L, 1, ramp, 4); t.r(0, n - f, L, f, ramp, 2); t.r(0, n - 1, L, 1, ramp, 1); t.r(0, f, L, m, ramp, 2); t.r(0, f, L, 1, ramp, 0); t.r(0, f + m - 1, L, 1, ramp, 3);
   const q = Math.max(1, Math.round((L - 4) / s)), step = L / q, hw = m >= 8 ? m - 6 : m >= 5 ? m - 3 : Math.max(1, m - 2);
   for (let i = 0; i < q; i++) { const a = Math.round(i * step), e = Math.round((i + 1) * step), mid = Math.round((a + e) / 2), hl = Math.min(12, Math.round((e - a) * 0.36)), b0 = f + Math.floor((m - hw) / 2);
-    if (!o.solid) { t.r(mid - hl / 2 | 0, b0, hl, hw, 'blk', 1); t.r((mid - hl / 2 | 0) + 1, b0, hl - 2, 1, 'blk', 0); t.r((mid - hl / 2 | 0) + 1, b0 + hw, hl - 2, 1, ramp, 4); if (hw > 2) for (const u of [0, hl - 1]) for (const v of [0, hw - 1]) t.p((mid - hl / 2 | 0) + u, b0 + v, ramp, 2); }
+    if (!o.solid) { t.r(mid - hl / 2 | 0, b0, hl, hw, 'gun', 1); t.r((mid - hl / 2 | 0) + 1, b0, hl - 2, 1, 'gun', 0); t.r((mid - hl / 2 | 0) + 1, b0 + hw, hl - 2, 1, ramp, 4); if (hw > 2) for (const u of [0, hl - 1]) for (const v of [0, hw - 1]) t.p((mid - hl / 2 | 0) + u, b0 + v, ramp, 2); }
     // splice plate with four bolts across the joint
-    const w = Math.min(4, Math.floor(step / 5)); if (i || o.ends) { t.r(a - w, 0, 2 * w, n, ramp, 3); t.r(a - w, 0, 1, n, ramp, 4); t.r(a + w - 1, 0, 1, n, ramp, 1); t.r(a, 0, 1, n, ramp, 1); if (n > 7) for (const u of [a - w + 1, a + 2]) for (const v of [1, n - 3]) { t.p(u, v, 'stl', 4); t.p(u, v + 1, 'stl', 1); } }
+    const w = Math.min(4, Math.floor(step / 5)); if (i || o.ends) { t.r(a - w, 0, 2 * w, n, ramp, 3); t.r(a - w, 0, 1, n, ramp, 4); t.r(a + w - 1, 0, 1, n, ramp, 1); t.r(a, 0, 1, n, ramp, 1); if (n > 7) for (const u of [a - w + 1, a + 2]) for (const v of [1, n - 3]) { t.p(u, v, ramp, 4); t.p(u, v + 1, ramp, 1); } }
   }
 });
 // painted steel plate: a folded edge, a groove, a bolt in each corner; wide plates are cut into bays, `f` names what each bay carries
@@ -101,3 +101,8 @@ export const pick = (o) => ({ paint(c) { (o[c.face] || o[c.face === 'up' || c.fa
 // box tilted in the frame of a leg, an arm or a prop: same numbers as b.box, with a pivot and an angle
 export const tilt = (origin, rotation) => ({ origin, rotation });
 addRamp('lampW2', ['#c98a3a', '#ffd58a', '#ffe9bf', '#fff4de', '#fffdf6']);
+
+addRamp('til', ['#17181c', '#25272d', '#353840', '#484c56', '#686d79']);
+// which of the sides of a round body a face is, 0 at the front, turning towards +x
+export const sideOf = (c, S) => { const n = +(c.name.split('#')[1] || 1) - 1; return c.face === 'north' ? n + S / 2 : n; };
+export const mkc = (fn) => ({ paint(c) { const d = new D(c); fn(d, c); d.flush(); } });

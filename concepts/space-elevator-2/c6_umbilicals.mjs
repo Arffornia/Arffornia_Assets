@@ -8,13 +8,15 @@ const f = GZ + GM, UD = ['up', 'down'], L = 62;
 const rime = mk((d) => { const D = [3, 5, 2, 6, 4, 7, 3, 5]; d.fill((x, y) => { const drip = d.h - 8 + D[(x >> 1) % 8]; if (d.side && y > drip) return null; return ['ice', d.side ? (y > drip - 2 ? 1 : y === 0 ? 4 : (x + y * 2) % 9 < 3 ? 4 : 3) : 4]; }); });
 const flange = (r) => mk((d) => { d.fill(() => ['alu', 2]); d.hl(0, 0, d.w, 'alu', 4); d.vl(0, 0, d.h, 'alu', 4); d.hl(0, d.h - 1, d.w, 'alu', 0); d.vl(d.w - 1, 0, d.h, 'alu', 1); if (d.w > 12 && d.h > 12) { d.r(4, 4, d.w - 8, d.h - 8, 'blk', 1); d.r(5, 5, d.w - 10, d.h - 10, r, 3); for (const [x, y] of [[1, 1], [d.w - 3, 1], [1, d.h - 3], [d.w - 3, d.h - 3]]) d.bolt(x, y, 'chr'); } });
 
+// swivel: a greased drum between two collars
+const swivel = mk((d) => { if (!d.side) { d.fill(() => ['pnt', 3]); return; } d.fill((x, y) => ['pnt', x === 0 ? 3 : x === d.w - 1 ? 1 : 2]); for (const y of [0, 9, 18]) { d.hl(0, y, d.w, 'pnt', 4); d.hl(0, y + 1, d.w, 'pnt', 2); } for (const y of [8, 17]) d.hl(0, y, d.w, 'gun', 1); d.r(0, 11, d.w, 5, 'sig', 2); d.hl(0, 11, d.w, 'sig', 4); d.hl(0, 15, d.w, 'sig', 0); d.hl(0, d.h - 1, d.w, 'pnt', 0); });
 export function umbilicals(b) {
   for (const s of [-1, 1]) { const x = s * 33, y = HOSE_Y, r = s > 0 ? 'oxy' : 'cop', pipe = tube(r, { s: 26 }), n = s > 0 ? 'ox' : 'fuel', out = s > 0 ? 'west' : 'east';
     b.box(`ln_${n}`, [s * 17, 24, GZ - 20], [s * 23, y - 3, GZ - 14], pipe, { hide: UD }); b.box(`ln_out${s}`, [s * 17, y - 3, GZ - 20], [x + s * 3, y + 3, GZ - 14], tube(r, { plain: 1 })); b.box(`ln_fwd${s}`, [x - 3, y - 3.1, GZ - 14], [x + 3, y + 3.1, f + 2], pipe, { hide: ['north', 'south'] });
     // stop valve at the foot of the tower: bonnet, stem and wheel
     b.box(`ln_valve${s}`, [s * 15.5, 58, GZ - 21.5], [s * 24.5, 70, GZ - 12.5], plate('sig')); b.box(`ln_stem${s}`, [s * 24.5, 62, GZ - 18.5], [s * 40, 66, GZ - 15.5], chrome, { hide: ['east', 'west'] }); b.group(`mv_tap_${n}`, [s * 40, 64, GZ - 17], () => b.box(`ln_wheel${s}`, [s * 39.6, 57, GZ - 24], [s * 40.8, 71, GZ - 10], handwheel, { hide: [...UD, 'north', 'south'] }));
     b.group(`hose_${n}`, [x, y, f + 5], () => {
-      b.prism(`hs_knuckle${s}`, [x, y - 1, f + 5], 7.5, 28, 'y', plate('pnt', { s: 40 }), 8); b.box(`hs_cap${s}`, [x - 5, y + 13, f], [x + 5, y + 17, f + 10], plate('sig'), { hide: ['down'] });
+      b.prism(`hs_knuckle${s}`, [x, y - 1, f + 5], 7.5, 28, 'y', swivel, 8); b.box(`hs_cap${s}`, [x - 5, y + 13, f], [x + 5, y + 17, f + 10], plate('sig'), { hide: ['down'] });
       // carrying truss under the pipe, a tie above it
       b.box(`hs_beam${s}`, [x - 4, y - 15, f + 11], [x + 4, y - 8, f + L - 7], beam('sig', { s: 21 }), { hide: ['north'] }); bar(b, `hs_tie${s}`, [x, y + 15, f + 8], [x, y + 5, f + L - 10], 2, 2, steel('alu'), { hide: UD });
       // three lengths of corrugated hose, the middle one hangs lower; two hangers

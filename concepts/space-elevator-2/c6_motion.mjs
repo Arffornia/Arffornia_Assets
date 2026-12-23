@@ -23,17 +23,29 @@ function life(o, s) {
   elbow(o, 'r'); elbow(o, 'l');
   // umbilicals: taps, latches of the plates, frost on the oxygen arm
   o.mv_tap_ox = { r: [300 * s.tap, 0, 0] }; o.mv_tap_fuel = { r: [-300 * s.tap, 0, 0] }; for (const n of ['ox', 'fuel']) { o[`mv_qd_${n}a`] = { r: [-52 * s.plate, 0, 0] }; o[`mv_qd_${n}b`] = { r: [52 * s.plate, 0, 0] }; } o.mv_rime = show(s.rime);
+  // ship: lids of the ports, latches across the doors, equipment of the level; engines: two shells of heat and a little steering
+  for (const n of ['ox', 'fuel']) o[`mv_lid_${n}`] = { r: [-104 * (1 - s.lid), 0, 0] }; for (let i = 0; i < 4; i++) o[`mv_dlatch${i}`] = { r: [0, 0, 90 * s.doorLatch], ...show(s.doorLatch < 1) };
+  o.mv_l0 = show(s.level === 0); o.mv_l2 = show(s.level > 1); o.mv_l3 = o.mv_l3f = show(s.level > 2);
+  for (const n of ['c', 's0', 's1', 's2', 'r', 'l']) { const q = s.bells[n] || { heat: 0 }, i = 'c s0 s1 s2 r l'.split(' ').indexOf(n); o[`mv_hot2_${n}`] = show(q.heat > 0.55); o[`mv_hot1_${n}`] = show(q.heat > 0.12 && q.heat <= 0.55); o[`mv_gim_${n}`] = { r: q.steer ? [4 * Math.sin(s.clock * 2.3 + i), 0, 4 * Math.cos(s.clock * 1.9 + i)] : [0, 0, 0] }; }
   return o;
 }
 // the locks of the spreader close once the hook is down and open over the shelf
 const lock = (load, level) => { if (load <= 0.0005 || load >= 0.9999) return 1; const n = load * LEVELS[level].stands.length, u = n - Math.floor(n + 1e-6); return 1 - ramp(u, 0.29, 0.32) + ramp(u, 0.86, 0.9); };
 export function idlePose(fill, time = 0, load = 0, level = 2) {
   const p = M.idlePose(fill, time, load, level), f = Math.max(0, Math.min(1, fill));
-  life(p.bones, { weight: 0.25 + 0.55 * f, water: 1, pump: 0, valve: 0, latch: 0, load, level, clock: time, lift: ramp(load, 0.02, 0.42) - ramp(load, 0.62, 0.97), unlock: lock(load, level), tap: 1, plate: 0, rime: f > 0.08 }); return p;
+  life(p.bones, { weight: 0.25 + 0.55 * f, water: 1, pump: 0, valve: 0, latch: 0, load, level, clock: time, lift: ramp(load, 0.02, 0.42) - ramp(load, 0.62, 0.97), unlock: lock(load, level), tap: 1, plate: 0, rime: f > 0.08, lid: 0, doorLatch: 1 - ramp(load, 0.9995, 1), bells: {} }); return p;
+}
+// heat of each bell: it builds while the engine burns and is gone about ten seconds after
+function heatOf(G, t, flames) {
+  const { I, F, S, Ts, C, level } = G, cool = (since) => (t < since ? 1 : Math.exp(-(t - since) / 5)), up = (t0) => lin(t, t0, t0 + 1.4), one = (list) => list.reduce((h, [a, z]) => (t < a ? h : Math.max(h, up(a) * cool(z))), 0), on = new Set(flames.map((f) => f.on)), r = {};
+  const s = { heat: one([[I, F + 10], [S - M.SHIP_WARM, S]]), steer: on.has('ship') && t > F + 1.5 && t < S - 1.5 }; for (const n of level ? ['s0', 's1', 's2'] : ['c']) r[n] = s;
+  for (const k of ['r', 'l']) if (G.boosters) { const c = C + (k === 'l' ? 0.45 : 0); r[k] = { heat: one([[I + 0.25, Ts], [Ts + 2, Ts + 4], [c - M.WARM, c]]), steer: on.has(k) && t > F + 1.5 && t < c - 1.5 }; }
+  return r;
 }
 export function launchPose(grade, t, next = 0, level = 2) {
   const p = M.launchPose(grade, t, next, level), G = timing(grade, level), { F, I, S, end } = G, big = grade > 0;
   const H = I - (big ? 2.6 : 1.2), back = ramp(t, F + 6, S - 4), gone = ramp(t, I - 2.2, F + 2), seat = ramp(t, G.down[1] - 0.2, G.down[1] + 0.3);
   life(p.bones, { weight: t < F ? 0.8 + 0.2 * lin(t, I, F) : 0.06 + 0.19 * seat + 0.55 * next * ramp(t, ...G.fuel), water: big ? 1 - 0.9 * gone + 0.9 * back : 1 - 0.35 * gone + 0.35 * back, pump: big ? 360 * 6 * (gone + back) : 360 * 2 * (gone + back), valve: ramp(t, I - 2.9, I - 2.1) - ramp(t, F + 2, F + 4),
-    latch: ramp(t, I - 0.6, I + 0.2) - ramp(t, G.down[1] + 0.9, G.down[1] + 1.7), level, clock: t, lift: big ? ramp(t, G.fuel[0], G.fuel[0] + 14) - ramp(t, G.fuel[1] - 16, G.fuel[1] - 2) : 0, unlock: 1, tap: 1 - ramp(t, I - 2.4, I - 1.4) + ramp(t, G.fuel[0], G.fuel[0] + 1.5), plate: ramp(t, H - 0.5, H) - ramp(t, G.hoses[1] - 0.1, G.hoses[1] + 0.5), rime: t < H - 0.3 || t > G.fuel[0] + 2 }); void end; void show; return p;
+    latch: ramp(t, I - 0.6, I + 0.2) - ramp(t, G.down[1] + 0.9, G.down[1] + 1.7), level, clock: t, lift: big ? ramp(t, G.fuel[0], G.fuel[0] + 14) - ramp(t, G.fuel[1] - 16, G.fuel[1] - 2) : 0, unlock: 1, tap: 1 - ramp(t, I - 2.4, I - 1.4) + ramp(t, G.fuel[0], G.fuel[0] + 1.5), plate: ramp(t, H - 0.5, H) - ramp(t, G.hoses[1] - 0.1, G.hoses[1] + 0.5), rime: t < H - 0.3 || t > G.fuel[0] + 2,
+    lid: ramp(t, H + (big ? 1.2 : 0.7), H + (big ? 1.9 : 1)) - ramp(t, G.hoses[0] - 1, G.hoses[0] - 0.3), doorLatch: ramp(t, end - 2, end - 1.4), bells: heatOf(G, t, p.sig.flames) }); void end; void show; return p;
 }

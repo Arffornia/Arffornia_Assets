@@ -10,7 +10,7 @@ const cage = mk((d) => d.fill((x, y) => (!d.side ? ['gun', 2] : x < 2 || x > d.w
 const crate = mk((d) => { d.fill((x, y) => ['oxy', y % 5 === 4 ? 0 : y % 5 === 0 ? 3 : 2]); d.hl(0, 0, d.w, 'oxy', 4); d.vl(2, 0, d.h, 'pnt', 3); d.vl(d.w - 3, 0, d.h, 'pnt', 3); });
 const DIG = ['010110010010111', '110001010100111', '110001010001110', '101101111001001', '111100110001110', '011100111101111', '111001010010010', '111101111101111', '111101111001110'];
 // number of the bay, stencilled; read from the ground it says how high things are
-const number = (j) => mk((d) => { d.relief(0, 0, d.w, d.h, 'sig', 2); if (!d.side) return; const x0 = (d.w >> 1) - 3, z0 = (d.h >> 1) - 5; [...DIG[j]].forEach((c, i) => { if (c === '1') d.r(x0 + (i % 3) * 2, z0 + Math.floor(i / 3) * 2, 2, 2, 'pnt', 4); }); });
+const number = (j) => mk((d) => { d.relief(0, 0, d.w, d.h, 'sig', 2); if (!d.side || d.w < 11) return; const x0 = (d.w >> 1) - 3, z0 = (d.h >> 1) - 5; [...DIG[j]].forEach((c, i) => { if (c === '1') d.r(x0 + (i % 3) * 2, z0 + Math.floor(i / 3) * 2, 2, 2, 'pnt', 4); }); });
 const canvasSeat = mk((d) => d.fill((x, y) => ['acc', (x >> 1) % 2 ? 3 : 2]));
 
 export function tower(b) {
