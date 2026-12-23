@@ -11,9 +11,9 @@ export const LAMPS = [{ n: 'q0', at: [-176, 272], yaw: 0, quay: 0, from: 0 }, { 
 // scale of each tank, bottom to top of the pointer's travel
 export const TANKS = { a0: { y0: 3, y1: 104 }, a1: { y0: 3, y1: 104 }, rs: { y0: 3, y1: 168 }, fl: { y0: 9, y1: 154 }, fr: { y0: 9, y1: 154 } };
 // winch: pitch radii and teeth. They mesh, six turns of the port make one of the drum
-export const GEAR = { rp: 6.3, rw: 37.8, np: 6, nw: 36, p: [24, 8], w: [-8, 38.37], z: 20, rope: -22, drum: 13 };
+export const GEAR = { rp: 6.3, rw: 37.8, np: 6, nw: 36, p: [24, 8], w: [-4.1, 42], z: 20, drum: 13 };
 // the rope climbs from the drum over a head pulley and runs in one span to the tower, high over the walkway. In site coordinates
-const A = [SITES.winch.at[0] - 21, SITES.winch.at[1] - 10], B = [-48, -176], D = Math.hypot(B[0] - A[0], B[1] - A[1]), U = [(B[0] - A[0]) / D, (B[1] - A[1]) / D];
+const A = [SITES.winch.at[0] - 17.1, SITES.winch.at[1] - 10], B = [-48, -176], D = Math.hypot(B[0] - A[0], B[1] - A[1]), U = [(B[0] - A[0]) / D, (B[1] - A[1]) / D];
 export const ROPE = { foot: A, u: U, r: 8, head: [A[0] + 8 * U[0], 150, A[1] + 8 * U[1]], from: [A[0] + 8 * U[0], 158, A[1] + 8 * U[1]], to: [B[0], 208, B[1]], yaw: (Math.atan2(-U[1], U[0]) * 180) / Math.PI };
 // closes the way under the two flame outlets
 export const BARRIERS = [{ n: 'bar_l', at: [-216, -24], yaw: -90 }, { n: 'bar_r', at: [216, -24], yaw: 90 }];

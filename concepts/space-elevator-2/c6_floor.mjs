@@ -6,7 +6,7 @@ const C = 48, key = (i, j) => `${i},${j}`;
 export function paved(i, j) {
   if (i >= -5 && i <= 4 && j >= -4 && j <= 6) return 0; if (j === -5 && i >= -3 && i <= 2) return 0;
   if (j >= 2 && j <= 5) return i >= -10 && i < -5 ? 1 : i > 4 && i <= 9 ? 2 : i >= -13 && i <= 12 ? 3 : 9;
-  if ((i === -7 || i === -6 || i === 5 || i === 6) && j >= -4 && j < 2) return 2; if (i > 2 && i <= 6 && j === -5) return 2; return j === -6 && i >= -3 && i <= 6 ? 2 : 9;
+  if (i >= 7 && i <= 9 && j >= 0 && j < 2) return 2; if ((i === -7 || i === -6 || i === 5 || i === 6) && j >= -4 && j < 2) return 2; if (i > 2 && i <= 6 && j === -5) return 2; return j === -6 && i >= -3 && i <= 6 ? 2 : 9;
 }
 export const isPath = (i, j) => ((j === 4 || j === 5) && (i <= -5 || i >= 4)) || (j === 6 && paved(i, j) === 0) || ((i === -7 || i === 6) && j < 4) || ((i === -1 || i === 0) && j >= 4);
 const burnt = (i, j) => (j === -1 || j === 0) && (i === -4 || i === 3 || i === -5 || i === 4);

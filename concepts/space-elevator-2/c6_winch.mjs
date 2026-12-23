@@ -17,7 +17,7 @@ export function winch(b) {
     for (const i of range(18)) box(b, `wh_tooth${i}`, [w[0] - 1.7, w[1] - rw - 1.7, GZ - 3], [w[0] + 1.7, w[1] + rw + 1.7, GZ + 3], tooth, { origin: [w[0], w[1], GZ], rotation: [0, 0, i * 10 + 1.5] });
     for (const i of range(3)) box(b, `wh_spoke${i}`, [w[0] - 3.4, w[1] - R + 7, GZ - 2 + i * 0.05], [w[0] + 3.4, w[1] + R - 7, GZ + 2 - i * 0.05], paint('cream', { mean: 13, grime: false }), { origin: [w[0], w[1], GZ], rotation: [0, 0, i * 60], ...only('south', 'north', 'east', 'west') }); roll(b, 'wh_hub', [w[0], w[1], GZ], 9, 11, 'z', M.brass, { capM: hubM });
     roll(b, 'wh_drum', [w[0], w[1], -10], GEAR.drum, 30, 'z', ropeW, { cap: false }); for (const z of [-26, 6]) roll(b, `wh_fl${z}`, [w[0], w[1], z], 18, 3, 'z', M.cream, { capM: flangeM }); });
-  b.group('pinion', [p[0], p[1], GZ], () => { roll(b, 'pn_shaft', [p[0], p[1], 21], 2.4, 24, 'z', M.steel, { cap: false }); roll(b, 'pn_wheel', [p[0], p[1], GZ], 4.6, 8, 'z', M.brass); for (const i of range(3)) box(b, `pn_tooth${i}`, [p[0] - 1.6, p[1] - rp - 1.5, GZ - 3.5], [p[0] + 1.6, p[1] + rp + 1.5, GZ + 3.5], M.brass, { origin: [p[0], p[1], GZ], rotation: [0, 0, i * 60 + 46.5] }); });
+  b.group('pinion', [p[0], p[1], GZ], () => { roll(b, 'pn_shaft', [p[0], p[1], 21], 2.4, 24, 'z', M.steel, { cap: false }); roll(b, 'pn_wheel', [p[0], p[1], GZ], 4.6, 8, 'z', M.brass); for (const i of range(3)) box(b, `pn_tooth${i}`, [p[0] - 1.6, p[1] - rp - 0.7, GZ - 3.5], [p[0] + 1.6, p[1] + rp + 0.7, GZ + 3.5], M.brass, { origin: [p[0], p[1], GZ], rotation: [0, 0, i * 60 + 46.5] }); });
   // the wheel dips into a pit with a painted rim
   box(b, 'wn_well', [w[0] - 19, 3, GZ - 6], [w[0] + 19, 3.15, GZ + 6], M.hole, only('up')); for (const q of [-1, 1]) { box(b, `wn_wx${q}`, [w[0] - 21, 3, GZ + q * 7 - 1], [w[0] + 21, 4.6, GZ + q * 7 + 1], M.hazard); box(b, `wn_wz${q}`, [w[0] + q * 20 - 1, 3, GZ - 6], [w[0] + q * 20 + 1, 4.6, GZ + 6], M.hazard); }
   // spare rope with its hook, in front of the wheel
@@ -28,7 +28,7 @@ export function winch(b) {
   port(b, 'portk', 'kinetic', [p[0], 0, 40]); box(b, 'wn_mat', [p[0] - 8, 0, 49], [p[0] + 8, 2.6, 63], arrow(), only('up', 'south', 'east', 'west'));
   // brake: a long lever with a weight; and the pawl that rides the teeth
   b.group('wn_brake', [-50, 10, 0], () => { box(b, 'wn_brk', [-51.5, 8, -1.5], [-48.5, 40, 1.5], tube('steel', { k: 4, ring: 10 })); box(b, 'wn_brkg', [-52.4, 34, -2.4], [-47.6, 43, 2.4], M.rubber); }, [0, 0, 12]); box(b, 'wn_brkf', [-56, 3, -5], [-44, 12, 5], paint('orange')); box(b, 'wn_brkr', [-46, 9, -1], [w[0] - 13, 11, 1], M.rod);
-  bar(b, 'wn_pwp', [38, 3, GZ], [38, 59, GZ], 4, 4, M.iron); b.box('wn_pawl', [21, 56.4, GZ - 2], [40, 59.8, GZ + 2], M.brass, { origin: [38, 58, GZ], rotation: [0, 0, 3] });
+  bar(b, 'wn_pwp', [42, 3, GZ], [42, 70, GZ], 4, 4, M.iron); b.box('wn_pawl', [23, 69.4, GZ - 2], [44, 72.8, GZ + 2], M.brass, { origin: [42, 71, GZ], rotation: [0, 0, 6] });
   // found from close: an oil can and a greasy rag on the pier
 cyl(b, 'wn_can', [42, -23], 11, 16, 3.6, M.copper, { ...R8, cap: 'none' }); cone(b, 'wn_canc', [42, -23], 16, 19, 3.6, 1.2, M.copper, { sides: 8, t: 1, hide: ['east', 'west', 'up', 'down'] }); bar(b, 'wn_spout', [42, 18, -23], [42, 24, -13], 1.2, 1.2, M.copper); box(b, 'wn_chest', [34, 3, -32], [58, 11, -14], chest); box(b, 'wn_latch', [43, 6.4, -14], [49, 10, -13], M.brass); box(b, 'wn_rag', [51, 6, -14.6], [56, 11.4, -13.4], metal('canvas', 3, { step: 0 })); signpost(b, 'winch', [50, 36], 3);
 }

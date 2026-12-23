@@ -12,7 +12,7 @@ const sheaveTurn = (a) => { const y = (ROPE.yaw * Math.PI) / 180, [s, c, S, C] =
 export function groundPose({ fill = 0, level = 3, t = 0, cd = null, haul = 0, pump = false, tank = 0.12 + 0.88 * fill, farm = 1, charge = fill } = {}) {
   const o = {}, list = LEVEL_STANDS[level], n = Math.max(0, Math.min(1, fill)) * list.length * 3, got = [0, 0, 0, 0];
   for (let i = 0; i < 4; i++) { const q = list.indexOf(i); o[`stand${i}`] = o[`pal${i}`] = show(q >= 0); if (q < 0) continue; for (let j = 0; j < 3; j++) got[i] += Math.max(0, Math.min(1, n - (j * list.length + q))); Object.assign(o, quayPose(i, got[i])); }
-  for (const l of LAMPS) { o[`lp_${l.n}`] = show(level >= l.from); if (l.quay === undefined) continue; const q = Math.floor(got[l.quay] + 0.25); o[`lp_${l.n}_arm`] = { r: [0, 0, -62 * (1 - q / 3)] }; o[`miss${l.quay}`] = { s: list.includes(l.quay) && q > 2 ? [0.01, 0.01, 0.01] : [1, 1 - q / 3, 1] }; }
+  for (const l of LAMPS) { o[`lp_${l.n}`] = show(level >= l.from); if (l.quay === undefined) continue; const q = Math.floor(got[l.quay] + 0.25); o[`lp_${l.n}_arm`] = { r: [0, 0, -45 * (1 - q / 3)] }; o[`miss${l.quay}`] = { s: list.includes(l.quay) && q > 2 ? [0.01, 0.01, 0.01] : [1, 1 - q / 3, 1] }; }
   const full = n >= list.length * 3 - 1e-3, live = cd !== null;
   for (const k of range(4)) { o[`ground_${k}`] = show(level >= k); for (const e of range(4)) o[`kerb_${k}_${e}`] = show(level >= k && level <= e); }
   o.lever = { r: [live ? 34 : -28, 0, 0] }; o.lv_guard = { r: [full || live ? -176 : 0, 0, 0] };

@@ -1,8 +1,9 @@
-// The ship: a milled tank, an open bay of cold bottles, the hold with its two doors, the cabin. Each of the four levels adds its own equipment (mv_l0 to mv_l3).
+// The ship: a milled tank, an open bay of cold bottles, the hold with its two doors, the cabin. Each of the four levels has its own head (mv_l0 to mv_l3, in c6_heads.mjs) and equipment.
 import { X, mk, mkc, beam, plate, tube, chrome, chequer, grating, steel, hazard, lamp, cyl, cone, onto, range, sideOf, pick, inside } from './c6_kit.mjs';
 import { PAD, RS, FROST, HOSE_Y } from './c5_spec.mjs';
 import { unit } from './c5_model.mjs';
 import { shipEngines } from './c6_engines.mjs';
+import { capsule, cabin, needle, dome } from './c6_heads.mjs';
 import { panel, isogrid, tiles, band, arch, plumb, lattice, quilt, foam, frost } from './c6_skins.mjs';
 
 const hull = panel(), UD = ['up', 'down'], EW = ['east', 'west'], T = RS * Math.tan(Math.PI / 12), RAD = Math.PI / 180;
@@ -14,7 +15,6 @@ const CAT = ['b.....b....', 'bb...bb....', 'bbbbbbb....', 'bebbbeb....', 'bbbnbb
 const window_ = mkc((d, c) => { const i = sideOf(c, 12); d.r(0, 0, d.w, d.h, 'gun', 2); d.hl(0, 0, d.w, 'gun', 4); d.hl(0, d.h - 1, d.w, 'gun', 0); d.vl(0, 0, d.h, 'gun', 3); d.vl(d.w - 1, 0, d.h, 'gun', 1); const w = d.w - 6, h = d.h - 6; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = (x + y) % 15; d.p(3 + x, 3 + y, y > h - 4 ? 'lampO' : 'gls', y > h - 4 ? (x % 5 < 3 ? 1 : 0) : q < 3 ? 4 : q === 4 ? 3 : y < 5 ? 1 : 2); } d.hl(3, 2, w, 'gun', 0); d.hl(3, d.h - 3, w, 'gun', 4); if (i === 1) d.art(5, d.h - 12, CAT, { b: ['foam', 1], e: ['lampT', 3], n: ['bnd', 3] }); });
 const port = (r) => mk((d) => { d.fill(() => [r, 2]); d.hl(0, 0, d.w, r, 4); d.vl(0, 0, d.h, r, 3); d.hl(0, d.h - 1, d.w, r, 0); d.vl(d.w - 1, 0, d.h, r, 1); if (d.w > 12 && d.h > 12) { d.fill((x, y) => { const q = Math.hypot(x - d.w / 2 + 0.5, y - d.h / 2 + 0.5); return q < 6 ? (q > 4.6 ? ['alu', y < d.h / 2 ? 4 : 2] : q > 3 ? ['blk', 1] : ['chr', 2]) : null; }); } });
 const wing = pick({ east: mk((d) => { d.fill((x, y) => ['bnd', y % 14 === 0 ? 4 : y % 14 === 13 ? 1 : 2]); }), west: mk((d) => { d.fill((x, y) => ['bnd', y % 14 === 0 ? 4 : y % 14 === 13 ? 1 : 2]); }), all: tiles });
-const frame = mk((d) => d.fill((x, y) => { const v = d.h > d.w ? y : x, a = d.h > d.w ? x : y, n = Math.min(d.w, d.h); const p = v % (2 * n), t = p < n ? p : 2 * n - 1 - p; return a < 1 || a > n - 2 ? ['bnd', a < 1 ? 4 : 2] : Math.abs(a - t) < 1.2 ? ['alu', 3] : null; }));
 
 export function ship(b) {
   const o = [0, 0], at = (a, r) => [Math.sin(a * RAD) * r, Math.cos(a * RAD) * r], q8 = { sides: 8 };
@@ -73,20 +73,13 @@ function top(b) {
   cyl(b, 'ledge', o, PAD + 356, PAD + 361, RS + 9, band('bnd')); cyl(b, 'fore', o, PAD + 343, PAD + 404, RS, hull, { back: tiles, cap: 'none' });
   for (const a of [-75, 75]) onto(b, `fore_vent${a}`, o, a, RS - 1, 3, 13, PAD + 372, PAD + 392, plate('gun', { s: 40, f: 'v' }), { hide: ['north'] });
   for (const s of [-1, 1]) { onto(b, `porth${s}`, o, s * 60, RS - 1, 3.4, 17, PAD + 367, PAD + 384, port('hul'), { hide: ['north'] }); onto(b, `lit_port${s}`, o, s * 60, RS + 1.9, 0.9, 7, PAD + 372, PAD + 379, lamp('lampW2'), { hide: ['north'] }); }
-  cyl(b, 'cockpit', o, PAD + 404, PAD + 424, RS - 2.5, window_, { back: tiles, cap: 'none' }); cyl(b, 'brow', o, PAD + 424, PAD + 430, RS + 2.4, band('bnd')); cyl(b, 'sill', o, PAD + 401, PAD + 405, RS + 0.5, band('bnd')); for (const a of [-45, -15, 15, 45]) onto(b, `mullion${a}`, o, a, RS - 1.5, 3, 3, PAD + 405, PAD + 424, beam('hul', { solid: 1 }), { hide: ['north', ...UD] });
-  cone(b, 'nose_a', o, PAD + 430, PAD + 458, RS, 36, hull, { back: tiles, hide: UD }); cone(b, 'nose_b', o, PAD + 458, PAD + 482, 36, 24, panel({ course: 24, few: 1 }), { back: tiles, hide: UD }); cone(b, 'nose_c', o, PAD + 482, PAD + 498, 24, 11, band('acc', 2), { hide: UD }); cyl(b, 'nose_tip', o, PAD + 497, PAD + 508, 8, band('bnd'), { sides: 8, cap: 'up' }); b.box('nose_probe', [-1.5, PAD + 508, -1.5], [1.5, PAD + 530, 1.5], chrome, { hide: ['down'] });
-  // thruster blocks that hold the ship upright on its way home: four mouths each
-  for (const a of [-105, 105]) onto(b, `rcs${a}`, o, a, RS - 2, 6, 12, PAD + 436, PAD + 448, mk((d) => { d.relief(0, 0, d.w, d.h, 'gun', 2); if (d.w > 10) for (const x of [2, 7]) for (const y of [2, 7]) { d.r(x, y, 3, 3, 'blk', 0); d.hl(x, y + 3, 3, 'chr', 3); } }), { hide: ['north'] });
+  // one head per level
+  for (const [n, fn] of [['l0', capsule], ['l1', cabin], ['l2', needle], ['l3', dome]]) b.group(`mv_${n}`, [0, PAD + 404, 0], () => fn(b, { window_ }));
   // side ailerons high above the boosters, each on a root with its actuator
   for (const s of [-1, 1]) b.group(s > 0 ? 'flap_r' : 'flap_l', [s * 42, PAD + 389, -8], () => { for (const [i, x0, x1, y0, y1] of [[0, 42, 54, 363, 419], [1, 54, 65, 363, 407], [2, 65, 72, 363, 395]]) b.box(`flap${s}${i}`, [s * x0, PAD + y0, -12 + i * 0.4], [s * x1, PAD + y1, -4 - i * 0.4], i === 2 ? band('bnd', 2) : wing, { hide: [s > 0 ? 'west' : 'east'] }); b.box(`flap_root${s}`, [s * 39.5, PAD + 368, -13], [s * 47, PAD + 414, -3], beam('gun', { s: 23 }), { hide: [s > 0 ? 'west' : 'east'] }); b.box(`flap_rod${s}`, [s * 47, PAD + 386, -3.8], [s * 61, PAD + 390, -0.5], chrome, { hide: ['north'] }); b.box(`flap_eye${s}`, [s * 60, PAD + 384, -3.8], [s * 65, PAD + 392, 0.5], plate('bnd'), { hide: ['north'] }); });
   b.box('decal_emblem', [-12, PAD + 370, RS], [12, PAD + 394, RS + 1.6], X.blank, { hide: ['north'] }); b.box('emblem_frame', [-13.5, PAD + 368.5, RS - 1], [13.5, PAD + 395.5, RS + 1], steel('alu'), { hide: ['north'] });
   for (const i of range(5)) b.group(`badge${i}`, [0, PAD + 388, RS], () => onto(b, `badge_p${i}`, o, -30, RS, 1.4, 7, PAD + 362 + i * 8.4, PAD + 369 + i * 8.4, X.badge, { hide: ['north'] }));
   for (const i of range(10)) b.group(`mark${i}`, [0, PAD + 388, RS], () => { const e = onto(b, `mark_p${i}`, o, 30, RS, 1.2, 3.4, PAD + 362 + (i % 5) * 8.4, PAD + 368 + (i % 5) * 8.4, X.mark, { hide: ['north'] }), d = i < 5 ? -4 : 3; e.from[0] += d; e.to[0] += d; });
-  // level by level. First flight: an escape tower on the nose
-  b.group('mv_l0', [0, PAD + 505, 0], () => { b.box('l0_tower', [-5, PAD + 508, -5], [5, PAD + 540, 5], frame, { hide: UD }); b.box('l0_motor', [-4.5, PAD + 540, -4.5], [4.5, PAD + 562, 4.5], band('bnd', 2), { hide: ['down'] }); b.box('l0_ring', [-8, PAD + 538, -8], [8, PAD + 542, 8], plate('gun')); b.box('l0_tip', [-2.5, PAD + 562, -2.5], [2.5, PAD + 568, 2.5], band('acc'), { hide: ['down'] }); });
-  // from the middle of the game: short wings under the nose
-  b.group('mv_l2', [0, PAD + 440, 0], () => { for (const s of [-1, 1]) { b.box(`l2_wing${s}a`, [s * 38, PAD + 438, 6], [s * 50, PAD + 456, 10], tiles, { hide: [s > 0 ? 'west' : 'east'] }); b.box(`l2_wing${s}b`, [s * 50, PAD + 438, 6.4], [s * 58, PAD + 449, 9.6], band('acc', 2), { hide: [s > 0 ? 'west' : 'east'] }); } });
-  // last level: a second crown of lamps, a dish, heavier wing tips
-  b.group('mv_l3', [0, PAD + 440, 0], () => { for (const y of [236, 326]) cyl(b, `l3_belt${y}`, o, PAD + y, PAD + y + 6, RS + 0.9, band('foil', 1), { back: tiles, cap: 'none' }); cyl(b, 'l3_crown', o, PAD + 454, PAD + 460, 38.6, band('foil')); cyl(b, 'lit_l3', o, PAD + 456, PAD + 458, 39.1, lamp('lampT'), { cap: 'none' }); for (const a of [150, 210]) { onto(b, `l3_mast${a}`, o, a, 30, 14, 4, PAD + 462, PAD + 466, chrome, { hide: ['north', 'south'] }); onto(b, `l3_dish${a}`, o, a, 44, 3, 16, PAD + 456, PAD + 472, port('foil'), {}); } });
+  b.group('mv_l3b', [0, PAD + 280, 0], () => { for (const y of [236, 326]) cyl(b, `l3_belt${y}`, o, PAD + y, PAD + y + 6, RS + 0.9, band('foil', 1), { back: tiles, cap: 'none' }); });
   void at; void grating;
 }

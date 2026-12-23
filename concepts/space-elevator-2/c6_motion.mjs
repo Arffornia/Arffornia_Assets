@@ -24,7 +24,9 @@ function life(o, s) {
   for (const n of ['ox', 'fuel']) o[`mv_qd_${n}`] = { s: [1 + 0.1 * s.plate, 1, 1] }; o.mv_rime = show(s.rime);
   // ship: lids of the ports, latches across the doors, equipment of the level; engines: two shells of heat
   o.mv_lid = { r: [-104 * (1 - s.lid), 0, 0] }; o.mv_dlatch = { s: [Math.max(0.1, 1 - s.doorLatch), 1, 1] };
-  o.mv_l0 = show(s.level < 2); o.mv_l2 = show(s.level > 1); o.mv_l3 = o.mv_l3f = o.mv_l3br = o.mv_l3bl = show(s.level > 2);
+  for (const l of [0, 1, 2, 3]) o[`mv_l${l}`] = show(s.level === l); o.mv_l3b = o.mv_l3f = o.mv_l3br = o.mv_l3bl = show(s.level > 2);
+  // the first rocket is a bare capsule: no ailerons yet
+  if (s.level === 0) for (const k of ['l', 'r']) o[`flap_${k}`] = show(false);
   for (const n of ['c', 's', 'r', 'l']) { const h = s.bells[n] || 0; o[`mv_hot2_${n}`] = show(h > 0.55); o[`mv_hot1_${n}`] = show(h > 0.12 && h <= 0.55); }
   return o;
 }
