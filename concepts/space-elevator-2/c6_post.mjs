@@ -1,4 +1,5 @@
-// Launch post. Four lamps, one per quay: when all are lit the bar over the lever swings up and the two-handed lever is free. Pulling it starts the launch.
+// Launch post. Four columns, one per quay: when all are full the bar over the lever swings up and the two-handed lever is free. Pulling it starts the launch.
+import { shade } from './c6_lamp.mjs';
 import { M, box, metal, only, paint, range, roll, skin, tube } from './c6_ground_kit.mjs';
 
 const ROCKET = ['......w......', '.....www.....', '....wwwww....', '....wgggw....', '....wgggw....', '....wwwww....', '....woooW....', '....wwwww....', '...wwwwwww...', '..wwwwwwwww..', '..ww.www.ww..', '.....fff.....', '....fFFFf....', '.....FFF.....', '......F......'].map((l) => l.replace('W', 'w'));
@@ -7,6 +8,8 @@ const board = skin((s, c) => { s.fill('iron', 3.4).lift(0, 0, s.w, s.h, 1.2); if
 const plate = skin((s, c) => { s.fill('cream', 4.4).lift(0, 0, s.w, s.h, 1); if (c.face === 'south') { s.rect(2, 2, s.w - 4, s.h - 4, 'cream', 3.6).lift(2, 2, s.w - 4, s.h - 4, -1); for (let x = 5; x < s.w - 5; x += 1) for (let y = 5; y < s.h - 4; y += 3) s.px(x, y, 'iron', 1).px(x, y + 1, 'cream', 6); for (const x of [2, s.w - 3]) for (const y of [2, s.h - 4]) s.bolt(x, y, -2.4); } });
 const sector = skin((s) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const d = Math.hypot(x - (s.w - 1) / 2, y - s.h + 1); s.px(x, y, d > s.h - 0.5 ? null : 'brass', d > s.h - 2 ? 5.4 : d > s.h - 4 ? 2.4 : 4); if (d > s.h - 4 && d < s.h - 2 && x % 4 === 0) s.px(x, y, 'iron', 1); } }, { open: true });
 const grip = skin((s) => { const v = s.w > s.h; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const a = v ? x : y; s.px(x, y, 'warm', a % 4 === 3 ? 0 : a % 4 === 0 ? 3 : 2); } });
+const column = skin((s) => { s.fill('iron', 0); for (const y of [1, 7, 13]) s.rect(0, y, s.w, 5, 'cyan', 3).lift(0, y, s.w, 5, 1); });
+export const postCover = (b, k, i) => { const x = -10 + k * 6.66; box(b, `ms_post${i}`, [x - 2.1, 42, -9.3], [x + 2.1, 60, -9], shade, only('south')); };
 const MUG = metal('teal', 4, { step: 0 });
 
 // local origin under the lever's axle, y0 the top of the dock
@@ -20,9 +23,9 @@ export function post(b, y0) {
   // the bar that keeps the lever: it swings up when the four lamps are lit
   b.group('lv_guard', [0, Y(26), 11], () => { for (const s of [-1, 1]) box(b, `lv_gd${s}`, [s * 15.2 - 1, Y(25), -6], [s * 15.2 + 1, Y(27.4), 12], M.hazard); box(b, 'lv_gdbar', [-16.2, Y(25), 11], [16.2, Y(28), 13], M.hazard); });
   // mast and sign, a little roof over it
-  box(b, 'lv_post', [-2, Y(24.4), -12], [2, Y(56), -8], M.pole); box(b, 'lv_frame', [-14, Y(52), -14], [14, Y(78), -9.8], paint('iron', { mean: 14, k: 4, chip: 'steel', grime: false })); box(b, 'lit_sign', [-12, Y(54), -9.8], [12, Y(76), -9.4], sign, only('south')); box(b, 'lv_hood', [-15.4, Y(77.6), -15], [15.4, Y(80), -5], M.orange);
-  // one lamp per quay, in the order they stand: left, front left, front right, right
-  box(b, 'lv_row', [-14, Y(46), -13], [14, Y(52), -9.6], M.iron); range(4).forEach((k) => { const x = -10 + k * 6.66; box(b, `lv_eye${k}`, [x - 1.8, Y(47.2), -9.6], [x + 1.8, Y(50.8), -9], M.copper, only('south', 'up', 'east', 'west')); b.group(`ready${k}`, [x, Y(49), -9], () => box(b, `lit_ready${k}`, [x - 1.8, Y(47.2), -9], [x + 1.8, Y(50.8), -8.4], M.cyan, only('south', 'up', 'east', 'west'))); });
+  box(b, 'lv_post', [-2, Y(24.4), -12], [2, Y(32), -8], M.pole); box(b, 'lv_frame', [-14, Y(52), -14], [14, Y(78), -9.8], paint('iron', { mean: 14, k: 4, chip: 'steel', grime: false })); box(b, 'lit_sign', [-12, Y(54), -9.8], [12, Y(76), -9.4], sign, only('south')); box(b, 'lv_hood', [-15.4, Y(77.6), -15], [15.4, Y(80), -5], M.orange);
+  // one column per quay, in the order they stand: left, front left, front right, right. A column fills with the piles of its quay
+  box(b, 'lv_row', [-14, 41, -13], [14, 61, -9.6], M.iron); range(4).forEach((k) => { const x = -10 + k * 6.66; box(b, `lit_ready${k}`, [x - 2, 42, -9.6], [x + 2, 60, -9.3], column, only('south')); });
   // found from close: a mug left on the desk, and the key on its chain
   box(b, 'lv_mug', [8, Y(24.4), 3.4], [11, Y(28), 6.4], MUG); box(b, 'lv_mugh', [11, Y(25.2), 4.4], [12, Y(27.4), 5.4], MUG); box(b, 'lv_coffee', [8.5, Y(28), 3.9], [10.5, Y(28.05), 5.9], metal('wood', 1, { step: 0 }), only('up')); box(b, 'lv_chain', [-13.9, Y(13), 8.4], [-13.1, Y(22), 8.9], M.chain, only('south', 'north')); box(b, 'lv_key', [-14.6, Y(9), 8.4], [-12.4, Y(13), 9], M.brass, only('south', 'north', 'east', 'west'));
 }

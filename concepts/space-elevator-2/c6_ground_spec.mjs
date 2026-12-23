@@ -5,7 +5,7 @@ export const SITES = { winch: { at: [-272, -176], yaw: -90 }, fuel: { at: [272, 
 export const POST = [0, 154], DOCK_Y = 8.6, DECK_Y = 6, UNIT = 19, INSIDE = -24, TOWER_BACK = -186;
 export const LEVEL_STANDS = [[1, 2], [1, 2], [0, 1, 2, 3], [0, 1, 2, 3]];
 // quay: number of the stand it reports. from: first level that has it
-export const LAMPS = [{ n: 'q0', at: [-176, 272], yaw: 0, quay: 0, from: 2 }, { n: 'q1', at: [-256, 176], yaw: -90, quay: 1, from: 0 }, { n: 'q2', at: [256, 176], yaw: 90, quay: 2, from: 0 }, { n: 'q3', at: [176, 272], yaw: 0, quay: 3, from: 2 }, { n: 'winch', at: [-304, -96], yaw: -90, from: 1 }, { n: 'fuel', at: [304, -96], yaw: 90, from: 2 }, { n: 'power', at: [-16, -352], yaw: 180, from: 3 }, { n: 'gate', at: [0, 304], yaw: 0, from: 0, h: 92 }];
+export const LAMPS = [{ n: 'q0', at: [-176, 272], yaw: 0, quay: 0, from: 2 }, { n: 'q1', at: [-256, 176], yaw: -90, quay: 1, from: 0 }, { n: 'q2', at: [256, 176], yaw: 90, quay: 2, from: 0 }, { n: 'q3', at: [176, 272], yaw: 0, quay: 3, from: 2 }, { n: 'gate', at: [-80, 304], yaw: 0, from: 0, h: 92 }, { n: 'back', at: [160, -240], yaw: 0, from: 2 }];
 // scale of each tank, bottom to top of the pointer's travel
 export const TANKS = { a0: { y0: 3, y1: 104 }, a1: { y0: 3, y1: 104 }, rs: { y0: 3, y1: 168 }, fl: { y0: 9, y1: 154 }, fr: { y0: 9, y1: 154 } };
 // winch: pitch radii and teeth. They mesh, six turns of the port make one of the drum
