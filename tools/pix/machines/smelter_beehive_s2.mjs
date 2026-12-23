@@ -19,7 +19,7 @@ const STEPS = [[14.5, 5.5, 20, 24, false], [12.5, 4.5, 24, 28, true], [10, 3.6, 
 export const meta = {
   title: 'Smelter (stepped kiln, second finish)', note: 'Ore to ingots in a coal-fired brick kiln. Tier 0.', footprint: [3, 3], height: 3, tier: 0,
   density: true,
-  ports: [{ id: 'out', kind: 'item', face: 'east', cell: [1, 0] }],
+  ports: [{ id: 'out', kind: 'item', face: 'east', cell: [1, 0], block: 'item_output_port' }],
   process: [
     { name: 'ore mouth', parts: ['port_in#*', 'ore#*'] },
     { name: 'firebox', parts: ['firebox#*', 'fire_back'] },
@@ -29,16 +29,23 @@ export const meta = {
     { name: 'slag pot', parts: ['slag_pot#*', 'slag#*', 'slag_spout'] },
   ],
   joints: {
-    flame_a: { type: 'free', light: true, why: 'first drawing of the flames' },
-    flame_b: { type: 'free', light: true, why: 'second drawing of the flames' },
-    flame_c: { type: 'free', light: true, why: 'third drawing of the flames' },
+    flame_a: { type: 'free', light: true, drawing: true, why: 'first drawing of the flames' },
+    flame_b: { type: 'free', light: true, drawing: true, why: 'second drawing of the flames' },
+    flame_c: { type: 'free', light: true, drawing: true, why: 'third drawing of the flames' },
     embers: { type: 'free', light: true, why: 'the coal bed glows while it burns' },
     stream: { type: 'free', light: true, why: 'the metal stream from the tap' },
     melt: { type: 'free', light: true, why: 'fresh metal in the mould, until it sets' },
     ingot: { type: 'free', respawn: true, why: 'the cast ingot slides down the chute, then is taken away' },
     slag_drip: { type: 'free', why: 'slag runs off while the tap pours' },
   },
-  lint: { allow: [] },
+  lint: { allow: [
+    { a: 'chimney#*', b: 'dome_*', check: 'overlap', why: 'the chimney is built into the courses' },
+    { a: 'hoop_*', b: 'chimney#*', check: 'overlap', why: 'the band runs round the chimney foot' },
+    { a: 'port_out#*', b: 'base#*', check: 'overlap', why: 'the player\'s port block is built into the wall' },
+    { a: 'slag_spout', b: 'base#*', check: 'overlap', why: 'the slag notch runs through the wall' },
+    ...['flame_*', 'ember#*', 'melt#*', 'stream', 'slag_drip'].map((a) => ({ a, b: a, check: 'thin', why: 'fire, metal or slag, not a driving part' })),
+    { a: 'neck#*', b: 'port_in#*', check: 'overlap', why: 'the neck strap holds the mouth of the player\'s port' },
+  ] },
 };
 meta.fx = [
   { id: 'chimney_smoke', kind: 'smoke', at: [6.5, 46.5, -12], anims: ['working'], rise: 72, spread: 5, drift: 10, size: 2.1, count: 16, life: 4 },
@@ -48,7 +55,7 @@ export const look = { glow: 1.2 };
 
 export function build(b) {
   const box = (name, from, to, fn, o) => b.box(name, from, to, paintAt(from, to, fn), o);
-  const gun = iron('gun'), plain = iron('gun', { rivets: 0 }), sheet = iron('sheet');
+  const gun = iron('gun'), plain = iron('gun', { rivets: 0 }), sheet = iron('sheet', { rust: 0.15 }), strap = iron('gun', { plate: 99, rust: 0.12, rivets: 6 });
 
   // ---------------------------------------------------------------- iron deck, cut out where the player's blocks stand
   const near = (d, reach) => Math.max(0, 1 - d / reach);
@@ -73,11 +80,11 @@ export function build(b) {
   const soot = (face, u, y) => {
     const crown = Math.max(0, (y - 27) / 14);
     const over = face === 'south' ? near(Math.abs(u), 10) * near(Math.abs(y - 20), 7) : face === 'west' || face === 'north' ? near(Math.abs(u), 7) * near(Math.abs(y - 17), 6) : 0;
-    return Math.min(0.75, crown + over * 0.8 + (y < 5 ? 0.35 : 0));
+    return Math.min(0.8, crown * 0.8 + over * 0.75 + (y < 5 ? 0.2 : 0));
   };
   const wall = (y1, seed, soldier) => (from, to) => paintAt(from, to, (g) => {
     const [x, y, z] = g.p, across = g.face === 'south' || g.face === 'north' ? x : z;
-    if (g.face === 'up') { const flat = Math.abs(x) > Math.abs(z) ? z : x, k = Math.floor(flat + 64); return k % 4 === 3 ? ['mortar', 1] : [hsh(k >> 2, 1, seed) < 0.2 ? 'clay' : hsh(k >> 2, 1, seed) > 0.85 ? 'burnt' : 'redbrick', hsh(k >> 2, 2, seed) < 0.35 ? 2 : 3]; }
+    if (g.face === 'up') { const flat = Math.abs(x) > Math.abs(z) ? z : x, k = Math.floor(flat + 64); return k % 4 === 3 ? ['mortar', 1] : [hsh(k >> 2, 1, seed) < 0.08 ? 'clay' : hsh(k >> 2, 1, seed) > 0.9 ? 'burnt' : 'redbrick', hsh(k >> 2, 2, seed) < 0.35 ? 2 : 3]; }
     const v = Math.floor(y1 - y);
     if (soldier && v === 0) return ['mortar', hsh(g.x, 3, seed) < 0.3 ? 3 : 2];
     return brick(g.x + (g.face.length * 3), v, seed + g.face.charCodeAt(0), { soldier, soot: soot(g.face, across, y) });
@@ -88,7 +95,7 @@ export function build(b) {
   // iron bands, open where a block or the tap stands in the wall, and a buckstay on each corner of the drum
   const band = (id, y, r, c, h, gap = {}) => {
     const w = r + 0.5, k = r - c, m = c / Math.SQRT2 + 0.5; let n = 0;
-    const put = (from, to, o) => box(`${id}#${++n}`, from, to, gun, o);
+    const put = (from, to, o) => box(`${id}#${++n}`, from, to, strap, o);
     for (const s of ['south', 'north', 'east', 'west']) {
       const out = s === 'south' || s === 'east' ? 1 : -1, runs = gap[s] ? [[-k - 0.2, -gap[s]], [gap[s], k + 0.2]] : [[-k - 0.2, k + 0.2]];
       for (const [p, q] of runs) { const d = [out * (r - 0.4), out * w].sort((i, j) => i - j); s === 'south' || s === 'north' ? put([p, y, d[0]], [q, y + h, d[1]]) : put([d[0], y, p], [d[1], y + h, q]); }
@@ -102,7 +109,7 @@ export function build(b) {
   const k = R - C, m = C / Math.SQRT2;
   CORNERS.forEach(([sx, sz, a], i) => {
     const o = { origin: [sx * k, 3, sz * k], rotation: [0, a, 0] }, X = sx * k, Z = sz * k + m;
-    box(`stay_${i}#1`, [X - 1.6, 3, Z - 0.6], [X + 1.6, 21, Z + 1.3], iron('sheet', { rivets: 4 }), o);
+    box(`stay_${i}#1`, [X - 1.6, 3, Z - 0.45], [X + 1.6, 21, Z + 1.3], iron('sheet', { rivets: 4, plate: 99, rust: 0.12 }), { ...o, hide: ['down', 'north'] });
     box(`stay_${i}#2`, [X - 2.4, 3, Z - 0.5], [X + 2.4, 5, Z + 2.2], sheet, o);
     box(`stay_${i}#3`, [X - 2.2, 16.6, Z - 0.5], [X + 2.2, 19.6, Z + 1.9], sheet, o);
   });
@@ -118,7 +125,7 @@ export function build(b) {
   box('flue_door#2', [4.6, 24.4, -17], [5.6, 26, -16.2], sheet);
 
   // ---------------------------------------------------------------- top: the Item Input Port's own mouth, ore inside
-  box('neck#1', [-4, TOP - 0.5, -4], [4, 41, 4], gun); box('neck#2', [-5.2, 38, -5.2], [5.2, 39.2, 5.2], gun);
+  box('neck#1', [-4, TOP - 0.5, -4], [4, 41, 4], gun); box('neck#2', [-5.2, 38, -5.2], [5.2, 39.2, 5.2], strap); box('neck#3', [-6.4, 40.2, -6.4], [6.4, 41.6, 6.4], strap);
   blockPart(b, 'port_in', 'item_input_port', 'up', [0, 40, 0], { keep: (el, i) => (i >= 5 && i <= 12) || (i >= 17 && i <= 24) });
   const oreFn = (g) => { const h = hsh(g.x >> 1, g.y >> 1, g.seed + 5), q = g.y === 0 || g.x === 0 ? 1 : 0; return h < 0.16 ? ['gun', 3] : h > 0.9 ? ['ironbar', 4] : ['ore', (h < 0.4 ? 1 : 2) + q]; };
   box('ore#1', [-5.4, 40.5, -5.4], [5.4, 45, 5.4], oreFn);
@@ -144,19 +151,19 @@ export function build(b) {
 
   // ---------------------------------------------------------------- stoke holes on the two blind sides: brick arch, bars, the same fire
   const arch = (side) => (g) => {
-    if (g.face !== side) return brick(g.x, g.y, 91, { cw: 3 });
+    if (g.face !== side) return ['clay', 1];
     const cx = (g.w - 1) / 2, dx = Math.abs(g.x - cx), inside = dx < 3.1 && g.y > 2 && g.y < g.h - 2;
     if (inside) return ['soot', 0]; if (g.y >= g.h - 2) return ['gun', g.y === g.h - 2 ? 4 : 1];
     const joint = g.y <= 2 ? (g.x + 1) % 3 === 0 : g.y % 3 === 0; return joint ? ['mortar', 1] : ['clay', (g.y === 0 ? 3 : 2) + (hsh(g.x >> 1, g.y >> 1, 7) < 0.3 ? -1 : 0)];
   };
-  box('stoke_w#1', [-16.7, 3.6, -5], [-15.6, 15.2, 5], arch('west')); box('stoke_n#1', [-5, 3.6, -16.7], [5, 15.2, -15.6], arch('north'));
+  box('stoke_w#1', [-16.7, 3.6, -5], [-15.7, 15.2, 5], arch('west')); box('stoke_n#1', [-5, 3.6, -16.7], [5, 15.2, -15.7], arch('north'));
   [-2, 0, 2].forEach((q, i) => { box(`stoke_w#${i + 2}`, [-17.7, 5, q - 0.5], [-16.95, 12.9, q + 0.5], plain); box(`stoke_n#${i + 2}`, [q - 0.5, 5, -17.7], [q + 0.5, 12.9, -16.95], plain); });
   box('stoke_w#5', [-18.4, 4, -4.2], [-16.5, 5.2, 4.2], sheet); box('stoke_n#5', [-4.2, 4, -18.4], [4.2, 5.2, -16.5], sheet);
   box('stoke_w#6', [-18, 12.7, -4], [-16.5, 13.8, 4], gun); box('stoke_n#6', [-4, 12.7, -18], [4, 13.8, -16.5], gun);
 
   // ---------------------------------------------------------------- output side: tap, mould on the Item Output Port, its chute
-  blockPart(b, 'port_out', 'item_output_port', 'east', [16, 8, 0], { keep: (el, i) => i > 0 && i !== 9, clip: [[15.6, 0, -8], [24, 16, 8]] });
-  box('out_back', [15.9, 2, -5], [16.1, 12.6, 5], cold);
+  blockPart(b, 'port_out', 'item_output_port', 'east', [14.95, 8, 0], { keep: (el, i) => i > 0 && i !== 9, clip: [[15.6, 0, -8], [24, 16, 8]] });
+  box('port_out#40', [15.9, 2, -5], [16.1, 12.6, 5], cold);
   box('tap#1', [13.8, 19.4, -3.4], [16.8, 25, 3.4], gun); box('tap#2', [16.5, 20, -2.4], [17.8, 24, 2.4], (g) => (g.face === 'east' ? (Math.min(g.x, g.y, g.w - 1 - g.x, g.h - 1 - g.y) === 0 ? ['sheet', 3] : ['soot', 0]) : sheet(g)));
   const gutter = (g) => (g.face === 'up' ? (g.y === 0 || g.y === g.h - 1 ? ['gun', 4] : hsh(g.x, 1, 5) < 0.4 ? ['rust', 1] : ['soot', 1]) : plain(g));
   box('tap#3', [17.6, 20.4, -1.5], [21.4, 21.8, 1.5], gutter);
@@ -168,8 +175,8 @@ export function build(b) {
   b.group('stream', [20.4, 20.6, 0], () => box('stream', [19.8, 17.6, -0.55], [21, 20.6, 0.55], metal));
   b.group('melt', [19.9, 17.2, 0], () => { box('melt#1', [17.7, 17.2, -3.9], [22.1, 18.1, -0.7], metal); box('melt#2', [17.7, 17.2, 0.7], [22.1, 18.1, 3.9], metal); });
   // the chute drops at 45 degrees from the port's mouth: the ingot lies on it and travels along it
-  const S = Math.SQRT1_2, on = (d) => [23.2 - d * S + 1.45 * S, 1.6 + d * S + 1.45 * S, 0], q = on(3.4);
-  b.group('ingot', q, () => { box('ingot#1', [q[0] - 1.7, q[1] - 0.75, -3], [q[0] + 1.7, q[1] + 0.2, 3], setMetal, { origin: q, rotation: [0, 0, -45] }); box('ingot#2', [q[0] - 1.2, q[1] + 0.2, -2.4], [q[0] + 1.2, q[1] + 0.75, 2.4], setMetal, { origin: q, rotation: [0, 0, -45] }); });
+  const S = Math.SQRT1_2, on = (d) => [22.15 - d * S + 1.3 * S, 1.6 + d * S + 1.3 * S, 0], q = on(3.4);
+  b.group('ingot', on(3.4).map((v, i) => (i < 2 ? v - 0.75 * S : v)), () => { box('ingot#1', [q[0] - 1.7, q[1] - 0.75, -3], [q[0] + 1.7, q[1] + 0.2, 3], setMetal, { origin: q, rotation: [0, 0, -45] }); box('ingot#2', [q[0] - 1.2, q[1] + 0.2, -2.4], [q[0] + 1.2, q[1] + 0.75, 2.4], setMetal, { origin: q, rotation: [0, 0, -45] }); });
   [[18, 3, 9.6, 5.4, 2.6], [18.2, 3, 12.6, 5, 2.4], [18.4, 4.6, 11, 4.6, 2.4]].forEach(([x, y, z, w, d], i) => box(`stock#${i + 1}`, [x, y, z], [x + w - 0.6 * i, y + 1.6, z + d], setMetal));
 
   // ---------------------------------------------------------------- slag: notch, spout and pot, right of the firebox
@@ -186,7 +193,7 @@ export function build(b) {
   const turns = (n) => { const keys = []; ORDER.forEach((v, i) => { const s = v === n ? show : hide; keys.push([i * T + (i ? 0.01 : 0), s], [(i + 1) * T, s]); }); return { scale: keys }; };
   const pour = (a, z) => [[a, [1, 0.05, 1]], [a + 0.2, show], [z - 0.2, show], [z, hide]];
   const twice = (keys) => ({ scale: [[0, hide], ...keys, ...keys.map(([t, v]) => [t + 4, v]).filter(([t]) => t < L), [L, hide]] });
-  const far = on(9.4).map((v, i) => v - q[i]), trip = [[0, far], [0.4, far], [1.3, [0, 0, 0]], [3.2, [0, 0, 0]], [3.4, far]];
+  const far = on(7.2).map((v, i) => v - q[i]), trip = [[0, far], [0.4, far], [1.3, [0, 0, 0]], [3.2, [0, 0, 0]], [3.4, far]];
   b.anim('working', L, {
     flame_a: turns(0), flame_b: turns(1), flame_c: turns(2), embers: { scale: [[0, show], [L, show]] },
     stream: twice([[0.99, hide], ...pour(1, 2.6)]), melt: twice([[1.2, [1, 0.02, 1]], [2.5, show], [3.5, show], [3.9, hide]]),

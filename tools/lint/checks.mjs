@@ -2,6 +2,9 @@
 // Rules and their reasons: docs/MODEL-RULES.md. Thresholds: tools/lint/rules.json.
 import { checkCantilevers, checkBelts, checkKinematics } from './mechanics.mjs';
 import { PX, TOL, skeleton, poseAt, obbs, aabb, sat, contains, volume, faces, coplanarOverlap, hull, insideDistance, stemOf } from './geom.mjs';
+import { density } from '../pix/density.mjs';
+
+const pct = (v) => `${Math.round(v * 100)}%`;
 
 const glob = (pat) => new RegExp(`^${pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
 const fmtT = (t) => `${t.toFixed(2)} s`;
@@ -196,8 +199,10 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     const inPlane = k === 1 ? [0, 2] : [k === 0 ? 2 : 0, 1];
     inPlane.forEach((ax, q) => { centre[ax] = (ax === 1 ? 0 : -fp[ax === 0 ? 0 : 1] / 2) + cell[q] + 0.5; });
     const collar = rest.find((o) => o.name === `port_${p.id}` || o.name.startsWith(`port_${p.id}#`) || o.name.startsWith(`port_${p.id}_`));
+    const whole = collar && rest.filter((o) => p.block && o.name.startsWith(`port_${p.id}#`));
     if (!collar) { add('ports', 'error', `port ${p.id} (${p.kind || 'item'}, ${p.face} [${cell}]) has no collar element named port_${p.id}.`); continue; }
-    const b = aabb(collar);
+    // the player's own port block stands in the wall (blockpart.mjs): the whole block is measured, not one collar
+    const b = aabb(collar); for (const o of whole) { const q = aabb(o); b.min = b.min.map((v, i) => Math.min(v, q.min[i])); b.max = b.max.map((v, i) => Math.max(v, q.max[i])); }
     const flush = s > 0 ? b.max[k] : b.min[k];
     if (Math.abs(flush - plane) > TOL * 5) add('ports', 'error', `port ${p.id}: collar is ${px(Math.abs(flush - plane))} px from the ${p.face} boundary; a neighbour's belt or pipe will not meet it.`, [collar.name]);
     const off = inPlane.map((ax) => (b.min[ax] + b.max[ax]) / 2 - centre[ax]);
@@ -245,6 +250,14 @@ export function lintModel(json, rules, { id = json.name } = {}) {
       if (!has(/^(packaged|folded|crated)/i)) add('deploy', 'error', `tier ${meta.tier} multiblock with no \`packaged\` animation: multiblocks from tier ${rules.deployFromTier} start packaged and deploy (P6).`);
       if (!has(/^(deploy|setup|assemble|unfold)/i)) add('deploy', 'error', `tier ${meta.tier} multiblock with no \`deploy\` animation: multiblocks from tier ${rules.deployFromTier} unfold when they form (P6).`);
     }
+  }
+
+  // 8b. texture density, for models that declare it (docs/TEXTURE-DENSITY.md)
+  if (meta.density) {
+    const d = density(json), top = rules.density;
+    if (d.flat > top.flat) add('density', 'error', `${pct(d.flat)} of the texels lie in one-colour patches of more than 20 (max ${pct(top.flat)}): too smooth. Flattest: ${d.flattest.join(', ')}.`);
+    if (d.repeat > top.repeat) add('density', 'error', `wide faces repeat themselves at ${pct(d.repeat)} (max ${pct(top.repeat)}): a wallpaper. Vary the tone, size or wear of each brick or plate.`);
+    if (d.lone > top.lone) add('density', 'error', `${pct(d.lone)} of the texels stand alone (max ${pct(top.lone)}): noise. Group marks by two texels or more.`);
   }
 
   // 9. budget

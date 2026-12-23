@@ -9,7 +9,7 @@ addRamp('gun', ['#16130f', '#27221d', '#39332c', '#524a41', '#736a5c'], null);
 addRamp('redbrick', ['#2a0f0a', '#5a1f14', '#88321f', '#ad4a2e', '#cf7350'], null);
 addRamp('burnt', ['#170c0b', '#34171a', '#512527', '#6d3733', '#8a4d43'], null);
 addRamp('clay', ['#3b1c10', '#7b4024', '#a95f36', '#c98350', '#e3ab78'], null);
-addRamp('mortar', ['#1d1412', '#32221d', '#4a352c', '#644a3d', '#7f6352'], null);
+addRamp('mortar', ['#24130f', '#3d211a', '#512f25', '#684335', '#825b48'], null);
 addRamp('sheet', ['#1b1e22', '#2f343a', '#474e56', '#636c75', '#8b949c'], null);
 addRamp('rust', ['#2b140c', '#4d2513', '#74391b', '#985228', '#bb7340'], null);
 addRamp('soot', ['#0a0909', '#141211', '#1f1c1a', '#2c2825', '#3d3833'], null);
@@ -30,20 +30,20 @@ export function paintAt(from, to, fn) {
 
 // Running bond, `cw` x `ch` texels with the joint. Every brick gets its own firing colour and tone; some lose a corner,
 // crack or lose their joint. u runs along the wall, v down from the top of the wall. soot 0..1 blackens in clusters.
-export function brick(u, v, seed, { cw = 6, ch = 3, soot = 0, soldier = false } = {}) {
+export function brick(u, v, seed, { cw = 7, ch = 4, soot = 0, soldier = false } = {}) {
   if (soldier) [cw, ch] = [4, 99];
   const row = Math.floor(v / ch), su = u + (row & 1 ? cw >> 1 : 0), col = Math.floor(su / cw), i = su - col * cw, j = v - row * ch;
   const r = (k) => hsh(col, row, seed + k), kind = r(1), tone = r(2);
-  const ramp = kind < 0.13 ? 'burnt' : kind > 0.88 ? 'clay' : 'redbrick', bump = tone < 0.24 ? -1 : tone > 0.8 ? 1 : 0;
+  const ramp = kind < 0.09 ? 'burnt' : kind > 0.94 ? 'clay' : 'redbrick', bump = tone < 0.22 ? -1 : tone > 0.88 ? 1 : 0;
   let out;
-  if (i === cw - 1 || (!soldier && j === ch - 1)) out = ['mortar', hsh(u >> 1, v, seed + 4) < 0.25 ? 0 : hsh(u, v, seed + 5) < 0.14 ? 3 : 1];
+  if (i === cw - 1 || (!soldier && j === ch - 1)) out = ['mortar', hsh(u >> 2, v, seed + 4) < 0.3 ? 0 : hsh(u >> 1, v, seed + 5) < 0.12 ? 3 : 1];
   else {
     out = [ramp, (j === 0 ? 3 : 2) + bump];
-    if (i === cw - 2 && j > 0) out[1] -= 1;
+    if (j === ch - 2 && !soldier) out[1] -= 1;
     if (r(6) < 0.13 && i === (r(7) < 0.5 ? 0 : cw - 2) && j === 0) out = ['mortar', 2];
-    else if (r(8) < 0.07 && i === 2) out = [ramp, 0];
+    else if (r(8) < 0.1 && j === 1 && (i === 2 || i === 3)) out = [ramp, 1 + bump];
   }
-  if (soot > 0) { const h = hsh(u >> 1, v >> 1, seed + 9); if (h < soot * 0.45) out = ['soot', out[0] === 'mortar' ? 1 : 3]; else if (h < soot) out = [out[0], out[1] - 1]; }
+  if (soot > 0) { const h = hsh(u >> 2, v >> 1, seed + 9); if (h < soot * 0.6 - 0.3) out = ['soot', out[0] === 'mortar' ? 1 : 3]; else if (h < soot) out = [out[0] === 'clay' ? 'redbrick' : out[0], out[1] - 1]; }
   return out;
 }
 
@@ -56,9 +56,9 @@ export const iron = (ramp = 'gun', o = {}) => (g) => {
   if (n > 1) { if (h(k, 1, 1) < 0.35) i -= 1; if (k > 0 && a === s) return [ramp, 0]; if (k > 0 && a === s + 1) i = 3; }
   const riv = o.rivets ?? 5, rows = W >= 9 ? [1, W - 2] : W >= 3 ? [W >> 1] : W === 2 ? [0] : [];
   if (riv && L >= 6 && (a - s) % riv === 2 && a < L - 1) { if (rows.includes(b)) return [ramp, 4]; if (rows.includes(b - 1)) return h(a, b, 3) < (o.rust ?? 0.3) ? ['rust', 2] : [ramp, 0]; }
-  const t = h(g.x >> 1, g.y >> 1, 5); if (t < 0.13) i -= 1; else if (t > 0.92) i += 1;
-  if (h(g.x >> 1, g.y, 6) < (o.rust ?? 0.3) * (g.y >= g.h - 2 ? 0.45 : 0.1)) return ['rust', i];
-  if ((g.x === 0 || g.x === g.w - 1) && h(g.x, g.y, 8) < 0.12) return [ramp, 4];
+  const t = h(g.x >> 1, g.y >> 1, 5); if (t < 0.09) i -= 1; else if (t > 0.96) i += 1;
+  if (h(g.x >> 1, g.y, 6) < (o.rust ?? 0.3) * (g.y >= g.h - 2 ? 0.3 : 0.04)) return ['rust', i];
+  if ((g.x === 0 || g.x === g.w - 1) && h(g.x, g.y, 8) < 0.07) return [ramp, 4];
   return [ramp, i];
 };
 
@@ -72,9 +72,9 @@ export function deck(p, seed, { ramp = 'sheet', wear = () => 0, row = 8 } = {}) 
   let i = 2 + (hsh(id, r, seed + 3) < 0.3 ? -1 : 0); if (x === 0 || z === 0) i += 1;
   const cx = Math.min(x, w - 2 - x), cz = Math.min(z, row - 2 - z);
   if (cx === 1 && cz === 1) return [ramp, 4];
-  if (hsh(id, r, seed + 4) < 0.4 && cx > 1 && cz > 0) { const d = (x + z) % 4 === 0 && (x >> 1) % 2 === 0, e = (x - z + 64) % 4 === 1 && (x >> 1) % 2 === 1; if (d || e) i += 1; }
-  if (h < 0.1) i -= 1; else if (h > 0.95) i += 1;
-  if (dirt > 0) { const d = hsh(X >> 1, Z >> 1, seed + 8); if (d < dirt * 0.4) return ['soot', 2 + (i > 2 ? 1 : 0)]; if (d < dirt * 0.65) return ['rust', i]; if (d < dirt) i -= 1; }
+  if (hsh(id, r, seed + 4) < 0.4 && cx > 1 && cz > 0) { if (z % 2 === 1 && (x + (z & 2)) % 4 < 2) i += 1; }
+  if (h < 0.05) i -= 1; else if (h > 0.98) i += 1;
+  if (dirt > 0) { const d = hsh(X >> 1, Z >> 1, seed + 8); if (d < dirt * 0.3) return ['soot', 3 + (i > 2 ? 1 : 0)]; if (d < dirt * 0.45) return ['rust', i]; if (d < dirt) i -= 1; }
   return [ramp, i];
 }
 
