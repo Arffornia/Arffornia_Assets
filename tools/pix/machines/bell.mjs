@@ -24,6 +24,7 @@ export const meta = {
     { a: 'salt#*', b: 'liquor#*', why: 'salt lies in the brine' }, { a: 'stream', b: '*', why: 'liquor runs from the tap into the trough' }, { a: 'valve_wheel#3', b: 'valve_body', why: 'the stem turns in the body' }, { a: 'safety_lever#1', b: 'safety_post', why: 'the lever turns on its post' },
   ],
   lint: { allow: [
+    { a: 'strap', b: 'chimney_*', check: 'overlap', why: 'an iron strap round the brickwork' },
     { a: 'rod*', b: 'ram_cyl*', check: 'overlap', why: 'the piston rod slides in its cylinder' }, { a: 'bolt_*', b: 'lug*', check: 'overlap', why: 'the bolt slides through its lug' },
     { a: 'salt#*', b: 'liquor#*', check: 'overlap', why: 'salt lies in the brine' }, { a: 'valve_body', b: 'main#*', check: 'overlap', why: 'the pipe runs through the valve' }, { a: 'boiler_hoop*', b: 'boiler#*', check: 'overlap', why: 'a brass hoop round the drum' },
   ] },
@@ -51,6 +52,8 @@ export function build(b) {
   brick(b, 'foot', { palette: 'red', from: [-23.4, 3, 9], to: [-8.4, 15, 21.6], seed: 5 });
   b.box('foot_top', [-23.8, 15, 8.4], [-8.02, 16, 22.2], frame);
   chimney(b, 'chimney', { at: [-17.9, -17.9], y0: 3, y1: 47.8, w: 7, top: 'crown', palette: 'red', from: 'hearth', cause: 'fire', door: 'north', seed: 4 });
+  // the kit's crown has no underside: this strap closes it
+  b.box('strap', [-22.6, 38.8, -22.6], [-13.2, 40.2, -13.2], frame);
 
   // the vat
   oct(b, 'bed', [0, 16.5, 0], 18, 1, 'y', iron);
@@ -92,21 +95,21 @@ export function build(b) {
   gauge(b, 'dial', DIAL);
 
   // steam in: one level from the boiler to each ram; steam out: the right ram's lid, the left one's draught in the chimney
-  pipe(b, 'main', { path: [[BOIL[0] + 3.95, PY, FZ], [RX, PY, FZ], [RX, PY, 3]], r: 1.3, carries: 'steam', from: 'boiler', to: 'ram_cyl_e', cause: 'fire' });
+  pipe(b, 'main', { path: [[BOIL[0] + 4.5, PY, BOIL[1]], [-10.9, PY, BOIL[1]], [-10.9, PY, FZ], [RX, PY, FZ], [RX, PY, 3]], r: 1.3, carries: 'steam', from: 'boiler', to: 'ram_cyl_e', cause: 'fire' });
   pipe(b, 'branch', { path: [[-RX, PY, 11.95], [-RX, PY, 3]], r: 1.3, carries: 'steam', from: 'boiler', to: 'ram_cyl_w', cause: 'fire' });
   exhaust(b, 'spent', SPENT);
   pipe(b, 'spent_run', { path: [[RX, 21, -3], [RX, 21, -12.6]], r: 1.4, carries: 'steam', from: 'ram_cyl_e', to: 'spent', cause: 'bell' });
   pipe(b, 'draught', { path: [[-RX, 21, -3], [-RX, 21, -14]], r: 1.4, carries: 'steam', from: 'ram_cyl_w', to: 'chimney', cause: 'bell' });
-  const vx = -9.4; b.box('valve_body', [vx - 2.3, PY - 2.3, FZ - 2.3], [vx + 2.3, PY + 2.3, FZ + 2.3], brass);
+  const vx = 0; b.box('valve_body', [vx - 2.3, PY - 2.3, FZ - 2.3], [vx + 2.3, PY + 2.3, FZ + 2.3], brass);
   b.group('steam_valve', [vx, 22.4, FZ], () => { b.box('valve_wheel#3', [vx - 0.7, 21, FZ - 0.7], [vx + 0.7, 23.3, FZ + 0.7], steel); b.box('valve_wheel#1', [vx - 2.4, 22, FZ - 0.8], [vx + 2.4, 23.2, FZ + 0.8], metal('rd', 3.5)); b.box('valve_wheel#2', [vx - 0.8, 22.01, FZ - 2.4], [vx + 0.8, 23.19, FZ + 2.4], metal('rd', 3.5)); });
 
   // the tap reaches over the steam main and pours, in plain view, into the trough on the exit: the liquor sets inside and
   // comes out below as a cake
-  b.box('tap#1', [12.4, 20.9, 10.6], [15.6, 23.5, 23.2], brass); b.box('tap#2', [12.8, 19.8, 21.6], [15.2, 20.9, 23.2], brass); b.box('tap#3', [13.3, 23.5, 19], [14.7, 24.3, 20.4], steel); b.box('tap#4', [11.8, 24.3, 19], [16.2, 25.3, 20.4], metal('rd', 3.5));
-  const [tx0, tx1, tz0, tz1] = [10.4, 17.6, 20.9, 23.9];
+  b.box('tap#1', [13.6, 20.9, 9.4], [16.8, 23.5, 23.2], brass); b.box('tap#2', [14, 19.8, 21.6], [16.4, 20.9, 23.2], brass); b.box('tap#3', [14.5, 23.5, 19], [15.9, 24.3, 20.4], steel); b.box('tap#4', [13, 24.3, 19], [17.4, 25.3, 20.4], metal('rd', 3.5));
+  const [tx0, tx1, tz0, tz1] = [12.2, 18.2, 20.9, 23.9];
   b.box('trough#1', [tx0, 16, tz0], [tx1, 16.5, tz1], brass); b.box('trough#2', [tx0, 16.5, tz1 - 0.6], [tx1, 17.4, tz1], brass); b.box('trough#3', [tx0, 16.5, tz0], [tx1, 17.4, tz0 + 0.6], brass); b.box('trough#4', [tx0, 16.5, tz0 + 0.6], [tx0 + 0.8, 17.4, tz1 - 0.6], brass); b.box('trough#5', [tx1 - 0.8, 16.5, tz0 + 0.6], [tx1, 17.4, tz1 - 0.6], brass);
   b.box('puddle', [tx0 + 0.8, 16.5, tz0 + 0.6], [tx1 - 0.8, 17.1, tz1 - 0.6], M.liquid('bone'));
-  b.group('pour', [14, 19.8, 22.5], () => b.box('stream', [13, 17.1, 21.9], [15, 19.8, 23.1], M.liquid('bone')));
+  b.group('pour', [15.2, 19.8, 22.5], () => b.box('stream', [14.2, 17.1, 21.9], [16.2, 19.8, 23.1], M.liquid('bone')));
 
   // the kit's exhaust is 5 px too tall to rise with the bell, so this outlet is declared by hand
   b.meta.pipes.push({ name: 'safety', carries: 'steam', from: 'dome2', to: 'air', cause: 'weight', when: [[0.4, 2.7]] });
@@ -130,10 +133,10 @@ function clips(b) {
   b.anim('start', 4, { ...quiet(4), ...fireTracks('fire', 4, (t) => t > 0.4), ...gaugeTracks(b, 'dial', DIAL, 4, (t) => 0.05 + 0.57 * ramp(t, 1, 3.9)) }); b.anims.at(-1).loop = 'hold';
   b.anim('blocked', 2, { ...quiet(2), ...fireTracks('fire', 2), weight: { rotation: T((t) => [0, 0, 4.5 + 1.5 * Math.sin(2 * Math.PI * t * 2)], 2) }, ...gaugeTracks(b, 'dial', DIAL, 2, (t) => 0.94 + 0.03 * Math.sin(2 * Math.PI * t * 2)) });
   b.anim('stop', 4, { ...quiet(4), ...fireTracks('fire', 4, (t) => t < 1.6), ...gaugeTracks(b, 'dial', DIAL, 4, (t) => 0.05 + 0.57 * (1 - ramp(t, 0.6, 3.8))) }); b.anims.at(-1).loop = 'hold';
-  const steam = (o) => ({ kind: 'steam', ...o }), at = [-3.2, 36.6, 11.4], [smoke] = b.meta.fx.filter((f) => f.id === 'chimney_smoke');
+  const steam = (o) => ({ kind: 'steam', ...o }), at = [-3.2, 36.4, 13.4], [smoke] = b.meta.fx.filter((f) => f.id === 'chimney_smoke');
   b.meta.fx.push(
-    steam({ id: 'safety', at, rise: 16, spread: 1.4, life: 0.9, count: 9, size: 0.9, when: [[0.4, 2.7]], anims: ['working'] }), steam({ id: 'safety_blocked', at, rise: 20, spread: 3, life: 0.67, count: 10, size: 1.1, anims: ['blocked'] }),
-    ...[-1, 1].map((q) => steam({ id: `vat${q}`, at: [0, 27.4, q * 14], rise: 9, spread: 7, life: 1.2, count: 7, size: 1, when: [[4, 6]], anims: ['working'] })),
+    steam({ id: 'safety', at, rise: 16, spread: 0.7, life: 0.9, count: 9, size: 0.9, when: [[0.4, 2.7]], anims: ['working'] }), steam({ id: 'safety_blocked', at, rise: 20, spread: 1, life: 0.67, count: 10, size: 1.1, anims: ['blocked'] }),
+    ...[-1, 1].map((q) => steam({ id: `vat${q}`, at: [11, 27.4, q * 11], rise: 9, spread: 2.4, life: 1.2, count: 7, size: 1, when: [[4, 6]], anims: ['working'] })),
     steam({ id: 'draught_steam', at: smoke.at, rise: 30, spread: 2.4, life: 1, count: 8, size: 1.3, when: SPENT.when, anims: ['working'] }),
     { ...smoke, id: 'smoke_blocked', anims: ['blocked'] }, { ...smoke, id: 'smoke_start', anims: ['start'], when: [[0.8, 4]] }, { ...smoke, id: 'smoke_stop', anims: ['stop'], when: [[0, 1.6]] });
 }
