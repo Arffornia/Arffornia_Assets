@@ -3,7 +3,9 @@ import { cyl, cone as cone5 } from './c5_kit.mjs';
 import { bar, hsh, range } from './lib.mjs';
 export { cyl, bar, hsh, range };
 // inside: also draw the inner face, for a shade seen from below
-export const cone = (b, n, at, y0, y1, r0, r1, m, o = {}) => cone5(o.inside ? { box: (k, f, t, q, p) => b.box(k, f, t, q, { ...p, hide: p.hide.filter((h) => h !== 'north') }) } : b, n, at, y0, y1, r0, r1, m, o);
+// the leaning plates are rectangles: what sticks out past the neighbours towards the narrow end is cut away
+const taper = (m, r0, r1) => ({ open: true, paint(c) { const top = r1 / Math.max(r0, r1), foot = r0 / Math.max(r0, r1); m.paint({ ...c, put: (x, y, q, a) => { const k = top + ((foot - top) * (y + 0.5)) / c.h, out = (c.face === 'south' || c.face === 'north') && Math.abs(x + 0.5 - c.w / 2) > (k * c.w) / 2 + 0.35; c.put(x, y, q, out ? 0 : a); } }); } });
+export const cone = (b, n, at, y0, y1, r0, r1, m0, o = {}, m = taper(m0, r0, r1)) => cone5(o.inside ? { box: (k, f, t, q, p) => b.box(k, f, t, q, { ...p, hide: p.hide.filter((h) => h !== 'north') }) } : b, n, at, y0, y1, r0, r1, m, o);
 
 // seven tones each, darkest first, shadows cooler and lights warmer
 const PAL = Object.fromEntries(Object.entries({
@@ -62,8 +64,8 @@ export const brick = (ramp = 'rust', { k = 3.4, joint = ['sand', 1.6] } = {}) =>
 // cut stone or cast concrete
 export const stone = (ramp = 'stone', k = 4) => skin((s, c) => { s.fill(ramp, k + (c.face === 'up' ? 0.6 : 0)); const { w, h } = s; if (Math.min(w, h) < 3) return s.shr(0, 0, w, 1, 0.8);
   for (let q = 0; q < (w * h) / 60; q++) { const x = Math.floor(s.r(q) * w), y = Math.floor(s.r(q + 50) * h), n = 2 + Math.floor(s.r(q + 90) * 4); s.shr(x, y, n, 1 + (n > 3 ? 1 : 0), s.r(q + 130) < 0.5 ? -0.6 : 0.5); }
-  if (!s.side && Math.min(w, h) > 40) for (let j = 0; j < h; j += 32) for (let i = 0; i < w; i += 32) { s.shr(i, j, 32, 32, (hsh(i, j, 4) - 0.5) * 1.3).shr(i, j, 32, 1, 0.9).shr(i, j, 1, 32, 0.7).shr(i, j + 31, 32, 1, -1.8).shr(i + 31, j, 1, 32, -1.8); for (const [a, q] of [[3, 3], [27, 27]]) s.shr(i + a, j + q, 2, 2, -1.6).shr(i + a, j + q + 2, 2, 1, 0.8); }
-  s.lift(0, 0, w, h, 1.1); if (s.side && h > 7) for (let x = 6; x < w - 4; x += 12) s.rect(x, 3, 2, 2, ramp, 1).sh(x, 5, -1.2).sh(x, 6, -0.7);
+  if (!s.side && Math.min(w, h) > 40) for (let j = 0; j < h; j += 32) for (let i = 0; i < w; i += 32) { s.shr(i, j, 32, 32, (hsh(i, j, 4) - 0.5) * 1.3).shr(i, j, 32, 1, 0.9).shr(i, j, 1, 32, 0.7).shr(i, j + 31, 32, 1, -1.8).shr(i + 31, j, 1, 32, -1.8); }
+  s.lift(0, 0, w, h, 1.1); 
   if (w > 9 && s.r(7) < 0.7) { let x = 3 + Math.floor(s.r(8) * (w - 6)); for (let y = 0; y < Math.min(h - 1, 7); y++) { s.sh(x, y, -1.5); if (s.r(60 + y) < 0.5) x += s.r(61 + y) < 0.5 ? 1 : -1; } } });
 export const planks = (k = 3.4, across = false) => skin((s, c) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const a = across ? x : y, l = across ? y : x, i = Math.floor(a / 5), v = a % 5, t = hsh(i, 3, c.seed), g = hsh(l >> 2, a, c.seed + 2); s.px(x, y, 'wood', k + (t - 0.5) * 1.6 + (v === 0 ? 0.8 : v === 4 ? -1.8 : g < 0.16 ? -0.8 : 0)); } if (s.w > 6 && s.h > 4) for (const x of [1, s.w - 2]) for (let y = 1; y < s.h; y += 5) (across ? s.px(y, x, 'iron', 4) : s.px(x, y, 'iron', 4)); });
 export const hazard = (a = 'orange', w = 4) => skin((s, c) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const o = ((x + y) % (2 * w)) < w; s.px(x, y, o ? a : 'iron', (o ? 4 : 1.4) + (hsh(x >> 1, y >> 1, c.seed) < 0.1 ? -1 : 0)); } if (s.w > 2 && s.h > 2) s.lift(0, 0, s.w, s.h, 0.8); });
@@ -71,6 +73,8 @@ export const grate = skin((s) => { for (let y = 0; y < s.h; y++) for (let x = 0;
 export const hole = skin((s) => { s.fill('iron', 0); s.shr(0, 0, s.w, 2, -1); });
 export const lit = (ramp = 'warm', { k = 5, edge = 3, deco } = {}) => skin((s, c) => { s.fill(ramp, k); if (s.w > 2 && s.h > 2) { s.rect(0, 0, s.w, 1, ramp, edge).rect(0, s.h - 1, s.w, 1, ramp, edge).rect(0, 0, 1, s.h, ramp, edge).rect(s.w - 1, 0, 1, s.h, ramp, edge); } deco?.(s, c); });
 export const glass = (ramp = 'glass', k = 1.5) => skin((s) => { s.fill(ramp, k); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if ((x + y) % 9 < 2) s.sh(x, y, 1.6); s.lift(0, 0, s.w, s.h, 0.8); });
+// round face cut out of a square plate; fn(d, angle in degrees from the top, clockwise) gives [ramp, tone]
+export const disc = (fn, deco) => skin((s, c) => { const cx = (s.w - 1) / 2, cy = (s.h - 1) / 2, R = s.w / 2; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const d = Math.hypot(x - cx, y - cy); if (d > R - 0.1) s.px(x, y, null); else s.px(x, y, ...fn(d, (Math.atan2(x - cx, cy - y) * 180) / Math.PI, R)); } deco?.(s, c); }, { open: true });
 // see-through: # solid, . empty, repeated
 export const mesh = (rows, map) => skin((s) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const m = map[rows[y % rows.length][x % rows[0].length]]; m ? s.px(x, y, ...m) : s.px(x, y, null); } }, { open: true });
 export const picture = (rows, map, ground = ['iron', 1], { z = 1, back = metal('iron', 2) } = {}) => skin((s, c) => { if (c.face !== 'south') { s.out = () => back.paint(c); return; } s.fill(...ground); const X = (s.w - rows[0].length * z) >> 1, Y = (s.h - rows.length * z) >> 1; rows.forEach((l, j) => [...l].forEach((ch, i) => { if (map[ch]) s.rect(X + i * z, Y + j * z, z, z, ...map[ch]); })); });

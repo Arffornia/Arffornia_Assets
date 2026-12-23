@@ -1,4 +1,4 @@
-// New moving bones, 25 at the last level and 19 at the middle: miss0-3, scale0-3, lp_q0-3_arm, lv_guard, bar_l_arm, bar_r_arm, rope_g, sheave, pump, lvl_a, lvl_rs, cap_0-2, amps, knife. To save four, melt the lp_ arms.
+// New moving bones, 26 at the last level and 20 at the middle: miss0-3, scale0-3, lp_q0-3_arm, lv_guard, bar_l_arm, bar_r_arm, rope_g, sheave, pump, psi, lvl_a, lvl_rs, cap_0-2, amps, knife. To save four, melt the lp_ arms.
 // New lamp classes: go (studs, lit when every quay is full), warn (beacons, blink from the countdown to lift-off).
 // Pose of the ground modules, a pure function of the cycle. fill: share of the goal delivered. level: 0 to 3. cd: seconds to lift-off, null when nothing is being launched.
 import { GEAR, INSIDE, LAMPS, LEVEL_STANDS, TANKS } from './c6_ground_spec.mjs';
@@ -15,7 +15,7 @@ export function groundPose({ fill = 0, level = 3, t = 0, cd = null, haul = 0, pu
   for (const l of LAMPS) { o[`lp_${l.n}`] = show(level >= l.from); if (l.quay === undefined) continue; const q = Math.floor(got[l.quay] + 0.25); o[`lp_${l.n}_arm`] = { r: [0, 0, -62 * (1 - q / 3)] }; o[`miss${l.quay}`] = { s: list.includes(l.quay) && q > 2 ? [0.01, 0.01, 0.01] : [1, 1 - q / 3, 1] }; }
   const full = n >= list.length * 3 - 1e-3, live = cd !== null;
   for (const k of range(4)) { o[`ground_${k}`] = show(level >= k); for (const e of range(4)) o[`kerb_${k}_${e}`] = show(level >= k && level <= e); }
-  o.lever = { r: [live ? 34 : -28, 0, 0] }; o.lv_guard = { r: [full || live ? -100 : 0, 0, 0] };
+  o.lever = { r: [live ? 34 : -28, 0, 0] }; o.lv_guard = { r: [full || live ? -176 : 0, 0, 0] };
   const down = live ? ease((14 - cd) / 3) : 0; for (const b of ['bar_l', 'bar_r']) { o[`${b}_arm`] = { r: [0, 0, 82 * (1 - down)] }; }
   ['winch', 'fuel', 'power'].forEach((k, i) => { o[`plot_${k}`] = show(level === i); o[`in_${k}`] = show(level > i); }); o.in_reserve = show(level > 2);
   o.pipes_winch = show(level > 0); o.pipes_fuel = show(level > 1); o.pipes_reserve = o.pipes_power = show(level > 2);
@@ -26,6 +26,7 @@ export function groundPose({ fill = 0, level = 3, t = 0, cd = null, haul = 0, pu
   for (const [k, q] of [['lvl_a', TANKS.a0], ['lvl_rs', TANKS.rs]]) o[k] = { p: [0, (q.y1 - q.y0 - 40) * Math.max(0, Math.min(1, tank)), 0] };
   for (const k of ['l', 'r']) o[`frost_t${k}`] = { s: [1, Math.max(0.01, farm), 1] };
   o.pump = { r: [0, 0, pump ? -t * 260 : 0] };
+  o.psi = { r: [0, 0, pump ? 40 + Math.sin(t * 9) * 5 : -110] };
   // power: three rows of rings, the needle, the switch closed for the launch
   for (const k of range(3)) o[`cap_${k}`] = show(charge * 3 >= k + 0.99); o.amps = { r: [0, 0, 55 - 110 * charge] }; o.knife = { r: [0, 0, live ? 0 : -52] };
   return o;
