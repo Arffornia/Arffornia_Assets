@@ -35,7 +35,7 @@ const GATE = {
   meta: 1, bones: 1, export: 1, mixel: 1, envelope: 1, fit: 1, helmet: 1, face: 1, budget: 1, ability: 1,
   overlap: 1, floating: 1, stability: 1, footprint: 1, ports: 1, hidden: 1, cantilever: 1,
   relief: 2, process: 2,
-  texel: 3, texture: 3, palette: 3, detail: 3, zfight: 3, bare: 3,
+  texel: 3, texture: 3, palette: 3, density: 3, detail: 3, zfight: 3, bare: 3,
   kinematics: 4, loop: 4, pivot: 4, dangle: 4, sweep: 4, thin: 4, belt: 4, drivetrain: 4, deploy: 4, gait: 4,
 };
 export function gateOf(f) {
