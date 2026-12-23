@@ -83,7 +83,7 @@ function pane(index) {
   const stage = stages[index];
   const message = h('p', { class: 'message' }, 'Chargement…');
   const element = h('div', { class: 'pane', 'data-state': 'loading' }, stage?.canvas, message);
-  const fail = (text) => { element.dataset.state = 'error'; message.textContent = text; };
+  const fail = (text) => { element.dataset.state = 'error'; message.textContent = text; stage?.clear(); };
   const observer = new ResizeObserver(() => {
     if (!stage || !element.clientWidth || !element.clientHeight) return;
     const before = stage.camera.aspect;
@@ -208,7 +208,7 @@ function sheet({ model, version }) {
     assets[0] = loaded;
     size.textContent = blocks(loaded.size);
     parts.textContent = `${loaded.partCount} pièces`;
-    player.setAssets(assets);
+    player.setAssets([loaded]);
     reframe();
   });
 }

@@ -248,15 +248,17 @@ async function brokenModels() {
   const { frame, page, shot } = await open('broken', { viewport: { width: 1400, height: 900 } }, '/site/', async (route) => {
     const file = route.request().url().split('/').pop();
     if (file === 'p1_lying.json') return route.fulfill({ status: 500 });
-    if (!['v5_globe.json', 'v4_kettle.json', 'v2_crane.json'].includes(file)) return route.continue();
+    if (!['v5_globe.json', 'v4_kettle.json', 'v2_crane.json', 'v3_saltline.json'].includes(file)) return route.continue();
     const json = JSON.parse(readFileSync(join(output, 'site/models', file), 'utf8'));
     if (file === 'v5_globe.json') json.arffornia.fx[0].when = 5;
     if (file === 'v4_kettle.json') delete json.arffornia.fx[0].at;
     if (file === 'v2_crane.json') breakAnimation(json);
+    // Passes the checks on load, then stops the 3D scene halfway through its setup.
+    if (file === 'v3_saltline.json') json.arffornia.fx = [{ kind: 'steam', at: [0, 0, 0], count: 1e20 }];
     return route.fulfill({ json });
   });
   await frame.waitForFunction(() => document.querySelectorAll('.card canvas[data-state=loading]').length === 0);
-  expect(await frame.locator('.card canvas[aria-label="Image indisponible"]').count() === 3, 'broken: the three cards say their picture is missing');
+  expect(await frame.locator('.card canvas[aria-label="Image indisponible"]').count() === 4, 'broken: the four cards say their picture is missing');
   await shot('gallery');
 
   const cardOf = (name) => frame.locator('.card', { hasText: name });
@@ -267,11 +269,26 @@ async function brokenModels() {
   await page.waitForTimeout(2500);
   expect(await other.evaluate((canvas) => canvas.toDataURL()) !== before, 'broken: a picture that fails while it plays blocks the others');
 
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await goto(frame, '#comparer/v3-saltline/p3-flywheel');
+  await frame.waitForSelector('.pane[data-state=error]');
+  await ready(frame);
+  for (const text of ['Blocs', 'Filaire']) await frame.getByRole('button', { name: text, exact: true }).click();
+  expect(!pageErrors.length, `broken: display buttons beside a failed model: ${pageErrors}`);
+
+  pageErrors.length = 0;
+  await goto(frame, '#v2-crane');
+  await frame.waitForSelector('.title');
+  await frame.waitForSelector('.pane[data-state=error]');
+  for (const text of ['Image suivante', 'Lecture', 'En boucle']) await frame.getByRole('button', { name: text }).click();
+  await frame.locator('.steps button').first().click();
+  expect(!pageErrors.length, `broken: player buttons after the animation broke: ${pageErrors}`);
+
+  pageErrors.length = 0;
   await goto(frame, '#p1-lying');
   await frame.waitForSelector('.pane[data-state=error]');
   expect((await frame.locator('.details dd').allTextContents()).filter((text) => text === 'Inconnue').length === 2, 'broken: size and construction are given as unknown');
-  const pageErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
   await frame.getByRole('button', { name: 'Image suivante' }).click();
   await frame.locator('.steps button').first().click();
   await page.waitForTimeout(100);
@@ -311,7 +328,7 @@ try {
   for (const file of ['index.html', 'site/app.js']) expect(readFileSync(join(output, file), 'utf8').includes(threeLicence()), `${file}: the licence of three.js is missing`);
   if (runs('desktop')) await walk('desktop', { viewport: { width: 1400, height: 900 } });
   if (runs('phone')) await walk('phone', { viewport: { width: 400, height: 860 }, hasTouch: true });
-  if (runs('faults') && !only.length) {
+  if (asked.includes('faults') || (runs('faults') && !only.length)) {
     const { frame, page } = await open('site', { viewport: { width: 1400, height: 900 } }, '/site/');
     await goto(frame, '#assembler');
     await frame.waitForSelector('.title');
