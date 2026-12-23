@@ -128,7 +128,7 @@ function toneOf(w, course, id) {
   return tones[0][1];
 }
 // where a texel of a (turned) cube is in the model, and where its face looks
-function texelWorld(c, x, y, el) {
+export function texelWorld(c, x, y, el) {
   const p = facePoint[c.face]((x + 0.5) / c.w, (y + 0.5) / c.h, el.from, el.to), a = ((el.rotation?.[1] || 0) * Math.PI) / 180, [cs, sn] = [Math.cos(a), Math.sin(a)], turn = ([X, Y, Z]) => [X * cs + Z * sn, Y, Z * cs - X * sn];
   if (!a) return [p, FACES[c.face]];
   const q = turn(p.map((v, i) => v - el.origin[i]));

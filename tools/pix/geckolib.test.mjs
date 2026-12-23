@@ -122,3 +122,13 @@ test('geo2bb reads the export back to the same cubes and UVs', () => {
   assert.deepEqual([...back.map(shape), back[1].origin, back[1].rotation],
     [shape(el('a', [-8, 0, -8], [8, 4, 8])), shape(rotated), [3, 1, 0], [0, 45, 0]]);
 });
+
+test('steam becomes a particle keyframe of the clips it belongs to', () => {
+  const clip = (name) => ({ name, loop: 'loop', length: 2, animators: {} });
+  const bb = { ...bbmodel({ elements: [el('a', [0, 0, 0], [3, 4, 6])], outliner: ['a'], animations: [clip('working'), clip('idle')] }),
+    arffornia: { fx: [{ kind: 'steam', at: [1, 2, -3], anims: ['working'], when: [[0.5, 0.9]] }, { kind: 'smoke', at: [0, 9, 0], anims: ['working'] }] } };
+
+  const { animations } = toGeckoLib(bb, 't').animation;
+
+  assert.deepEqual([animations['animation.t.working'].particle_effects, animations['animation.t.idle'].particle_effects], [{ 0.5: { effect: 'steam', locator: '1 2 -3' } }, undefined]);
+});

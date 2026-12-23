@@ -103,7 +103,12 @@ export function toGeckoLib(bb, name) {
       }
       boneTracks[animator.name] = channels;
     }
-    animations[`animation.${name}.${a.name}`] = { loop: LOOP[a.loop], animation_length: round(a.length), bones: boneTracks };
+    // a puff of steam belongs to a moment of the clip: a particle keyframe, its place (model px, as in the source) as the locator
+    const puffs = {};
+    for (const { kind, at, anims, when } of (bb.arffornia?.fx || []).filter((f) => f.kind === 'steam' && f.when && f.anims.includes(a.name))) {
+      for (const [t] of when) { let k = round(t); while (puffs[k]) k = round(k + 0.001); puffs[k] = { effect: kind, locator: vec(at).join(' ') }; }
+    }
+    animations[`animation.${name}.${a.name}`] = { loop: LOOP[a.loop], animation_length: round(a.length), ...(Object.keys(puffs).length ? { particle_effects: puffs } : {}), bones: boneTracks };
   }
   return { geo, animation: { format_version: '1.8.0', animations } };
 }
