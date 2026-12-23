@@ -79,6 +79,28 @@ test('animations keep their keyframe values, sorted by time, with the GeckoLib l
     [true, [['0', [0, 0, 0]], ['2', [-90, 0, 0]]], 'hold_on_last_frame']);
 });
 
+test('a preview_ group is left out with its subtree and tracks, its empty locator parent stays', () => {
+  const kf = (time) => ({ channel: 'scale', time, interpolation: 'linear', data_points: [{ x: 1, y: 1, z: 1 }] });
+  const animations = [{ name: 'working', loop: 'loop', length: 1, animators: {
+    s: { name: 'item_slot_0', type: 'bone', keyframes: [kf(0)] }, p: { name: 'preview_item_slot_0', type: 'bone', keyframes: [kf(0)] },
+  } }];
+  const outliner = [{ name: 'frame', origin: [0, 0, 0], children: ['a'] },
+    { name: 'item_slot_0', origin: [0, 0, 0], children: [{ name: 'preview_item_slot_0', origin: [0, 0, 0], children: ['ingot'] }] }];
+  const { geo, animation } = toGeckoLib(bbmodel({ elements: [el('a', [0, 0, 0], [16, 4, 16]), el('ingot', [0, 40, 0], [8, 42, 8])], outliner, animations }), 't');
+
+  const bones = bonesOf(geo);
+
+  assert.deepEqual([Object.keys(bones), bones.item_slot_0.cubes, Object.keys(animation.animations['animation.t.working'].bones), geo['minecraft:geometry'][0].description.visible_bounds_height],
+    [['frame', 'item_slot_0'], undefined, ['item_slot_0'], 2]);
+});
+
+test('a group inside a preview_ subtree may not reuse an exported bone name', () => {
+  const outliner = [{ name: 'arm', origin: [0, 0, 0], children: ['a'] },
+    { name: 'item_slot_0', origin: [0, 0, 0], children: [{ name: 'preview_item_slot_0', origin: [0, 0, 0], children: [{ name: 'arm', origin: [0, 0, 0], children: ['b'] }] }] }];
+
+  assert.throws(() => toGeckoLib(bbmodel({ elements: [el('a', [0, 0, 0], [1, 1, 1]), el('b', [0, 0, 0], [1, 1, 1])], outliner }), 't'), /duplicate bone/);
+});
+
 test('a step keyframe is refused instead of exported wrong', () => {
   const animations = [{ name: 'w', loop: 'loop', length: 1, animators: { u: { name: 'lid', keyframes: [{ channel: 'position', time: 0, interpolation: 'step', data_points: [{ x: 0, y: 0, z: 0 }] }] } } }];
   const outliner = [{ name: 'lid', origin: [0, 0, 0], children: ['a'] }];

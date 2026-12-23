@@ -15670,7 +15670,7 @@
     {
      "a": "feed_spout",
      "b": "shell#*",
-     "check": "overlap",
+     "check": "clip",
      "why": "the stationary feed spout enters the drum along its axis"
     }
    ]

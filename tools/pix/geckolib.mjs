@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // .bbmodel (free format, per-face UV) -> GeckoLib: <name>.geo.json, <name>.animation.json, <name>.png, <name>_glowmask.png
-//   node tools/pix/geckolib.mjs <id> [--name <asset name>] [--out <dir>]
+//   node tools/pix/geckolib.mjs <id> [--name <asset name>] [--out <dir>] [--prune]
+// --prune leaves out the cubes and faces nobody can see (prune.mjs).
 // Reads concepts/pix/<id>/ (written by build.mjs) and writes out/geckolib/<id>/ by default.
 // The conversion follows Blockbench's own Bedrock codec, so GeckoLib renders what the viewer and Blockbench show:
 // x is mirrored (Bedrock space), up/down UVs are stored from their far corner with a negative size, and keyframe
 // values are already in Blockbench's keyframe signs (the kit converts world sense when it records them).
 import fs from 'node:fs';
 import path from 'node:path';
+import { prune } from './prune.mjs';
 
 const LOOP = { loop: true, hold: 'hold_on_last_frame', once: false };
 const LERP = new Set(['linear', 'catmullrom']);
@@ -44,17 +46,26 @@ export function toGeckoLib(bb, name) {
   };
   const loose = bb.outliner.filter((c) => typeof c === 'string');
   if (loose.length) addBone({ name: 'body', pivot: [0, 0, 0], cubes: loose.map((u) => cube(byUuid.get(u))) });
+  const looseEls = loose.map((u) => byUuid.get(u));
+  // preview_* groups hold review stand-ins (an item on a locator bone): the mod draws the real thing there
+  const dropped = new Set(), exported = [];
+  const drop = (group) => { dropped.add(group.name); for (const c of group.children) if (typeof c === 'object') drop(c); };
   const walk = (group, parent) => {
+    if (group.name.startsWith('preview_')) { drop(group); return; }
     const bone = { name: group.name, ...(parent ? { parent } : {}), pivot: mirrorX(group.origin || [0, 0, 0]) };
     if (!isZero(group.rotation)) bone.rotation = mirrorRot(group.rotation);
-    const cubes = group.children.filter((c) => typeof c === 'string').map((u) => cube(byUuid.get(u)));
+    const own = group.children.filter((c) => typeof c === 'string').map((u) => byUuid.get(u));
+    exported.push(...own);
+    const cubes = own.map(cube);
     if (cubes.length) bone.cubes = cubes;
     addBone(bone);
     for (const child of group.children) if (typeof child === 'object') walk(child, group.name);
   };
   for (const node of bb.outliner) if (typeof node === 'object') walk(node, null);
+  for (const n of dropped) if (names.has(n)) throw new Error(`duplicate bone name ${n}: GeckoLib keys bones by name`);
 
-  const allFrom = bb.elements.map((e) => e.from), allTo = bb.elements.map((e) => e.to);
+  const kept = [...looseEls, ...exported];
+  const allFrom = kept.map((e) => e.from), allTo = kept.map((e) => e.to);
   const min = [0, 1, 2].map((k) => Math.min(...allFrom.map((p) => p[k]))), max = [0, 1, 2].map((k) => Math.max(...allTo.map((p) => p[k])));
   const geo = {
     format_version: '1.12.0',
@@ -75,6 +86,7 @@ export function toGeckoLib(bb, name) {
     const boneTracks = {};
     for (const animator of Object.values(a.animators || {})) {
       if (animator.type && animator.type !== 'bone') continue;
+      if (dropped.has(animator.name)) continue;
       if (!names.has(animator.name)) throw new Error(`animation ${a.name}: no bone named ${animator.name}`);
       const channels = {};
       for (const k of animator.keyframes) {
@@ -102,7 +114,7 @@ function main(args) {
   if (!id) { console.error('usage: geckolib.mjs <id> [--name <asset name>] [--out <dir>]'); process.exit(2); }
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
   const name = opt('--name', id), src = path.join(root, 'concepts/pix', id), out = opt('--out', path.join(root, 'out/geckolib', id));
-  const bb = JSON.parse(fs.readFileSync(path.join(src, `${id}.bbmodel`), 'utf8'));
+  const full = JSON.parse(fs.readFileSync(path.join(src, `${id}.bbmodel`), 'utf8')), bb = args.includes('--prune') ? prune(full).json : full;
   const { geo, animation } = toGeckoLib(bb, name);
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, `${name}.geo.json`), JSON.stringify(geo, null, 1) + '\n');
