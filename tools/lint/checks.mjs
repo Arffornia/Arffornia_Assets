@@ -23,7 +23,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   const waived = (a, b, check) => waivers.find((w) => (!w.check || w.check === check || (check === 'overlap' && w.check === 'clip')) && ((w.ra.test(a) && w.rb.test(b)) || (w.ra.test(b) && w.rb.test(a))));
   const waivedOne = (name, check) => { const w = waivers.find((x) => x.check === check && x.ra.test(name)); if (w) w.used++; return w; };
   // on a model of the kit a contact declared with its reason counts for the sweep too, so it is written once
-  const contacts = (meta.kit ? meta.contacts || [] : []).filter((c) => c.why).map((c) => ({ ra: glob(c.a), rb: glob(c.b || '*'), used: 0 })), declared = (a, b) => contacts.find((c) => (c.ra.test(a) && c.rb.test(b)) || (c.ra.test(b) && c.rb.test(a)));
+  const contacts = (meta.kit ? meta.contacts || [] : []).filter((c) => c.why).map((c) => ({ from: c, ra: glob(c.a), rb: glob(c.b || '*'), used: 0 })), declared = (a, b) => contacts.find((c) => (c.ra.test(a) && c.rb.test(b)) || (c.ra.test(b) && c.rb.test(a)));
   const EMBED = rules.embedPx * PX;
 
   if (!fp) add('meta', 'error', 'arffornia.footprint is missing: the lint cannot check the block grid.');
@@ -279,22 +279,23 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   }
 
   // 8c. the shared kit (docs/KIT.md): its rules bind a model as soon as it uses one part
-  if (meta.kit) findings.push(...lintKit(json, rules, undefined, (w) => { const i = meta.lint?.allow?.indexOf(w) ?? -1; if (i >= 0) waivers[i].used++; }));
+  if (meta.kit) findings.push(...lintKit(json, rules, undefined, (w) => { const i = meta.lint?.allow?.indexOf(w) ?? -1; if (i >= 0) waivers[i].used++; else { const c = contacts.find((q) => q.from === w); if (c) c.used++; } }));
   else if (meta.density && meta.kind === 'machine') add('kit', 'warn', 'no part comes from the shared kit (docs/KIT.md), so its rules are not checked. See `node tools/lint/kit-report.mjs <file>`.');
 
   // 9. budget
   const facesDrawn = sk.elements.reduce((s, x) => s + Object.values(x.el.faces || {}).filter((f) => f && f.texture !== null && f.texture !== undefined).length, 0);
   const area = fp ? fp[0] * fp[1] : 1;
-  const cls = rules.budgets.find((b) => area <= b.maxArea) || rules.budgets[rules.budgets.length - 1];
+  const size = rules.budgets.find((b) => area <= b.maxArea) || rules.budgets[rules.budgets.length - 1], exception = rules.budgetExceptions?.[json.name], cls = exception ? { ...size, ...exception, name: json.name } : size;
   const texPx = (json.textures || []).reduce((s, t) => s + (t.width || res.width) * (t.height || res.height), 0);
   // the mod counts what the export holds: preview_* groups are review stand-ins that it leaves out
   const inPreview = (o) => { for (let n = o; n; n = n.parent) if (n.name?.startsWith('preview_')) return true; return false; };
-  const cubes = sk.elements.filter((x) => !inPreview(x.obj)).length, bones = [...sk.bones.values()].filter((g) => !inPreview(g)).length;
+  const cubes = sk.elements.filter((x) => !inPreview(x.obj)).length, body = json.outliner.some((c) => typeof c === 'string') ? 1 : 0, bones = [...sk.bones.values()].filter((g) => !inPreview(g)).length + body; // the export puts loose cubes in a bone of its own, `body`
   const stats = { elements: cubes, tris: facesDrawn * 2, bones, animatedBones: [...sk.animated].filter((n) => !inPreview(sk.bones.get(n))).length, texturePx: texPx, animations: anims.length, budgetClass: cls.name };
   const over = (val, max, what) => { if (val > max) add('budget', 'error', `${what} ${val} over the ${cls.name} budget (${max}).`); else if (val > max * 0.8) add('budget', 'warn', `${what} ${val} is above 80% of the ${cls.name} budget (${max}).`); };
   over(stats.tris, cls.tris, 'triangles'); over(stats.elements, cls.elements, 'cubes'); over(stats.bones, cls.bones, 'bones'); over(texPx, cls.texturePx, 'texture pixels');
 
   for (const w of waivers) if (!w.used) add('meta', 'warn', `waiver ${w.a} / ${w.b || '*'} matches nothing: remove it.`);
+  for (const c of contacts) if (!c.used) add('meta', 'warn', `contact ${c.from.a} / ${c.from.b || '*'} matches nothing: remove it.`);
   stats.size = [0, 1, 2].map((k) => +(env.max[k] - env.min[k]).toFixed(3));
   stats.texelMedian = +med.toFixed(1);
   const gating = meta.status !== 'mock';
