@@ -46,7 +46,7 @@ export const meta = {
     { a: 'slag_spout', b: 'drum*', check: 'overlap', why: 'the slag notch runs through the wall' },
     { a: 'flue#*', b: '*', check: 'overlap', why: 'the brick flue is built into the kiln and the chimney' },
     { a: 'head_band', b: 'chimney_*', check: 'overlap', why: 'an iron band under the head of the chimney' },
-    { a: 'link_band', b: '*', check: 'overlap', why: 'an iron band round the flue' },
+    { a: 'link_band#*', b: '*', check: 'overlap', why: 'an iron band round the flue' },
     { a: 'hoop_*', b: '*', check: 'overlap', why: 'an iron band round the brickwork' },
     { a: 'mould#*', check: 'thin', why: 'a cast tray on rails that carries one ingot' },
     ...['stoke_fire*', 'stream#*', 'hot_*'].map((a) => ({ a, check: 'thin', why: 'fire or metal, not a driving part' })),
@@ -98,7 +98,8 @@ export function build(b) {
 
   chimney(b, 'chimney', { at: [17, -17], y0: 3, y1: 47.8, w: 7, top: 'crown', from: 'drum', cause: 'fire', bands: 1, seed: 6 });
   b.box('head_band', [12.6, 38.8, -21.4], [21.4, 40.1, -12.6], metal('gm', 3.5, rivets(4)));
-  b.box('link_band', [11.2, 23.5, -16.5], [12.7, 30.5, -8.5], metal('gm', 3.5, rivets(4)));
+  b.box('link_band#1', [11.2, 23.5, -16.5], [12.7, 30.5, -8.5], metal('gm', 3.5, rivets(4)));
+  b.box('link_band#2', [9.3, 23.5, -16.5], [10.4, 30.5, -8.5], metal('gm', 3.5, rivets(4)));
   brick(b, 'flue', { from: [8, 24, -16], to: [15, 30, -9], palette: 'orange', seed: 8 });
 
   // ---------------------------------------------------------------- ore in the mouth
@@ -119,11 +120,11 @@ export function build(b) {
   };
   const W = ([u, y, d]) => [-16 - d, y, u], N = ([u, y, d]) => [u, y, -16 - d];
   stoke('w', W); stoke('n', N);
-  const ember = ramp((x, y, c) => hsh(x, y, c.seed) < 0.3 ? ['crust', 1] : ['amber', hsh(x, y, c.seed + 1) < 0.5 ? 2 : 1]), tongue = ramp((x, y, c) => ['amber', y === 0 ? 1 : y < c.h / 2 ? 2 : 3]);
+  const ember = ramp((x, y, c) => hsh(x, y, c.seed) < 0.3 ? ['crust', 1] : ['amber', hsh(x, y, c.seed + 1) < 0.5 ? 2 : 1]), runny = ramp((x, y, c) => ['amber', hsh(x >> 1, y >> 1, c.seed) < 0.75 ? 1 : 2]), tongue = ramp((x, y, c) => ['amber', y === 0 ? 1 : y < c.h / 2 ? 2 : 3]);
   b.group('glow', [0, 5.4, 0], () => {
     b.box('hot_bed', [-4.9, 4.95, 16.1], [4.9, 6, 17], ember);
-    [[-4.2, 2.6, 9.4], [-1.4, 3, 11.6], [1.7, 2.6, 10.2], [4.4, 1.9, 8.4]].forEach(([x, w, y], i) => b.box(`hot_flame${i}`, [x - w / 2, 5.9, 16.2 + (i % 2) * 0.2], [x + w / 2, y, 16.7 + (i % 2) * 0.2], tongue));
-    b.box('hot_run#1', [10.5, 14.5, 12], [12.1, 14.75, 20.42], ember, { hide: ['down'] }); b.box('hot_run#2', [10.6, 10.2, 20.41], [12, 14.74, 21.2], ember);
+    [[-4.1, 1.9, 8.3], [-1.6, 2.9, 11.8], [1.5, 1.9, 9], [3.9, 2.1, 10.6]].forEach(([x, w, y], i) => b.box(`hot_flame${i}`, [x - w / 2, 5.9, 16.2 + (i % 2) * 0.2], [x + w / 2, y, 16.7 + (i % 2) * 0.2], tongue));
+    b.box('hot_run#1', [10.5, 14.5, 12], [12.1, 14.75, 20.42], runny, { hide: ['down'] }); b.box('hot_run#2', [10.6, 10.2, 20.41], [12, 14.74, 21.2], runny);
     b.box('hot_slag', [9.8, 10.3, 18.1], [14.2, 10.6, 22.5], ramp((x, y) => (hsh(x >> 1, y >> 1, 77) < 0.4 ? ['crust', 2] : ['amber', hsh(x >> 1, y >> 1, 78) < 0.6 ? 1 : 2])), { hide: ['down'] });
     b.box('stoke_fire_w', W([-3, 5.4, 0.62]), W([3, 12.4, 0.68]), fire(1), { hide: ['east', 'up', 'down', 'north', 'south'] });
     b.box('stoke_fire_n', N([-3, 5.4, 0.62]), N([3, 12.4, 0.68]), fire(2), { hide: ['south', 'up', 'down', 'east', 'west'] });
@@ -135,7 +136,7 @@ export function build(b) {
   b.box('tap#2', [16.7, 22.8, 2.6], [20.4, 23.6, 5.8], metal('gm', 2)); for (const [i, z] of [2.6, 5].entries()) b.box(`tap#${3 + i}`, [16.7, 23.6, z], [20.4, 24.6, z + 0.8], iron);
   for (const [i, x] of [17.2, 21].entries()) b.box(`bench#${i + 2}`, [x, 15.8, -7.9], [x + 1.2, 16.8, 8.4], bar);
   b.box('bench#1', [15.9, 14.4, -10.4], [23.4, 15.8, 10.4], metal('gm', 3.5, rivets(5)));
-  for (const [i, z] of [-10.4, 8.4].entries()) b.box(`bench#${i + 4}`, [16.6, 2.6, z], [18.8, 14.4, z + 2], iron);
+  b.box('bench#4', [16.6, 2.6, -10.4], [18.8, 14.4, -8.4], iron); b.box('bench#5', [14.4, 11, 8.4], [20, 14.4, 10.4], iron);
   // open bars: the hot ingot is seen inside, then it drops out of the mould into the port
   for (const [i, [x0, x1]] of [[15.9, 17.3], [22.3, 23.7]].entries()) b.box(`hood#${i + 1}`, [x0, 20.8, -8.6], [x1, 22.2, 0], iron);
   for (const [i, z] of [-8.59, -4.6].entries()) b.box(`hood#${i + 3}`, [17.3, 20.81, z], [22.3, 22.1, z + 1.4], bar);
