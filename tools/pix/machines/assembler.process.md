@@ -128,9 +128,11 @@ Owner, 2026-12-23: "plutôt fan", change only the ports (K2), the black brick (K
 - **From the kit** (`docs/KIT.md`): item input, firebox at the drive cell, fluid input, all brick, floor, both chimneys, steam and
   tar pipes. The firebox is a whole block, so the gears and the engine moved 8.5 px east, clear of its cell.
 - **Fluid port cut to 7 px** (`depth`): the camshaft runs through the back of its cell. Its cams are smaller for the same reason.
-- **Exit made by hand**, so `kit-ports` is red. The kit's exit needs about 10 px (rim at 6, curtain at
-  7.7, then the item); the tar tank, which has to enclose the rails, leaves 3. The part drops into an open orange mouth instead.
+- **Shallow kit exit**: the tar tank, which has to enclose the rails, leaves 3 px, so the exit is the kit's `shallow` form.
+  The part drops through its open top and rests on its tray.
 - **Nothing grows in view**: the part appears in a closed throat, changes inside a die that closes round it, and leaves by the
-  exit. This took a 10 s clip and no new bone (14, the limit of the size class).
-- **`kit-pipes` is red for both chimneys**: their smoke comes from the fire, and the fire does not move (see the last point).
-- The fire does not flicker: three more moving bones would pass that limit. In the game it burns at rest too, as the fire door of v8 did.
+  exit. This took a 10 s clip and no new bone.
+- **Living fire**: the kit's three flame bones move while the machine works and stand down in `idle`. Bones follow the limit of
+  spec 032 (48), not a count of animated bones.
+- **Dark floor and base**, as in v8. The wall behind the hearth is a cast fireback: the big gear leaves no room for brick.
+- 400 exported cubes, the limit of spec 032: anything added has to replace something.
