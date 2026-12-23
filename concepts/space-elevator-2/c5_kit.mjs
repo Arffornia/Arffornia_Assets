@@ -9,7 +9,7 @@ addRamp('hul', ['#80868c', '#b1b7bb', '#d8dcde', '#e8ebec', '#fbfcfc']);
 addRamp('bnd', ['#5c210c', '#a94313', '#e2691b', '#f38c32', '#ffb964']);
 addRamp('acc', ['#0b3539', '#12605f', '#1b9490', '#35c0b2', '#92eadb']);
 addRamp('tnk', ['#4a5158', '#6d767e', '#8b949c', '#a3acb3', '#c3cace']);
-addRamp('ice', ['#6fb0c4', '#9fd0de', '#c9e8f0', '#e6f6fa', '#ffffff']);
+addRamp('ice', ['#2f9fc4', '#7fcbe2', '#b4e2ef', '#d3f0f8', '#f6fdff']);
 addRamp('sut', ['#2e2a28', '#4a4440', '#655e58', '#7f7871', '#99928b']);
 addRamp('heat', ['#1d1a1d', '#3a3136', '#5b4a47', '#8a6a52', '#c79a68']);
 addRamp('blu', ['#14161f', '#232a3e', '#374260', '#566389', '#8593b4']);
@@ -22,6 +22,7 @@ export const LIVERY = { hull: RAMPS.hul, band: RAMPS.bnd, accent: RAMPS.acc };
 const cl = (k) => Math.max(0, Math.min(4, k));
 const rgb = (r, k) => hex(RAMPS[r][cl(k)]);
 // fn(x, y, c) returns [ramp, shade], [ramp, shade, alpha] or null for a see-through texel
+const ROCKET = ['.....#.....', '....###....', '...#####...', '...#ooo#...', '...#ooo#...', '...#####...', '...#####...', '..#######..', '.#########.', '.##.###.##.', '....***....', '...**+**...', '....*+*....', '.....*.....'];
 const tx = (fn) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const r = fn(x, y, c); if (!r) c.put(x, y, [0, 0, 0], 0); else c.put(x, y, rgb(r[0], r[1]), r[2] ?? 255); } } });
 const side = (c) => c.face !== 'up' && c.face !== 'down';
 const wy = (c, y) => Math.round(c.y1 - y);
@@ -73,10 +74,14 @@ export const X = {
   crate: tx((x, y, c) => { const e = Math.min(x, y, c.w - 1 - x, c.h - 1 - y); if (e < 2) return ['sig', e ? 1 : 3]; if (Math.abs(x - y) < 2 && c.face !== 'up') return ['sig', 3]; return e === 2 ? ['sig', 0] : ['wht', hsh(x >> 1, y >> 1, c.seed) < 0.2 ? 1 : 2]; }),
   crateB: tx((x, y, c) => { const e = Math.min(x, y, c.w - 1 - x, c.h - 1 - y); if (e < 2) return ['gph', e ? 2 : 4]; if (y > 5 && y < 9) return ['oxy', 3]; return e === 2 ? ['gph', 0] : ['wht', hsh(x >> 1, y >> 1, c.seed) < 0.2 ? 2 : 3]; }),
   hold: tx((x, y, c) => (y % 12 === 0 ? ['gph', 4] : x % 9 === 0 ? ['gph', 3] : ['gph', 1])),
+  // catwalk: pale steel slats, so a deck reads from above at night
+  slat: tx((x, y, c) => (side(c) ? ['stl', y ? 1 : 4] : y % 5 === 0 ? ['stl', 0] : x % 22 === 0 ? ['stl', 1] : ['stl', y % 5 === 1 ? 3 : 2])),
+  // lit sign of the launch post: a rocket on its flame, no word, so no language
+  signGo: tx((x, y, c) => { if (c.face !== 'south') return ['gph', 1]; if (rim(c, x, y)) return ['lampT', 1]; const u = x - Math.floor((c.w - ROCKET[0].length) / 2), v = y - Math.floor((c.h - ROCKET.length) / 2), k = ROCKET[v]?.[u]; return k === '#' ? ['lampT', 4] : k === 'o' ? ['lampT', 0] : k === '*' ? ['lampO', 2] : k === '+' ? ['lampO', 3] : ['gph', 0]; }),
   lampW: tx((x, y, c) => ['lampO', x % 5 === 0 || y % 5 === 0 ? 3 : 4]), lampO: tx((x, y, c) => ['lampO', rim(c, x, y) ? 1 : 2]), lampT: tx((x, y, c) => ['lampT', rim(c, x, y) ? 1 : 3]), lampR: tx((x, y, c) => ['lampR', rim(c, x, y) ? 1 : 2]),
   cockpit: tx((x, y, c) => (x === 0 || x === c.w - 1 || y === 0 || y === c.h - 1 ? ['gph', 2] : y === c.h - 2 || x === 1 || x === c.w - 2 ? ['gph', 0] : (x + y * 2) % 19 < 4 ? ['lampT', 3] : y > c.h * 0.62 ? ['lampO', 2] : ['gls', y < c.h * 0.35 ? 3 : 2])),
   // frost shell: solid, with icicles of clear ice along its top edge, which rides the filling level
-  frostSkin: tx((x, y, c) => { if (!side(c)) return HOLE; const e = 3 + hsh(x >> 1, 3, c.seed) * 13 + hsh(x, 4, c.seed) * 4; if (y < e) return HOLE; if (y < e + 3) return ['ice', 1]; if (y < e + 7) return ['ice', 2]; if (hsh(x >> 1, y >> 2, c.seed + 2) < 0.035) return HOLE; const r = hsh(x >> 1, y >> 3, c.seed); return ['ice', r < 0.18 ? 2 : r > 0.8 || y % 32 === 31 ? 4 : 3]; }),
+  frostSkin: tx((x, y, c) => { if (!side(c)) return HOLE; const e = 3 + hsh(x >> 1, 3, c.seed) * 13 + hsh(x, 4, c.seed) * 4; if (y < e) return HOLE; if (y < e + 3) return ['ice', 0]; if (y < e + 6) return ['ice', 1]; if (hsh(x >> 1, y >> 2, c.seed + 2) < 0.035) return HOLE; const r = hsh(x >> 1, y >> 3, c.seed); return ['ice', r < 0.18 ? 2 : r > 0.8 || y % 32 === 31 ? 4 : 3]; }),
   // soot climbs in tongues; its edge only is broken
   sootLow: tx((x, y, c) => { if (!side(c)) return HOLE; const h = c.h - y, t = c.h * (0.25 + 0.45 * hsh(x >> 2, 1, c.seed) + 0.25 * hsh(x, 2, c.seed)); if (h > t || (h > t * 0.7 && hsh(x, y >> 2, c.seed) < 0.5)) return HOLE; return ['sut', cl(Math.round((h / t) * 3.4 + hsh(x >> 1, y >> 3, c.seed) - 0.6))]; }),
   sootHigh: tx((x, y, c) => { if (!side(c)) return HOLE; const w = hsh(x >> 2, 1, c.seed) + hsh(x, 2, c.seed) * 0.4; if (w < 0.72) return HOLE; const t = c.h * (0.35 + 0.6 * hsh(x >> 1, 3, c.seed)); return y > t || (y > t * 0.7 && hsh(x, y >> 2, c.seed) < 0.5) ? HOLE : ['sut', cl(2 + Math.round((y / t) * 2))]; }),

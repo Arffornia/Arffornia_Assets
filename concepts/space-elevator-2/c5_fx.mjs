@@ -22,11 +22,11 @@ export function launchFx(grade, q = 1) {
   for (let i = 0; i < N(520 * pw); i++) { const s = i % 2 ? 1 : -1; add([s * R(7.4, 8.4), end + R(-0.7, 0.9), R(-3.3, 3.3)], R(I, F + 1.3), [s * R(22, 42), R(-2, 7), R(-5, 5)], R(0.25, 0.7), R(1, 1.7), R(0.3, 0.9), 2.2, -4, KIND.fire); }
   // the two wings of smoke: thrown out, falling off the deck, rolling over the ground
   for (let i = 0; i < N(10500 * pw); i++) { const s = i % 2 ? 1 : -1, k = r(), wide = r() < 0.34, sp = R(12, 40) * (0.65 + 0.35 * pw), t = I + 0.05 + (F + 1.9 - I) * r() ** 0.85, vz = (wide ? R(-26, 26) : R(-11, 11)) * (0.7 + 0.3 * pw);
-    add([s * R(7.6, 9.2), end + R(-1, 1.4), R(-3.4, 3.4)], t, [s * sp, R(-1, 9), vz], R(4.5, 10) * (0.7 + 0.3 * pw), R(0.4, 0.9), R(0.9, 2.5) * (0.8 + 0.2 * pw), R(0.75, 1.25), R(5, 9), KIND.smoke, k * 0.8, R(0.6, 3.2) * pw); }
+    add([s * R(7.6, 9.2), end + R(-1, 1.4), R(-3.4, 3.4)], t, [s * sp, R(-3, 5), vz], R(3.6, 7.5) * (0.75 + 0.25 * pw), R(0.35, 0.8), (0.55 + 2.4 * r() ** 2.6) * (0.85 + 0.15 * pw), R(0.75, 1.25), R(13, 26), KIND.smoke, k * k * 4.5, R(1.2, 4.6) * (0.6 + 0.4 * pw)); }
   // steam boiling over the walls of the trench, front and back
-  for (let i = 0; i < N((g ? 1700 : 700) * pw); i++) { const s = r() < 0.62 ? 1 : -1; add([R(-8, 8), 20.6, s * R(1, 4)], R(I, F + 1.4), [R(-5, 5), R(2, 9), s * R(5, 17)], R(2.4, 5), R(0.35, 0.7), R(0.8, 1.8), 1.1, R(2, 6), KIND.steam, 0, R(0.4, 2)); }
+  for (let i = 0; i < N((g ? 380 : 260) * pw); i++) { const s = r() < 0.62 ? 1 : -1; add([R(-8, 8), 20.2, s * R(4.3, 5.4)], R(I, F + 1.4), [R(-4, 4), R(0, 4), s * R(7, 19)], R(1.8, 3.6), R(0.3, 0.6), R(0.6, 1.5), 1.1, R(9, 17), KIND.steam, 0, R(0.4, 2)); }
   if (g) {
-    for (let i = 0; i < N(1500); i++) { const s = r() < 0.5 ? 1 : -1, out = r() < 0.4; out ? add([s * 8.6, 17.4, R(-3.4, 3.4)], R(I - 1.9, F + 2.4), [s * R(2.5, 5), R(-0.5, 0.5), 0], 1.9, 0.26, 0.2, 0.1, 22, KIND.water, 0) : add([R(-8, 8), 20, s * 3.7], R(I - 2.2, F + 1.6), [R(-0.6, 0.6), R(0, 2), -s * R(3, 7)], 0.75, 0.24, 0.16, 0.1, 20, KIND.water, 17); }
+    for (let i = 0; i < N(3600); i++) { const s = r() < 0.5 ? 1 : -1, out = r() < 0.4; out ? add([s * 8.6, 17.4, R(-3.4, 3.4)], R(I - 1.9, F + 2.4), [s * R(2.5, 5), R(-0.5, 0.5), 0], 1.6, 0.3, 0.26, 0.1, 22, KIND.water, 0) : add([R(-8, 8), 20, s * 3.7], R(I - 2.2, F + 1.6), [R(-0.6, 0.6), R(0, 2), -s * R(3, 7)], 0.75, 0.24, 0.16, 0.1, 20, KIND.water, 17); }
     for (let i = 0; i < N(420); i++) { const s = r() < 0.5 ? 1 : -1; add([s * R(8, 13), 0.2, R(-5, 5)], R(I - 1.2, F + 1), [s * R(1, 5), R(0.5, 3), R(-3, 3)], R(0.8, 1.8), 0.3, R(0.8, 1.6), 1.5, 0.5, KIND.steam); }
     // sparks that burn off stray fuel under the bells
     for (let i = 0; i < N(420); i++) { const s = r() < 0.5 ? 1 : -1, x = [0, 88, -88][i % 3] / 16; add([x + s * 2.2, 20.3, R(-0.4, 0.4)], R(I - 1.2, I + 0.25), [-s * R(5, 13), R(-1, 3), R(-3, 3)], R(0.25, 0.6), 0.13, 0.05, 0.5, 16, KIND.spark, 17.6); }
@@ -40,12 +40,12 @@ export function launchFx(grade, q = 1) {
   // trail: equal steps of height, so it stays dense while the rocket speeds up
   const top = F + (g ? 9 : 7.2); let last = null, acc = 0; const step = (g ? 0.036 : 0.06) / q;
   for (let t = F; t < top; t += 0.01) {
-    const o = pose(t), three = g && t < Ts, p = place('ship', o.ship, [0, PAD - 70 - 200 * Math.min(1, Math.max(0, o.ship.p[1] - 500) / 1500), 0]); if (last) { acc += Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]); } last = p; const hi = (p[1] - 20) / 250, dens = step * (1 + hi * 3.2) * (t < Ts ? 1 : 1.8);
-    while (acc > dens) { acc -= dens; const x = three ? [0, BX, -BX][Math.floor(r() * 3)] / 16 : 0, w = 0.8 + hi * 2; add([p[0] + x + R(-w, w), p[1] - R(0, 1.5), p[2] + R(-w, w)], t + R(0, 0.05), [R(-2, 2), R(-9, -2) * (1 - Math.min(1, hi)), R(-2, 2)], R(4, 7.5) + 15 * Math.min(1, hi) * r(), R(0.5, 1) * (1 + hi), R(1.1, 2.3) * (1 + hi * 1.5), 0.9, -0.03, KIND.trail, 0, 0); }
+    const o = pose(t), three = g && t < Ts, p = place('ship', o.ship, [0, PAD - 70 - 105 * Math.min(1, Math.max(0, o.ship.p[1] - 500) / 1500), 0]); if (last) { acc += Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]); } last = p; const hi = (p[1] - 20) / 250, dens = step * (1 + hi * 3.2) * (t < Ts ? 1 : 1.8);
+    while (acc > dens) { acc -= dens; const x = three ? [0, BX, -BX][Math.floor(r() * 3)] / 16 : 0, w = 0.8 + hi * 2; add([p[0] + x + R(-w, w), p[1] - R(0, 1.5), p[2] + R(-w, w)], t + R(0, 0.05), [R(-2, 2), R(-9, -2) * (1 - Math.min(1, hi)), R(-2, 2)], (g ? R(4, 7) + 15 * Math.min(1, hi) * r() : R(2.2, 4)), R(0.5, 1) * (1 + hi), R(1.1, 2.3) * (1 + hi * 1.5), 0.9, -0.03, KIND.trail, 0, 0); }
   }
   if (g) {
     // separation: a white burst and a wide thin bell of gas
-    const sp = place('ship', pose(Ts).ship, [0, PAD, 0]); for (let i = 0; i < N(260 * pw); i++) { const a = r() * 6.283, v = R(10, 40); add([sp[0] + R(-3, 3), sp[1] + R(0, 14), sp[2] + R(-3, 3)], Ts + r() * 0.35, [Math.sin(a) * v, R(-14, 30), Math.cos(a) * v], R(1.6, 4), R(1, 2), R(3, 6), 1.2, 0, KIND.steam); }
+    const sp = place('ship', pose(Ts).ship, [0, PAD, 0]); for (let i = 0; i < N(420 * pw); i++) { const a = r() * 6.283, v = R(10, 40); add([sp[0] + R(-3, 3), sp[1] + R(0, 14), sp[2] + R(-3, 3)], Ts + r() * 0.35, [Math.sin(a) * v, R(-14, 30), Math.cos(a) * v], R(0.9, 2.4), R(0.6, 1.2), R(1.2, 2.8), 1.2, 0, KIND.steam); }
     for (const k of ['l', 'r']) { const b = `booster_${k}`, s = k === 'r' ? 1 : -1, Ck = C + (k === 'r' ? 0 : 0.35), t1 = Ck - 4.3, x0 = (s * BX) / 16;
       const jet = (n, a, z, y, spd, life, s0, s1, kind, spread = 0.8) => { for (let i = 0; i < N(n); i++) { const t = R(a, z), tr = pose(t)[b], p = place(b, tr, [s * BX, y, 0]), p2 = place(b, tr, [s * BX, y - 16, 0]); add([p[0] + R(-spread, spread), p[1], p[2] + R(-spread, spread)], t, [0, 1, 2].map((j) => (p2[j] - p[j]) * spd * R(0.7, 1.2) + R(-2.5, 2.5)), R(life * 0.6, life * 1.3), s0, s1 * R(0.7, 1.3), 1.4, 0.2, kind, 0, 1.4); } };
       jet(150, Ts + 1.7, Ts + 3.1, PAD - 40, 26, 3.5, 1.1, 3.6, KIND.trail); jet(80, Ts + 0.4, Ts + 1.2, PAD + 320, -10, 1, 0.4, 1.6, KIND.steam); jet(60, Ts + 3.2, Ts + 4.4, PAD + 320, 10, 1, 0.4, 1.6, KIND.steam);
@@ -53,13 +53,13 @@ export function launchFx(grade, q = 1) {
       const hx = (s * (HX + REACH * Math.sin(A_OPEN * RAD))) / 16, hz = (HZ + REACH * Math.cos(A_OPEN * RAD)) / 16, hy = (GRIP + LIFT) / 16;
       for (let i = 0; i < N(230); i++) { const a = r() * 6.283, v = R(5, 17); add([hx + Math.sin(a) * 1.4, R(0.2, 1), hz + Math.cos(a) * 1.4], R(Ck - 1.9, Ck + 0.1), [Math.sin(a) * v, R(0, 3), Math.cos(a) * v], R(1.8, 4.2), 0.6, R(1.4, 3), 1.2, 0.4, KIND.dust, 0, 0.8); }
       for (let i = 0; i < N(90); i++) { const a = r() * 6.283; add([hx + Math.sin(a) * 1.9, hy + 0.2, hz + Math.cos(a) * 1.9], Ck - 0.04 + r() * 0.12, [Math.sin(a) * R(2, 9), R(1, 7), Math.cos(a) * R(2, 9)], R(0.4, 1.1), 0.14, 0.05, 0.4, 19, KIND.spark, 0); }
-      for (let i = 0; i < N(150); i++) { const t = Ck + r() * 6, tr = pose(t)[b], p = place(b, tr, [s * BX, PAD - 10, 0]); add([p[0] + R(-1, 1), p[1], p[2] + R(-1, 1)], t, [R(-0.6, 0.6), R(-1.5, 0), R(-0.6, 0.6)], R(1.5, 3.4), 0.35, R(0.9, 1.9), 0.7, -1, KIND.steam); } void x0; }
+      for (let i = 0; i < N(70); i++) { const t = Ck + r() * 5, tr = pose(t)[b], p = place(b, tr, [s * BX, PAD - 10, 0]); add([p[0] + R(-1, 1), p[1], p[2] + R(-1, 1)], t, [R(-0.6, 0.6), R(-1.5, 0), R(-0.6, 0.6)], R(0.8, 1.7), 0.18, R(0.35, 0.8), 0.5, 5, KIND.steam); } void x0; }
   }
   // the ship comes down on its flame: a small version of the launch
-  const w = g ? 1 : 0.8; for (let i = 0; i < N(2400 * w); i++) { const s = i % 2 ? 1 : -1; add([s * R(7.6, 9), end + R(-1, 1), R(-3.2, 3.2)], R(S - 1.7, S + 0.15), [s * R(9, 26), R(-1, 5), R(-12, 12)], R(3, 6.5), 0.45, R(0.8, 2), 1, R(4, 8), KIND.smoke, r() * 0.6, R(0.4, 1.6)); }
+  const w = g ? 1 : 0.8; for (let i = 0; i < N(2400 * w); i++) { const s = i % 2 ? 1 : -1; add([s * R(7.6, 9), end + R(-1, 1), R(-3.2, 3.2)], R(S - 1.7, S + 0.15), [s * R(9, 26), R(-2, 3), R(-14, 14)], R(2.6, 5), 0.4, 0.5 + 1.8 * r() ** 2.4, 1, R(13, 24), KIND.smoke, r() * 1.6, R(1, 3.4)); }
   for (let i = 0; i < N(260); i++) { const t = R(S - (g ? 4 : 3), S - 0.8), p = place('ship', pose(t).ship, [0, PAD - 80, 0]); add([p[0] + R(-1.3, 1.3), p[1], p[2] + R(-1.3, 1.3)], t, [R(-2, 2), R(-22, -10), R(-2, 2)], R(1.6, 3.4), 1, R(2, 3.4), 1.3, 0.2, KIND.trail, 21, 1); }
   // the trench steams while it cools, a few embers rise
-  for (const [a, b, n] of [[F + 2, F + (g ? 17 : 8), 300 * pw], [S + 0.3, S + 5, 110]]) for (let i = 0; i < N(n); i++) { const t = a + (b - a) * r() ** 1.5, s = r() < 0.5 ? 1 : -1; r() < 0.2 ? add([s * R(1, 8), 18.5, R(-3, 3)], t, [R(-1, 1), R(1.5, 4), R(-1, 1)], R(1, 2.8), 0.12, 0.05, 0.4, -0.5, KIND.spark, 0) : add([s * R(1, 9), 19, R(-3.4, 3.4)], t, [s * R(0, 1.5), R(0.8, 2.6), R(-0.8, 0.8)], R(2, 4.5), 0.5, R(1.3, 2.8), 0.5, -0.4, KIND.steam, 0); }
+  for (const [a, b, n] of [[F + 2, F + (g ? 17 : 8), 300 * pw], [S + 0.3, S + 5, 110]]) for (let i = 0; i < N(n); i++) { const t = a + (b - a) * r() ** 1.5, s = r() < 0.5 ? 1 : -1; r() < 0.2 ? add([s * R(1, 8), 18.5, R(-3, 3)], t, [R(-1, 1), R(1.5, 4), R(-1, 1)], R(1, 2.8), 0.12, 0.05, 0.4, -0.5, KIND.spark, 0) : add([s * R(1, 9), 19, R(-3.4, 3.4)], t, [s * R(0, 1.5), R(0.8, 2.6), R(-0.8, 0.8)], R(1.6, 3.4), 0.25, R(0.5, 1.25), 0.5, -0.6, KIND.steam, 0); }
   void HOSE_A; void BELLS; return B.d;
 }
 

@@ -1,9 +1,9 @@
 // What the engine must draw besides the model: puffs, flames, halos, lamp cones, the hot trench.
 import * as THREE from 'three';
 const uL = { value: [...Array(8)].map(() => new THREE.Vector4()) }, uC = { value: [...Array(8)].map(() => new THREE.Color('#ffa050')) };
-export const env = { uTime: { value: 0 }, uL, uC, uSun: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() }, uDir: { value: new THREE.Vector3(0, 1, 0) }, uGold: { value: 0 }, uVent: { value: 0 }, uClock: { value: 0 }, fogC: { value: new THREE.Color() } };
+export const env = { uTime: { value: 0 }, uL, uC, uSun: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() }, uDir: { value: new THREE.Vector3(0, 1, 0) }, uGold: { value: 0 }, uTeal: { value: 0 }, uVent: { value: 0 }, uClock: { value: 0 }, fogC: { value: new THREE.Color() } };
 const VERT = `
-attribute vec4 birth, vel, size, misc; uniform float uTime, uVent, uLoop, uGold; uniform vec4 uL[8]; uniform vec3 uC[8]; uniform vec3 uSun, uAmb, uDir;
+attribute vec4 birth, vel, size, misc; uniform float uTime, uVent, uLoop, uGold, uTeal; uniform vec4 uL[8]; uniform vec3 uC[8]; uniform vec3 uSun, uAmb, uDir;
 varying vec3 vCol; varying vec2 vUv; varying float vVis, vSeed, vDist, vGlow; varying vec3 vN;
 float h(float n){ return fract(sin(n * 91.345) * 47453.5453); }
 void main(){
@@ -23,7 +23,7 @@ void main(){
   lit += vec3(1., .66, .36) * uGold * smoothstep(55., 170., p.y) * (.55 + .5 * max(0., dot(n, normalize(vec3(uDir.x, .1, uDir.z)))));
   vec3 glow = vec3(0.); for (int i = 0; i < 8; i++) { if (uL[i].w <= 0.) continue; vec3 r = uL[i].xyz - p; float dd = dot(r, r); glow += uC[i] * uL[i].w * (.66 + .34 * dot(n, r / sqrt(dd + .01))) / (1. + dd / 34.); }
   vCol = a * (lit + glow); vGlow = 0.;
-  if (kind == 4.) { vCol = u < .3 ? mix(vec3(1.7, 1.5, 1.05), vec3(1.6, .82, .2), u / .3) : mix(vec3(1.6, .82, .2), vec3(.5, .13, .05), (u - .3) / .7); vGlow = 1.; } if (kind == 5.) { vCol = mix(vec3(1.8, 1.35, .7), vec3(1.2, .35, .08), u); vGlow = 1.; }
+  if (kind == 4.) { vCol = u < .3 ? mix(vec3(1.7, 1.5, 1.05), vec3(1.6, .82, .2), u / .3) : mix(vec3(1.6, .82, .2), vec3(.5, .13, .05), (u - .3) / .7); vCol = mix(vCol, vec3(vCol.b * 1.1 + .12, vCol.r * .92, vCol.r * .84), uTeal); vGlow = 1.; } if (kind == 5.) { vCol = mix(vec3(1.8, 1.35, .7), vec3(1.2, .35, .08), u); vGlow = 1.; }
   vVis = kind == 2. || kind == 3. || kind > 3.5 && kind < 5.5 ? 1. : 1. - .38 * smoothstep(.55, 1., u);
   vSeed = sd * 100.; vUv = uv; vN = n; vec4 mv = viewMatrix * vec4(w, 1.); vDist = -mv.z; gl_Position = projectionMatrix * mv; if (vDist < s * 1.2 + .5) gl_Position = vec4(2., 2., 2., 1.);
 }`;
@@ -41,12 +41,12 @@ export function puffs(data, loop = 0) {
 }
 // ------------------------------------------------------------------ flames: a soft orange sheath and a hot core with shock diamonds
 const tube = new THREE.CylinderGeometry(1, 1, 1, 14, 40, true); tube.translate(0, -0.5, 0);
-const flameMat = (core) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: env.uClock, len: { value: 6 }, rad: { value: 0.7 }, k: { value: 1 }, wide: { value: 0 } },
+const flameMat = (core) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: env.uClock, len: { value: 6 }, rad: { value: 0.7 }, k: { value: 1 }, wide: { value: 0 }, teal: env.uTeal },
   vertexShader: `uniform float t, len, rad, k, wide; varying float v; varying vec3 n, e; varying float a; float h(float x){ return fract(sin(x * 91.7) * 43758.5); }
   void main(){ v = -position.y; float wob = 1. + .07 * sin(v * 26. - t * 38.) + .05 * sin(v * 11. - t * 61.); float r = rad * ${core ? '(.78 - .5 * v + .16 * cos(v * len * 1.9)) * (1. - v * .35)' : '(1. + (.55 + wide * 2.2) * smoothstep(0., .5, v) - .55 * smoothstep(.4, 1., v))'} * wob; a = atan(position.x, position.z); vec3 p = vec3(position.x * r, -v * len * (1. + .04 * sin(t * 47.)), position.z * r); vec4 mv = modelViewMatrix * vec4(p, 1.); n = normalize(normalMatrix * vec3(position.x, 0., position.z)); e = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `uniform float t, len, k, rad; varying float v, a; varying vec3 n, e; float h(vec2 p){ return fract(sin(dot(p, vec2(12.98, 78.23))) * 43758.5453); }
+  fragmentShader: `uniform float t, len, k, rad, teal; varying float v, a; varying vec3 n, e; float h(vec2 p){ return fract(sin(dot(p, vec2(12.98, 78.23))) * 43758.5453); }
   void main(){ float px = 8.; vec2 c = vec2(floor(a * rad * px + 40.), floor((v * len) * px * .5 + t * 46.)); float ns = h(vec2(c.x, floor(c.y / 3.))), f = pow(abs(dot(normalize(n), normalize(e))), ${core ? '1.2' : '1.7'}); float V = floor(v * len * 8.) / (len * 8.);
-  ${core ? `float dia = pow(.5 + .5 * cos(V * len * 1.9), 5.) * (1. - V); vec3 col = mix(vec3(.62, 1., .95), vec3(1., .86, .55), smoothstep(.0, .55, V)); col += vec3(1., .98, .9) * dia * 1.5; float al = (.95 - smoothstep(.45, 1., V + ns * .22)) * f;` : 'vec3 col = mix(vec3(1., .66, .26), vec3(1., .3, .06), smoothstep(.05, .8, V + ns * .15)); float al = .62 * (1. - smoothstep(.25, 1., V + ns * .3)) * f * (.75 + .25 * ns);'}
+  ${core ? `float dia = pow(.5 + .5 * cos(V * len * 1.9), 5.) * (1. - V); vec3 col = mix(vec3(.62, 1., .95), vec3(1., .86, .55), smoothstep(.0, .55, V)); col = mix(col, mix(vec3(.9, 1., .98), vec3(.35, 1., .9), smoothstep(.1, .7, V)), teal); col += vec3(1., .98, .9) * dia * 1.5; float al = (.95 - smoothstep(.45, 1., V + ns * .22)) * f;` : 'vec3 col = mix(vec3(1., .66, .26), vec3(1., .3, .06), smoothstep(.05, .8, V + ns * .15)); col = mix(col, mix(vec3(.35, 1., .9), vec3(.02, .62, .68), smoothstep(.05, .8, V + ns * .15)), teal); float al = .62 * (1. - smoothstep(.25, 1., V + ns * .3)) * f * (.75 + .25 * ns);'}
   gl_FragColor = vec4(col * al * k, al * k);
 #include <colorspace_fragment>
 }` });

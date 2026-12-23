@@ -85,14 +85,16 @@ function trench(b, T) {
   for (const s of [-1, 1]) { bar(b, `tr_floor${s}`, [0, y0 + 34, 0], [s * 122, y0 + 7, 0], 6, 116, X.scorch); bar(b, `tr_kick${s}`, [s * 118, y0 + 6, 0], [s * 142, y0 + 15, 0], 6, 124, T.plate); b.box(`tr_under${s}`, [s * 54, y0 - 6, -58], [s * 128, y0 + 1, 58], T.plate); }
   b.box('tr_ridge', [-9, y0 + 20, -58], [9, y0 + 40, 58], X.steel, { origin: [0, y0 + 30, 0], rotation: [0, 0, 45] });
   // table: cross beams that carry the boosters and the ship over the open channel
-  for (const x of [-122, -57, 57, 122]) { b.box(`tb_beam${x}`, [x - 6, top + 1, -58], [x + 6, PAD - 3, 58], T.plate); b.box(`tb_plate${x}`, [x - 7, PAD - 3, -58], [x + 7, PAD - 1, 58], X.tread); }
+  for (const x of [-122, -57, 57, 122]) { b.box(`tb_beam${x}`, [x - 6, top + 1, -58], [x + 6, PAD - 3, 58], T.plate); b.box(`tb_plate${x}`, [x - 7, PAD - 3, -58], [x + 7, PAD - 1, 58], X.slat); }
   for (const s of [-1, 1]) b.box(`tb_long${s}`, [-51, top + 1.1, s * 50], [51, PAD - 3.1, s * 58], T.plate);
   // four clamps hold the ship by its foot fins, two carry each booster
   for (const [i, sx, sz] of [[0, 1, 1], [1, 1, -1], [2, -1, -1], [3, -1, 1]]) b.group(`hold${i}`, [sx * 53, PAD - 4, sz * 53], () => { b.box(`hd_a${i}`, [sx * 46, PAD - 6, sz * 46], [sx * 58, PAD + 10, sz * 58], T.orange); b.box(`hd_b${i}`, [sx * 40, PAD + 6, sz * 40], [sx * 54, PAD + 14, sz * 54], X.steel); });
-  for (const s of [-1, 1]) for (const z of [-1, 1]) b.box(`bs_seat${s}${z}`, [s * BX - 16, PAD - 6, z * 27], [s * BX + 16, PAD + 7, z * 35], T.orange), b.box(`bs_beam${s}${z}`, [s * 63, PAD - 12, z * 27.5], [s * 116, PAD - 6, z * 34.5], T.plate);
+  for (const s of [-1, 1]) for (const z of [-1, 1]) b.box(`bs_seat${s}${z}`, [s * BX - 16, PAD - 6, z * 27], [s * BX + 16, PAD + 7, z * 35], T.orange), b.box(`bs_beam${s}${z}`, [s * 63, PAD - 12, z * 27.5], [s * 116, PAD - 6, z * 34.5], X.steel);
   // ten countdown lamps along the front, a walkway above them, seen from the dock below
   for (const i of range(10)) { const x = -112 + i * 24.9; b.box(`cd_case${i}`, [x - 9, y0 + 3, 66], [x + 9, y0 + 21, 71], T.white); b.box(`cd_glass${i}`, [x - 6.5, y0 + 5.5, 71], [x + 6.5, y0 + 18.5, 71.8], X.glassO); b.group(`cd_on${i}`, [x, y0 + 12, 71], () => b.box(`lit_cd${i}`, [x - 6.5, y0 + 5.5, 71.7], [x + 6.5, y0 + 18.5, 72.8], X.lampO)); }
-  for (const s of [-1, 1]) { b.box(`wk_floor${s}`, [-134, top + 2, s * 68], [134, top + 5, s * 88], X.grate); b.box(`wk_rail${s}`, [-134, top + 5, s * 87], [134, top + 23, s * 88], X.rail, { hide: ['up', 'down', 'east', 'west'] }); for (const x of [-105, -61, 61, 105]) bar(b, `wk_strut${s}${x}`, [x, y0 + 26, s * 70], [x, top + 2, s * 84], 4, 4, X.steel); }
+  for (const s of [-1, 1]) { b.box(`wk_floor${s}`, [-134, top + 2, s * 68], [134, top + 5, s * 88], X.slat); b.box(`wk_rail${s}`, [-134, top + 5, s * 87], [134, top + 23, s * 88], X.rail, { hide: ['up', 'down', 'east', 'west'] }); for (const x of [-105, -61, 61, 105]) bar(b, `wk_strut${s}${x}`, [x, y0 + 26, s * 70], [x, top + 2, s * 84], 4, 4, X.steel); }
+  // two work lamps under the trench light the dock
+  for (const s of [-1, 1]) { b.box(`wl_case${s}`, [s * 46 - 11, y0 - 11, 62], [s * 46 + 11, y0 - 5, 78], T.orange); b.box(`lit_dock${s}`, [s * 46 - 8, y0 - 13, 64], [s * 46 + 8, y0 - 11, 76], X.lampW); }
   // raking props and ribs between the old trunk and the trench
   for (const s of [-1, 1]) { for (const z of [-44, 0, 44]) { bar(b, `prop${s}${z}`, [s * 48, 216, z * 0.75], [s * 112, y0 - 4, z], 11, 11, T.white); b.box(`prop_h${s}${z}`, [s * 101, y0 - 10, z - 8], [s * 121, y0 - 4, z + 8], T.orange); } for (const x of [-30, 30]) bar(b, `propz${s}${x}`, [x, 222, s * 50], [x, y0 - 3, s * 65], 9, 9, T.white); b.box(`rib${s}`, [s * 84, y0 - 11, -58], [s * 92, y0 - 5, 58], X.steel); }
 }
@@ -164,7 +166,9 @@ function lamps(b, T) {
 
 function dockExtras(b, T) {
   // the firing lever, left of the cart
-  b.box('lv_base', [-36, 8.6, 140], [-22, 20, 154], T.plate); b.box('lv_slot', [-32, 20, 141], [-26, 21.4, 153], X.hazard); b.group('lever', [-29, 19, 147], () => { b.box('lv_arm', [-30.5, 19, 145.5], [-27.5, 38, 148.5], X.steel); b.box('lit_lever', [-32, 37, 144], [-26, 43, 150], X.lampO); });
+  const lx = -54; b.box('lv_foot', [lx - 15, 0, 146], [lx + 15, 5, 176], T.orange); b.box('lv_base', [lx - 11, 5, 150], [lx + 11, 27, 172], T.white); b.box('lv_top', [lx - 13, 27, 148], [lx + 13, 31, 174], X.hazard);
+  b.box('lv_post', [lx - 3, 31, 149], [lx + 3, 58, 153], X.steel); b.box('lv_frame', [lx - 14, 58, 147], [lx + 14, 84, 151], T.orange); b.box('lit_sign', [lx - 12, 60, 151], [lx + 12, 82, 152], X.signGo);
+  b.group('lever', [lx, 30, 162], () => { b.box('lv_arm', [lx - 2, 30, 160], [lx + 2, 48, 164], X.steel); b.box('lit_lever', [lx - 6, 47, 157], [lx + 6, 57, 167], X.lampO); });
   b.group('cart_load', [0, 15, CART_Z], () => { for (const i of [-1, 0, 1]) b.box(`cl_box${i}`, [i * 19 - 8.5, 15, CART_Z - 8.5], [i * 19 + 8.5, 32, CART_Z + 8.5], i ? X.crate : X.crateB); b.box('cl_net', [-28.5, 32, CART_Z - 9], [28.5, 35, CART_Z + 9], X.steel); });
   b.box('lv_flag', [-36, 20, 137], [-22, 33, 140], X.accentS);
 }

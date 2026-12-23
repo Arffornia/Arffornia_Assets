@@ -56,3 +56,17 @@ fork's capacitor weights, the ribbon's clamp arms and rollers end a little off i
 `candidates/<id>.mjs` is the source, `models/<id>.bbmodel` the export, `renders/<id>/` the images. Rebuild with
 `node concepts/space-elevator-2/render.mjs <id> final` (needs `CHROME_PATH`, uses the GPU, `SOFT=1` without one).
 Smoke, sparks and lights are not Blockbench geometry: they are listed in the model's `arffornia.fx` for the mod to spawn.
+
+## Concept 5, the rocket in the tower's arms
+Built on C4 after the owner chose a reusable rocket. The tower holds the rocket, catches both boosters, one in each arm,
+and the ship lands between them. Frost on the tanks is the progress gauge. Three grades: `launch`, `launch_goal`,
+`launch_stage`; the stage launch burns teal. Clips: `idle`, `filling` (played by fill, not by time), `countdown`,
+`ascent`, `return`, `restack` and the three grades.
+
+| File | Role |
+|---|---|
+| `c5_spec.mjs`, `c5_kit.mjs`, `c5_model.mjs` | sizes, materials and texture packing, geometry |
+| `c5_motion.mjs`, `c5_fx.mjs`, `c5_livery.mjs` | pose, puffs and colours, all pure functions of time |
+| `c5_build.mjs` | writes `models/c5_rocket.bbmodel`, and the page with `--page <html> --esbuild <bin>` |
+| `c5_seen.mjs`, `c5_seen.json` | faces a player can see; the rest is dropped. After a change of shape: build with `--full --page <tmp.html>`, run `c5_seen.mjs <tmp.html>`, build again |
+| `c5_shots.mjs`, `c5_live.mjs` | pictures of any moment; a visitor's clicks with frames per second |
