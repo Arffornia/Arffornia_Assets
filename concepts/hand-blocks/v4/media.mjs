@@ -18,7 +18,7 @@ const NEAR = { eye: [-0.6, 1.62, -1.75], at: [0.47, 0.5, 0.42], fov: 34, size: [
 const jpg = (name, w, cam, tick = 0, dark = false) => draw(w, { ...cam, frame: at(tick), ...(dark ? { sky: NIGHT_SKY } : {}) }, path.join(M, `${name}.png`));
 function loop(name, frames, step) { // frames: list of [world, camera, tick, dark]
   const files = frames.map(([w, cam, tick, dark], i) => { const o = path.join(tmp, `${name}_${String(i).padStart(3, '0')}.png`); draw(w, { ...cam, frame: at(tick), ...(dark ? { sky: NIGHT_SKY } : {}) }, o); return o; });
-  execFileSync('magick', ['-delay', String(step * 5), '-loop', '0', ...files, '+dither', '-colors', '160', '+remap', '-layers', 'Optimize', path.join(M, `${name}.gif`)]);
+  execFileSync('magick', ['-delay', String(step * 5), '-loop', '0', ...files, '-define', 'webp:lossless=true', path.join(M, `${name}.webp`)]);
 }
 const ticks = (n, step) => Array.from({ length: n / step }, (_, i) => i * step);
 function one({ root, f }, name, dark) { const w = world(root).set(0, 0, 0, { model: f[name], full: false }); w.bake(); return dark ? night(w, [[-0.8, 2.2, -1.2, 11], ...(dark === 'fire' ? [[0.5, 0.5, -0.2, 13]] : [])]) : w; }

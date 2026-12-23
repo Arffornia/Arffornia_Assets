@@ -34,9 +34,14 @@ class Atlas {
 export const stats = {};
 // part.anim = { frames: number of drawings, meta: mcmeta animation, size: side of its texture (64) }
 // box options: light = 1 to 15, seen lit in the dark (NeoForge face data); dense = texels per px, 1 but for a screen
-export function writePart(pack, name, part, { quiet } = {}) {
+// fit: the smallest square texture that holds the block, in place of 256
+export function writePart(pack, name, part, { quiet, fit } = {}) {
+  if (fit) for (const size of [64, 128]) try { return write(pack, name, part, size, quiet); } catch (e) { if (e.message !== 'atlas full') throw e; }
+  return write(pack, name, part, 256, quiet);
+}
+function write(pack, name, part, size, quiet) {
   if (!quiet) flicker(name, part.boxes.filter((b) => !b.ghost));
-  const still = new Atlas(256), moving = part.anim && new Atlas(part.anim.size || 64, part.anim.frames), textures = {}, elements = [], count = { texels: 0, change: 0 };
+  const still = new Atlas(size), moving = part.anim && new Atlas(part.anim.size || 64, part.anim.frames), textures = {}, elements = [], count = { texels: 0, change: 0 };
   part.boxes.forEach((b, at) => {
     const el = { from: b.from, to: b.to, faces: {} }; if (b.rot) el.rotation = b.rot; if (b.light) Object.assign(el, { shade: false, neoforge_data: { block_light: b.light, sky_light: b.light } }); const D = b.dense || 1;
     for (const d of SIDES) {

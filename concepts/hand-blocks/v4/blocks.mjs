@@ -151,7 +151,7 @@ function gauge(p, { level = 0 } = {}) {
   } });
   p.box([3, 3, 2], [13, 13, 2.4], 'iv', 4, { flat: true, skip: ['south', 'up', 'down', 'east', 'west'], paint: face });
   const rot = { origin: [8, 7, 1.7], axis: 'z', angle: [-45, -22.5, 0, 22.5, 45][level] }; // seen from the front, left to right
-  p.box([7.5, 6.6, 1.5], [8.5, 11.6, 1.9], 'dk', 1, { rot, flat: true, paint: (s) => s.rect(0, 0, s.w, s.h, 'dk:0') }).box([7, 6, 1.2], [9, 8, 1.6], 'st', 5);
+  p.box([7.5, 6.6, 1.5], [8.5, 11.6, 1.9], 'dk', 1, { rot, flat: true, ghost: true, paint: (s) => s.rect(0, 0, s.w, s.h, 'dk:0') }).box([7, 6, 1.2], [9, 8, 1.6], 'st', 5);
 }
 
 // ------------------------------------------------------------------------------------------------ all of them
@@ -169,8 +169,8 @@ export const CHANGED = {
 // blocks: name -> model id. opt goes to every part. concept = which controller drawing (a, b, c, d)
 export function build(pack, opt = {}, concepts = ['a', 'b', 'c', 'd']) {
   const out = buildR3(pack, { cog: opt.cog });
-  for (const [n, make] of Object.entries(CHANGED)) out[n] = writePart(pack, n, make(opt));
-  for (const c of concepts) for (const m of ['smelter', 'assembler']) out[`${m}_controller_${c}`] = writePart(pack, `${m}_controller_${c}`, CONTROLLERS[c](m, opt));
+  for (const [n, make] of Object.entries(CHANGED)) out[n] = writePart(pack, n, make(opt), { fit: true });
+  for (const c of concepts) for (const m of ['smelter', 'assembler']) out[`${m}_controller_${c}`] = writePart(pack, `${m}_controller_${c}`, CONTROLLERS[c](m, opt), { fit: true });
   return out;
 }
 export { Part };
