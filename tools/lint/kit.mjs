@@ -44,7 +44,7 @@ function checkCopies({ json, meta, add, read, parts, made, onWaived }) {
     if (!why) for (const [face, f] of drawn(e)) { const g = m.faces[face]; if (!g?.uv || g.texture === null) { why = `lost its ${face} face`; break; } const A = readFresh(f), B = read(g); let bad = A.w !== B.w || A.h !== B.h; for (let y = 0; y < A.h && !bad; y++) for (let x = 0; x < A.w && !bad; x++) bad = A.get(x, y) !== B.get(x, y); if (bad) { why = `was repainted on its ${face} face`; break; } }
     if (why && !wrong.has(owner)) wrong.set(owner, `${e.name} ${why}`);
   }
-  const stems = new Set([...made].map(stemOf).concat(parts.flatMap((p) => [p.name, `port_${p.name}`]))), known = new Set();
+  const stems = new Set([...made].map(stemOf)), known = new Set();
   for (const e of json.elements) { if (stems.has(stemOf(e.name)) && (!made.has(e.name) || known.has(e.name))) add('copy', `${e.name} is not a cube the kit makes, but has the name of one. Give it a name of its own.`, [e.name]); known.add(e.name); }
   for (const [owner, why] of wrong) add('copy', `${owner} says it comes from the kit, but ${why}. Change its options, or the kit itself.`, [owner]);
 }
