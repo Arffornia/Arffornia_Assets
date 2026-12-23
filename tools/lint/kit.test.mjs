@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Model, png } from '../da/kit.mjs';
-import { chimney, exitTracks, fireTracks, itemExit, keysOf, metal, pipe, port } from '../pix/kit.mjs';
+import { brick, chimney, exitTracks, fireTracks, floor, itemExit, keysOf, metal, pipe, port } from '../pix/kit.mjs';
 import * as corner from '../pix/machines/kit_corner.mjs';
 import { readPng } from '../pix/png.mjs';
 import { lintModel } from './checks.mjs';
@@ -58,7 +58,7 @@ test('a puff with nothing moving before it is refused', () => {
 test('a chimney that smokes with its fire out is refused', () => {
   const json = make('kit_corner', structuredClone(corner.meta), corner.build); for (const a of json.animations) for (const [id, bone] of Object.entries(a.animators)) if (/^fire_/.test(bone.name)) delete a.animators[id];
 
-  assert.match(check(json, 'pipes').join(), /chimney lets go at .* but fire does not move/);
+  assert.match(check(json, 'pipes').join(), /chimney smokes at .* the flames of fire stand still/);
 });
 for (const key of ['carries', 'from', 'to', 'cause']) test(`a pipe that does not say its ${key} is refused`, () => {
   const json = example(); delete json.arffornia.pipes.find((p) => p.name === 'main')[key];
@@ -151,7 +151,42 @@ for (const closing of ['curtain', 'flap']) for (const face of ['south', 'east', 
 
   assert.deepEqual([...check(json, 'item'), ...check(json, 'through')], []);
 });
+const vented = (turn) => small((b) => { b.group('shaft', [0, 4, 0], () => b.box('shaft', [-2, 2, -2], [2, 6, 2], metal())); pipe(b, 'line', { path: [[0, 6, 0], [0, 14, 0]], carries: 'steam', from: 'shaft', to: 'air', cause: 'shaft', when: [[1, 1.5]] }); b.meta.fx = [{ kind: 'steam', at: [0, 14, 0] }]; b.anim('working', 2, { shaft: { rotation: turn } }); });
+test('a centred part that turns slowly counts as a cause that moves', () => {
+  for (const axis of [0, 1, 2]) assert.deepEqual(check(vented([[0, [0, 0, 0]], [2, [0, 1, 2].map((k) => (k === axis ? 60 : 0))]]), 'pipes'), []);
+});
+test('a centred part that stands still is not a cause', () => {
+  assert.match(check(vented([[0, [0, 30, 0]], [2, [0, 30, 0]]]), 'pipes').join(), /line lets go at 1\.00 s, but shaft does not move/);
+});
+test('a part that moved only long before the puff is not a cause', () => {
+  const json = vented([[0, [0, 0, 0]], [0.4, [0, 60, 0]], [2, [0, 60, 0]]]); json.arffornia.pipes[0].when = [[1.6, 1.9]];
 
+  assert.match(check(json, 'pipes').join(), /shaft does not move in the second before/);
+});
+const named = (name) => check(small((b) => b.box(name, [-8, 4, -1], [8, 6, 1], metal())), 'pipes').join();
+for (const name of ['main', 'main#1', 'steam_main', 'outlet', 'steam_outlet', 'feed', 'feed2', 'water_feed', 'water_feed#3', 'branch', 'safety', 'ex', 'mains', 'steam_mains', 'outlets', 'feeds', 'branches', 'pipes', 'steam_pipes', 'vents', 'ducts', 'tubes', 'flues', 'chimneys', 'exhausts', 'stacks', 'risers', 'manifolds', 'main_run', 'safety_lip']) test(`a part called ${name} is taken for a pipe`, () => {
+  assert.match(named(name), /nothing says what goes through/);
+});
+for (const name of ['main_shaft', 'mainframe', 'domain', 'feeder', 'feed_table', 'branch_shelf', 'safety_rail', 'exit', 'index', 'stacker']) test(`a part called ${name} is not taken for a pipe`, () => {
+  assert.equal(named(name), '');
+});
+const waiverNotes = (allow, build = () => {}) => lintModel(small((b) => { port(b, 'ore', { kind: 'energy_in', face: 'south', cell: [0, 0] }); build(b); b.meta.lint = { allow: [...(b.meta.lint?.allow || []), ...allow] }; }), rules, { id: 'small' }).findings.map((f) => f.msg).filter((m) => /^waiver .* matches nothing/.test(m));
+test('a waiver that silences the pipe rule is not reported as unused', () => {
+  assert.deepEqual(waiverNotes([{ a: 'flue_rack', check: 'kit-pipes', why: 'a rack for flue brushes' }], (b) => b.box('flue_rack', [-8, 0, -4], [8, 3, -2], metal())), []);
+});
+test('a waiver of the pipe rule that silences nothing is still reported', () => {
+  assert.deepEqual(waiverNotes([{ a: 'crate', check: 'kit-pipes', why: 'not needed' }], (b) => b.box('crate', [-8, 0, -4], [8, 3, -2], metal())), ['waiver crate / * matches nothing: remove it.']);
+});
+test('a waiver that lets a clip through is not reported as unused', () => {
+  const swing = (b) => { b.box('bar', [-1, 0, -13], [1, 20, -11], metal()); b.group('arm', [-10, 10, -10], () => b.box('arm', [-12, 9, -8], [12, 12, -5], metal())); b.anim('working', 1, { arm: { position: [[0, [0, 0, 0]], [0.01, [0, 0, -12]], [0.02, [0, 0, 0]], [1, [0, 0, 0]]] } }); };
+
+  assert.deepEqual(waiverNotes([{ a: 'arm', b: 'bar', check: 'clip', why: 'a test' }], swing), []);
+});
+test('an exhaust that names a clip the machine does not have is refused', () => {
+  const json = example(); json.arffornia.pipes.find((p) => p.name === 'spent').clips = ['blocked'];
+
+  assert.match(check(json, 'pipes').join(), /spent .* clip blocked/);
+});
 const cut = (more = () => {}) => small((b) => { port(b, 'tar', { kind: 'fluid_in', face: 'north', cell: [0, 0], depth: 7 }); more(b); });
 test('a cut port of a kind the kit does not know is a finding, not a crash', () => {
   const json = cut(); json.arffornia.kit[0].o.kind = 'nope';
@@ -179,4 +214,17 @@ test('a part that moves through the drawn part of a cut port is refused', () => 
   const json = cut((b) => { b.group('arm', [-8, 8, -4], () => b.box('arm#1', [-10, 6, -8], [-6, 10, -4], metal())); b.anim('working', 1, { arm: { position: [[0, [0, 0, 0]], [0.5, [0, 0, -5]], [1, [0, 0, 0]]] } }); });
 
   assert.match(check(json, 'ports').join(), /arm#1 goes [\d.]+ px into the 7 px that are drawn \(working/);
+});
+
+const smoking = (tracks, when) => { const b = new Model('small', { kind: 'machine', status: 'concept', footprint: [2, 2], height: 3, density: true }); floor(b, 'floor', { holes: [[1, 1]] }); port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] }); brick(b, 'hearth', { from: [1, 3, -13], to: [15, 15, -0.1] }); chimney(b, 'stack', { at: [8, -8], y0: 15, y1: 44, w: 8, foot: false, from: 'hearth', cause: 'fire', when }); b.anim('working', 4, tracks); return JSON.parse(JSON.stringify(b.build().bbmodel)); };
+test('smoke above a fire that burns is accepted although no mechanism moves', () => {
+  assert.deepEqual(check(smoking(fireTracks('fire', 4)), 'pipes'), []);
+});
+test('smoke above flames that stand still is refused', () => {
+  assert.match(check(smoking({ stub: { position: [[0, [0, 0, 0]], [4, [0, 0, 0]]] } }), 'pipes').join(), /flames of fire stand still/);
+});
+test('smoke that goes on long after the fire went out is refused, smoke that stops with it is not', () => {
+  const lit = fireTracks('fire', 4, (t) => t < 1.5);
+
+  assert.match(check(smoking(lit, [[0.5, 3.5]]), 'pipes').join(), /stack smokes at .* fire has not burned/); assert.deepEqual(check(smoking(lit, [[0.5, 2]]), 'pipes'), []);
 });

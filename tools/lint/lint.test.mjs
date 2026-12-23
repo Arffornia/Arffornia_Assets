@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { lintModel } from './checks.mjs';
 import { density } from '../pix/density.mjs';
-import { png } from '../da/kit.mjs';
+import { Model, png } from '../da/kit.mjs';
 
 const rules = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'rules.json'), 'utf8'));
 let uid = 0;
@@ -336,4 +336,13 @@ test('density: the lint fails a smooth machine that declares it and warns about 
   assert.ok(run({ density: true }).includes('error'));
   assert.deepEqual(run({}), ['warn']);
   assert.deepEqual(run({ kind: 'scenery' }), []);
+});
+
+// the world model limits of spec 032 (tools/perf/budgets.json in Arffornia_Mods): 400 cubes and 48 bones, whatever the size
+const withBones = (n, prefix = 'g') => { const b = new Model('bones', { kind: 'machine', status: 'concept', footprint: [1, 1], height: 1 }); for (let i = 0; i < n; i++) b.group(`${prefix}_${i}`, [0, 0, 0], () => b.box(`${prefix}_${i}#1`, [-1, 0, -1], [1, 1 + i / 100, 1], { paint: (c) => c.fill?.(0) })); return lintModel(b.build().bbmodel, rules).findings.filter((f) => f.check === 'budget' && f.level === 'error').map((f) => f.msg).join(); };
+test('budget: 48 bones pass and 49 do not, on a machine of one block', () => {
+  assert.equal(withBones(48), ''); assert.match(withBones(49), /bones 49 .*\(48\)/);
+});
+test('budget: preview bones, which the export leaves out, cost nothing', () => {
+  assert.equal(withBones(60, 'preview'), '');
 });

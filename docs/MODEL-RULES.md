@@ -33,7 +33,7 @@ Every other status gates. `--strict` makes mocks gate too.
 | `texel` | Every face is mapped at the density the model declares in `arffornia.texelsPerBlock`: **16 px per block** for the machines of `tools/pix` (their build sets it), **32** for the older mocks (D5, the default). An error past ±25% of that density, a warning past ±10%. | Mixed texel density is the first thing that makes a model look cheap. |
 | `density` | For models with `arffornia.density: true` (every new machine): at most 40% of the texels in one-colour patches of more than 20, 70% repetition on wide faces, 12% lone texels. Specification and measures: `docs/TEXTURE-DENSITY.md`. | The owner found the assembled Smelter's textures big and uniform (2026-12-23) and asked for a specification valid for every machine. |
 | `kit-*` | Ports, brick, floor, pipes, contacts and items follow the shared kit: `docs/KIT.md`. | The same defects came back from one machine to the next (owner, 2026-12-23, K7). |
-| `budget` | Triangles, elements, animated bones and texture pixels per size class (`tools/lint/rules.json`). A warning at 80%. | A factory has dozens of each machine on screen. |
+| `budget` | 400 cubes and 48 bones in the export (spec 032, reasons in `docs/KIT.md`), triangles and texture pixels per size class (`tools/lint/rules.json`). A warning at 80%. | A factory has dozens of each machine on screen. |
 | `meta` | The footprint is declared, every waiver has a reason, and no waiver is unused. | Waivers must stay honest. |
 
 ## Conventions the checks rely on

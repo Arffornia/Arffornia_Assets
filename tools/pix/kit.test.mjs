@@ -93,6 +93,68 @@ test('the largest item documented goes through the exit', () => {
   assert.deepEqual(errors(b), []);
 });
 
+test('an exit refuses a clip that ends before its pusher is back', () => {
+  const b = model(), o = { face: 'south', cell: [1, 0] }; itemExit(b, 'out', o);
+
+  assert.throws(() => exitTracks(b, 'out', o, { L: 4, t0: 1.9 }), /pusher/);
+});
+test('an exit accepts a clip that ends as its pusher comes back', () => {
+  const b = model(), o = { face: 'south', cell: [1, 0] }; itemExit(b, 'out', o);
+
+  assert.deepEqual(exitTracks(b, 'out', o, { L: 4, t0: 1.85 }).out_pusher.position.at(-1), [4, [0, 0, 0]]);
+});
+for (const closing of ['curtain', 'flap']) test(`the smallest item documented goes through the ${closing}`, () => {
+  const b = model(), o = { face: 'south', cell: [1, 0], closing, item: { size: [2, 0.5, 2] } }; floor(b, 'floor', { holes: [[1, 2]] }); itemExit(b, 'out', o);
+
+  b.anim('working', 6, exitTracks(b, 'out', o, { L: 6, t0: 1 }));
+
+  assert.deepEqual(errors(b), []);
+});
+for (const size of [[1.9, 1, 3], [3, 0.4, 3], [3, 1, 1.9], [1, 1, 1]]) test(`an item of ${size.join(' x ')} is too small for the exit`, () => {
+  assert.throws(() => itemExit(model(), 'out', { face: 'south', cell: [1, 0], item: { size } }), /too small/);
+});
+
+const wallOf = (x, z, more = {}) => () => brick(model(), 'wall', { from: [0, 0, 0], to: [x, 30, z], ...more });
+for (const [x, z] of [[2, 14], [14, 2], [2.9, 14], [1, 1]]) test(`a wall of ${x} x ${z} px is too thin for a brick to turn its corners`, () => {
+  assert.throws(wallOf(x, z), /too thin/);
+});
+test('a brick turns every corner of the thinnest walls accepted', () => {
+  for (const [x, z] of [[3, 14], [14, 3], [3, 3], [3.4, 9]]) {
+    const wall = { from: [0, 0, 0], to: [x, 30, z] }; wallOf(x, z)();
+    for (let row = 0; row < 10; row++) for (const [X, Z, nx, nz] of [[x, z, 1, 1], [0, z, -1, 1], [x, 0, 1, -1], [0, 0, -1, -1]]) {
+      const y = 30 - row * 3 - 0.5; assert.deepEqual(brickAt(wall, [X - nx * 0.1, y, Z], [0, 0, nz]), brickAt(wall, [X, y, Z - nz * 0.1], [nx, 0, 0]));
+    }
+  }
+});
+
+// two cubes that show the same plane, facing the same way, over a common area: the picture flickers there
+function sharedPlanes(els, isA) {
+  const out = [], over = (p, q, k) => Math.min(p.to[k], q.to[k]) - Math.max(p.from[k], q.from[k]) > 1e-3;
+  for (const p of els.filter(isA)) for (const q of els) if (q !== p && !(isA(q) && q.name < p.name)) for (const k of [0, 1, 2]) for (const side of ['from', 'to'])
+    if (Math.abs(p[side][k] - q[side][k]) < 1e-3 && [0, 1, 2].every((i) => i === k || over(p, q, i))) out.push(`${p.name} / ${q.name} on ${side} ${'xyz'[k]}`);
+  return out;
+}
+const stackOf = (o) => { const b = model(); chimney(b, 'c', { at: [0, 0], y0: 3, from: 'hearth', cause: 'fire', ...o }); return b.build().bbmodel; };
+for (const top of ['crown', 'cowl', 'pot']) for (const door of ['north', 'south', 'east', 'west']) test(`the ${door} door of a ${top} chimney shares no plane with a band at any height`, () => {
+  const bad = new Set(); let drawn = 0;
+
+  for (const foot of [true, false]) for (const bands of [undefined, 4]) for (let y1 = 18; y1 <= 64; y1++) {
+    let json; try { json = stackOf({ top, door, foot, bands, y1 }); } catch (e) { assert.match(e.message, /too short for a door/); continue; }
+    drawn++; const boxes = json.elements.filter((e) => !e.rotation?.some(Boolean));
+    if (sharedPlanes(boxes, (e) => e.name.startsWith('c_door')).length) bad.add(y1);
+    const doorTop = Math.max(...boxes.filter((e) => e.name.startsWith('c_door')).map((e) => e.to[1])); if (boxes.some((e) => e.name.startsWith('c_band') && e.from[1] < doorTop)) bad.add(y1);
+  }
+
+  assert.ok(drawn > 150); assert.deepEqual([...bad], []);
+});
+test('a chimney too short for its door is refused', () => {
+  assert.throws(() => stackOf({ y1: 20, door: 'south' }), /too short for a door/);
+});
+test('a chimney without room for a band above its door has no band and no waiver for one', () => {
+  const json = stackOf({ y1: 26, door: 'south' });
+
+  assert.ok(!json.elements.some((e) => e.name.startsWith('c_band')) && !(json.arffornia.lint?.allow || []).some((w) => w.a === 'c_band*'));
+});
 for (const face of ['north', 'south', 'east', 'west']) for (const kind of ['fluid_in', 'energy_in']) test(`a ${kind} port cut to 7 px facing ${face} keeps the front of the block and is closed behind`, () => {
   const b = model(); port(b, 'p', { kind, face, cell: [1, 0], depth: 7 });
 
@@ -114,4 +176,34 @@ test('a depth of 16 draws the same port as no depth', () => {
   const draw = (o) => { const b = model(); port(b, 'p', { kind: 'fluid_in', face: 'south', cell: [1, 0], ...o }); const { bbmodel, texPng } = b.build(); return [JSON.stringify(bbmodel.elements), texPng.toString('base64')]; };
 
   assert.deepEqual(draw({ depth: 16 }), draw({}));
+});
+
+test('a wall with an opening leaves the cell of the port empty and keeps one colour per brick', () => {
+  for (const cut of [0, 6]) {
+    const b = model(), hole = [[-8, 3, 0], [8, 16, 20]]; floor(b, 'floor'); brick(b, 'wall', { from: [-15, 3, -15], to: [15, 21, 15], cut, openings: [hole] });
+    const parts = b.build().bbmodel.elements.filter((e) => e.name.startsWith('wall#') && !e.rotation?.some(Boolean));
+
+    assert.ok(parts.length > 1); assert.ok(parts.every((e) => [0, 1, 2].some((k) => e.to[k] <= hole[0][k] + 1e-6 || e.from[k] >= hole[1][k] - 1e-6)));
+    assert.deepEqual(errors(b), []);
+  }
+});
+for (const face of ['north', 'south', 'east', 'west']) test(`a shallow exit facing ${face} stays in the front 3 px of its cell`, () => {
+  const b = model(); itemExit(b, 'out', { face, cell: [1, 0], shallow: true });
+  const els = b.build().bbmodel.elements, k = face === 'east' || face === 'west' ? 0 : 2, s = face === 'east' || face === 'south' ? 1 : -1;
+
+  assert.ok(els.every((e) => Math.min(e.from[k] * s, e.to[k] * s) >= 21 - 1e-6 && Math.max(e.from[k] * s, e.to[k] * s) <= 24 + 1e-6));
+});
+test('a shallow exit has no item of its own', () => {
+  assert.throws(() => itemExit(model(), 'out', { face: 'south', cell: [1, 0], shallow: true, item: { size: [4, 2, 4] } }), /drops its product/);
+});
+test('a hot item cools after it has come to rest, and is hot again for the next loop', () => {
+  const b = model(), o = { face: 'south', cell: [1, 0], item: { hot: true } }; itemExit(b, 'out', o);
+  const T = exitTracks(b, 'out', o, { L: 6, t0: 1, gone: 5 }), at = (k, t) => T[k].scale.findLast(([q]) => q <= t)[1][0];
+
+  assert.deepEqual([at('out_hot', 1.2), at('out_hot', 4), at('out_warm', 2.6), at('out_warm', 4.9), at('out_hot', 5.9)], [1, 0.02, 1, 0.02, 1]);
+});
+test('a deck of three by three blocks takes at most 32 cubes', () => {
+  const b = model(); floor(b, 'floor', { variant: 'deck' });
+
+  assert.ok(b.build().bbmodel.elements.length <= 32);
 });

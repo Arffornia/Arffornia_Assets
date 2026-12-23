@@ -279,7 +279,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   }
 
   // 8c. the shared kit (docs/KIT.md): its rules bind a model as soon as it uses one part
-  if (meta.kit) findings.push(...lintKit(json, rules));
+  if (meta.kit) findings.push(...lintKit(json, rules, undefined, (w) => { const i = meta.lint?.allow?.indexOf(w) ?? -1; if (i >= 0) waivers[i].used++; }));
   else if (meta.density && meta.kind === 'machine') add('kit', 'warn', 'no part comes from the shared kit (docs/KIT.md), so its rules are not checked. See `node tools/lint/kit-report.mjs <file>`.');
 
   // 9. budget
@@ -287,11 +287,12 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   const area = fp ? fp[0] * fp[1] : 1;
   const cls = rules.budgets.find((b) => area <= b.maxArea) || rules.budgets[rules.budgets.length - 1];
   const texPx = (json.textures || []).reduce((s, t) => s + (t.width || res.width) * (t.height || res.height), 0);
-  // preview_* bones are review stand-ins that the GeckoLib export drops: they cost nothing in game
-  const animatedBones = [...sk.animated].filter((n) => !n.startsWith('preview_')).length;
-  const stats = { elements: sk.elements.length, tris: facesDrawn * 2, bones: sk.bones.size, animatedBones, texturePx: texPx, animations: anims.length, budgetClass: cls.name };
+  // the mod counts what the export holds: preview_* groups are review stand-ins that it leaves out
+  const inPreview = (o) => { for (let n = o; n; n = n.parent) if (n.name?.startsWith('preview_')) return true; return false; };
+  const cubes = sk.elements.filter((x) => !inPreview(x.obj)).length, bones = [...sk.bones.values()].filter((g) => !inPreview(g)).length;
+  const stats = { elements: cubes, tris: facesDrawn * 2, bones, animatedBones: [...sk.animated].filter((n) => !inPreview(sk.bones.get(n))).length, texturePx: texPx, animations: anims.length, budgetClass: cls.name };
   const over = (val, max, what) => { if (val > max) add('budget', 'error', `${what} ${val} over the ${cls.name} budget (${max}).`); else if (val > max * 0.8) add('budget', 'warn', `${what} ${val} is above 80% of the ${cls.name} budget (${max}).`); };
-  over(stats.tris, cls.tris, 'triangles'); over(stats.elements, cls.elements, 'elements'); over(stats.animatedBones, cls.animatedBones, 'animated bones'); over(texPx, cls.texturePx, 'texture pixels');
+  over(stats.tris, cls.tris, 'triangles'); over(stats.elements, cls.elements, 'cubes'); over(stats.bones, cls.bones, 'bones'); over(texPx, cls.texturePx, 'texture pixels');
 
   for (const w of waivers) if (!w.used) add('meta', 'warn', `waiver ${w.a} / ${w.b || '*'} matches nothing: remove it.`);
   stats.size = [0, 1, 2].map((k) => +(env.max[k] - env.min[k]).toFixed(3));
