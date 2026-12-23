@@ -130,7 +130,9 @@ export function launchPose(grade, t, next = 0) {
   const n0 = late ? 0.1 : 0.4, cd = t < n0 ? 10 : Math.max(0, Math.ceil(10 * (1 - lin(t, n0, F))));
   const cold = t < I + 0.15 ? 1 : 0, wait = t < I ? 10 : t < G.W ? 0 : Math.min(10, Math.floor((10 * (t - G.W)) / (end - 0.5 - G.W))), fuel = late ? 0 : step(G, t, 'fuel');
   const grime = late || t < G.C ? 0 : t < G.C + (STEP.wash[0] + STEP.wash[1]) / 2 ? 1 : 0;
-  const frost = late ? { ship: cold, boost: 0.96, tank: 0.4 + 0.55 * ramp(t, F + 10, end - 4) } : { ship: cold, boost: Math.max(cold, 0.96 * fuel), tank: 0.4 - 0.28 * fuel + 0.83 * step(G, t, 'farm') };
+  // once the hoses are back the ship fills up to what was delivered meanwhile
+  const top = ramp(t, S + 7.5, end - 0.2), ship = Math.max(cold, lin(next, 0.02, 1) * top), down = 0.55 * next * top;
+  const frost = late ? { ship, boost: 0.96, tank: 0.4 + 0.55 * ramp(t, F + 10, end - 4) - down } : { ship, boost: 0.96 * Math.max(cold, fuel), tank: 0.4 - 0.28 * fuel + 0.83 * step(G, t, 'farm') - down };
   const guide = ramp(t, S - (late ? 14 : 35), S - (late ? 13 : 33)) - ramp(t, S + 0.4, S + 1.4), scan = late ? 0 : ramp(t, G.C + STEP.fuel[0], G.C + STEP.fuel[0] + 3) - ramp(t, G.C + STEP.farm[0], G.C + STEP.farm[0] + 3);
   const water = G.boosters ? ramp(t, I - 2.2, I - 1.6) * (1 - ramp(t, F + 2, F + 3.4)) + ramp(t, G.C + STEP.wash[0], G.C + STEP.wash[0] + 1) - ramp(t, G.C + STEP.wash[1] - 2, G.C + STEP.wash[1]) : 0;
   return { bones: o, sig: { frost, cd: t < F + 0.5 ? cd : wait, wait, grime, ready: 0, vent: t < I ? 1 : fuel * 0.5, flames, heat: Math.max(heat, hot2), flood: ramp(t, 0, 0.6) - ramp(t, end - 1, end), siren: t < F ? 1 : 0, holdLight: open, armLight: G.boosters && t > F + 3 && t < G.C + STEP.seat[1] ? 1 : 0, guide, scan, water } };
