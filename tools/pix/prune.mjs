@@ -26,7 +26,7 @@ function covers(o, p, dir) {
 /** Returns a copy of the model without its unseen cubes and faces, and what was dropped. */
 export function prune(json) {
   const out = structuredClone(json), sk = skeleton(json), boxes = (sk.root.updateMatrixWorld(true), obbs(sk)), drawn = (f) => f && f.texture !== null && f.texture !== undefined;
-  const still = sk.elements.map((e) => !e.mover), walls = boxes.filter((_, i) => still[i]);
+  const still = sk.elements.map((e) => !e.mover), walls = boxes.filter((o, i) => still[i] && !/^glass/i.test(o.name)); // glass* is drawn see-through (render/bbmodel.js)
   const gone = new Set(), shown = []; let faces = 0, kept = 0;
   sk.elements.forEach(({ el }, i) => {
     if (!still[i]) { kept += Object.values(el.faces).filter(drawn).length; return; }

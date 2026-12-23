@@ -39,3 +39,9 @@ test('prune does not count a moving part as a cover', () => {
 
   assert.deepEqual(names(prune(json).json), ['inner', 'lid']);
 });
+
+test('prune keeps what stands behind glass', () => {
+  const json = model((b) => { b.box('glass_case', [-6, 0, -6], [6, 12, 6], metal()); b.box('dial', [-2, 2, -2], [2, 6, 2], metal()); });
+
+  assert.deepEqual(names(prune(json).json), ['glass_case', 'dial']);
+});
