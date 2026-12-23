@@ -49,6 +49,11 @@ function plot(b, T, n, x0, x1, z0, z1) {
     for (const z of [z0 + 4, z1 - 4]) b.box(`pl_tx${n}${z}`, [x0 + 7, 14, z - 0.6], [x1 - 7, 17, z + 0.6], X.hazard); for (const x of [x0 + 4, x1 - 4]) b.box(`pl_tz${n}${x}`, [x - 0.6, 14, z0 + 7], [x + 0.6, 17, z1 - 7], X.hazard);
     const x = (x0 + x1) / 2; for (const s of [-1, 1]) b.box(`pl_post${n}${s}`, [x + s * 11 - 2, 0, z1 - 13], [x + s * 11 + 2, 24, z1 - 9], X.steel); b.box(`plt_board_${n}`, [x - 15, 22, z1 - 14], [x + 15, 48, z1 - 10], T.plate); b.box(`lit_plot_${n}`, [x - 13, 24, z1 - 10], [x + 13, 46, z1 - 9.2], X.pict); });
 }
+// End, far right: the big reserve tank that the longest rocket needs
+function reserve(b, T) {
+  slab(b, T, 'rs', 424, 520, 112, 208); const e = { sides: 8 }, o = [472, 152]; cyl(b, 'rs_base', o, 3, 16, 40, T.plate, { ...e, cap: 'up' }); cyl(b, 'rs_tank', o, 16, 176, 36, X.tank, { ...e, cap: 'none' }); for (const k of range(8)) onto(b, `rs_rib${k}`, o, 22.5 + k * 45, 35.5, 4, 5, 31, 161, T.white, { hide: ['north', 'up', 'down'] });
+  for (const [y, m] of [[22, X.oxy], [92, T.orange], [162, X.oxy]]) cyl(b, `rs_hoop${y}`, o, y, y + 9, 39, m, e); cone(b, 'rs_dome', o, 176, 200, 36, 14, X.tank, e); cyl(b, 'rs_cap', o, 199, 210, 12, T.orange, e); b.box('rs_gauge', [464, 40, 184], [480, 154, 190.4], T.plate); b.box('lit_gauge_rs', [467, 44, 190.4], [477, 150, 191.6], X.lampT); b.box('rs_pipe', [410, 8, 126], [436, 14, 132], X.pipeT);
+}
 export function site(b, T) {
   b.group('in_winch', [-352, 0, 160], () => winch(b, T)); b.group('in_fuel', [352, 0, 160], () => fuel(b, T)); b.group('in_power', [-528, 0, 160], () => power(b, T));
   plot(b, T, 'winch', -416, -288, 112, 208); plot(b, T, 'fuel', 288, 416, 112, 208); plot(b, T, 'power', -592, -464, 112, 208);
@@ -56,5 +61,5 @@ export function site(b, T) {
   const stack = (n, x, z, l) => l.forEach(([dx, y, dz, m], i) => b.box(`${n}_s${i}`, [x + dx - 11, y * 22, z + dz - 11], [x + dx + 11, y * 22 + 22, z + dz + 11], m));
   for (const s of [-1, 1]) lamp(b, T, `q${s}`, s * 136, 264);
   b.group('yard3', [0, 0, 240], () => { for (const s of [-1, 1]) lamp(b, T, `r${s}`, s * 268, 232); stack('yd3', 268, 180, [[0, 0, 0, X.crate], [0, 0, -24, X.crateB], [0, 1, -10, X.crate]]); });
-  b.group('yard4', [0, 0, 240], () => { for (const s of [-1, 1]) lamp(b, T, `t${s}`, s * 436, 232); stack('yd4', 446, 160, [[0, 0, 0, X.crateB], [24, 0, 2, X.crate], [0, 0, -25, X.crate], [24, 0, -23, X.crateB], [12, 1, -12, X.crate], [0, 0, 26, X.crate]]); });
+  b.group('yard4', [0, 0, 240], () => { for (const s of [-1, 1]) lamp(b, T, `t${s}`, s * 436, 232); reserve(b, T); });
 }

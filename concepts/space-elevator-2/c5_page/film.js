@@ -8,20 +8,20 @@ export function film(grade, t, level, bones, clock) {
   if (t < I + (g ? 0.35 : 0.2)) return [[24, 23.5, 13 + sway], [0, 21.5, -1], 52];
   if (t < F + 1.7) return [[15 + sway, 1.62, 36 + (t - I) * 0.8], [0, 23 + sh[1] * 0.6, 0], 74];
   if (t < Ts - 0.5 || (!G.boosters && t < F + 7)) return [[-58, 6 + (t - F), 88], [sh[0] * 0.5, 30 + sh[1] * 0.93, sh[2] * 0.7], 50];
-  if (G.boosters && t < Ts + 5) { const u = t - Ts, y = 187 + 30 + Math.min(150, u * 44); return [[-64, y - 30 + u * 5, 72], [0, y + u * 8, -8], 60]; }
+  if (G.boosters && t < Ts + 5) { const by = b('booster_r')[1] + 30, y = mix(by, Math.min(sh[1] + 38, by + 200), 0.5), D = Math.max(66, Math.min(165, Math.abs(sh[1] - by) * 0.8 + 56)); return [[-D * 0.66, y - 16, D * 0.75], [0, y, -6], 62]; }
   // the empty tower gets ready: the carriage climbs, the jaws travel closed
   if (t < F + 17 || (!G.boosters && t < S - 18)) { const a = -0.55 + (t - F) * 0.012, y = 34 + 20 * ramp(t, F + 6, F + 15); if (t < F + 17) return orbit(a, 46, y + 3, y + 2, 56); const w = (t - F - 17) / Math.max(1, S - F - 35); return orbit(mix(-0.9, 0.7, w), 60, 15, 24, 56); }
   if (G.boosters && t < C + 11) {
     const r = b('booster_r');
     if (t < C - WARM + 2) return [[r[0] + 24, r[1] + 47, r[2] + 30], [r[0] - 4, r[1] + 30, r[2]], 62];
-    if (t < C - 3.6) return [[-9, 1.62, 47], [0, 24 + r[1] * 0.86, -4], 74];
-    if (t < C + 4) return [[sway * 2, grip + 2, 46 - (t - C) * 0.5], [0, grip - 5, -4], 62];
+    if (t < C - 3.6) return [[13, r[1] + 33, 48], [0, r[1] + 29, -4], 64];
+    if (t < C + 4) { const k = ramp(t, C - 3.6, C); return [[mix(13, sway * 2, k), mix(r[1] + 33, grip + 2, k), mix(48, 46, k) - Math.max(0, t - C) * 0.5], [0, mix(r[1] + 29, grip - 5, k), -4], mix(64, 62, k)]; }
     const a = 0.62 - (t - C - 4) * 0.02; return [[Math.sin(a) * 34, grip + 4, Math.cos(a) * 34], [5, grip - 3, -3], 54];
   }
-  if (G.boosters && t < S - 18) { const w = (t - C - 11) / (S - C - 29); return w < 0.5 ? orbit(mix(-0.8, 0.1, w * 2), 74, 14 + w * 12, 36, 58) : [[mix(-30, 30, w * 2 - 1), 7, 44], [mix(-9, 9, w * 2 - 1), 9, 9], 60]; }
+  if (G.boosters && t < S - 18) { const w = (t - C - 11) / (S - C - 29); return w < 0.5 ? orbit(mix(-0.8, 0.1, w * 2), 74, 14 + w * 12, 36, 58) : [[mix(-30, 30, w * 2 - 1), 7, 44], [mix(-9, 9, w * 2 - 1), 6.5, 9], 58]; }
   if (t < S - SHIP_WARM + 2.4) return [[34, sh[1] + 34, sh[2] + 40], [0, sh[1] + 35, sh[2]], 60];
-  if (t < S - 3) return [[13, 1.62, 45], [sh[0] * 0.4, 30 + Math.max(0, sh[1]) * 0.88, 0], 76];
-  if (t < S + 3) return [[25, ring + 7, 17 - (t - S) * 0.5], [0, ring - 1 + Math.max(0, sh[1] - up) * 0.3, -2], 58];
+  // beside the ship all the way down: the tower and its open jaws climb into the picture from below
+  if (t < S + 3) { const k = ramp(t, S - 4.5, S - 0.6); return [[mix(34, 25, k), mix(sh[1] + 56, ring + 7, k), mix(46, 17, k) - Math.max(0, t - S) * 0.5], [0, mix(sh[1] + 34, ring - 1, k), -2], mix(64, 58, k)]; }
   if (G.hug && t < down[0] - 1) return [[sway * 3, ring - 1, 47], [0, ring - 9, 0], 58];
   if (t < down[1] - 5) { const u = (t - S) * 0.012; return [[Math.sin(-0.6 + u) * 62, 13, Math.cos(-0.6 + u) * 62], [0, 38 + sh[1] * 0.6, 0], 60]; }
   if (t < down[1] + 2.5) return [[21, 25.5, 18 + sway], [2, 22 + sh[1] * 0.7, 0], 54];

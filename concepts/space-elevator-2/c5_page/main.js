@@ -21,7 +21,7 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.1
 const world = buildWorld(scene), json = data('c5'), A = json.arffornia.anchors, sound = makeSound(); let at, model, fxs = {}, idle, flames, halos = {}, spots, pts, hot, starList = [];
 
 const tall = () => (PAD + 508 + LEVELS[S.level].top) / 16, VIEWS = { // name: fov, eye, target
-  peint: () => [44, [30, tall() - 18, 44], [5, tall() - 20, 0]], large: () => [60, [-31, 7, 62 + S.level * 4], [0, tall() * 0.55, 0]], sol: () => [76, [8.5, 1.62, 27], [0, 27, 0]], tour: () => { const y = (PAD + 300 + LEVELS[S.level].top + LEVELS[S.level].lift) / 16; return [64, [22, y + 1, 34], [0, y, -3]]; }, loin: () => [34, [-14, 9, 190], [0, 45, 0]], quai: () => [64, [-1.6, 2.2, 25], [2.2, 6, 0]], parc: () => [60, [[0, 0, 0, -8][S.level], 11, 40 + S.level * 6], [[0, -7, 0, -4][S.level], 5, 9]],
+  peint: () => [44, [30, tall() - 18, 44], [5, tall() - 20, 0]], large: () => [60, [-31, 7, 78], [0, 39, 0]], sol: () => [76, [8.5, 1.62, 27], [0, 27, 0]], tour: () => { const y = (PAD + 300 + LEVELS[S.level].top + LEVELS[S.level].lift) / 16; return [64, [22, y + 1, 34], [0, y, -3]]; }, loin: () => [34, [-14, 9, 190], [0, 45, 0]], quai: () => [64, [-1.6, 2.2, 25], [2.2, 6, 0]], parc: () => [60, [[0, 0, 0, -8][S.level], 11, 40 + S.level * 6], [[0, -7, 0, -4][S.level], 5, 9]],
 };
 const near = (k) => k === 'sol' || k === 'quai';
 function view(k, keep = false) { S.view = k; if (!keep && S.grade !== null) S.guided = false; const [f, e, t] = VIEWS[k](), w = camera.aspect < 0.9 ? 1.5 : 1; free.fov = f; free.position.set(...e.map((v, i) => t[i] + (v - t[i]) * (near(k) ? 1 : w))); controls.target.set(...t); free.updateProjectionMatrix(); controls.update(); if (!window.SHOT && !keep) blend = 1; ui(); }
@@ -117,11 +117,20 @@ let lastT = 0, slow = 0; function loop(now) {
   // a computer that cannot follow gets the next lower setting by itself
   if (real > 0.034 && real < 0.5 && !S.fixed) { if (++slow > 90 && S.q !== 'low') { quality(S.q === 'high' ? 'medium' : 'low'); slow = 0; } } else slow = Math.max(0, slow - 1);
 }
-function draw(dt = 1) { world.set(S.sky); shoot(pose(), dt); render(); }
+function draw(dt = 1) { labels(); world.set(S.sky); shoot(pose(), dt); render(); }
 function finish() { if (S.grade === 2) S.stages = Math.min(5, S.stages + 1); S.flights++; const guided = onFilm(); S.grade = null; S.fill = Math.round(S.more * unitsOf(S.level)) / unitsOf(S.level); S.more = 0; S.load = 0; S.t = 0; S.speed = 1; wear(); if (guided) { view('large', true); blend = 1; } controlsUi(); ui(); }
 function launch(g) { if (S.grade === null && S.load < 0.995 && !window.SHOT) { S.next = g; S.filling = true; S.playing = true; ui(); return; } S.next = null; S.guided = true; S.fill = 1; S.load = 1; S.more = 0; S.speed = 1; S.grade = g; S.t = 0; S.playing = true; S.filling = false; fxFor(g); if (S.guided) blend = 1; ui(); }
 
 // ------------------------------------------------------------------ words
+// the name and the count of what a stand still waits for, and what a staked plot will become. In the game the mod draws them on the boards.
+const GOODS = ['Barres', 'Caisses', 'Fûts', 'Bobines'], PLOTS = [['Étape 2', 'Le treuil', -352], ['Milieu', 'Le dépôt', 352], ['Fin', 'La centrale', -528]]; let tags = null, tagKey = '';
+function tag(w, y, x, z) { const c = document.createElement('canvas'); c.width = 256; c.height = 72; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * 72) / 256), new THREE.MeshBasicMaterial({ map: t })); m.position.set(x, y, z); scene.add(m); return { m, t, c, draw(a, b, col) { const g = c.getContext('2d'); g.fillStyle = '#120c13'; g.fillRect(0, 0, 256, 72); g.strokeStyle = '#5d4c5c'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 66); g.textBaseline = 'middle'; g.font = "700 34px 'Chakra Petch'"; g.fillStyle = '#f2eaef'; g.textAlign = b ? 'left' : 'center'; g.fillText(a, b ? 16 : 128, 38); if (b) { g.textAlign = 'right'; g.fillStyle = col; g.fillText(b, 240, 38); } t.needsUpdate = true; } }; }
+function labels() {
+  tags ||= { stand: STANDS.map(([x, z]) => tag(2.6, 4.05, x / 16, (z - 9) / 16)), plot: PLOTS.map(([, , x]) => [tag(2.6, 4.1, x / 16, 12.5), tag(2.6, 3.36, x / 16, 12.5)]) };
+  const L = LEVELS[S.level], n = unitsOf(S.level), share = S.grade === null ? S.fill : S.t > timing(S.grade, S.level).W ? S.more : 1, done = Math.round(share * n), key = `${S.level}/${done}`; if (key === tagKey) return; tagKey = key;
+  tags.stand.forEach((g, i) => { const j = L.stands.indexOf(i), m = L.stands.length; g.m.visible = j >= 0; if (j < 0) return; const have = Math.floor((done - j + m - 1) / m), all = n / m; g.draw(GOODS[i], `${have}/${all}`, have >= all ? '#2fd1c1' : '#ffcf7a'); });
+  tags.plot.forEach(([a, b], i) => { a.m.visible = b.m.visible = S.level === i; if (S.level === i) { a.draw(PLOTS[i][0]); b.draw(PLOTS[i][1]); } });
+}
 // what the level on show really draws, hidden parts left out
 function faces() { let fixed = 0, moving = 0, parts = 0; const walk = (o, still) => { if (!o.visible) return; if (o.isMesh && o.geometry.index && o.material.blending !== THREE.AdditiveBlending) { const n = o.geometry.index.count / 6; parts++; if (still) fixed += n; else moving += n; } for (const c of o.children) walk(c, still && (c.isMesh || SITE.test(c.name))); }; walk(model.root, true); return { fixed, moving, parts }; }
 function tick() {
