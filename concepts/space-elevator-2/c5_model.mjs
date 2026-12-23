@@ -131,7 +131,7 @@ function head(b, T) {
   for (const s of [-1, 1]) b.group(`cable${s > 0 ? '_r' : '_l'}`, [s * 7, TOWER + 12, f + 8], () => b.box(`cable_b${s}`, [s * 7 - 1.3, CTOP, f + 6.7], [s * 7 + 1.3, TOWER + 12, f + 9.3], X.steel));
   b.group('counterweight', [0, TOWER - 40, GZ + 4], () => { b.box('cw', [-14, TOWER - 84, GZ - 8], [14, TOWER - 14, GZ + 16], X.hazard); b.box('cw_top', [-16, TOWER - 14, GZ - 9], [16, TOWER - 6, GZ + 17], X.steel); });
   b.box('mast_a', [-34, TOWER + 36, GZ - 26], [-28, TOWER + 150, GZ - 20], T.white); b.box('mast_b', [-32.5, TOWER + 150, GZ - 24.5], [-29.5, TOWER + 226, GZ - 21.5], X.copper); b.box('lit_red_mast', [-34, TOWER + 226, GZ - 26], [-28, TOWER + 232, GZ - 20], X.lampR);
-  for (const s of [-1, 1]) { b.box(`lit_red_h${s}`, [s * (GM + 6), TOWER + 9, f + 4], [s * (GM + 11), TOWER + 16, f + 9], X.lampR); flood(b, T, `h${s > 0 ? 'r' : 'l'}`, s * (GM + 4), TOWER - 12, f + 18, s * -10, 50); }
+  for (const s of [-1, 1]) { b.box(`lit_red_h${s}`, [s * (GM + 6), TOWER + 9, f + 4], [s * (GM + 11), TOWER + 16, f + 9], X.lampR); b.box(`hd_arm${s}`, [s * (GM + 11), TOWER + 1, f + 2], [s * (GM + 34), TOWER + 6, f + 8], X.steel); flood(b, T, `h${s > 0 ? 'r' : 'l'}`, s * (GM + 27), TOWER - 8, f + 10, s * -16, 50); }
 }
 function tower(b, T) {
   const f = GZ + GM, n = 9, y0 = 26, web = { hide: ['up', 'down', 'east', 'west'] };
@@ -160,7 +160,7 @@ function tower(b, T) {
     const arc = (n, a, r0, r1, w, y, h, m) => b.box(n, [-w, y - h, r0], [w, y + h, r1], m, { origin: [0, y, 0], rotation: [0, a, 0] });
     for (const s of [-1, 1]) { const k = s > 0 ? 'r' : 'l', [px, pz] = [s * JAW[0], JAW[1]], [qx, qz] = [s * KNUCKLE[0], KNUCKLE[1]];
       b.group(`jaw_${k}`, [px, c, pz], () => { arc(`jw_a${k}`, s * 148, 48, 57, 12.6, c, 9, T.white); arc(`jw_b${k}`, s * 120, 48, 56.6, 13.6, c, 8, T.white); arc(`jw_p${k}`, s * 134, 46.2, 48.4, 9, c, 6, X.rubber); b.box(`jw_pin${k}`, [qx - 5, c - 12, qz - 5], [qx + 5, c + 12, qz + 5], X.steel); arc(`jw_o${k}`, s * 134, 56.8, 60, 9, c, 4, T.orange);
-        b.group(`finger_${k}`, [qx, c, qz], () => { arc(`fg_a${k}`, s * 90, 48, 56.4, 13.4, c, 7, T.orange); arc(`fg_b${k}`, s * 62, 48, 56, 13.2, c, 6.6, T.orange); arc(`fg_c${k}`, s * 35, 48, 55.6, 12.4, c, 6.2, T.orange); arc(`fg_p${k}`, s * 62, 46.2, 48.4, 10, c, 5, X.rubber); arc(`fg_t${k}`, s * 23, 46.4, 54.6, 4, c, 5, X.steel); arc(`lit_ca_j${k}`, s * 62, 56, 57, 4, c, 2.4, X.lampT); }); }); }
+        b.group(`finger_${k}`, [qx, c, qz], () => { arc(`fg_a${k}`, s * 90, 48, 57.4, 13.4, c, 8.6, T.white); arc(`fg_b${k}`, s * 62, 48, 57, 13.2, c, 8.2, X.hazard); arc(`fg_c${k}`, s * 35, 48, 56.6, 12.4, c, 7.8, X.hazard); arc(`fg_p${k}`, s * 62, 46.2, 48.4, 10, c, 5, X.rubber); arc(`fg_t${k}`, s * 23, 46.4, 54.6, 4, c, 5, X.steel); arc(`lit_ca_j${k}`, s * 90, 57, 58, 4, c, 2.4, X.lampT); }); }); }
     b.group('arms', [0, GRIP, f], () => {
       b.box('ca_plate2', [-28, GRIP - 32, f + 7], [28, GRIP + 62, f + 14], T.plate); b.box('ca_beam-32', [-46, GRIP - 32, f + 5], [46, GRIP - 22, f + 17], T.orange); b.box('ca_beam24', [-46, GRIP + 26, f + 5], [46, GRIP + 34, f + 17], T.orange); b.box('ca_hazard2', [-34, GRIP + 4, f + 14], [34, GRIP + 14, f + 16], X.hazard); for (const s of [-1, 1]) { b.box(`ca_roll${s}-26`, [s * 17, GRIP - 26, f + 1], [s * 31, GRIP - 17, f + 8], X.rubber); b.box(`ca_knuckle${s}`, [s * (HX - 8), GRIP - 24, HZ - 8], [s * (HX + 8), GRIP + 26, HZ + 6], T.white); }
       for (const s of [-1, 1]) { const k = s > 0 ? 'r' : 'l', x = s * HX, D = 2 * LINK, at = (z) => HZ + z;

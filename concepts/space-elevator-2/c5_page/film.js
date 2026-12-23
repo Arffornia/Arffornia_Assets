@@ -21,7 +21,7 @@ export function film(grade, t, level, bones, clock) {
   if (G.boosters && t < S - 18) { const w = (t - C - 11) / (S - C - 29); return w < 0.5 ? orbit(mix(-0.8, 0.1, w * 2), 74, 14 + w * 12, 36, 58) : [[mix(-30, 30, w * 2 - 1), 7, 44], [mix(-9, 9, w * 2 - 1), 9, 9], 60]; }
   if (t < S - SHIP_WARM + 2.4) return [[34, sh[1] + 34, sh[2] + 40], [0, sh[1] + 35, sh[2]], 60];
   if (t < S - 3) return [[13, 1.62, 45], [sh[0] * 0.4, 30 + Math.max(0, sh[1]) * 0.88, 0], 76];
-  if (t < S + 3) return [[23 - (t - S) * 0.4, ring + 6, 27], [0, ring - 1.5 + Math.max(0, sh[1] - up) * 0.35, -1], 58];
+  if (t < S + 3) return [[25, ring + 7, 17 - (t - S) * 0.5], [0, ring - 1 + Math.max(0, sh[1] - up) * 0.3, -2], 58];
   if (G.hug && t < down[0] - 1) return [[sway * 3, ring - 1, 47], [0, ring - 9, 0], 58];
   if (t < down[1] - 5) { const u = (t - S) * 0.012; return [[Math.sin(-0.6 + u) * 62, 13, Math.cos(-0.6 + u) * 62], [0, 38 + sh[1] * 0.6, 0], 60]; }
   if (t < down[1] + 2.5) return [[21, 25.5, 18 + sway], [2, 22 + sh[1] * 0.7, 0], 54];
