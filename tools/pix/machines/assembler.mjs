@@ -11,7 +11,7 @@
 // that the GeckoLib export drops (tools/pix/geckolib.mjs).
 import { addRamp, hsh } from '../pix.mjs';
 import { teeth } from '../parts.mjs';
-import { brick, chimney, fireTracks, floor, itemExit, metal, pipe, port, rivets } from '../kit.mjs';
+import { brick, chimney, fireClips, fireTracks, floor, itemExit, metal, pipe, port, rivets } from '../kit.mjs';
 
 addRamp('ir', ['#1a1715', '#2c2824', '#423c36', '#5e564d', '#80766a'], { clusters: 0.035, streaks: 0.05, chips: 0.1, grime: 0.45 });
 addRamp('stone', ['#35332f', '#55524c', '#77736b', '#9a958b', '#bfb9ad'], { clusters: 0.05 });
@@ -66,6 +66,7 @@ export const meta = {
   title: 'Assembler (walking beam)', note: 'Tier 1 parts shop: load, hearth, tilt hammer, press, tar dip, out. Camshaft and cranked walking beam; two or three parts in flight.',
   footprint: [5, 2], height: 4, tier: 1, density: true,
   contacts: [
+    { a: 'helve#5', b: 'line_shaft#*', why: 'the cleat rides on the wipers' },
     { a: 'crank_*', b: 'beam#*', why: 'the crank pins turn in the beam eyes' },
     { a: 'tank#7', b: 'preview_item_slot_2*', why: 'the part dips into the tar' },
   ],
@@ -78,6 +79,7 @@ export const meta = {
     crank_a: { type: 'revolute', axis: 'z' },
     crank_b: { type: 'revolute', axis: 'z' },
     beam: { type: 'free', why: 'walking beam: carried in a circle by the crank pins, it lifts every part, steps it one block and sets it down' },
+    hearth_fire: { type: 'free', light: true, why: 'the embers of the hearth: lit or out' },
     helve: { type: 'revolute', axis: 'x' },
     press: { type: 'prismatic', axis: 'y' },
     tank: { type: 'prismatic', axis: 'y' },
@@ -404,7 +406,8 @@ export function build(b, { mat: plainMat }) {
 
   // ---------------------------------------------------------------- the player's own ports
   port(b, 'in', { kind: 'item_in', face: 'south', cell: [0, 2] });
-  port(b, 'fuel', { kind: 'firebox', face: 'west', cell: [0, 0] });
+  // its own bone: the mod hides it when an energy or a Create port takes the firebox's place, and draws that port itself
+  b.group('drive_firebox', [-32, 8, -8], () => port(b, 'fuel', { kind: 'firebox', face: 'west', cell: [0, 0] }));
   itemExit(b, 'out', { face: 'south', cell: [4, 0], shallow: true }); // the bath needs the rest of the cell
   port(b, 'fluid', { kind: 'fluid_in', face: 'north', cell: [4, 0], depth: 7 });
 
@@ -500,10 +503,13 @@ export function build(b, { mat: plainMat }) {
   const H = [XS[1] - 5, XS[1] + 5];
   // a cast fireback: the big gear leaves no room for a brick wall behind the line
   b.box('hearth_back', [H[0], DECK, -1.1], [H[1], 27.9, -0.1], metal('gm', 2, rivets(4)));
-  b.box('hearth_embers', [H[0] + 1, RT - 1, -0.1], [H[1] - 1, 27, 0], M.embers);
+  // out with the fire: a cold hearth shows its bare iron back
+  b.group('hearth_fire', [XS[1], RT - 1, 0], () => {
+    b.box('hearth_embers', [H[0] + 1, RT - 1, -0.1], [H[1] - 1, 27, 0], M.embers);
+    b.box('hearth_glow', [H[0] + 1, 27.7, 0.01], [H[1] - 1, 27.9, 12], M.embers);
+  });
   // the crown stops below the roof so the stack reads as one vertical run from the hearth to its mouth
   brick(b, 'hearth_crown', { from: [H[0] - 0.5, 27.9, -1.6], to: [H[1] + 0.5, HSTACK.y0, 14.3], hide: [], seed: 8 });
-  b.box('hearth_glow', [H[0] + 1, 27.7, 0.01], [H[1] - 1, 27.9, 12], M.embers);
   stack('hearth_stack', HSTACK, { y0: HSTACK.y0, from: 'hearth_crown', seed: 9 });
 
   const seat = (name, x) => b.box(name, [x - 5, RT - RAIL_H, RAIL_Z[1][0] - 0.5], [x + 5, RT, RAIL_Z[1][1] + 1.5], M.anvil);
@@ -672,7 +678,7 @@ export function build(b, { mat: plainMat }) {
   };
   const at = (p) => (fn) => { const off = (pt) => [pt[0] + p[0], pt[1] + p[1], pt[2] + p[2]]; const box = b.box.bind(b); b.box = (n, f, t, m, o) => box(n, off(f), off(t), m, o && o.origin ? { ...o, origin: off(o.origin) } : o); try { fn(); } finally { b.box = box; } };
   const P0 = [XS[0], START_Y, LZ], P2 = [XS[3], RT, LZ];
-  const PI = [P0, P0.map((v) => v + 0.013)];
+  const PI = [P0, [XS[1], RT, LZ]]; // apart at rest, as on the line
   for (const i of [0, 1]) b.group(`item_slot_${i}`, PI[i], () => b.group(`preview_item_slot_${i}`, PI[i], () => {
     at(PI[i])(() => ingot(`preview_item_slot_${i}`, M.ingot));
     b.group(`preview_item_slot_${i}_hot`, PI[i], () => at(PI[i])(() => b.box(`preview_item_slot_${i}_hot#1`, [-ITEM.w / 2 - 0.06, 0.02, -ITEM.d / 2 - 0.06], [ITEM.w / 2 + 0.06, ITEM.h + 0.06, ITEM.d / 2 + 0.06], M.hotIngot)));
@@ -737,10 +743,23 @@ export function build(b, { mat: plainMat }) {
   twice.preview_item_slot_0_hot = { scale: step(HOT[0], HOT[1], LOOP) };
   twice.preview_item_slot_1_hot = { scale: [[0, [1, 1, 1]], [sec(HOT[1] - 720) - 0.01, [1, 1, 1]], [sec(HOT[1] - 720), HID], [sec(HOT[0] + 720) - 0.01, HID], [sec(HOT[0] + 720), [1, 1, 1]], [sec(LOOP), [1, 1, 1]]] };
   b.anim('working', 2 * L, { ...twice, ...fireTracks('fuel', 2 * L) });
+  // ---------------------------------------------------------------- the clips the mod plays round the loop
+  // `start` is the loop with the line filling up behind the first part, `stop` the loop with no part let in: each
+  // begins and ends on the loop's first pose, so nothing jumps
+  const masked = (bone, seen) => ({ ...twice[bone], scale: twice[bone].scale.map(([t, v]) => [t, seen(t) ? v : HID]) });
+  const between = sec(SWAP + 10), made = sec(SWAP) - 0.05; // between two parts nothing of either shows
+  b.anim('start', 2 * L, { ...twice, item_slot_1: masked('item_slot_1', (t) => t > between), item_slot_2: masked('item_slot_2', (t) => t >= L + made) });
+  b.anims.at(-1).loop = 'once';
+  b.anim('stop', 2 * L, { ...twice, item_slot_0: masked('item_slot_0', () => false), item_slot_1: masked('item_slot_1', (t) => t < L - 0.02), item_slot_2: masked('item_slot_2', (t) => t < L + made) });
+  b.anims.at(-1).loop = 'once';
+  // the embers climb the back of the hearth with the fire and sink with it
+  const heat = (from, to, D) => ({ hearth_fire: { scale: [[0, [1, from, 1]], [D * 0.2, [1, from, 1]], [D * 0.95, [1, to, 1]], [D, [1, to, 1]]].map(([t, v]) => [t, v[1] < 0.03 ? [1, 0.02, 1] : v]) } });
+  const hearth = { fire: heat(1, 1, 3), light: heat(0, 1, 1), die: heat(1, 0, 1.5), cold: heat(0, 0, 1) };
+  fireClips(b, 'fuel', (clip) => hearth[clip]);
   // idle: no part, every follower latched, the camshaft still
   const OFF = HID;
   b.anim('idle', 1, {
-    ...fireTracks('fuel', 1, () => false),
+    ...fireTracks('fuel', 1, () => false), hearth_fire: { scale: [[0, [1, 0.02, 1]]] },
     helve: { rotation: [[0, [-LATCH, 0, 0]]] },
     press: { position: [[0, [0, 0, 0]]] },
     item_slot_0: { scale: [[0, OFF]] }, item_slot_1: { scale: [[0, OFF]] }, item_slot_2: { scale: [[0, OFF]] },

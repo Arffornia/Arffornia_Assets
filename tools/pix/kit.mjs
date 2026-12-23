@@ -128,7 +128,7 @@ function toneOf(w, course, id) {
   return tones[0][1];
 }
 // where a texel of a (turned) cube is in the model, and where its face looks
-function texelWorld(c, x, y, el) {
+export function texelWorld(c, x, y, el) {
   const p = facePoint[c.face]((x + 0.5) / c.w, (y + 0.5) / c.h, el.from, el.to), a = ((el.rotation?.[1] || 0) * Math.PI) / 180, [cs, sn] = [Math.cos(a), Math.sin(a)], turn = ([X, Y, Z]) => [X * cs + Z * sn, Y, Z * cs - X * sn];
   if (!a) return [p, FACES[c.face]];
   const q = turn(p.map((v, i) => v - el.origin[i]));
@@ -276,6 +276,20 @@ export function fireTracks(name, L, lit = () => true) {
     }
     return [`${name}_fire${q}`, { scale: scale.filter(([, v], i, a) => !(i && i < a.length - 1 && v === HIDDEN && a[i - 1][1] === HIDDEN && a[i + 1][1] === HIDDEN)), position }];
   }));
+}
+
+// The clips of the fire alone, `fire` (loop), `light`, `die` and `cold`: the mod plays them for as long as fuel burns,
+// whether or not the machine works. `also(clip)` adds the tracks of whatever glows with it.
+export function fireClips(b, name, also = () => ({})) {
+  const FIRE = 3, flames = fireTracks(name, FIRE), smooth = (t) => t * t * (3 - 2 * t);
+  const grow = (from, to, D) => Object.fromEntries(Object.entries(flames).map(([bone, { scale }]) => [bone, { scale: Array.from({ length: 21 }, (_, i) => {
+    const k = from + (to - from) * smooth(i / 20), [w, h] = scale[0][1];
+    return [+((i * D) / 20).toFixed(4), k < 0.03 ? HIDDEN : [w * (0.5 + 0.5 * k), h * k, w * (0.5 + 0.5 * k)].map((v) => +v.toFixed(3))];
+  }) }]));
+  const once = (clip, D, tracks) => { b.anim(clip, D, { ...tracks, ...also(clip) }); b.anims.at(-1).loop = 'once'; };
+  b.anim('fire', FIRE, { ...flames, ...also('fire') });
+  once('light', 1, grow(0, 1, 1)); once('die', 1.5, grow(1, 0, 1.5));
+  b.anim('cold', 1, { ...Object.fromEntries(Object.keys(flames).map((bone) => [bone, { scale: [[0, HIDDEN], [1, HIDDEN]] }])), ...also('cold') });
 }
 
 // ------------------------------------------------------------------ item exit (M4)

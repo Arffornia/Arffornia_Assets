@@ -4,7 +4,7 @@
 // the mould rolls under its hood, drops the ingot into the port, and it leaves through the curtain just below.
 import { addRamp, GLOW, hsh, RAMPS } from '../pix.mjs';
 import { blockTexture } from '../blockpart.mjs';
-import { brick, chimney, exitTracks, fallen, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, port, rivets, SHOWN } from '../kit.mjs';
+import { brick, chimney, exitTracks, fallen, fireClips, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, port, rivets, SHOWN } from '../kit.mjs';
 
 addRamp('amber', ['#5c1c04', '#b4460c', '#ff8a1e', '#ffc24e', '#fff2c4'], null, { glow: true });
 addRamp('flame', ['#c42e1a', '#d0661c', '#dd7b2a', '#f1a652', '#fad290'], null, { glow: true });
@@ -61,7 +61,8 @@ const ramp = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 
 export function build(b) {
   floor(b, 'floor', { variant: 'slabs', tone: 'dark', holes: [[1, 1], [1, 2], [2, 1]], seed: 4 });
   port(b, 'ore', { kind: 'item_in', face: 'up', cell: [1, 1] });
-  port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] });
+  // its own bone: the mod hides it when a Create port takes the firebox's place, and draws that port itself
+  b.group('drive_firebox', [0, 8, 16], () => port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] }));
   itemExit(b, 'out', OUT);
 
   // ---------------------------------------------------------------- the kiln
@@ -143,12 +144,33 @@ export function build(b) {
   const roll = (t) => [0, 0, -TRAVEL * (t < BACK[0] ? ease(t, ROLL) : 1 - ease(t, BACK))];
   const rise = [POUR[0] + 0.2, POUR[1]];
   const off = { scale: [[0, HIDDEN], [1, HIDDEN]] };
-  b.anim('working', L, {
+  const working = {
     ...fireTracks('fire', L), ...exitTracks(b, 'out', OUT, { L, t0: 3.3, gone: 5.85, ready: 0.1 }),
     glow: { scale: Array.from({ length: L * 4 + 1 }, (_, i) => [i / 4, [1, i % (L * 4) ? 0.92 + 0.08 * hsh(i, 1, 3) : 1, 1]]) },
     stream: { scale: [[0, HIDDEN], [POUR[0], [1, 0.02, 1]], [POUR[0] + 0.2, SHOWN], [POUR[1], SHOWN], [POUR[1] + 0.1, [0.4, 1, 0.4]], [POUR[1] + 0.25, HIDDEN], [L, HIDDEN]] },
     ingot_hot: { position: [[0, [0, -2.4, 0]], [rise[0], [0, -2.4, 0]], [rise[1], [0, 0, 0]], ...keysOf((t) => [0, -Math.min(2.4, fallen(t - DROP)), 0], DROP, DROP + 0.25), [L, [0, -2.4, 0]]], scale: [[0, HIDDEN], [rise[0] - 0.01, HIDDEN], [rise[0], SHOWN], [DROP + 0.27, SHOWN], [DROP + 0.28, HIDDEN], [L, HIDDEN]] },
     mould: { position: keysOf(roll, 0, L) },
-  });
+  };
+  b.anim('working', L, working);
+  // ---------------------------------------------------------------- the clips the mod plays round the loop
+  // `start` and `stop` begin or end on the loop's first pose, so the machine never jumps between them
+  const rest = { ingot_hot: off, stream: off, out_item: off, mould: { position: [[0, [0, 0, 0]], [1, [0, 0, 0]]] } };
+  b.anim('start', 1.2, { ingot_hot: off, out_item: off, mould: { position: keysOf((t) => [0, 0, -1.6 * Math.sin(Math.PI * ease(t, [0.1, 0.9]))], 0, 1.2) }, stream: off });
+  b.anims.at(-1).loop = 'once';
+  b.anim('stop', 1.2, { ingot_hot: off, out_item: off, mould: rest.mould, stream: { scale: [[0, HIDDEN], [0.1, [0.35, 0.02, 0.35]], [0.35, [0.35, 1, 0.35]], [0.5, [0.25, 1, 0.25]], [0.75, HIDDEN], [1.2, HIDDEN]] } });
+  b.anims.at(-1).loop = 'once';
+  // the output is full: the last ingot stays on the chute, the next one waits red in the mould under the tap
+  const cast = exitTracks(b, 'out', OUT, { L, t0: 3.3, gone: 5.85, ready: 0.1 }), JAM = 5.4;
+  const upTo = (track, t1) => Object.fromEntries(Object.entries(track).map(([ch, keys]) => { const kept = keys.filter(([t]) => t <= t1); return [ch, kept.at(-1)[0] < t1 ? [...kept, [t1, kept.at(-1)[1]]] : kept]; }));
+  const last = (track) => Object.fromEntries(Object.entries(track).map(([ch, keys]) => [ch, [[0, keys.at(-1)[1]], [1, keys.at(-1)[1]]]]));
+  const jam = { ...Object.fromEntries(Object.entries(cast).map(([bone, track]) => [bone, upTo(track, JAM)])), stream: upTo(working.stream, JAM), ingot_hot: upTo(working.ingot_hot, JAM), mould: upTo(working.mould, JAM) };
+  b.anim('jam', JAM, jam); b.anims.at(-1).loop = 'once';
+  b.anim('blocked', 1, Object.fromEntries(Object.entries(jam).map(([bone, track]) => [bone, last(track)])));
+  // the fire has clips of its own: it burns as long as there is fuel, whether or not something melts
+  const FIRE = 3, glows = {
+    fire: { scale: Array.from({ length: FIRE * 4 + 1 }, (_, i) => [i / 4, [1, i % (FIRE * 4) ? 0.92 + 0.08 * hsh(i, 1, 3) : 1, 1]]) },
+    light: { scale: [[0, HIDDEN], [0.5, HIDDEN], [0.51, SHOWN], [1, SHOWN]] }, die: { scale: [[0, SHOWN], [1.2, SHOWN], [1.21, HIDDEN], [1.5, HIDDEN]] }, cold: off,
+  };
+  fireClips(b, 'fire', (clip) => ({ glow: glows[clip] }));
   b.anim('idle', 1, { ...Object.fromEntries(['glow', 'stream', 'ingot_hot', 'out_item', 'fire_fire0', 'fire_fire1', 'fire_fire2'].map((n) => [n, off])) });
 }
