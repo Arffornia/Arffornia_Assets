@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Vessel and press concepts: build a candidate, lint it, render it. Models are derived files (out/vessel-press/).
-//   node concepts/vessel-press/render.mjs <id|all> [quick|judge|final] [--t s] [--yaw d] [--pitch d]
+//   node concepts/vessel-press/render.mjs <id|all> [quick|judge|sides|final] [--t s] [--yaw d] [--pitch d]
+// sides: hero, back, left and right at the same angles for every version of a machine, plus the strip.
 // quick: 4 frames of the loop from two sides. judge: one neutral board per candidate. final: hero, plan views, strip, GIF.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,6 +45,12 @@ try {
       const y = opt('--yaw', base.yaw), p = opt('--pitch', base.pitch), T = args.includes('--t') ? [opt('--t')] : shots.slice(0, 2);
       const a = await shot({ yaw: y, pitch: p }, T, 'q'), c = await shot({ yaw: y + 180, pitch: p, players: [] }, [shots[2]], 'qb');
       magick(...a, ...c, '+append', '-resize', '2000x', path.join(dir, 'quick.jpg'));
+    }
+    if (mode === 'sides') {
+      base.yaw = opt('--yaw', base.yaw); const t = [shots[hero.shot ?? 0]], big = { size: [1100, 850] };
+      await shot({ ...big, sun: base.yaw - 50 }, t, 'hero');
+      for (const [name, yaw] of [['back', base.yaw + 180], ['left', -80], ['right', 80]]) await shot({ ...big, yaw, sun: yaw - 50, players: [] }, t, name);
+      const strip = await shot({ size: [550, 460], players: [], dist: base.dist * 0.93 }, args.includes('--t') ? [...shots, opt('--t')] : shots, 'strip'); magick(...strip, '+append', '-quality', '90', path.join(dir, 'strip.jpg'));
     }
     if (mode === 'judge' || mode === 'final') {
       const a = await shot({ size: [1100, 850], sun: base.yaw - 50 }, [shots[hero.shot ?? 0]], 'hero');
