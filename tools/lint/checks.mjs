@@ -60,6 +60,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     add('overlap', 'error', `${a} and ${b} interpenetrate by ${px(pen)} px (max ${rules.embedPx} px to seat one part on another). Model them apart, join them as one compound (name#n), or waive with a reason.`, [a, b], { depthPx: px(pen) });
   }
 
+  const handBlock = (name) => (meta.ports || []).some((p) => p.block && stemOf(name).startsWith(`port_${p.id}`));
   // 2. z-fighting: coplanar faces with the same normal that overlap and are both drawn
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
     if (!near(i, j)) continue;
@@ -74,6 +75,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
       const area = coplanarOverlap(f, g);
       if (area * 256 < rules.zfightMinPx2) continue;
       if (stemOf(rest[i].name) === stemOf(rest[j].name) && rest[i].name.includes('#')) {
+        if (handBlock(rest[i].name)) continue; // the hand-placed block is judged where it is made
         add('zfight', 'warn', `${rest[i].name} and ${rest[j].name} (one compound) share a drawn ${f.name} face: hide one of the two faces.`, [rest[i].name, rest[j].name]);
       } else add('zfight', 'error', `${rest[i].name}.${f.name} and ${rest[j].name}.${g.name} are coplanar (${(area * 256).toFixed(1)} px²): they flicker in game. Offset one by 0.01 px or hide a face.`, [rest[i].name, rest[j].name]);
     }
@@ -200,7 +202,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     const inPlane = k === 1 ? [0, 2] : [k === 0 ? 2 : 0, 1];
     inPlane.forEach((ax, q) => { centre[ax] = (ax === 1 ? 0 : -fp[ax === 0 ? 0 : 1] / 2) + cell[q] + 0.5; });
     const collar = rest.find((o) => o.name === `port_${p.id}` || o.name.startsWith(`port_${p.id}#`) || o.name.startsWith(`port_${p.id}_`));
-    const whole = collar && rest.filter((o) => p.block && o.name.startsWith(`port_${p.id}#`));
+    const whole = collar && rest.filter((o) => p.block && (o.name.startsWith(`port_${p.id}#`) || o.name.startsWith(`port_${p.id}_gear#`)));
     if (!collar) { add('ports', 'error', `port ${p.id} (${p.kind || 'item'}, ${p.face} [${cell}]) has no collar element named port_${p.id}.`); continue; }
     // the player's own port block stands in the wall (blockpart.mjs): the whole block is measured, not one collar
     const b = aabb(collar); for (const o of whole) { const q = aabb(o); b.min = b.min.map((v, i) => Math.min(v, q.min[i])); b.max = b.max.map((v, i) => Math.max(v, q.max[i])); }
