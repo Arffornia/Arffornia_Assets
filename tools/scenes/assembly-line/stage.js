@@ -10,14 +10,14 @@ export const VIEWS = {
   early: { yaw: 27, pitch: 27, target: [10.3, 1.9, 1.9], height: 21.2, offset: [0, -4.15] },
   splash: { yaw: 27, pitch: 27, target: [10.3, 1.9, 1.9], height: 20.4, offset: [4.2, -1.75] },
   title: { yaw: 40, pitch: 26, target: [12.5, 1.5, 2.6], height: 18.2, offset: [-4.5, 4.3] },
-  hero: { yaw: 40, pitch: 27, target: [11.5, 1.9, 2.2], height: 14.8, offset: [6.1, 0.3] },
+  hero: { yaw: 40, pitch: 27, target: [11.5, 1.9, 2.2], height: 15.6, offset: [7.5, 0.1] },
   tall: { yaw: 40, pitch: 27, target: [11.5, 2.2, 2.2], height: 17 },
   login: { yaw: 40, pitch: 27, target: [15.2, 2.6, 3], height: 19, offset: [0, 1.2] },
   banner: { yaw: 27, pitch: 27, target: [10.3, 1.9, 1.9], height: 15.6, offset: [-0.3, 1.5] },
 };
 const THEMES = {
   night: { sky: '#aebfd6', ground: '#4a3d36', hemi: 1.5, key: '#ffeedb', keyI: 3.0, rim: '#7fb0e8', rimI: 1.1, smoke: '#8d8a88', steam: '#dfe5ea' },
-  day: { sky: '#eef4fb', ground: '#8f857a', hemi: 2.3, key: '#fff1dc', keyI: 3.3, rim: '#cfe2f7', rimI: 0.7, smoke: '#8f8b88', steam: '#ffffff' },
+  day: { sky: '#eef4fb', ground: '#8f857a', hemi: 2.3, key: '#fff1dc', keyI: 3.3, rim: '#cfe2f7', rimI: 0.7, smoke: '#8f8b88', steam: '#c3ccd6' },
 };
 const hash = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }, mod = (v, m) => ((v % m) + m) % m;
 let R, scene, cam, L, fx, theme;
