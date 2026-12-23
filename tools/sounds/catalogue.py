@@ -33,7 +33,7 @@ ROCKET = {
     "roar_crackle": Event(128, "same loop and same power, laid on top for a stage only"),
     "roar_far": Event(FAR, "same moments as roar_near for whoever is far: volume x smoothstep(40, 110, distance)", "Distant rumble", "Grondement au loin"),
     "separation": Event(SKY, "Ts (boosters leave)", "Boosters separate", "Les propulseurs se détachent"),
-    "sonic_knock": Event(SKY, "C - 11.6 s for the boosters, S - 11 s for the ship", "Double boom from the sky", "Double détonation dans le ciel"),
+    "sonic_knock": Event(480, "C - 11.6 s for the boosters, S - 11 s for the ship", "Double boom from the sky", "Double détonation dans le ciel"),
     "relight": Event(SKY, "Ts + 2 s (volume 0.5), C - 11 s, S - 10.4 s", "Engines relight", "Les moteurs se rallument"),
     "arms_move": Event(TOWER, "loop from hug[0] to hug[1] - 1.8 s, and from down[0] to down[1] with pitch 0.84 (winch)", "Tower arms move", "Les bras de la tour bougent"),
     "arms_close": Event(TOWER, "F - 3.6 s (arms swing away), hug[1] - 1.8 s (its last knock falls on hug[1])", "Tower arms clunk into place", "Les bras de la tour se calent"),

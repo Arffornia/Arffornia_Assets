@@ -80,7 +80,7 @@
     "file": "rocket/sonic_knock.ogg",
     "loop": false,
     "category": "blocks",
-    "attenuation_distance": 320,
+    "attenuation_distance": 480,
     "trigger": "C - 11.6 s for the boosters, S - 11 s for the ship"
   },
   "rocket.relight": {

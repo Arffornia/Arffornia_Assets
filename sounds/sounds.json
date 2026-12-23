@@ -121,7 +121,7 @@
     "sounds": [
       {
         "name": "arffornia:rocket/sonic_knock",
-        "attenuation_distance": 320
+        "attenuation_distance": 480
       }
     ]
   },

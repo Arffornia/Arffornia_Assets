@@ -38,8 +38,11 @@ function launch(grade) {
     const t = i / 5, { bones, sig } = launchPose(grade, t, 0, LEVEL), of = (k) => sig.flames.find((f) => f.on === k)?.k ?? 0, y = (k) => Math.round(Math.max(0, (bones[k].p?.[1] ?? 0) / B)), s = of('ship'), b = of('r');
     if (s || b) engines.push([t, round(s), s ? y('ship') : 0, round(b), b ? y('booster_r') : 0]);
   }
-  const marks = { ignition: I, liftoff: F, separation: G.boosters ? Ts : null, boosters_caught: G.boosters ? C : null, ship_caught: S, lowering: down[0], seated: down[1], fuel: fuel[0], full: fuel[1], end };
-  return { id: G.id, marks: Object.fromEntries(Object.entries(marks).map(([k, v]) => [k, v === null ? null : round(v)])), layers: LAYERS[grade], cues: cues.sort((a, b) => a.t - b.t), loops, engines };
+  // where the rocket is, twice a second while it moves: [seconds, ship height, booster height]
+  const path = [];
+  for (let i = 0; i <= end * 2; i++) { const { bones } = launchPose(grade, i / 2, 0, LEVEL), y = (k) => Math.min(999, Math.round(Math.max(0, (bones[k].p?.[1] ?? 0) / B))), row = [i / 2, y('ship'), y('booster_r')], last = path.at(-1); if (!last || last[1] !== row[1] || last[2] !== row[2] || i / 2 === end) path.push(row); }
+  const marks = { ignition: I, liftoff: F, separation: G.boosters ? Ts : null, boosters_caught: G.boosters ? C : null, ship_caught: S, lowering: down[0], seated: down[1], hug: hug ? hug[0] : null, fuel: fuel[0], full: fuel[1], end };
+  return { id: G.id, marks: Object.fromEntries(Object.entries(marks).map(([k, v]) => [k, v === null ? null : round(v)])), layers: LAYERS[grade], cues: cues.sort((a, b) => a.t - b.t), loops, engines, path };
 }
 const source = execFileSync('git', ['-C', dir, 'log', '-1', '--format=%h', '--', 'c5_motion.mjs', 'c5_spec.mjs'], { encoding: 'utf8' }).trim();
 const out = { from: `concepts/space-elevator-2/c5_motion.mjs at ${source}`, blocks_per_second_of_sound: 90, launches: [0, 1, 2].map(launch) };
