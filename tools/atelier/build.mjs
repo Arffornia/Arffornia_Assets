@@ -27,13 +27,15 @@ export function presentCatalogue(catalogue, hasFile) {
   return { catalogue: { ...catalogue, models }, missing };
 }
 
+// The MIT licence of three.js asks for its notice in every copy, and minifying drops it.
+export const threeLicence = () => read(join(root, 'node_modules/three/LICENSE'));
 const inScript = (json) => json.replaceAll('<', '\\u003c');
 
 async function main() {
   const { catalogue, missing } = presentCatalogue(JSON.parse(read(join(here, 'catalogue.json'))), (file) => existsSync(join(here, 'models', file)));
   for (const file of missing) console.warn(`models/${file} is in the catalogue but not in the folder: version left out`);
 
-  const bundle = await build({ entryPoints: [join(here, 'src/app.js')], bundle: true, minify: true, format: 'iife', target: 'es2022', write: false, legalComments: 'none' });
+  const bundle = await build({ entryPoints: [join(here, 'src/app.js')], bundle: true, minify: true, format: 'iife', target: 'es2022', write: false, legalComments: 'none', banner: { js: `/*!\n${threeLicence()}*/` } });
   const script = bundle.outputFiles[0].text.replaceAll('</script', '<\\/script');
   const fonts = FONTS.map(([name, weight, file, format]) =>
     `@font-face{font-family:"${name}";font-weight:${weight};font-display:swap;src:url(data:font/${format === 'woff2' ? 'woff2' : 'ttf'};base64,${readFileSync(join(root, 'ui/fonts', file)).toString('base64')}) format("${format}")}`).join('\n');

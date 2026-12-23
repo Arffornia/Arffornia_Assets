@@ -79,12 +79,13 @@ function gallery() {
 // --- 3D panes, shared by the sheet and the comparison -----------------------------------------------------------------
 const stages = [];
 function pane(index) {
-  stages[index] ||= new Stage(h('canvas', { tabindex: 0, 'aria-label': 'Vue 3D, glisser pour tourner' }));
+  try { stages[index] ||= new Stage(h('canvas', { tabindex: 0, 'aria-label': 'Vue 3D, glisser pour tourner' })); } catch (error) { console.error(error); }
   const stage = stages[index];
   const message = h('p', { class: 'message' }, 'Chargement…');
-  const element = h('div', { class: 'pane', 'data-state': 'loading' }, stage.canvas, message);
+  const element = h('div', { class: 'pane', 'data-state': 'loading' }, stage?.canvas, message);
+  const fail = (text) => { element.dataset.state = 'error'; message.textContent = text; };
   const observer = new ResizeObserver(() => {
-    if (!element.clientWidth || !element.clientHeight) return;
+    if (!stage || !element.clientWidth || !element.clientHeight) return;
     const before = stage.camera.aspect;
     stage.resize(element.clientWidth, element.clientHeight, Math.min(devicePixelRatio, 2));
     if (Math.abs(before - stage.camera.aspect) > 0.01) element.dispatchEvent(new Event('reframe'));
@@ -92,8 +93,9 @@ function pane(index) {
   });
   observer.observe(element);
   return {
-    element, stage,
+    element, stage, fail,
     async load(file, isCurrent) {
+      if (!stage) { fail("Ce navigateur ne peut pas afficher la 3D : WebGL n'est pas disponible."); return null; }
       element.dataset.state = 'loading';
       message.textContent = 'Chargement…';
       try {
@@ -104,7 +106,7 @@ function pane(index) {
         return asset;
       } catch (error) {
         console.error(error);
-        if (isCurrent()) { element.dataset.state = 'error'; message.textContent = `Ce modèle ne se charge pas. ${error.message}`; }
+        if (isCurrent()) fail(`Ce modèle ne se charge pas. ${error.message}`);
         return null;
       }
     },
@@ -113,7 +115,7 @@ function pane(index) {
 
 function tools(panes, reframe) {
   const options = { player: true, wire: false, grid: false, explode: 0 };
-  const apply = () => { for (const p of panes) p.stage.setOptions(options); };
+  const apply = () => { for (const p of panes) p.stage?.setOptions(options); };
   const toggle = (key, text) => {
     const button = h('button', { 'aria-pressed': options[key] }, text);
     button.addEventListener('click', () => { options[key] = !options[key]; button.setAttribute('aria-pressed', options[key]); apply(); });
@@ -130,22 +132,29 @@ function tools(panes, reframe) {
 
 function run(panes, player, assets) {
   let leader = panes[0].stage;
-  for (const { stage } of panes) stage.canvas.onpointerdown = stage.canvas.onwheel = () => { leader = stage; };
+  for (const { stage } of panes) if (stage) stage.canvas.onpointerdown = stage.canvas.onwheel = () => { leader = stage; };
   frameHandler = (delta) => {
-    const live = panes.filter((_, i) => assets()[i]);
+    const live = panes.filter((_, i) => assets[i]);
     if (!live.length) return;
     if (!live.some(({ stage }) => stage === leader)) leader = live[0].stage;
     player.tick(delta);
     leader.controls.update();
     const cameraMoved = leader.dirty;
     panes.forEach(({ stage }, i) => {
-      const asset = assets()[i];
+      const asset = assets[i];
       if (!asset || stage.asset !== asset) return;
-      if (stage !== leader && cameraMoved) stage.follow(leader);
-      const { clip, time, length } = player.timeFor(asset);
-      const key = `${clip} ${time} ${stage.options.explode}`;
-      if (stage.poseKey !== key || stage.posedAsset !== asset) { stage.pose(clip, time, length); stage.poseKey = key; stage.posedAsset = asset; }
-      stage.render();
+      try {
+        if (stage !== leader && cameraMoved) stage.follow(leader);
+        const { clip, time, length } = player.timeFor(asset);
+        const key = `${clip} ${time} ${stage.options.explode}`;
+        if (stage.poseKey !== key || stage.posedAsset !== asset) { stage.pose(clip, time, length); stage.poseKey = key; stage.posedAsset = asset; }
+        stage.render();
+      } catch (error) {
+        console.error(error);
+        panes[i].fail(`L'animation de ce modèle est cassée. ${error.message}`);
+        assets[i] = null;
+        if (assets.some(Boolean)) player.setAssets(assets.filter(Boolean));
+      }
     });
   };
   keyHandler = (event) => {
@@ -159,7 +168,8 @@ function run(panes, player, assets) {
 function sheet({ model, version }) {
   const token = ++visit;
   const view = pane(0);
-  let asset = null, camera = 'trois';
+  const assets = [null];
+  let camera = 'trois';
   const size = h('dd', {}, '…'), parts = h('dd', {}, '…');
   const moments = version.moments || [], decision = version.decision || model.decision;
   const steps = model.steps.map((step, i) => h('li', {}, moments.length ? h('button', { onclick: () => player.seek(moments[i]) }, step.text) : h('p', {}, step.text)));
@@ -167,12 +177,14 @@ function sheet({ model, version }) {
     clipNames: catalogue.clips, marks: moments,
     onMark: (reached) => steps.forEach((step, i) => step.classList.toggle('now', i === reached)),
   });
-  const reframe = (name = camera) => { camera = name; if (asset) view.stage.view(name); };
+  const reframe = (name = camera) => { camera = name; if (assets[0]) view.stage.view(name); };
   view.element.addEventListener('reframe', () => reframe());
 
   const sisters = catalogue.models.filter((m) => m.family === model.family && m !== model);
   const other = sisters[0] || catalogue.models.find((m) => m !== model) || model;
-  const [first, second] = model.versions.length > 1 ? model.versions.slice(-2).map((v) => reference(model, v)) : [reference(model, version), reference(other, latest(other))];
+  const several = model.versions.length > 1;
+  const pair = version === latest(model) ? model.versions.slice(-2) : [version, latest(model)];
+  const [first, second] = several ? pair.map((v) => reference(model, v)) : [reference(model, version), reference(other, latest(other))];
   const position = catalogue.models.indexOf(model), count = catalogue.models.length;
   const neighbour = (offset) => catalogue.models[(position + offset + count) % count];
 
@@ -185,18 +197,18 @@ function sheet({ model, version }) {
       h('section', {}, h('h2', {}, 'Détails'), h('dl', {}, h('div', {}, h('dt', {}, 'Taille'), size),
         model.facts.map(([name, value]) => h('div', {}, h('dt', {}, name), h('dd', {}, value))), h('div', {}, h('dt', {}, 'Construction'), parts))),
       h('section', {}, h('h2', {}, 'Décision'), h('p', { class: 'verdict' }, decision.text), h('p', {}, decision.reason), h('p', { class: 'date' }, date(decision.date))),
-      h('section', {}, h('h2', {}, model.versions.length > 1 ? 'Versions' : 'Version'), h('ul', { class: 'versions' }, model.versions.map((v) => h('li', {},
+      h('section', {}, h('h2', {}, several ? 'Versions' : 'Version'), h('ul', { class: 'versions' }, model.versions.map((v) => h('li', {},
         h('a', { href: `#${reference(model, v)}`, 'aria-current': v === version ? 'true' : null }, h('strong', {}, label(v)), h('span', {}, v.text, v.date ? h('small', {}, date(v.date)) : null)))))),
-      h('a', { class: 'primary', href: compareLink(first, second) }, model.versions.length > 1 ? 'Comparer les deux versions' : 'Comparer avec une autre machine'),
+      h('a', { class: 'primary', href: compareLink(first, second) }, !several ? 'Comparer avec une autre machine' : model.versions.length === 2 ? 'Comparer les deux versions' : `Comparer ${pair.map(label).join(' et ')}`),
       h('nav', { class: 'around', 'aria-label': 'Autres machines' }, [[-1, 'Précédente'], [1, 'Suivante']].map(([offset, text]) => h('a', { href: link(neighbour(offset)) }, h('small', {}, text), neighbour(offset).name))))));
 
-  run([view], player, () => [asset]);
+  run([view], player, assets);
   view.load(version.file, () => token === visit).then((loaded) => {
     if (!loaded) { size.textContent = parts.textContent = 'Inconnue'; return; }
-    asset = loaded;
-    size.textContent = blocks(asset.size);
-    parts.textContent = `${asset.partCount} pièces`;
-    player.setAssets([asset]);
+    assets[0] = loaded;
+    size.textContent = blocks(loaded.size);
+    parts.textContent = `${loaded.partCount} pièces`;
+    player.setAssets(assets);
     reframe();
   });
 }
@@ -236,14 +248,15 @@ function comparison(left, right) {
   for (const p of panes) p.element.addEventListener('reframe', () => reframe());
   if (changedPicker !== null) pickers[changedPicker].focus({ preventScroll: true });
   changedPicker = null;
-  run(panes, player, () => assets);
-  Promise.all(panes.map((p, i) => p.load(chosen[i].version.file, () => token === visit))).then((loaded) => {
+  run(panes, player, assets);
+  panes.forEach((p, i) => p.load(chosen[i].version.file, () => token === visit).then((loaded) => {
     if (token !== visit) return;
-    loaded.forEach((a, i) => { assets[i] = a; sizes[i].textContent = a ? blocks(a.size) : ''; });
-    if (!loaded.some(Boolean)) return;
-    player.setAssets(loaded.filter(Boolean));
+    sizes[i].textContent = loaded ? blocks(loaded.size) : '';
+    if (!loaded) return;
+    assets[i] = loaded;
+    player.setAssets(assets.filter(Boolean));
     reframe();
-  });
+  }));
 }
 
 // --- Routing ----------------------------------------------------------------------------------------------------------

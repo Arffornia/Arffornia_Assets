@@ -32,6 +32,11 @@ test('only bones whose value changes between keyframes move', () => {
   assert.deepEqual(movingBones({ animators }), ['turns']);
 });
 
+test('an effect whose periods are malformed is rejected', () => {
+  for (const when of [5, [1, 2], [[1]], [[1, '2']], [[3, 1]], [null]]) assert.throws(() => readEffects([{ kind: 'steam', at: [0, 0, 0], when }]), /when/, JSON.stringify(when));
+  for (const when of [undefined, null, [], [[1, 2], [4, 5.5]]]) assert.doesNotThrow(() => readEffects([{ kind: 'steam', at: [0, 0, 0], when }]), JSON.stringify(when));
+});
+
 test('an effect without a valid position is rejected', () => {
   for (const at of [undefined, [1, 2], [1, null, 3]]) assert.throws(() => readEffects([{ kind: 'steam', at }]), /position/);
 });

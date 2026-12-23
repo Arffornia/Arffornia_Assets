@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 // Opens the built page the way its strictest host does (sandboxed iframe, no external request allowed), then walks through
 // every machine, version and animation on a desktop and a phone. Fails on a console error, a blocked request, a model that
-// does not load, a picture that does not move when it plays, or a page wider than the screen. A last visit serves broken
-// models on purpose and expects the rest of the page to keep working.
+// does not load, a picture that does not move when it plays, or a page wider than the screen. The last visits serve
+// broken and slow models, then a browser without WebGL, and expect the rest of the page to keep working.
+// Arguments: parts to run (desktop, phone, faults; all by default), then machine links to open only those (v1-bell).
 // Screenshots go to out/atelier/shots/. CHROME_PATH picks the browser when Playwright has none.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { threeLicence } from './build.mjs';
 import { movingBones } from './src/loaders.js';
 
 const output = join(dirname(fileURLToPath(import.meta.url)), '../../out/atelier');
@@ -38,14 +40,21 @@ rmSync(shots, { recursive: true, force: true });
 mkdirSync(shots, { recursive: true });
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb'] });
-const only = process.argv.slice(2);
+const PARTS = ['desktop', 'phone', 'faults'];
+const asked = process.argv.slice(2).filter((word) => PARTS.includes(word));
+const only = process.argv.slice(2).filter((word) => !PARTS.includes(word));
+const runs = (part) => !asked.length || asked.includes(part);
 
 async function open(name, options, url = '/', broken = null) {
   const context = await browser.newContext(options);
+  if (options.withoutWebGL) await context.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return kind.startsWith('webgl') ? null : original.call(this, kind, ...rest); };
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
   if (broken) await page.route('**/models/*', broken);
-  else {
+  if (!broken && !options.withoutWebGL) {
     page.on('console', (message) => { if (message.type() === 'error') expect(false, `${name}: console: ${message.text()}`); });
     page.on('pageerror', (error) => expect(false, `${name}: ${error.message}`));
     page.on('requestfailed', (request) => expect(false, `${name}: request failed: ${request.url().slice(0, 120)}`));
@@ -84,6 +93,9 @@ async function walk(name, options) {
     await goto(frame, `#${id}`);
     await frame.waitForFunction((n) => document.querySelector('.title h1')?.textContent === n, model.name);
     await ready(frame);
+    const compare = frame.locator('.primary'), target = await compare.getAttribute('href');
+    expect(target.split('/').includes(id), `${name} ${id}: the compare link leaves out this version: ${target}`);
+    if (model.versions.length > 2) expect((await compare.textContent()).includes(version.label || version.id), `${name} ${id}: the compare link does not name this version`);
     const animations = JSON.parse(readFileSync(join(output, 'site/models', version.file), 'utf8')).animations;
     const buttons = await frame.locator('.clips button').evaluateAll((all) => all.map((b) => b.dataset.clip));
     expect(JSON.stringify(buttons.sort()) === JSON.stringify(animations.map((a) => a.name).sort()), `${name} ${id}: clip buttons ${buttons}`);
@@ -192,18 +204,68 @@ async function searchWhileHovering(page, frame) {
   expect(await picture() === stopped, 'desktop: a card replaced by the search stops playing');
 }
 
+// The still picture is taken before this moment, so the model loads and then breaks while it plays.
+function breakAnimation(json) {
+  const { hero, shots } = json.arffornia;
+  const at = (shots?.[hero?.shot ?? 0] ?? 0.5) + 1;
+  const working = json.animations.find((a) => a.name === 'working');
+  const { keyframes } = Object.values(working.animators).find((animator) => animator.keyframes.filter((k) => k.time > at).length > 3);
+  for (const keyframe of keyframes) if (keyframe.time > at && keyframe.time < working.length) keyframe.data_points = [];
+}
+
+async function slowModel() {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  const { frame, page } = await open('slow', { viewport: { width: 1400, height: 900 } }, '/site/', async (route) => {
+    if (route.request().url().endsWith('/p1_lying.json')) await held;
+    return route.continue();
+  });
+  await goto(frame, '#comparer/v1-bell/p3-flywheel');
+  await ready(frame, 2);
+  await goto(frame, '#comparer/v3-saltline/p1-lying');
+  await frame.waitForFunction(() => document.querySelector('.duo select')?.value.startsWith('v3-saltline'));
+  const shown = await frame.waitForFunction(() => document.querySelector('.pane[data-state=ready]') && document.querySelector('.time').textContent && /blocs/.test(document.querySelector('.duo header').textContent), null, { timeout: 10000 }).then(() => true, () => false);
+  expect(shown, 'slow: the machine that is ready waits for the other one');
+  expect(await frame.locator('.pane[data-state=loading] .message').isVisible(), 'slow: the machine still loading says so');
+  release();
+  await ready(frame, 2);
+  await page.context().close();
+}
+
+async function withoutWebGL() {
+  const { frame, page, shot } = await open('no-webgl', { viewport: { width: 1400, height: 900 }, withoutWebGL: true });
+  await frame.locator('.card').first().click();
+  const says = () => frame.waitForFunction(() => /WebGL/.test(document.querySelector('.pane[data-state=error] .message')?.textContent), null, { timeout: 5000 }).then(() => true, () => false);
+  expect(await says(), 'no-webgl: the sheet says why there is no 3D');
+  await shot('sheet');
+  await goto(frame, '#comparer');
+  await frame.waitForSelector('.duo', { timeout: 5000 }).catch(() => {});
+  expect(await says(), 'no-webgl: the comparison says why there is no 3D');
+  await page.context().close();
+}
+
 async function brokenModels() {
   const { frame, page, shot } = await open('broken', { viewport: { width: 1400, height: 900 } }, '/site/', async (route) => {
     const file = route.request().url().split('/').pop();
     if (file === 'p1_lying.json') return route.fulfill({ status: 500 });
-    if (!['v5_globe.json', 'v4_kettle.json'].includes(file)) return route.continue();
+    if (!['v5_globe.json', 'v4_kettle.json', 'v2_crane.json'].includes(file)) return route.continue();
     const json = JSON.parse(readFileSync(join(output, 'site/models', file), 'utf8'));
-    if (file === 'v5_globe.json') json.arffornia.fx[0].when = 5; else delete json.arffornia.fx[0].at;
+    if (file === 'v5_globe.json') json.arffornia.fx[0].when = 5;
+    if (file === 'v4_kettle.json') delete json.arffornia.fx[0].at;
+    if (file === 'v2_crane.json') breakAnimation(json);
     return route.fulfill({ json });
   });
   await frame.waitForFunction(() => document.querySelectorAll('.card canvas[data-state=loading]').length === 0);
   expect(await frame.locator('.card canvas[aria-label="Image indisponible"]').count() === 3, 'broken: the three cards say their picture is missing');
   await shot('gallery');
+
+  const cardOf = (name) => frame.locator('.card', { hasText: name });
+  await cardOf('La grue').hover();
+  await frame.waitForFunction(() => [...document.querySelectorAll('.card')].some((c) => c.querySelector('h3').textContent === 'La grue' && c.querySelector('canvas').dataset.state === 'error'), null, { timeout: 10000 }).catch(() => {});
+  const other = cardOf('La grande roue').locator('canvas'), before = await other.evaluate((canvas) => canvas.toDataURL());
+  await cardOf('La grande roue').hover();
+  await page.waitForTimeout(2500);
+  expect(await other.evaluate((canvas) => canvas.toDataURL()) !== before, 'broken: a picture that fails while it plays blocks the others');
 
   await goto(frame, '#p1-lying');
   await frame.waitForSelector('.pane[data-state=error]');
@@ -222,7 +284,7 @@ async function brokenModels() {
     const before = await frame.locator('.time').textContent();
     expect(await frame.waitForFunction((t) => document.querySelector('.time').textContent !== t, before, { timeout: 5000 }).then(() => true, () => false), `broken: ${where} does not play`);
   };
-  for (const [hash, side] of [['#comparer/p1-lying/p3-flywheel', 1], ['#comparer/p3-flywheel/p1-lying', 0]]) {
+  for (const [hash, side] of [['#comparer/p1-lying/p3-flywheel', 1], ['#comparer/p3-flywheel/p1-lying', 0], ['#comparer/v5-globe/p3-flywheel', 1], ['#comparer/p3-flywheel/v2-crane', 0]]) {
     await goto(frame, hash);
     await frame.waitForSelector('.pane[data-state=error]');
     await ready(frame);
@@ -233,12 +295,11 @@ async function brokenModels() {
     const threeQuarters = await picture();
     await frame.getByRole('button', { name: 'Face', exact: true }).click();
     expect(await picture() !== threeQuarters, `broken: ${hash}: the view buttons move the machine that loaded`);
-    await shot(`compare-${side}`);
+    await shot(`compare-${hash.split('/').slice(1).join('-')}`);
   }
 
   await goto(frame, '#v5-globe');
-  await ready(frame);
-  await page.waitForTimeout(300);
+  await frame.waitForSelector('.pane[data-state=error]');
   await goto(frame, '#v1-bell');
   await frame.waitForFunction(() => document.querySelector('.title h1')?.textContent === 'La cloche');
   await ready(frame);
@@ -247,15 +308,16 @@ async function brokenModels() {
 }
 
 try {
-  await walk('desktop', { viewport: { width: 1400, height: 900 } });
-  await walk('phone', { viewport: { width: 400, height: 860 }, hasTouch: true });
-  if (!only.length) {
+  for (const file of ['index.html', 'site/app.js']) expect(readFileSync(join(output, file), 'utf8').includes(threeLicence()), `${file}: the licence of three.js is missing`);
+  if (runs('desktop')) await walk('desktop', { viewport: { width: 1400, height: 900 } });
+  if (runs('phone')) await walk('phone', { viewport: { width: 400, height: 860 }, hasTouch: true });
+  if (runs('faults') && !only.length) {
     const { frame, page } = await open('site', { viewport: { width: 1400, height: 900 } }, '/site/');
     await goto(frame, '#assembler');
     await frame.waitForSelector('.title');
     await ready(frame);
     await page.context().close();
-    await brokenModels();
+    for (const visit of [brokenModels, slowModel, withoutWebGL]) await visit().catch((error) => expect(false, `${visit.name}: ${error.message}`));
   }
 } catch (error) { expect(false, error.stack); } finally { await browser.close(); server.close(); }
 console.log(problems.length ? `${problems.length} problem(s)` : 'atelier: every machine opens, every animation plays, no console error');

@@ -1,7 +1,7 @@
 // The seam between file formats and the viewer. A loader takes a file name and its raw content and returns an asset:
 //   { root, size: [x, y, z] in blocks, clips: [{ name, length, loop, fps }], pose(clipName, t), movingParts(clipName),
 //     fx: [emitter], hero: { yaw, pitch, time }, partCount, dispose() }
-// The machine stands on y = 0, centred on x and z, front towards +z. To support GLB or STL, add one entry to LOADERS.
+// The machine stands on y = 0, centred on x and z, front towards +z. README.md lists what else a new format needs.
 import * as THREE from 'three';
 import { buildModel, pose } from '../../../render/bbmodel.js';
 
@@ -16,9 +16,12 @@ export function movingBones(animation) {
   }).map((animator) => animator.name);
 }
 
+const isPeriod = (period) => Array.isArray(period) && period.length === 2 && period.every(Number.isFinite) && period[0] <= period[1];
+
 export function readEffects(effects = []) {
   return effects.map((effect) => {
     if (effect.at?.length !== 3 || !effect.at.every(Number.isFinite)) throw new Error(`Effet « ${effect.id || effect.kind} » sans position valide.`);
+    if (effect.when != null && !(Array.isArray(effect.when) && effect.when.every(isPeriod))) throw new Error(`Effet « ${effect.id || effect.kind} » : « when » doit être une liste de périodes [début, fin].`);
     return { ...effect, clips: [effect.clips ?? effect.anims ?? effect.clip ?? effect.anim ?? []].flat() };
   });
 }

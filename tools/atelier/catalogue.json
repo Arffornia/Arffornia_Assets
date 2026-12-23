@@ -16,7 +16,9 @@
     "idle": "À l'arrêt",
     "start": "Démarrage",
     "stop": "Arrêt",
-    "blocked": "Bloquée"
+    "blocked": "Bloquée",
+    "packaged": "Emballée",
+    "deploy": "Déploiement"
   },
   "models": [
     {

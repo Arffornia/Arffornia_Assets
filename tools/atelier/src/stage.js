@@ -128,10 +128,11 @@ export class Stage {
 
   clear() {
     if (!this.asset) return;
-    this.scene.remove(this.group);
-    this.fx.dispose();
-    this.grid.geometry.dispose();
-    this.grid.material.dispose();
+    // Optional: a broken model can stop setAsset before these exist.
+    if (this.group) this.scene.remove(this.group);
+    this.fx?.dispose();
+    this.grid?.geometry.dispose();
+    this.grid?.material.dispose();
     this.asset.dispose();
     this.asset = null;
   }

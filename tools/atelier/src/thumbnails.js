@@ -27,7 +27,9 @@ async function prepare(file) {
   return asset;
 }
 
-function showFailure(picture) {
+function showFailure(file, picture, error) {
+  console.error(error);
+  pictures.delete(file);
   const text = 'Image indisponible', ctx = picture.getContext('2d');
   picture.dataset.state = 'error';
   picture.setAttribute('role', 'img');
@@ -54,7 +56,7 @@ export function thumbnail(file) {
       const asset = await prepare(file);
       draw(picture, asset, asset.hero.time);
       picture.dataset.state = 'ready';
-    } catch (error) { console.error(error); showFailure(picture); pictures.delete(file); }
+    } catch (error) { showFailure(file, picture, error); }
     await new Promise((resolve) => setTimeout(resolve));
   });
   return picture;
@@ -69,17 +71,17 @@ export function animateOnHover(card, file) {
     enqueue(async () => {
       const picture = pictures.get(file);
       if (!inside || !picture) return;
-      const asset = await prepare(file);
-      const start = performance.now(), length = (asset.clips.find((c) => c.name === 'working') || asset.clips[0])?.length;
-      if (!length) return;
-      await new Promise((resolve) => {
-        const frame = (now) => {
-          if (!inside || !card.isConnected) { draw(picture, asset, asset.hero.time); resolve(); return; }
+      try {
+        const asset = await prepare(file);
+        const start = performance.now(), length = (asset.clips.find((c) => c.name === 'working') || asset.clips[0])?.length;
+        if (!length) return;
+        while (true) {
+          const now = await new Promise(requestAnimationFrame);
+          if (!inside || !card.isConnected) break;
           draw(picture, asset, (asset.hero.time + Math.max(0, now - start) / 1000) % length);
-          requestAnimationFrame(frame);
-        };
-        requestAnimationFrame(frame);
-      });
+        }
+        draw(picture, asset, asset.hero.time);
+      } catch (error) { showFailure(file, picture, error); }
     });
   });
   card.addEventListener('pointerleave', () => { inside = false; });

@@ -22,6 +22,10 @@ test('every animation has a French name', () => {
   }
 });
 
+test('the animations asked of multiblocks from tier 2 have a French name', () => {
+  for (const name of ['packaged', 'deploy']) assert.ok(catalogue.clips[name], name);
+});
+
 test('every effect names animations that exist in its file', () => {
   for (const { file } of catalogue.models.flatMap((m) => m.versions).filter((v) => existsSync(path(v.file)))) {
     const { animations, arffornia } = JSON.parse(readFileSync(path(file), 'utf8'));
