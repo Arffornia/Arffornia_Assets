@@ -11,8 +11,8 @@ const lining = mk((d) => { d.fill((x, y) => { const r = Math.floor(y / 5), s = (
 const glass = mk((d) => { d.fill((x, y) => ['cop', (x >> 1) % 2 ? 1 : 0]); d.hl(0, 0, d.w, 'gun', 1); d.hl(1, 1, 5, 'cop', 3); });
 const bulb = mk((d) => { d.fill((x, y) => ['lampO', (x >> 1) % 2 ? 3 : 2]); d.r(3, 3, d.w - 6, d.h - 6, 'lampO', 4); });
 const nozzle = mk((d) => { d.relief(0, 0, d.w, d.h, 'brs', 2); if (d.w > 5 && d.h > 4) d.r(2, d.h - 3, d.w - 4, 2, 'blk', 1); });
-// soot thins out from the middle in four clean steps, following the courses of the bricks
-const scorched = (deep) => mk((d) => d.fill((x, y) => { const wide = d.w > d.h, a = wide ? y : x, l = wide ? x : y, c = Math.min(d.w, d.h) / 2, t = Math.abs(Math.floor(a / 8) * 8 + 4 - c) / c + Math.abs(Math.floor(l / 8) * 8 + 4 - Math.max(d.w, d.h) * 0.35) / Math.max(d.w, d.h), lim = deep ? 0.95 : 0.7; if (t > lim) return null; const e = lim - t; if (e < 0.18 && (x + y) % 4) return null; if (e < 0.36 && (x + y) % 2) return null; return ['brk', l % 8 === 0 ? 0 : 1]; }));
+// soot in two clean tones, whole bricks at a time, joints kept
+const scorched = (deep) => mk((d) => d.fill((x, y) => { const wide = d.w > d.h, a = wide ? y : x, l = wide ? x : y, W = Math.min(d.w, d.h), L = Math.max(d.w, d.h), r = Math.floor(l / 6), k = Math.floor((a + (r % 2) * 6) / 12), mid = k * 12 + 6 - (r % 2) * 6, t = Math.abs(mid - W / 2) / (W / 2) + Math.abs(r * 6 + 3 - L * 0.4) / L + ((k * 5 + r * 3) % 4) * 0.06; if (t > (deep ? 1.05 : 0.8)) return null; const dark = t < (deep ? 0.7 : 0.35), joint = l % 6 === 5 || (a + (r % 2) * 6) % 12 === 11; return joint ? ['blk', 1] : ['brk', dark ? 0 : l % 6 === 0 ? 2 : 1]; }));
 const duck = (e) => mk((d) => { d.fill((x, y) => ['foil', y === 0 ? 4 : y > d.h - 2 ? 2 : 3]); if (e && d.side && d.w > 3) { d.p(1, 1, 'blk', 1); d.p(d.w - 2, 1, 'blk', 1); } });
 
 export function deck(b) {

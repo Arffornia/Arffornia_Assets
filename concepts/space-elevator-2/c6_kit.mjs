@@ -49,7 +49,7 @@ export const beam = (ramp, o = {}) => mk((d) => {
   const q = Math.max(1, Math.round((L - 4) / s)), step = L / q, hw = m >= 8 ? m - 6 : m >= 5 ? m - 3 : Math.max(1, m - 2);
   for (let i = 0; i < q; i++) { const a = Math.round(i * step), e = Math.round((i + 1) * step), mid = Math.round((a + e) / 2), hl = Math.min(12, Math.round((e - a) * 0.36)), b0 = f + Math.floor((m - hw) / 2);
     // lightening slot: straight edges, shade under its top edge, light on its lower one
-    if (!o.solid) { const x0 = (mid - hl / 2) | 0; t.r(x0, b0, hl, hw, 'gun', 2); t.r(x0, b0, hl, 1, 'gun', 0); if (hw > 2) t.r(x0, b0, 1, hw, 'gun', 1); t.r(x0, b0 + hw, hl, 1, ramp, 4); }
+    if (!o.solid && (q < 3 || i % 2 === 0)) { const x0 = (mid - hl / 2) | 0; t.r(x0, b0, hl, hw, 'gun', 2); t.r(x0, b0, hl, 1, 'gun', 0); if (hw > 2) t.r(x0, b0, 1, hw, 'gun', 1); t.r(x0, b0 + hw, hl, 1, ramp, 4); }
     // splice plate with four bolts across the joint
     const w = Math.min(4, Math.floor(step / 5)); if (i || o.ends) { t.r(a - w, 0, 2 * w, n, ramp, 3); t.r(a - w, 0, 1, n, ramp, 4); t.r(a + w - 1, 0, 1, n, ramp, 1); t.r(a, 0, 1, n, ramp, 1); if (n > 7) for (const u of [a - w + 1, a + 2]) for (const v of [1, n - 3]) { t.p(u, v, ramp, 4); t.p(u, v + 1, ramp, 1); } }
   }

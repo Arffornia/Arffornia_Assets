@@ -84,3 +84,21 @@ The production lint does not look into this folder and C5 would not pass it (ove
 | `c5_seen.mjs`, `c5_seen.json` | faces a player can see; the rest is dropped. After a change of shape: build with `--full --page <tmp.html>`, run `c5_seen.mjs <tmp.html>`, build again |
 | `c5_clear.mjs` | every moving part against all others over the loading and the flights, at the four levels; fails past 2.5 px |
 | `c5_shots.mjs`, `c5_live.mjs` | pictures of any moment; a visitor's clicks with frames per second |
+
+## Concept 6: the same rocket, every module rebuilt for close range
+
+Same grid, pivots, bones, clips and cycle as C5. Only the shapes and textures of the rocket and its pad changed; the ground stays C5.
+
+| File | Role |
+|---|---|
+| `c6_kit.mjs`, `c6_skins.mjs` | materials: beams, plates, tubes, chrome; hull, tiles, frost, bands |
+| `c6_legs`, `c6_deck`, `c6_tower`, `c6_crane`, `c6_arms`, `c6_umbilicals`, `c6_ship`, `c6_booster`, `c6_engines` | one module each |
+| `c6_model.mjs`, `c6_motion.mjs` | puts them together; C5 motion plus the small moving parts |
+| `c6_count.mjs`, `c6_views.mjs` | faces per module and level; close pictures per module |
+
+`c5_build`, `c5_seen` and `c5_clear` work on C6 by default, on C5 with `ROCKET=c5`.
+
+Bones new to the game all start with `mv_`, plus `soot_pit1` and `soot_pit2`. The model works without them, at rest:
+`mv_load mv_water mv_pump` (legs), `mv_lift`, `mv_fan mv_lock` (crane), `mv_ram_* mv_rod_*` (elbows of the arms), `mv_qd_* mv_rime` (hoses),
+`mv_lid mv_dlatch` (ship), `mv_hot2_* mv_hot1_*` (bells: orange, then dull red; hide both when cold).
+`mv_l0` shows at levels 1 and 2, `mv_l2` from 3, `mv_l3 mv_l3f mv_l3bl mv_l3br` at 4 only: an exporter that bakes one level melts or drops them.
