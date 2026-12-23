@@ -124,8 +124,8 @@ function upper(b) { // collar with bolts, cabin with a porthole on each side, no
 }
 
 // ------------------------------------------------------------------ small things
-const rock = paint((x, y, c) => { const k = c.face === 'up' ? 0.6 : 0, h = hsh(x >> 1, y >> 1, c.seed), g = hsh((x + 1) >> 1, y >> 1, c.seed + 5); return g > 0.66 ? `cu:${4 + k + (h > 0.5 ? 0.8 : 0)}` : `gm:${3 + k + (h < 0.3 ? -0.9 : h > 0.8 ? 0.6 : 0)}`; });
-const ore = (b) => b.group('ore', [0, 0, 0], () => b.box('ore', [-3.5, 0, -3.5], [3.5, 7, 3.5], rock));
+const rock = paint((x, y, c) => { const k = c.face === 'up' ? 0.6 : 0, h = hsh(x >> 1, y >> 1, c.seed), g = hsh((x + 1) >> 1, y >> 1, c.seed + 5); return g > 0.76 ? `cu:${4.4 + k + (h > 0.5 ? 0.8 : 0)}` : `st:${2.7 + k + (h < 0.3 ? -0.8 : h > 0.8 ? 0.7 : 0)}`; });
+const ore = (b) => b.group('ore', [0, 0, 0], () => b.box('ore', [-3.9, 0, -3.5], [3.9, 7, 3.5], rock));
 function pallet(b) { // y = 0 is the top of the rails
   b.box('pallet#1', [-13, 4, -13], [13, 7, 13], metal('gm', 3, plated(7))); b.box('pallet#2', [-13.6, 4.6, -8], [13.6, 6.4, 8], metal('or', 3.2, rivets(4)));
   for (const [i, [x, z]] of [[-8, -10], [8, -10], [-8, 10], [8, 10]].entries()) b.group(`wheel${i}`, [x, 2.8, z], () => { b.prism(`wheel${i}`, [x, 2.8, z], 2.75, 2.2, 'z', metal('st', 3.6), 8); });
@@ -140,19 +140,22 @@ function table(b) {
 }
 // the hull former: the plate goes in between two rolls, the hull comes up out of the drum
 function former(b) {
-  for (const s of [-1, 1]) { b.box(`side${s}`, [s * 15, 0, -18], [s * 19, 14, 18], frame); b.box(`cap${s}`, [s * 14.6, 14, -18.4], [s * 19.4, 16, 18.4], orange); b.box(`wall${s}`, [-15, 0, s * 15], [15, s < 0 ? 8.6 : 12, s * 18], s < 0 ? frame : metal('or', 3.2, plated(9))); }
+  for (const s of [-1, 1]) { b.box(`side${s}`, [s * 15, 0, -18], [s * 19, 14, 18], frame); b.box(`cap${s}`, [s * 14.6, 14, -18.4], [s * 19.4, 16, 18.4], orange); b.box(`wall${s}`, [-15, 0, s * 15], [15, s < 0 ? 8.6 : 12, s * 18], s < 0 ? frame : metal('gm', 3.3, plated(9))); }
   b.box('bridge', [-14.6, 13.6, -18.2], [14.6, 15.95, -15], orange);
   const roller = paint((x, y) => `st:${(x >> 1) % 4 === 0 ? 5.4 : 3.6}`);
   b.group('roll', [0, 13.2, -21.6], () => b.prism('roll', [0, 13.2, -21.6], 2.4, 24, 'x', roller, 8)); b.group('roll2', [0, 6.7, -21.6], () => b.prism('roll2', [0, 6.7, -21.6], 2.4, 24, 'x', roller, 8));
   b.box('tray#1', [-7, 7.4, -36], [7, 9.1, -24.6], steel); for (const s of [-1, 1]) b.box(`tray#${s > 0 ? 3 : 2}`, [s * 4.4, 0, -34], [s * 7, 7.4, -31], iron);
   b.group('push', [0, 9.2, -35], () => b.box('push', [-4, 9.2, -36], [4, 11.4, -34.4], brass));
-  for (const s of [-1, 1]) { b.box(`cheek${s}`, [s * 12.4, 0, -24.6], [s * 15, 17, -18.4], orange); b.box(`shaft${s}`, [s * 15, 11, -23.2], [s * 16.6, 15.4, -20], brass); }
+  for (const s of [-1, 1]) { b.box(`cheek${s}`, [s * 12.4, 0, -24.6], [s * 15, 17, -18.4], iron); b.box(`shaft${s}`, [s * 15, 11, -23.2], [s * 16.6, 15.4, -20], brass); }
   b.box('dial', [19, 5, -4], [20.4, 12, 4], metal('iv', 4, (s) => { for (let i = 0; i < 4; i++) s.px(1 + i, 5 - i, 'rd:3'); }));
 }
 // what lifts the hull out of the drum
 function plunger(b) { b.prism('plate', [0, -1, 0], 9, 2, 'y', metal('st', 3, rivets(4)), 8); b.box('jack', [-3, -40, -3], [3, -2, 3], paint((x, y) => `st:${y % 3 === 0 ? 5 : y % 3 === 1 ? 3.4 : 2}`)); }
 // the shaft of the raw blocks: a lift in an iron frame
 function magazine(b) {
+  // the heap waiting in its crate tells what the line eats
+  const heap = [[-9, 17, 9, 6], [0.5, 16.5, 8, 7.5], [-4, 24.5, 9, 7], [5.5, 25, 7, 5], [-3, 20.5, 8, 11]]; heap.forEach(([x, z, s, h], i) => b.box(`heap#${i}`, [x, 1 + i * 0.03, z], [x + s, h, z + s * 0.85], rock));
+  b.box('crate#1', [-11, 0, 14], [14.5, 1, 34.5], iron); for (const [n, f, t] of [[2, [-12.5, 0, 12.4], [16, 4.4, 14]], [3, [-12.5, 0, 34.5], [16, 4.4, 36.1]], [4, [-12.5, 0, 14], [-11, 4.4, 34.5]], [5, [14.5, 0, 14], [16, 4.4, 34.5]]]) b.box(`crate#${n}`, f, t, frame);
   for (const [x, z] of [[-6.6, -6.6], [6.6, -6.6], [-6.6, 6.6], [6.6, 6.6]]) b.box(`post${x}${z}`, [x - 1.6, 0, z - 1.6], [x + 1.6, 12, z + 1.6], frame);
   for (const s of [-1, 1]) { b.box(`rail_x${s}`, [-5, 9, s * 6.6 - 1.2], [5, 11.6, s * 6.6 + 1.2], orange); b.box(`rail_z${s}`, [s * 6.6 - 1.2, 9, -5], [s * 6.6 + 1.2, 11.6, 5], orange); b.box(`low_x${s}`, [-5, 0, s * 6.6 - 1.2], [5, 2.4, s * 6.6 + 1.2], frame); b.box(`low_z${s}`, [s * 6.6 - 1.2, 0, -5], [s * 6.6 + 1.2, 2.4, 5], frame); }
 }
@@ -184,7 +187,7 @@ function deck(b) {
 
 const id = process.argv[2];
 const MODELS = {
-  arm_jaw: (b) => arm(b, LIGHT, 'jaw'), arm_magnet: (b) => arm(b, LIGHT, 'magnet'), arm_torch: (b) => arm(b, LIGHT, 'torch'), arm_driver: (b) => arm(b, LIGHT, 'driver'), arm_yoke: (b) => arm(b, HEAVY, 'yoke', { wide: 1.6 }),
+  arm_jaw: (b) => arm(b, LIGHT, 'jaw'), arm_magnet: (b) => arm(b, LIGHT, 'magnet'), arm_torch: (b) => arm(b, LIGHT, 'torch'), arm_driver: (b) => arm(b, LIGHT, 'driver'), arm_yoke: (b) => arm(b, HEAVY, 'yoke', { wide: 1.6, skin: metal('st', 3.1, plated(9)), sleeve: metal('gm', 3.4, plated(9)) }),
   lower, upper, ore, pallet, table, plunger, former, magazine, pad, deck,
 };
 fs.mkdirSync(OUT, { recursive: true });
