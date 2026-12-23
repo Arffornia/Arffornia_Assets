@@ -558,7 +558,7 @@ export function build(b, { mat: plainMat }) {
   b.group('tank_lever', [39.1, LEVER_P[0], LEVER_P[1]], () => {
     const ang = { origin: [39.1, LEVER_P[0], LEVER_P[1]], rotation: [-leverFor(0), 0, 0] };
     b.box('tank_lever#1', [38.4, LEVER_P[0] - 1.5, SZ - 0.5], [39.85, LEVER_P[0] + 1.5, LZ + 1.5], M.wood, ang);
-    b.box('tank_lever#2', [38.3, LEVER_P[0] - 1, LEVER_P[1] - 1], [40, LEVER_P[0] + 1, LEVER_P[1] + 1], M.iron);
+    b.box('tank_lever#2', [38.3, LEVER_P[0] - 1, LEVER_P[1] - 1], [40, LEVER_P[0] + 1, LEVER_P[1] + 1], M.band);
   });
   pipe(b, 'tar_pipe', { path: [[30, 4.6, -9.2], [30, 4.6, -1.3]], r: 1.1, carries: 'tar', from: 'fluid', to: 'pit', cause: 'tank' });
 
@@ -683,7 +683,7 @@ export function build(b, { mat: plainMat }) {
     teeth(b, 'preview_item_slot_2', [P2[0], RT + 1, LZ], 'y', 3.8, 4, 1.6, 1.5, M.gear, { start: 5, phase: 22.5 });
     b.group('preview_item_slot_2_tar', [P2[0], RT + 2, LZ], () => {
       b.prism('preview_item_slot_2_tar', [P2[0], RT + 1.9, LZ], 2.5, 0.3, 'y', M.tarGear, 8);
-      b.box('preview_item_slot_2_tar#9', [P2[0] - 1.1, RT + 1.8, LZ - 1.1], [P2[0] + 1.1, RT + 2.2, LZ + 1.1], M.gear);
+      b.box('preview_item_slot_2_tar#9', [P2[0] - 1.1, RT + 1.8, LZ - 1.1], [P2[0] + 1.1, RT + 2.2, LZ + 1.1], metal('st', 4));
     });
   }));
   // the output stack stands on the tray of the exit, upright, facing south, where the working part comes to rest
