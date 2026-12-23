@@ -75,6 +75,8 @@ const studs = (step = 7) => (s) => { const tall = s.h > s.w, len = tall ? s.h : 
 const cornerBolts = (s) => { if (s.w > 4 && s.h > 4) for (const x of [1, s.w - 2]) for (const y of [1, s.h - 3]) bolt(s, x, y); };
 const iron = metal('gm', 3, plated(8)), frame = metal('gm', 3.5, studs()), foot = metal('gm', 4, studs(5)), cast = metal('gm', 2.5, plated(7)), sheet = metal('cu', 5.3), die = metal('st', 2.6, (s) => { if (s.w > 4 && s.h > 4) s.shr(2, 2, s.w - 4, 1, 0.8).shr(2, s.h - 3, s.w - 4, 1, -0.8); });
 const livery = metal('or', 3.2, plated(7));
+// the back plate of the head: its top band is the iron collar of the input port
+const collared = { paint(c) { livery.paint(c); if (c.face !== 'down') frame.paint(new Proxy(c, { get: (o, k) => (k === 'put' ? (x, y, ...r) => (c.face === 'up' || y < 3) && o.put(x, y, ...r) : typeof o[k] === 'function' ? o[k].bind(o) : o[k]) })); } };
 // the maker's plate: a wheel and a sheet, cast in brass
 const MARK = ['..###..===.', '.#...#.....', '.#.#.#.===.', '.#...#.....', '..###..===.'];
 const maker = metal('br', 2.6, (s, f) => { if (f === 'south') MARK.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') s.px(x + 1, y + 1, c === '#' ? 'br:5' : 'st:5'); })); });
@@ -164,7 +166,7 @@ export function build(b) {
   b.box('post#1', [15.8, 4.4, -6.2], [18.6, 29.4, -3.4], frame); b.box('post#2', [14.8, 3, -7.2], [19.6, 4.4, -2.6], foot);
   b.box('beam', [15.4, 29.4, -7.6], [19, 32, 8.2], livery);
   b.box('magazine#1', [19, 29.4, -7.6], [26, 32, 0.8], cast); b.box('magazine#2', [19, 29.4, 6.2], [26, 32, 8.1], cast); b.box('magazine#3', [23, 29.4, 0.8], [26, 32, 6.2], cast);
-  b.box('sight#1', [17.4, 32, 8], [30.6, 42, 9.2], sight); b.box('sight#2', [15.4, 29.4, 8.2], [26, 32, 10], livery); b.box('ear#2', [17.4, 32, -9.2], [30.6, 45.4, -8], livery);
+  b.box('sight#1', [17.4, 32, 8], [30.6, 42, 9.2], sight); b.box('sight#2', [15.4, 29.4, 8.2], [26, 32, 10], livery); b.box('ear#2', [17.4, 32, -9.2], [30.6, 45.4, -8], collared);
   // an iron collar round the input port: it stands in the head of the press instead of on it
   for (const [i, [f, t]] of [[[15, 42, 8], [32, 45.4, 9.4]], [[14.6, 41.98, -8], [16, 45.38, 8]], [[31, 41.98, -8], [31.98, 45.38, 8]]].entries()) b.box(`collar#${i + 1}`, f, t, i > 1 ? iron : frame);
   b.group('blank', [DIE, SILL, CZ], () => { b.box('blank#1', [DIE - THICK, SILL, CZ - 2.2], [DIE, SILL + 6, CZ + 2.2], sheet); });
