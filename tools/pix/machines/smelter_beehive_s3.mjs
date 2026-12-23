@@ -59,7 +59,7 @@ const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const ramp = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const [name, level] = pick(x, y, c), colour = hexRgb(RAMPS[name][Math.max(0, Math.min(4, level))]); c.put(x, y, colour); if (GLOW.has(name)) c.glow(x, y, colour); } } });
 
 export function build(b) {
-  floor(b, 'floor', { variant: 'slabs', holes: [[1, 1], [1, 2], [2, 1]], seed: 4 });
+  floor(b, 'floor', { variant: 'slabs', tone: 'dark', holes: [[1, 1], [1, 2], [2, 1]], seed: 4 });
   port(b, 'ore', { kind: 'item_in', face: 'up', cell: [1, 1] });
   port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] });
   itemExit(b, 'out', OUT);
