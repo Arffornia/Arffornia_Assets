@@ -76,10 +76,11 @@ The production lint does not look into this folder and C5 would not pass it (ove
 | File | Role |
 |---|---|
 | `c5_spec.mjs`, `c5_kit.mjs`, `c5_model.mjs` | sizes, materials and texture packing, geometry |
-| `c5_port.mjs` | copies the item input port from the block pack, texel for texel |
+| `c5_site.mjs` | what each level adds on the quay, left and right |
+| `c5_port.mjs` | copies the item, fluid, energy and kinetic input ports from the block pack, texel for texel, on whole block cells |
 | `c5_motion.mjs`, `c5_fx.mjs`, `c5_livery.mjs` | pose, puffs and colours, all pure functions of time |
 | `c5_build.mjs` | writes `models/c5_rocket.bbmodel`, and the page with `--page <html> --esbuild <bin>` |
 | `c5_page/` | source of that page: scene, model, puffs, sound, controls |
 | `c5_seen.mjs`, `c5_seen.json` | faces a player can see; the rest is dropped. After a change of shape: build with `--full --page <tmp.html>`, run `c5_seen.mjs <tmp.html>`, build again |
-| `c5_clear.mjs` | every moving part against all others over the loading and the three flights; fails past 2.5 px |
+| `c5_clear.mjs` | every moving part against all others over the loading and the flights, at the four levels; fails past 2.5 px |
 | `c5_shots.mjs`, `c5_live.mjs` | pictures of any moment; a visitor's clicks with frames per second |
