@@ -62,6 +62,8 @@ function pose() {
   // the flywheel turns the winch: slow at rest, fast when the tower works
   spin += Math.max(0, Math.min(0.1, S.clock - spinAt)) * (12 + 150 * g.work); spinAt = S.clock; bones.wheel = { r: [0, 0, spin] }; bones.pinion = { r: [0, 0, -spin * WHEEL] }; bones.portk_gear = { r: [0, 0, spin * WHEEL] };
   applyPose(model, bones);
+  // the soot of the flight fades while the frost climbs, what is left is the wear of the rocket
+  for (const k of ['l', 'r']) for (const [n, need] of [['soot_', 2], ['soot2_', 10]]) model.bones.get(n + k)?.traverse((o) => { if (o.isMesh) { o.material.transparent = true; o.material.opacity = S.flights >= need ? 1 : g.grime; } });
   for (const m of model.frosts) { const n = m.parent.name, booster = /frost_[lr]$/.test(n); m.userData.level(/frost_t/.test(n) ? g.frost.tank : booster ? g.frost.boost : g.frost.ship); }
   env.uTime.value = fl ? S.t : -99; env.uClock.value = S.clock; env.uVent.value = fl ? (S.t < G.I ? 1 : 0) : g.vent * 0.95 + 0.02; idle.visible = !fl || S.t < G.I + 0.1;
   if (fl) { const f = fxFor(S.grade); f.visible = true; f.userData.at(S.t); } else for (const f of Object.values(fxs)) f.visible = false;
