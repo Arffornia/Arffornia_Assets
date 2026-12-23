@@ -22,7 +22,7 @@ export function lamp(b, n, { h = 80, quay, twin = false } = {}) {
   box(b, `${n}_box`, [-2.6, 8, 4.4], [2.6, 19, 6], fuses, only('south', 'east', 'west', 'up')); b.box(`${n}_door`, [-2.6, 8, 5.8], [2.6, 19, 6.6], door, { origin: [-2.6, 8, 6], rotation: [0, -62, 0] });
   const reach = (s) => { const k = s > 0 ? '' : 'b', z = 19 * s;
     bar(b, `${n}_arma${k}`, [0, h - 9, s * 1.5], [0, h + 5, s * 10], 3, 3, M.pole); bar(b, `${n}_armb${k}`, [0, h + 5, s * 9], [0, h + 5.01, s * 20], 3, 3, M.pole); bar(b, `${n}_stay${k}`, [0, h - 22, s * 2], [0, h + 4, s * 13], 1.4, 1.4, M.brass);
-    box(b, `${n}_neck${k}`, [-2.4, h - 2, z - 2.4], [2.4, h + 7, z + 2.4], M.brass); cone(b, `${n}_shade${k}`, [0, z], h - 8, h - 1, 9.5, 3, enamel, { sides: 8, t: 1, hide: ['east', 'west', 'up', 'down'], inside: true }); cyl(b, `${n}_rim${k}`, [0, z], h - 9, h - 7.4, 9.8, M.cream, { ...R8, cap: 'none' }); cyl(b, `${n}_crown${k}`, [0, z], h - 2.2, h - 0.2, 3.9, M.brass, { ...R8, cap: 'up' });
+    box(b, `${n}_neck${k}`, [-2.4, h - 2, z - 2.4], [2.4, h + 7, z + 2.4], M.brass); cone(b, `${n}_shade${k}`, [0, z], h - 8, h - 1, 9.5, 3, enamel, { sides: 8, t: 1, hide: ['east', 'west', 'up', 'down'], inside: true }); cyl(b, `${n}_crown${k}`, [0, z], h - 2.2, h - 0.2, 3.9, M.brass, { ...R8, cap: 'up' });
     box(b, `lit_yard_${n}${k}`, [-2.6, h - 10, z - 2.6], [2.6, h - 3, z + 2.6], bulb, only('down', 'north', 'south', 'east', 'west')); };
   reach(1); if (twin) reach(-1); box(b, `${n}_top`, [-2, h, -2], [2, h + 4, 2], M.orange);
   if (quay === undefined) return;

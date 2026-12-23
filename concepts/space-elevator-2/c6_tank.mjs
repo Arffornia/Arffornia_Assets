@@ -39,7 +39,7 @@ export const rimR = metal('blood', 4, { step: 0 });
 export const handwheel = (b, bone, [x, y, z], r = 5) => { box(b, `${bone}_w`, [x - r, y - r, z], [x + r, y + r, z + 1.2], wheelM, only('south', 'north')); roll(b, `${bone}_r`, [x, y, z + 0.6], r, 2.2, 'z', rimR, { cap: false }); box(b, `${bone}_h`, [x - 1.2, y - 1.2, z - 2.4], [x + 1.2, y + 1.2, z + 2], M.brass); };
 const slab = (b, n, w, d) => { box(b, `${n}_slab`, [-w, 0, -d], [w, 3, d], stone('stone', 4.4)); for (const s of [-1, 1]) { box(b, `${n}_edge${s}`, [s * w - (s > 0 ? 4 : 0.6), 0, -d - 0.4], [s * w + (s > 0 ? 0.6 : 4), 4, d + 0.4], M.iron); } };
 export { slab };
-const coat = (hue) => skin((s) => { s.fill(hue, 4); });
+const coat = (hue) => skin((s) => { s.fill(hue, 4); const v = s.h > s.w, L = v ? s.h : s.w; for (let l = 9; l < L - 2; l += 20) v ? s.shr(0, l, s.w, 1, -1.8).shr(0, l + 1, s.w, 1, 1.3) : s.shr(l, 0, 1, s.h, -1.8).shr(l + 1, 0, 1, s.h, 1.3); });
 export const PIPE = { ox: coat('teal'), fuel: coat('orange') };
 // round pipe from f to t; the ends reach half a pipe further so that bends close
 export const run = (b, n, f, t, r, m) => { const k = [0, 1, 2].find((i) => Math.abs(t[i] - f[i]) > 0.01), c = f.map((v, i) => (v + t[i]) / 2), len = Math.abs(t[k] - f[k]) + r * 1.2; if (k === 1) cyl(b, n, [c[0], c[2]], c[1] - len / 2, c[1] + len / 2, r, m, { ...R8, cap: 'none' }); else roll(b, n, c, r, len, k ? 'z' : 'x', m, { cap: false }); };
