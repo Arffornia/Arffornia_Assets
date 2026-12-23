@@ -48,7 +48,7 @@ const claw = (G, k, t) => (G.L.boosters ? ramp(t, G.F - 4.4, G.F - 3.8) - ramp(t
 // the head slides back along its arm before the arm swings away, and reaches out for the catch
 const reach = (G, k, t) => (G.L.boosters ? -18 * (ramp(t, G.F - 3.8, G.F - 3) - ramp(t, caught(G, k) - 1, caught(G, k) - 0.4)) : 0);
 // jaws of the cradle: 0 closed round the ship, 1 folded back beside the tower. They travel closed.
-const jaws = (G, t) => ramp(t, G.F - 2, G.F - 0.7) - ramp(t, G.F + 3.6, G.F + 5) + ramp(t, G.S - 9, G.S - 7) - ramp(t, G.S - 1.1, G.S);
+const jaws = (G, t) => ramp(t, G.F - 2, G.F - 0.7) - ramp(t, G.F + 8.6, G.F + 10.4) + ramp(t, G.S - 9, G.S - 7) - ramp(t, G.S - 1.1, G.S);
 const cradle = (o, u) => { for (const k of ['l', 'r']) { const s = SIDE[k]; o[`jaw_${k}`] = { r: [0, s * 58 * ramp(u, 0, 0.85), 0] }; o[`finger_${k}`] = { r: [0, s * 52 * ramp(u, 0.15, 1), 0] }; } };
 
 // fall with the engines off, then a long burn that ends almost still; h is the height over the catch point, in px

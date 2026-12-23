@@ -8,7 +8,7 @@ export function film(grade, t, level, bones, clock) {
   if (t < I + (g ? 0.35 : 0.2)) return [[24, 23.5, 13 + sway], [0, 21.5, -1], 52];
   if (t < F + 1.7) return [[15 + sway, 1.62, 36 + (t - I) * 0.8], [0, 23 + sh[1] * 0.6, 0], 74];
   if (t < Ts - 0.5 || (!G.boosters && t < F + 7)) return [[-58, 6 + (t - F), 88], [sh[0] * 0.5, 30 + sh[1] * 0.93, sh[2] * 0.7], 50];
-  if (G.boosters && t < Ts + 5) { const by = b('booster_r')[1] + 30, y = mix(by, Math.min(sh[1] + 38, by + 200), 0.5), D = Math.max(66, Math.min(165, Math.abs(sh[1] - by) * 0.8 + 56)); return [[-D * 0.66, y - 16, D * 0.75], [0, y, -6], 62]; }
+  if (G.boosters && t < Ts + 5) { const by = b('booster_r')[1] + 30, k = ramp(t, Ts + 1.3, Ts + 2.8), gap = Math.abs(sh[1] + 45 - by), y = mix(by + Math.min(gap, 130) / 2, by, k), D = mix(Math.min(150, gap * 0.95 + 58), 88, k); return [[-D * 0.66, y - 16, D * 0.75], [0, y, -6], 62]; }
   // the empty tower gets ready: the carriage climbs, the jaws travel closed
   if (t < F + 17 || (!G.boosters && t < S - 18)) { const a = -0.55 + (t - F) * 0.012, y = 34 + 20 * ramp(t, F + 6, F + 15); if (t < F + 17) return orbit(a, 46, y + 3, y + 2, 56); const w = (t - F - 17) / Math.max(1, S - F - 35); return orbit(mix(-0.9, 0.7, w), 60, 15, 24, 56); }
   if (G.boosters && t < C + 11) {
