@@ -23,15 +23,15 @@ ports, joints, waivers and effects to `b.meta`. **Do not declare them a second t
 
 | Part | Options | Notes |
 |---|---|---|
-| `port` | `kind`: `item_in`, `energy_in`, `fluid_in`, `fluid_out`, `kinetic_in`, `firebox`; `face`; `cell` | The very block the player places, a whole block of 16 px. Leave its cell empty. `kinetic_in` turns the bone `<name>_gear` about the axis of its face; `firebox` burns with `fireTracks(name, L, lit?)`. Only `item_in` is meant for `face: 'up'`. |
-| `itemExit` | `face`, `cell`, `closing`: `curtain` or `flap`, `item`: `{ size: [across, height, along], metal: [ramp, level] }` | The Item Output Port with a real mouth. Needs the cell behind its front free. Largest item: 8 x 2.4 x 4.4. |
-| `exitTracks` | same options, then `{ L, t0, gone, ready, g }` | The item is there at full size, hidden, `ready` s before `t0`; pushed from `t0`; it speeds up on the chute; taken away at `gone`. Start the mould or press so that it ends just before `t0 - ready`. |
-| `brick` | `from`, `to`, `cut` (cut corners, every side stays 3 px or longer), `palette`: `orange`, `red`, `fire`; `seed`, `hide` | One flat colour per brick, on every face and round the corners. Heights in multiples of 3 end on a joint. |
-| `floor` | `variant`: `slabs`, `deck`, `brick`; `holes`: cells of the ports; `grates`: cells with an open grating (`deck`); `palette`, `seed` | Covers the footprint, 3 px high: the machine starts at y = 3. |
-| `chimney` | `at` [x, z], `y0`, `y1`, `w` (8), `top`: `crown`, `cowl`, `pot`; `palette`, `door` (a face), `bands`, `foot`, `from`, `cause`, `when` if the fire goes out | Real flue, smoke included. `from` is the part it stands on or touches, `cause` the fire. |
+| `port` | `kind`: `item_in`, `energy_in`, `fluid_in`, `fluid_out`, `kinetic_in`, `firebox`; `face`; `cell`; `depth` (16) | The very block the player places, a whole block of 16 px. Leave its cell empty. `depth` from 7 to 10.6 draws only the front of `fluid_in` or `energy_in`, for a mechanism that needs the rest of the cell. The other ports are slanted, move or have details finer than a texel, and stay whole. `kinetic_in` turns the bone `<name>_gear` about the axis of its face; `firebox` holds coals and tongues of flame with real depth, which burn with `fireTracks(name, L, lit?)`. Only `item_in` is meant for `face: 'up'`. |
+| `itemExit` | `face`, `cell`, `closing`: `curtain` or `flap`, `item`: `{ size: [across, height, along], metal: [ramp, level], hot }`; or `shallow: true` alone | The Item Output Port with a real mouth. Needs the cell behind its front free. Largest item: 8 x 2.4 x 4.4, smallest: 2 x 0.5 x 2; the kit refuses any other. `hot: true`: the item comes out glowing and cools on the chute, in two steps. `shallow: true`: the same rim round a mouth 3 px deep, open at the top, for a machine that needs the rest of the cell. The machine drops its own product behind the upper bar, on the tray (up to 11.4 px across, between 0.8 and 2.6 px behind the face); no `exitTracks`. |
+| `exitTracks` | same options, then `{ L, t0, gone, ready, g }` | The item is there at full size, hidden, `ready` s before `t0`; pushed from `t0`; it speeds up on the chute; taken away at `gone`. Start the mould or press so that it ends just before `t0 - ready`. The clip lasts until the pusher is back: `L` is at least `t0 + 2.15`. |
+| `brick` | `from`, `to`, `cut` (cut corners, every side stays 3 px or longer), `palette`: `orange`, `red`, `fire`; `seed`, `hide`, `openings`: `[[from, to], ...]` | One flat colour per brick, on every face and round the corners. `openings` are boxes left empty, for the cells of the ports the wall goes round. A wall is 3 px thick or more, or a brick could not turn its corners. Heights in multiples of 3 end on a joint. |
+| `floor` | `variant`: `slabs`, `deck`, `brick`; `holes`: cells of the ports; `grates`: cells with an open grating (`deck`); `tone`: `dark` (slate and black iron, not for `brick`); `palette`, `seed` | Covers the footprint, 3 px high: the machine starts at y = 3. On 3 x 3 blocks `deck` takes 31 cubes, `slabs` 44. |
+| `chimney` | `at` [x, z], `y0`, `y1`, `w` (8), `top`: `crown`, `cowl`, `pot`; `palette`, `door` (a face), `bands`, `foot`, `from`, `cause`, `when` if the fire goes out | Real flue, smoke included. `from` is the part it stands on or touches, `cause` the fire. A door needs 8.5 px of brickwork between the foot and the head; the bands stay above it, as many as fit. |
 | `pipe` | `path`: points at right angles, `r` (1.5), `carries`: `steam`, `water`, `smoke`; `from`, `to`, `cause` | Copper and brass carry steam, blue carries water, dark iron carries smoke. `from` and `to` name the parts it touches. |
-| `exhaust`, `exhaustTracks` | `at` [x, z], `y0`, `y1`, `r`, `face`, `carries`, `from`, `cause`, `when`: `[[t0, t1], ...]` | Open end with a lid that the pressure lifts. `cause` is the bone that moves just before each puff. |
-| `valve` | `at` (centre of the pipe), `pipe` (its name), `face`, `r` | The bone `<name>_wheel` turns if the clip opens it. |
+| `exhaust`, `exhaustTracks` | `at` [x, z], `y0`, `y1`, `r`, `face`, `carries`, `from`, `cause`, `when`: `[[t0, t1], ...]`, `clip` (`'working'`): the clip, or list of clips, where it lets go | Open end with a lid that the pressure lifts. `cause` is the bone that moves just before each puff. The steam comes out in `clip` only, and `when` is in its time: put `exhaustTracks` in the same clip. A clip the machine does not have is an error. |
+| `valve` | `at` (centre of the pipe), `pipe` (its name), `face` (`up` too: the wheel lies on top), `r` | The bone `<name>_wheel` turns if the clip opens it. |
 | `gauge`, `gaugeTracks` | `at` (centre of its back), `face`; then `value(t)` from 0 to 1 | |
 | `lamp`, `lampTracks` | `at`, `face`, `colour`: `amber`, `red`, `white`; then `[[t0, t1], ...]` when lit | |
 | `portal`, `panel` | `from`, `to`, `post`; `from`, `to`, `face`, `ramp` (`iv` by default; keep orange for exits and blue for entries) | Iron frame with feet and gussets; raised enamel panel. |
@@ -48,20 +48,22 @@ They bind a model as soon as it uses one part of the kit. Code `tools/lint/kit.m
 | Check | Rule | Why |
 |---|---|---|
 | `kit-copy` | A part that says it comes from the kit has the cubes and texels the kit makes. | A part is judged once. Change its options, or the kit for everybody. |
-| `kit-ports` | Every port is made by `port` or `itemExit`. | K2 |
+| `kit-ports` | Every port is made by `port` or `itemExit`. One cut with `depth` shows the whole block's front, pixel for pixel, is closed at the back, and nothing goes more than 1 px into it in any clip. | K2 |
 | `kit-brick` | One brick, one colour on all its faces. No brickwork painted by hand. | K3, K4 |
 | `kit-floor` | A machine of two blocks or more stands on `floor`. | K1 |
-| `kit-pipes` | Every pipe or vent says what it carries, `from`, `to` and `cause`; it touches both ends; an open end lets something out, and its cause moves in the second before, or all the time when `when` is not given. | M1 |
+| `kit-pipes` | Every pipe or vent, by its name (`pipe`, `vent`, `steam_main`, `water_feed`...), says what it carries, `from`, `to` and `cause`; it touches both ends; an open end lets something out, and its cause moves in the second before, or all the time when `when` is not given. A fire has no mechanism: as a cause it is at work while its flames are lit and move, so smoke ends within a second of the fire. | M1 |
 | `kit-through` | No part goes more than 1 px into another in any clip, checked at 80 Hz and in between. A wanted contact is declared: `meta.contacts: [{ a, b, why }]`. A waiver for the pose at rest does not count. | M2 |
 | `kit-item` | The product never grows or shrinks in view, appears where nobody sees it, and speeds up when it falls. `carried: [[t0, t1]]` on its joint when the machine lowers it. | M4 |
 
-## Where the four machines stand (2026-12-23)
+## Cubes and bones: one limit
 
-| Machine | Ports | Brick | Floor | Pipes | Through | Item |
-|---|---|---|---|---|---|---|
-| Assembler v8 | 4 by hand | firebox, hearth | slate deck | 8 say nothing | 4 pairs | 4 grow in view |
-| Smelter, second finish | right blocks, placed by hand | kiln and chimney | iron deck | chimney, door | none | ingot grows, and slides at a constant speed |
-| Bell vessel v3 | 3 by hand | hearth, stack | slabs | 46 say nothing | 22 pairs | none |
-| Great wheel v2 | 2 by hand | stack | slabs | 29 say nothing | 34 pairs, the rod through the knee and the tie rod first | none |
+400 cubes and 48 bones for the model a machine shows in the world, whatever its size: the limits of spec 032, which
+`make perf-models` checks in Arffornia_Mods (`tools/perf/budgets.json`). `budget` in the lint reads the same two numbers
+(`tools/lint/rules.json`) and counts what the export keeps, so not the `preview_*` groups. Structures bigger than 5 x 5
+blocks have the limit of the Space Elevator: 1,500 cubes, 80 bones.
 
-Many pairs of the bell and the wheel are pins in their holes: declare them. The others are real.
+Until 2026-12-23 the lint counted moving bones only, 6 to 14 with the size of the machine. That number came with the first
+version of the lint (5928f1d) without a measurement, and one fire, one exit and one gauge of the kit already take 7. What the
+client benchmark of spec 032 allows to say (RTX 5080): 50 Smelters of 50 cubes and 6 bones cost 5.72 ms, the Elevator of
+1,387 cubes and 65 bones about 2.0 ms. That puts a cube near 0.9 microseconds and a bone at 11 at most, because all the fixed cost of
+each machine is counted with its bones. A bone is therefore not free: below 48, still remove the ones that show nothing.
