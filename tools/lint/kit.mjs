@@ -12,7 +12,7 @@ const glob = (pat) => new RegExp(`^${pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').re
 const px = (blocks) => (blocks / PX).toFixed(1);
 const at = (t) => `${t.toFixed(2)} s`;
 const NORMAL = { north: [0, 0, -1], south: [0, 0, 1], west: [-1, 0, 0], east: [1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
-const PIPE_NAME = /(^|_)(pipe|vent|exhaust|duct|tube|flue|chimney|stack|riser|manifold)(?=_|\d|#|-|$)|^(main|branch|feed)_(run|fl|elbow)|^(safety|ex)_(lip|mouth|elbow|box)/i;
+const PIPE_NAME = /(^|_)(pipe|vent|exhaust|duct|tube|flue|chimney|stack|riser|manifold)(?=(?:s|es)?(?:_|\d|#|-|$))|(^|_)(main|outlet|feed|branch|safety|ex)(s|es)?([_-]?\d+)?(?=#|$)|^(main|branch|feed)_(run|fl|elbow)|^(safety|ex)_(lip|mouth|elbow|box)/i;
 
 function texels(json) {
   const url = json.textures?.[0]?.source || ''; if (!url.startsWith('data:image/png;base64,')) return null;
@@ -21,10 +21,11 @@ function texels(json) {
 }
 const drawn = (el) => Object.entries(el.faces || {}).filter(([, f]) => f && f.texture !== null && f.texture !== undefined && f.uv);
 
-export function lintKit(json, rules, only) {
+// onWaived(waiver) is told of each entry of meta.lint.allow that silenced something here
+export function lintKit(json, rules, only, onWaived = () => {}) {
   const meta = json.arffornia || {}, out = [], read = texels(json), parts = meta.kit || [];
   const add = (check, msg, names = [], extra = {}) => { if (!only || only.includes(check)) out.push({ check: `kit-${check}`, level: 'error', msg, parts: names, ...extra }); };
-  const ctx = { json, meta, rules, add, read, parts, sk: skeleton(json), made: new Set() };
+  const ctx = { json, meta, rules, add, onWaived, read, parts, sk: skeleton(json), made: new Set() };
   checkCopies(ctx); checkPorts(ctx); checkBrick(ctx); checkFloor(ctx); checkPipes(ctx); checkThrough(ctx); checkItems(ctx);
   return out;
 }
@@ -116,15 +117,15 @@ function checkFloor({ json, meta, add, parts }) {
 }
 
 // Every pipe says what it carries, from where to where, and why it flows; an open end lets something out when that happens (M1).
-function checkPipes({ json, meta, add, sk, made }) {
-  const pipes = meta.pipes || [], known = (n) => pipes.some((p) => n === p.name || n.startsWith(`${p.name}_`)), stems = [...new Set(json.elements.map((e) => stemOf(e.name)))], ours = new Set([...made].map(stemOf)), allow = (meta.lint?.allow || []).filter((w) => w.check === 'kit-pipes').map((w) => glob(w.a)), mute = stems.filter((n) => !n.startsWith('port_') && !ours.has(n) && PIPE_NAME.test(n) && !known(n) && !allow.some((r) => r.test(n)));
+function checkPipes({ json, meta, add, sk, made, onWaived }) {
+  const pipes = meta.pipes || [], known = (n) => pipes.some((p) => n === p.name || n.startsWith(`${p.name}_`)), stems = [...new Set(json.elements.map((e) => stemOf(e.name)))], ours = new Set([...made].map(stemOf)), allow = (meta.lint?.allow || []).filter((w) => w.check === 'kit-pipes'), waived = (n) => { const w = allow.find((q) => glob(q.a).test(n)); if (w) onWaived(w); return !!w; }, mute = stems.filter((n) => !n.startsWith('port_') && !ours.has(n) && PIPE_NAME.test(n) && !known(n) && !waived(n));
   if (mute.length) add('pipes', `${names(mute)}: nothing says what goes through, from where and why. Use pipe(), exhaust() or chimney(), or declare it in meta.pipes.`, mute);
   if (!pipes.length) return;
   const bones = new Set(sk.bones.keys()), rest = (() => { for (const g of sk.bones.values()) { const r = g.userData.rest; g.position.copy(r.p); g.rotation.copy(r.r); g.scale.copy(r.s); } sk.root.updateMatrixWorld(true); return obbs(sk); })();
   const of = (n) => rest.filter((o) => o.name === n || o.name.startsWith(`${n}#`) || o.name.startsWith(`${n}_`) || o.name.startsWith(`port_${n}`));
   for (const p of pipes) {
     const miss = ['carries', 'from', 'to', 'cause'].filter((k) => !p[k]); if (miss.length) { add('pipes', `pipe ${p.name} does not say its ${miss.join(', ')}.`, [p.name]); continue; }
-    const mine = of(p.name);
+    const mine = of(p.name), lost = (p.clips || []).filter((c) => !(json.animations || []).some((a) => a.name === c)); if (lost.length) add('pipes', `pipe ${p.name} works in the clip ${lost.join(', ')}, which the machine does not have.`, [p.name]);
     for (const end of ['from', 'to']) if (p[end] !== 'air' && !of(p[end]).some((o) => mine.some((m) => sat(o, m) >= -0.5 * PX))) add('pipes', `pipe ${p.name} does not touch ${p[end]}, where it says it ${end === 'from' ? 'starts' : 'ends'}.`, [p.name, p[end]]);
     const movers = [...bones].filter((n) => n === p.cause || n.startsWith(`${p.cause}_`)), anims = (json.animations || []).filter((a) => (p.clips ? p.clips.includes(a.name) : /working/.test(a.name)));
     if (!movers.length) { add('pipes', `pipe ${p.name}: its cause ${p.cause} is not a moving part of the machine.`, [p.name]); continue; }
@@ -135,7 +136,8 @@ function checkPipes({ json, meta, add, sk, made }) {
     // a pipe that says no moments flows all the time, so its cause has to work all the time
     for (const an of anims) for (const [t0] of p.when || Array.from({ length: Math.max(1, Math.floor(an.length)) }, (_, i) => [i + 1])) {
       const from = Math.max(0, t0 - 1), set = new Set(movers), idx = sk.elements.map((e, i) => i).filter((i) => { let n = sk.elements[i].obj.parent; while (n) { if (set.has(n.name)) return true; n = n.parent; } return false; });
-      poseAt(sk, from, an.name); let last = obbs(sk), moved = 0; for (let t = from; t <= Math.min(t0 + 0.2, an.length); t += 0.05) { poseAt(sk, t, an.name); const now = obbs(sk); for (const i of idx) moved = Math.max(moved, now[i].c.distanceTo(last[i].c), ...[0, 1, 2].map((k) => 1 - Math.abs(now[i].u[k].dot(last[i].u[k]))), Math.abs(now[i].e[0] - last[i].e[0])); last = now; }
+      // against the pose at the start, not the sample before: a slow turn adds up
+      poseAt(sk, from, an.name); const first = obbs(sk); let moved = 0; for (let t = from; t <= Math.min(t0 + 0.2, an.length); t += 0.05) { poseAt(sk, t, an.name); const now = obbs(sk); for (const i of idx) moved = Math.max(moved, now[i].c.distanceTo(first[i].c), ...[0, 1, 2].map((k) => 1 - Math.abs(now[i].u[k].dot(first[i].u[k]))), Math.abs(now[i].e[0] - first[i].e[0])); }
       if (moved < 1e-3) add('pipes', `${an.name}: ${p.name} lets go at ${at(t0)}, but ${p.cause} does not move in the second before.`, [p.name], { t: t0 });
     }
   }
@@ -143,8 +145,8 @@ function checkPipes({ json, meta, add, sk, made }) {
 
 // Nothing passes through anything in any clip (M2). Unlike the `sweep` check, a waiver for the pose at rest does not cover
 // the movement: a contact is declared in meta.contacts [{ a, b, why }]. Between two samples no part moves more than 1 px.
-function checkThrough({ json, meta, rules, add, sk }) {
-  const EMBED = rules.embedPx * PX, contacts = [...(meta.contacts || []), ...((meta.lint || {}).allow || []).filter((w) => w.check === 'sweep' || w.check === 'clip')].map((c) => ({ ...c, ra: glob(c.a), rb: glob(c.b || '*') }));
+function checkThrough({ json, meta, rules, add, sk, onWaived }) {
+  const EMBED = rules.embedPx * PX, contacts = [...(meta.contacts || []), ...((meta.lint || {}).allow || []).filter((w) => w.check === 'sweep' || w.check === 'clip')].map((c) => ({ from: c, ra: glob(c.a), rb: glob(c.b || '*') }));
   for (const c of meta.contacts || []) if (!c.why) add('through', `contact ${c.a} / ${c.b} has no "why".`);
   const joints = meta.joints || {}, light = sk.elements.map((e) => { let n = e.obj.parent; while (n) { if (joints[n.name]) return !!joints[n.name].light; n = n.parent; } return false; }), n = sk.elements.length, pairs = new Map();
   for (const an of json.animations || []) {
@@ -156,7 +158,7 @@ function checkThrough({ json, meta, rules, add, sk }) {
           const mj = sk.elements[j].mover; if (i === j || light[j] || Math.max(...O[j].e) < 0.1 * PX || mi === mj || !mi || (mj && j < i)) continue;
           if (![0, 1, 2].every((k) => B[i].min[k] < B[j].max[k] - EMBED && B[j].min[k] < B[i].max[k] - EMBED)) continue;
           const pen = sat(O[i], O[j]); if (pen <= EMBED + TOL) continue;
-          const [a, b] = [O[i].name, O[j].name]; if (contacts.some((c) => (c.ra.test(a) && c.rb.test(b)) || (c.ra.test(b) && c.rb.test(a)))) continue;
+          const [a, b] = [O[i].name, O[j].name]; const known = contacts.find((c) => (c.ra.test(a) && c.rb.test(b)) || (c.ra.test(b) && c.rb.test(a))); if (known) { onWaived(known.from); continue; }
           const key = `${stemOf(a)}|${stemOf(b)}`, h = pairs.get(key); if (!h || pen > h.pen + 1e-6) pairs.set(key, { a, b, pen, t: h ? h.t : t, clip: h ? h.clip : an.name });
         } }
     };

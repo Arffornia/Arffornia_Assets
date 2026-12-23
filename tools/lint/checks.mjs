@@ -270,7 +270,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   }
 
   // 8c. the shared kit (docs/KIT.md): its rules bind a model as soon as it uses one part
-  if (meta.kit) findings.push(...lintKit(json, rules));
+  if (meta.kit) findings.push(...lintKit(json, rules, undefined, (w) => { const i = meta.lint?.allow?.indexOf(w) ?? -1; if (i >= 0) waivers[i].used++; }));
   else if (meta.density && meta.kind === 'machine') add('kit', 'warn', 'no part comes from the shared kit (docs/KIT.md), so its rules are not checked. See `node tools/lint/kit-report.mjs <file>`.');
 
   // 9. budget

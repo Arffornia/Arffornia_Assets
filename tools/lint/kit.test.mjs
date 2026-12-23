@@ -151,3 +151,39 @@ for (const closing of ['curtain', 'flap']) for (const face of ['south', 'east', 
 
   assert.deepEqual([...check(json, 'item'), ...check(json, 'through')], []);
 });
+const vented = (turn) => small((b) => { b.group('shaft', [0, 4, 0], () => b.box('shaft', [-2, 2, -2], [2, 6, 2], metal())); pipe(b, 'line', { path: [[0, 6, 0], [0, 14, 0]], carries: 'steam', from: 'shaft', to: 'air', cause: 'shaft', when: [[1, 1.5]] }); b.meta.fx = [{ kind: 'steam', at: [0, 14, 0] }]; b.anim('working', 2, { shaft: { rotation: turn } }); });
+test('a centred part that turns slowly counts as a cause that moves', () => {
+  for (const axis of [0, 1, 2]) assert.deepEqual(check(vented([[0, [0, 0, 0]], [2, [0, 1, 2].map((k) => (k === axis ? 60 : 0))]]), 'pipes'), []);
+});
+test('a centred part that stands still is not a cause', () => {
+  assert.match(check(vented([[0, [0, 30, 0]], [2, [0, 30, 0]]]), 'pipes').join(), /line lets go at 1\.00 s, but shaft does not move/);
+});
+test('a part that moved only long before the puff is not a cause', () => {
+  const json = vented([[0, [0, 0, 0]], [0.4, [0, 60, 0]], [2, [0, 60, 0]]]); json.arffornia.pipes[0].when = [[1.6, 1.9]];
+
+  assert.match(check(json, 'pipes').join(), /shaft does not move in the second before/);
+});
+const named = (name) => check(small((b) => b.box(name, [-8, 4, -1], [8, 6, 1], metal())), 'pipes').join();
+for (const name of ['main', 'main#1', 'steam_main', 'outlet', 'steam_outlet', 'feed', 'feed2', 'water_feed', 'water_feed#3', 'branch', 'safety', 'ex', 'mains', 'steam_mains', 'outlets', 'feeds', 'branches', 'pipes', 'steam_pipes', 'vents', 'ducts', 'tubes', 'flues', 'chimneys', 'exhausts', 'stacks', 'risers', 'manifolds', 'main_run', 'safety_lip']) test(`a part called ${name} is taken for a pipe`, () => {
+  assert.match(named(name), /nothing says what goes through/);
+});
+for (const name of ['main_shaft', 'mainframe', 'domain', 'feeder', 'feed_table', 'branch_shelf', 'safety_rail', 'exit', 'index', 'stacker']) test(`a part called ${name} is not taken for a pipe`, () => {
+  assert.equal(named(name), '');
+});
+const waiverNotes = (allow, build = () => {}) => lintModel(small((b) => { port(b, 'ore', { kind: 'energy_in', face: 'south', cell: [0, 0] }); build(b); b.meta.lint = { allow: [...(b.meta.lint?.allow || []), ...allow] }; }), rules, { id: 'small' }).findings.map((f) => f.msg).filter((m) => /^waiver .* matches nothing/.test(m));
+test('a waiver that silences the pipe rule is not reported as unused', () => {
+  assert.deepEqual(waiverNotes([{ a: 'flue_rack', check: 'kit-pipes', why: 'a rack for flue brushes' }], (b) => b.box('flue_rack', [-8, 0, -4], [8, 3, -2], metal())), []);
+});
+test('a waiver of the pipe rule that silences nothing is still reported', () => {
+  assert.deepEqual(waiverNotes([{ a: 'crate', check: 'kit-pipes', why: 'not needed' }], (b) => b.box('crate', [-8, 0, -4], [8, 3, -2], metal())), ['waiver crate / * matches nothing: remove it.']);
+});
+test('a waiver that lets a clip through is not reported as unused', () => {
+  const swing = (b) => { b.box('bar', [-1, 0, -13], [1, 20, -11], metal()); b.group('arm', [-10, 10, -10], () => b.box('arm', [-12, 9, -8], [12, 12, -5], metal())); b.anim('working', 1, { arm: { position: [[0, [0, 0, 0]], [0.01, [0, 0, -12]], [0.02, [0, 0, 0]], [1, [0, 0, 0]]] } }); };
+
+  assert.deepEqual(waiverNotes([{ a: 'arm', b: 'bar', check: 'clip', why: 'a test' }], swing), []);
+});
+test('an exhaust that names a clip the machine does not have is refused', () => {
+  const json = example(); json.arffornia.pipes.find((p) => p.name === 'spent').clips = ['blocked'];
+
+  assert.match(check(json, 'pipes').join(), /spent .* clip blocked/);
+});
