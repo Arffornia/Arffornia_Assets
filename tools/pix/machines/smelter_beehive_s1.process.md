@@ -52,11 +52,11 @@ game until he approves this one.
 | Step | Part in the model | Animation (6 s loop, one ingot) |
 |---|---|---|
 | Load | the Item Input Port sunk in the crown, its rim under 3 px above the brick; ore in its mouth | none |
-| Fire | the Firebox in the middle of the front; the same fire behind two stoke holes, west and north | flame drawings |
+| Fire | the Firebox in the middle of the front; a coal bed and tall flames in it; the same fire behind two stoke holes, west and north | flame drawings, flicker |
 | Pour | tap in the wall above the output side, mould on rails on an iron bench over the output port | 0.3 to 1.7 s: the metal runs and rises in the mould |
-| Unmould | the mould rolls under its hood and its end plate shuts it, 2.2 to 2.95 s | the ingot drops out of sight into the port and the mould comes back empty |
-| Output | the kit's item exit with its curtain, just below the hood | pushed from 3.1 s, through the curtain, faster and faster down the chute, taken at 5.8 s |
-| Byproduct | slag notch and pot, right of the fire | none, the bone budget is spent on the casting |
+| Unmould | open hood beside the mould | the mould rolls under it (2.2 to 2.95 s), a puff of steam, the ingot drops through the mould's floor into the port, the mould comes back empty |
+| Output | the kit's item exit with its curtain, just below the hood | pushed from 3.3 s, through the curtain, faster and faster down the chute, taken at 5.85 s |
+| Byproduct | slag notch and pot, right of the fire | hot slag trickles while the fire burns (`glow` bone, the budget has no bone left for a drip) |
 | Exhaust | brick flue from the dome to the kit's chimney, which stands on the floor | smoke |
 
 The kiln's lower wall and crown go round three port blocks, so they are drawn with the kit's bricks (`brickAt`) on slabs

@@ -1,21 +1,22 @@
 // Smelter, tier 0, third finish (owner, 2026-12-23, M3 to M5), made of the shared kit (docs/KIT.md). Process sheet:
 // smelter_beehive_s1.process.md, "Third finish".
 // Ore goes in through the port sunk in the crown. The tap pours into a mould on rails, on the roof of the output port;
-// the mould rolls under its hood, which shuts behind it, and the ingot leaves through the curtain just below.
+// the mould rolls under its hood, drops the ingot into the port, and it leaves through the curtain just below.
 import { addRamp, GLOW, hsh, RAMPS } from '../pix.mjs';
 import { blockTexture, facePoint } from '../blockpart.mjs';
-import { brick, brickAt, chimney, exitTracks, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, plated, port, rivets, SHOWN } from '../kit.mjs';
+import { brick, brickAt, chimney, exitTracks, fallen, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, port, rivets, SHOWN } from '../kit.mjs';
 
 addRamp('amber', ['#5c1c04', '#b4460c', '#ff8a1e', '#ffc24e', '#fff2c4'], null, { glow: true });
 addRamp('flame', ['#c42e1a', '#d0661c', '#dd7b2a', '#f1a652', '#fad290'], null, { glow: true });
 addRamp('crust', ['#0d0908', '#1d1411', '#33241d', '#54402f', '#8a7a6c'], null);
+addRamp('rock', ['#1f2023', '#3a3b3f', '#5a5b60', '#7d7e83', '#a6a7ab'], null);
 addRamp('ore', ['#3a2418', '#6e4532', '#a4704f', '#d0a07c', '#f0cfae'], null);
 
 const L = 6;
-const OUT = { face: 'east', cell: [1, 0], closing: 'curtain', item: { size: [5.6, 2.2, 4.4], metal: ['st', 4] } };
-const POUR = [0.3, 1.7], ROLL = [2.2, 2.95], BACK = [3.35, 4.3], TRAVEL = 8;
+const OUT = { face: 'east', cell: [1, 0], closing: 'curtain', item: { size: [5.6, 2.2, 4.4], metal: ['st', 6] } };
+const POUR = [0.3, 1.7], ROLL = [2.2, 2.95], DROP = 3.02, BACK = [3.45, 4.4], TRAVEL = 8;
 // [name, y0, y1, half width, corner cut]
-const COURSES = [['dome_1', 21, 27, 14.8, 7.4], ['dome_2', 27, 33, 13.2, 6.6], ['dome_3', 33, 39, 11.6, 5.4]];
+const COURSES = [['dome_1', 21, 27, 15.4, 7.7], ['dome_2', 27, 33, 14.2, 7.1], ['dome_3', 33, 39, 12.4, 6]];
 const CROWN = { from: [-10.2, 39, -10.2], to: [10.2, 45, 10.2], cut: 4.2, palette: 'orange', seed: 9 };
 const CORNERS = [[1, 1, 45], [1, -1, 135], [-1, -1, 225], [-1, 1, 315]];
 
@@ -31,7 +32,7 @@ export const meta = {
     { name: 'slag pot', parts: ['slag_pot#*', 'slag#*', 'slag_spout'] },
   ],
   joints: {
-    glow: { type: 'free', light: true, drawing: true, why: 'the fire seen through the stoke holes' },
+    glow: { type: 'free', light: true, drawing: true, why: 'the fire and what it keeps red: coal bed, stoke holes, slag' },
     stream: { type: 'free', light: true, why: 'the metal stream from the tap' },
     ingot_hot: { type: 'free', light: true, drawing: true, why: 'the metal rises in the mould, then sets there' },
     mould: { type: 'prismatic', axis: 'z' },
@@ -44,11 +45,14 @@ export const meta = {
     { a: 'port_out#*', b: 'bench#*', check: 'overlap', why: 'the bench lies on the roof of the port' },
     { a: 'slag_spout', b: 'drum*', check: 'overlap', why: 'the slag notch runs through the wall' },
     { a: 'flue#*', b: '*', check: 'overlap', why: 'the brick flue is built into the kiln and the chimney' },
+    { a: 'head_band', b: 'chimney_*', check: 'overlap', why: 'an iron band under the head of the chimney' },
+    { a: 'link_band', b: '*', check: 'overlap', why: 'an iron band round the flue' },
     { a: 'hoop_*', b: '*', check: 'overlap', why: 'an iron band round the brickwork' },
     { a: 'mould#*', check: 'thin', why: 'a cast tray on rails that carries one ingot' },
-    ...['stoke_fire*', 'stream#*'].map((a) => ({ a, check: 'thin', why: 'fire or metal, not a driving part' })),
+    ...['stoke_fire*', 'stream#*', 'hot_*'].map((a) => ({ a, check: 'thin', why: 'fire or metal, not a driving part' })),
   ] },
 };
+meta.fx = [{ id: 'hood_steam', kind: 'steam', at: [19.7, 22.6, -4], anims: ['working'], when: [[2.9, 3.6]], rise: 14, spread: 2.4, life: 0.8, count: 7, size: 0.9 }];
 export const look = { glow: 1.2 };
 
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -90,15 +94,17 @@ export function build(b) {
     CORNERS.forEach(([sx, sz, a], i) => { const o = [sx * m, y, sz * m]; b.box(`${id}#${3 + i}`, [o[0] - s, y + 0.01, o[2] - 2], [o[0] + s, y + h - 0.02, o[2]], strap, { origin: o, rotation: [0, a, 0], hide: ['north', 'east', 'west', 'down'] }); });
   };
   band('hoop_1', 19.2, 16, 8, 1.6);
-  band('hoop_2', 31.3, 13.2, 6.6, 1.5);
+  band('hoop_2', 31.3, 14.2, 7.1, 1.5);
 
-  chimney(b, 'chimney', { at: [17, -17], y0: 3, y1: 47.8, w: 7, top: 'crown', from: 'drum', cause: 'fire', door: 'east', seed: 6 });
+  chimney(b, 'chimney', { at: [17, -17], y0: 3, y1: 47.8, w: 7, top: 'crown', from: 'drum', cause: 'fire', bands: 1, seed: 6 });
+  b.box('head_band', [12.6, 38.8, -21.4], [21.4, 40.1, -12.6], metal('gm', 3.5, rivets(4)));
+  b.box('link_band', [11.2, 23.5, -16.5], [12.7, 30.5, -8.5], metal('gm', 3.5, rivets(4)));
   brick(b, 'flue', { from: [8, 24, -16], to: [15, 30, -9], palette: 'orange', seed: 8 });
 
   // ---------------------------------------------------------------- ore in the mouth
-  const oreFace = (level) => ramp((x, y, c) => ['ore', Math.max(0, Math.min(4, level + (c.face === 'up' ? 1 : 0) + (hsh(x >> 1, y >> 1, c.seed) < 0.3 ? -1 : 0) + (y === 0 ? 1 : 0)))]);
+  const oreFace = (level) => ramp((x, y, c) => { const h = hsh(x >> 1, y >> 1, c.seed); return h < 0.3 ? ['rock', c.face === 'up' ? 3 : 2] : ['ore', level + (c.face === 'up' ? 1 : 0) + (h > 0.8 ? 1 : 0)]; });
   b.box('ore#1', [-5.4, 40.7, -5.4], [5.4, 43.4, 5.4], oreFace(1));
-  [[-2.7, 43.8, -2.3, 2.4, 20, 2], [2.5, 43.6, 1.8, 2.6, 50, 1], [-1.9, 43.4, 2.9, 2.1, 70, 2], [2.7, 43.3, -3, 2, 10, 2]].forEach(([x, y, z, s, a, l], i) => b.box(`ore#${i + 2}`, [x - s, y - s * 0.8, z - s], [x + s, y + s * 0.8, z + s], oreFace(l), { origin: [x, y, z], rotation: [0, a, 0] }));
+  [[-3, 44.2, -2.6, 2, 20, 2], [2.8, 44, 2.2, 2.1, 50, 1], [-2.4, 43.9, 3, 1.8, 70, 2], [3, 43.8, -3, 1.8, 10, 2], [0.1, 45.8, 0, 2.2, 35, 2]].forEach(([x, y, z, q, a, l], i) => b.box(`ore#${i + 2}`, [x - q, y - q * 0.9, z - q], [x + q, y + q * 0.9, z + q], oreFace(l), { origin: [x, y, z], rotation: [0, a, 0] }));
 
   // ---------------------------------------------------------------- stoke holes on the two blind sides
   const iron = metal('gm', 3.5, rivets(5)), bar = metal('st', 2.5), frame = metal('gm', 3.5, (s, f) => { if (f === 'west' || f === 'north') s.shr(2, 0, s.w - 4, s.h, -3); });
@@ -113,7 +119,12 @@ export function build(b) {
   };
   const W = ([u, y, d]) => [-16 - d, y, u], N = ([u, y, d]) => [u, y, -16 - d];
   stoke('w', W); stoke('n', N);
+  const ember = ramp((x, y, c) => hsh(x, y, c.seed) < 0.3 ? ['crust', 1] : ['amber', hsh(x, y, c.seed + 1) < 0.5 ? 2 : 1]), tongue = ramp((x, y, c) => ['amber', y === 0 ? 1 : y < c.h / 2 ? 2 : 3]);
   b.group('glow', [0, 5.4, 0], () => {
+    b.box('hot_bed', [-4.9, 4.95, 16.1], [4.9, 6, 17], ember);
+    [[-4.2, 2.6, 9.4], [-1.4, 3, 11.6], [1.7, 2.6, 10.2], [4.4, 1.9, 8.4]].forEach(([x, w, y], i) => b.box(`hot_flame${i}`, [x - w / 2, 5.9, 16.2 + (i % 2) * 0.2], [x + w / 2, y, 16.7 + (i % 2) * 0.2], tongue));
+    b.box('hot_run#1', [10.5, 14.5, 12], [12.1, 14.75, 20.42], ember, { hide: ['down'] }); b.box('hot_run#2', [10.6, 10.2, 20.41], [12, 14.74, 21.2], ember);
+    b.box('hot_slag', [9.8, 10.3, 18.1], [14.2, 10.6, 22.5], ramp((x, y) => (hsh(x >> 1, y >> 1, 77) < 0.4 ? ['crust', 2] : ['amber', hsh(x >> 1, y >> 1, 78) < 0.6 ? 1 : 2])), { hide: ['down'] });
     b.box('stoke_fire_w', W([-3, 5.4, 0.62]), W([3, 12.4, 0.68]), fire(1), { hide: ['east', 'up', 'down', 'north', 'south'] });
     b.box('stoke_fire_n', N([-3, 5.4, 0.62]), N([3, 12.4, 0.68]), fire(2), { hide: ['south', 'up', 'down', 'east', 'west'] });
   });
@@ -124,10 +135,12 @@ export function build(b) {
   b.box('tap#2', [16.7, 22.8, 2.6], [20.4, 23.6, 5.8], metal('gm', 2)); for (const [i, z] of [2.6, 5].entries()) b.box(`tap#${3 + i}`, [16.7, 23.6, z], [20.4, 24.6, z + 0.8], iron);
   for (const [i, x] of [17.2, 21].entries()) b.box(`bench#${i + 2}`, [x, 15.8, -7.9], [x + 1.2, 16.8, 8.4], bar);
   b.box('bench#1', [15.9, 14.4, -10.4], [23.4, 15.8, 10.4], metal('gm', 3.5, rivets(5)));
-  for (const [i, z] of [-10.4, 8.4].entries()) b.box(`bench#${i + 4}`, [20.8, 2.6, z], [22.8, 14.4, z + 2], iron);
-  b.box('hood#1', [15.9, 20.8, -8.8], [23.9, 22.4, 0], metal('gm', 3.5, plated(7)));
-  b.box('hood#2', [23.05, 15.7, -8.8], [23.89, 20.8, 0], metal('or', 3.5, rivets(3)));
-  b.box('hood#3', [15.9, 15.7, -8.79], [23.05, 20.8, -8], metal('gm', 3));
+  for (const [i, z] of [-10.4, 8.4].entries()) b.box(`bench#${i + 4}`, [16.6, 2.6, z], [18.8, 14.4, z + 2], iron);
+  // open bars: the hot ingot is seen inside, then it drops out of the mould into the port
+  for (const [i, [x0, x1]] of [[15.9, 17.3], [22.3, 23.7]].entries()) b.box(`hood#${i + 1}`, [x0, 20.8, -8.6], [x1, 22.2, 0], iron);
+  for (const [i, z] of [-8.59, -4.6].entries()) b.box(`hood#${i + 3}`, [17.3, 20.81, z], [22.3, 22.1, z + 1.4], bar);
+  b.box('hood#6', [22.9, 15.7, -8.6], [23.69, 20.8, 0], metal('or', 3.5, (q, f) => { if (f === 'east') q.shr(0, 2, q.w, 1, -1.2); }));
+  b.box('hood#7', [15.9, 15.7, -8.59], [22.9, 20.8, -7.95], metal('gm', 3));
   const tray = metal('gm', 4), lip = metal('st', 4);
   b.group('mould', [19.7, 17, 4.2], () => {
     b.box('mould#1', [16.6, 16.8, 0.2], [22.8, 17.6, 8.2], tray);
@@ -143,18 +156,18 @@ export function build(b) {
   const slag = (l) => ramp((x, y, c) => ['crust', l + (c.face === 'up' ? 1 : 0) + (hsh(x >> 1, y >> 1, c.seed) < 0.3 ? 1 : 0)]);
   b.box('slag_spout', [9.7, 13.2, 11.5], [12.9, 14.6, 20.4], metal('gm', 3, (s, f) => { if (f === 'up') s.shr(1, 0, s.w - 2, s.h, -2); }));
   b.box('slag_pot#1', [9, 3, 17.4], [15, 9, 23.2], metal('gm', 3)); b.box('slag_pot#2', [8.5, 8, 16.9], [15.5, 9.6, 23.7], metal('gm', 4, rivets(3)));
-  b.box('slag#1', [9.4, 9.5, 17.8], [14.6, 10.4, 22.8], slag(1)); b.box('slag#2', [10.4, 10.3, 18.6], [13.4, 11.6, 21.6], slag(2), { origin: [11.9, 11, 20.1], rotation: [0, 25, 0] });
+  b.box('slag#1', [9.4, 9.5, 17.8], [14.6, 10.4, 22.8], slag(1));
 
   // ---------------------------------------------------------------- one motion: pour, set, roll under the hood, out through the curtain
   const ease = (t, [a, z]) => { const u = Math.max(0, Math.min(1, (t - a) / (z - a))); return u * u * (3 - 2 * u); };
   const roll = (t) => [0, 0, -TRAVEL * (t < BACK[0] ? ease(t, ROLL) : 1 - ease(t, BACK))];
-  const inHood = ROLL[1] + 0.05, rise = [POUR[0] + 0.2, POUR[1]];
+  const rise = [POUR[0] + 0.2, POUR[1]];
   const off = { scale: [[0, HIDDEN], [1, HIDDEN]] };
   b.anim('working', L, {
-    ...fireTracks('fire', L), ...exitTracks(b, 'out', OUT, { L, t0: 3.1, gone: 5.8, ready: 0.1 }),
-    glow: { scale: Array.from({ length: L * 4 + 1 }, (_, i) => [i / 4, [1, i % (L * 4) ? 0.86 + 0.14 * hsh(i, 1, 3) : 1, 1]]) },
+    ...fireTracks('fire', L), ...exitTracks(b, 'out', OUT, { L, t0: 3.3, gone: 5.85, ready: 0.1 }),
+    glow: { scale: Array.from({ length: L * 4 + 1 }, (_, i) => [i / 4, [1, i % (L * 4) ? 0.92 + 0.08 * hsh(i, 1, 3) : 1, 1]]) },
     stream: { scale: [[0, HIDDEN], [POUR[0], [1, 0.02, 1]], [POUR[0] + 0.2, SHOWN], [POUR[1], SHOWN], [POUR[1] + 0.1, [0.4, 1, 0.4]], [POUR[1] + 0.25, HIDDEN], [L, HIDDEN]] },
-    ingot_hot: { position: [[0, [0, -2.4, 0]], [rise[0], [0, -2.4, 0]], [rise[1], [0, 0, 0]], [inHood + 0.1, [0, 0, 0]], [inHood + 0.11, [0, -2.4, 0]], [L, [0, -2.4, 0]]], scale: [[0, HIDDEN], [rise[0] - 0.01, HIDDEN], [rise[0], SHOWN], [inHood, SHOWN], [inHood + 0.01, HIDDEN], [L, HIDDEN]] },
+    ingot_hot: { position: [[0, [0, -2.4, 0]], [rise[0], [0, -2.4, 0]], [rise[1], [0, 0, 0]], ...keysOf((t) => [0, -Math.min(2.4, fallen(t - DROP)), 0], DROP, DROP + 0.25), [L, [0, -2.4, 0]]], scale: [[0, HIDDEN], [rise[0] - 0.01, HIDDEN], [rise[0], SHOWN], [DROP + 0.27, SHOWN], [DROP + 0.28, HIDDEN], [L, HIDDEN]] },
     mould: { position: keysOf(roll, 0, L) },
   });
   b.anim('idle', 1, { ...Object.fromEntries(['glow', 'stream', 'ingot_hot', 'out_item', 'fire_fire0', 'fire_fire1', 'fire_fire2'].map((n) => [n, off])) });
