@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+// Concept 5: builds the model and its clips, then the one-file page.  node c5_build.mjs [--page out/index.html] [--esbuild path]
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { Model } from '../../tools/da/kit.mjs';
+import { clip, range } from './lib.mjs';
+import { build, meta } from './c5_model.mjs';
+import { PAD } from './c5_spec.mjs';
+import { pack } from './c5_kit.mjs';
+import { GRADES, idlePose, launchPose, cues } from './c5_motion.mjs';
+import { launchFx, idleFx } from './c5_fx.mjs';
+
+const HERE = path.dirname(new URL(import.meta.url).pathname), ROOT = path.resolve(HERE, '../..'), arg = (k) => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1]; };
+const b = new Model('c5_rocket', { kind: 'machine', status: 'concept', texelsPerBlock: 16, tier: 1, joints: {}, ...meta }); build(b);
+// clips sampled from the same functions the page runs
+const bake = (name, len, at, loop) => { const keys = {}; for (const t of [0, len * 0.3, len * 0.6, len]) for (const [k, v] of Object.entries(at(t))) for (const c of ['p', 'r', 's']) if (v[c]) (keys[k] ||= new Set()).add(c); const CH = { p: 'position', r: 'rotation', s: 'scale' }, REST = { p: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1] }, memo = new Map(), get = (t) => memo.get(t) || memo.set(t, at(t)).get(t);
+  clip(b, name, len, Object.fromEntries(Object.entries(keys).map(([k, cs]) => [k, Object.fromEntries([...cs].map((c) => [CH[c], (t) => (get(t)[k]?.[c] || REST[c]).map((v) => (c === 's' ? Math.max(0.01, v) : v))]))])), loop); };
+bake('idle', 8, (t) => idlePose(0, (t * 2 * Math.PI) / (8 * 0.9) * 1), true); bake('filling', 24, (t) => idlePose(t / 24, t));
+for (const G of GRADES) { const ret = G.boosters ? G.C - 9 : G.S - 6; bake(G.id, G.end, (t) => launchPose(G.g, t).bones); if (G.g === 2) for (const [n, a, z] of [['countdown', 0, G.F], ['ascent', G.F, G.F + 10], ['return', ret, G.S], ['restack', G.S, G.end]]) bake(n, Math.round((z - a) * 20) / 20, (t) => launchPose(2, a + t).bones); }
+b.meta = { ...b.meta, pad: PAD, grades: GRADES, cues: GRADES.map((g) => cues(g.g)) };
+// faces that no camera of c5_seen.mjs ever sees are not drawn; cubes left without a face are dropped
+const print = crypto.createHash('sha1').update(b.elements.map((e) => [e.name, e.from, e.to, e.rotation].join()).join()).digest('hex'), seenFile = path.join(HERE, 'c5_seen.json'), full = b.elements.length, ORDER = ['north', 'south', 'east', 'west', 'up', 'down'];
+b.meta.print = print; if (!process.argv.includes('--full') && fs.existsSync(seenFile)) { const s = JSON.parse(fs.readFileSync(seenFile, 'utf8')); if (s.print !== print) console.log('! c5_seen.json is for another shape, run c5_seen.mjs: nothing dropped'); else { const bits = Buffer.from(s.seen, 'base64'), gone = new Set(); b.elements.forEach((e, i) => { ORDER.forEach((f, k) => { const n = i * 6 + k; if (!((bits[n >> 3] >> (n & 7)) & 1)) e._hide.add(f); }); if (e._hide.size === 6) gone.add(e.uuid); }); b.elements = b.elements.filter((e) => !gone.has(e.uuid)); const clean = (l) => l.filter((g) => typeof g !== 'string' || !gone.has(g)).map((g) => { if (typeof g !== 'string') g.children = clean(g.children); return g; }); b.root = clean(b.root); } }
+const count = (g) => g.children.reduce((s, c) => s + (typeof c === 'string' ? 1 : count(c)), 0), twin = count(b.root.find((g) => g.name === 'booster_l'));
+const r = pack(b), shell = b.elements.filter((e) => /^(frost|soot)_/.test(e.name)).length, faces = b.elements.reduce((s, e) => s + Object.values(e.faces).filter((f) => f.texture !== null).length, 0);
+fs.mkdirSync(path.join(HERE, 'models'), { recursive: true }); fs.writeFileSync(path.join(HERE, 'models/c5_rocket.bbmodel'), JSON.stringify(r.bbmodel));
+console.log(`c5_rocket: ${b.elements.length} cubes of ${full} (${twin} are the second booster, ${shell} frost and soot shells), ${faces} faces, texture ${r.atlas.join(' x ')} (${r.used} % used), ${b.anims.length} clips; puffs ${range(3).map((g) => launchFx(g).misc.length / 4).join(' / ')}, idle ${idleFx().misc.length / 4}`);
+
+const page = arg('--page'); if (page) {
+  const tmp = path.join(ROOT, 'out/space-elevator-2'); fs.mkdirSync(tmp, { recursive: true }); const js = path.join(tmp, 'c5.min.js');
+  execFileSync(arg('--esbuild') || 'esbuild', [path.join(HERE, 'c5_page/main.js'), '--bundle', '--format=iife', '--target=es2022', '--minify', `--outfile=${js}`, '--log-level=warning'], { stdio: 'inherit' });
+  const font = (f, n, w, t) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/${t};base64,${fs.readFileSync(path.join(ROOT, 'ui/fonts', f)).toString('base64')})}`, model = (id, f, drop) => { const j = JSON.parse(fs.readFileSync(path.join(HERE, 'models', f), 'utf8')); if (drop) { delete j.arffornia; } j.animations = []; return `<script type="application/json" id="m-${id}">${JSON.stringify(j).replace(/<\//g, '<\\/')}</script>\n`; };
+  const head = fs.readFileSync(path.join(HERE, 'c5_page/head.html'), 'utf8').replace('/*FONTS*/', () => font('ChakraPetch-Bold.ttf', 'Chakra Petch', 700, 'ttf') + font('Montserrat-400.woff2', 'Montserrat', 400, 'woff2') + font('Montserrat-600.woff2', 'Montserrat', 600, 'woff2'));
+  fs.mkdirSync(path.dirname(page), { recursive: true }); fs.writeFileSync(page, head + model('c5', 'c5_rocket.bbmodel') + model('c4', 'c4_ship.bbmodel', true) + `<script>${fs.readFileSync(js, 'utf8').replace(/<\/script/g, '<\\/script')}</script></body></html>\n`); console.log(`page ${page}: ${(fs.statSync(page).size / 1e6).toFixed(1)} MB`);
+}
