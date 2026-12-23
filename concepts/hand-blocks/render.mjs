@@ -18,7 +18,7 @@ const texCache = new Map();
 export function readPng(file) {
   if (texCache.has(file)) return texCache.get(file);
   const [w, h] = execFileSync('magick', ['identify', '-format', '%w %h', `${file}[0]`]).toString().split(' ').map(Number);
-  const t = { w, h, d: execFileSync('magick', [file, '-colorspace', 'sRGB', '-depth', '8', 'RGBA:-'], { maxBuffer: 1 << 28 }) };
+  const t = { file, w, h, d: execFileSync('magick', [file, '-colorspace', 'sRGB', '-depth', '8', 'RGBA:-'], { maxBuffer: 1 << 28 }) };
   if (h > w && fs.existsSync(`${file}.mcmeta`)) { t.h = w; t.frames = h / w; }
   texCache.set(file, t); return t;
 }
@@ -74,7 +74,7 @@ export class World {
         const q = uvAt(uv, f.rotation, s, t);
         return { p: [b.x + p[0] / 16, b.y + p[1] / 16, b.z + p[2] / 16], uv: [q[0] / 16, q[1] / 16], ao: e.shade === false || m.ao === false ? 1 : this.ao(b, n, p) };
       });
-      this.quads.push({ v, tex: this.a.tex(m, f.texture), k: e.shade === false ? 1 : SHADE[n], tint: f.tintindex != null ? b.tint : null });
+      this.quads.push({ v, tex: this.a.tex(m, f.texture), k: e.shade === false ? 1 : SHADE[n], tint: f.tintindex != null ? b.tint : null, light: e.neoforge_data?.block_light || 0 });
     }
   }
   // vanilla smooth lighting: brightness of the 4 cells touching the corner in the layer in front of the face
@@ -143,6 +143,7 @@ export function draw(world, { eye, at, fov = 50, size = [1280, 720], ss = 2, sky
   }
   function tri(a, b, c, { tex, k: shade, tint }) {
     const ar = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (ar >= 0) return; // back face
+    const step = tex.frames ? (typeof frame === 'function' ? frame(tex) : frame) % tex.frames : 0;
     const x0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), x1 = Math.min(W - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
     const y0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))), y1 = Math.min(H - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -151,7 +152,7 @@ export function draw(world, { eye, at, fov = 50, size = [1280, 720], ss = 2, sky
       if (wa < -1e-7 || wb < -1e-7 || wc < -1e-7) continue;
       const iz = wa * a[2] + wb * b[2] + wc * c[2], o = y * W + x; if (iz <= zb[o]) continue;
       const uu = (wa * a[3] + wb * b[3] + wc * c[3]) / iz, vv = (wa * a[4] + wb * b[4] + wc * c[4]) / iz, l = (wa * a[5] + wb * b[5] + wc * c[5]) / iz * shade;
-      const tx = Math.min(tex.w - 1, Math.max(0, Math.floor(uu * tex.w))), ty = Math.min(tex.h - 1, Math.max(0, Math.floor(vv * tex.h))), q = ((ty + (tex.frames ? frame % tex.frames : 0) * tex.h) * tex.w + tx) * 4;
+      const tx = Math.min(tex.w - 1, Math.max(0, Math.floor(uu * tex.w))), ty = Math.min(tex.h - 1, Math.max(0, Math.floor(vv * tex.h))), q = ((ty + step * tex.h) * tex.w + tx) * 4;
       if (tex.d[q + 3] < 26) continue;
       zb[o] = iz; for (let i = 0; i < 3; i++) col[o * 3 + i] = tex.d[q + i] * l * (tint ? tint[i] / 255 : 1);
     }

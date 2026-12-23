@@ -5,16 +5,16 @@ import { bolt, bolts, chip, drip, seamH, seamV } from './material.mjs';
 import { casing } from './casing.mjs';
 import { ROWS, picto } from '../v2/takes.mjs';
 
-const on = (map) => (s, d, f) => map[d]?.(s, f);
+export const on = (map) => (s, d, f) => map[d]?.(s, f);
 const Z = 10;
-const LID = (s) => { const h = s.h - 4; s.shr(3, 2, 10, 1, -1.5).shr(3, 3, 1, h - 1, -1).shr(4, h + 1, 9, 1, 0.5).shr(12, 3, 1, h - 2, 0.5); bolts(s, [[1, 1], [14, 1], [1, s.h - 3], [14, s.h - 3]], 'gm', 5.5); }; // pressed tray, bolted at the corners
-const FLANK = (s) => { // side of the frame: a steel panel let into it, louvres so the machine breathes
+export const LID = (s) => { const h = s.h - 4; s.shr(3, 2, 10, 1, -1.5).shr(3, 3, 1, h - 1, -1).shr(4, h + 1, 9, 1, 0.5).shr(12, 3, 1, h - 2, 0.5); bolts(s, [[1, 1], [14, 1], [1, s.h - 3], [14, s.h - 3]], 'gm', 5.5); }; // pressed tray, bolted at the corners
+export const FLANK = (s) => { // side of the frame: a steel panel let into it, louvres so the machine breathes
   if (s.w < 6) return; const w = s.w - 4;
   s.rect(2, 1, w, s.h - 2, 'st:3').rect(2, 1, w, 1, 'st:1').rect(2, 2, 1, s.h - 4, 'st:2').rect(2, s.h - 2, w, 1, 'st:4.5');
   for (let y = 4; y < s.h - 4; y += 2) s.rect(3, y, w - 2, 1, 'st:1').rect(3, y + 1, w - 2, 1, 'st:4');
   bolt(s, 3, 2, 'st', 5); bolt(s, s.w - 4, s.h - 4, 'st', 5);
 };
-function mount(f, gussets) {
+export function mount(f, gussets) {
   const p = new Part(), z = Z;
   p.box([2, 2, z], [14, 14, 16], 'st', 3, { paint: on({ north: (s) => { bolts(s, [[1, 1], [10, 1], [1, 9], [10, 9]]); } }), skip: ['up', 'down', 'east', 'west'] });
   p.box([0, 14, f], [16, 16, 16], 'gm', 4, { paint: on({ up: LID, north: (s) => { chip2(s, 6, 0); } }) });
@@ -23,8 +23,8 @@ function mount(f, gussets) {
   if (gussets) for (const x of [0, 13]) for (const y of [0, 13]) p.box([x, y, f - 0.4], [x + 3, y + 3, f], 'gm', 4, { paint: on({ north: (s) => bolt(s, 1, 1, 'gm', 6) }), skip: ['south'] });
   return p;
 }
-const chip2 = (s, x, y) => s.px(x, y, 'gm:6').px(x + 1, y, 'gm:5.5'); // frame rubbed bright
-const ring = (p, x, y, R, z0, z1, r, b, bore = null, paint = null, more = {}) => {
+export const chip2 = (s, x, y) => s.px(x, y, 'gm:6').px(x + 1, y, 'gm:5.5'); // frame rubbed bright
+export const ring = (p, x, y, R, z0, z1, r, b, bore = null, paint = null, more = {}) => {
   for (const [a, c, w] of ROWS[R]) {
     const m = (a + c) / 2, h = bore && Math.abs(m) < bore.length ? bore[Math.floor(Math.abs(m))] : 0, k = m > R / 2 ? b + 0.5 : m < -R / 2 ? b - 1 : b;
     const skin = (side) => (s, d, f) => { // turned metal: the light sits on the upper left of the ring, never on every row
@@ -38,10 +38,10 @@ const ring = (p, x, y, R, z0, z1, r, b, bore = null, paint = null, more = {}) =>
     if (h) p.box([x - w, y + a, z0], [x - h, y + c, z1], r, b, { paint: skin(-1), ...more }).box([x + h, y + a, z0], [x + w, y + c, z1], r, b, { paint: skin(1), ...more }); else p.box([x - w, y + a, z0], [x + w, y + c, z1], r, b, { paint: skin(0), ...more });
   }
 };
-const hex = (p, x, y, z, r = 'st', b = 4.5) => p.box([x - 0.9, y - 0.9, z - 0.7], [x + 0.9, y + 0.9, z], r, b, { skip: ['south'], paint: on({ north: (s) => s.px(0, 0, `${r}:6`).px(1, 0, `${r}:5`).px(0, 1, `${r}:4`).px(1, 1, `${r}:2`) }) });
+export const hex = (p, x, y, z, r = 'st', b = 4.5) => p.box([x - 0.9, y - 0.9, z - 0.7], [x + 0.9, y + 0.9, z], r, b, { skip: ['south'], paint: on({ north: (s) => s.px(0, 0, `${r}:6`).px(1, 0, `${r}:5`).px(0, 1, `${r}:4`).px(1, 1, `${r}:2`) }) });
 
 // ------------------------------------------------------------------------------------------------ item input: roller intake
-function hopper(p) {
+export function hopper(p) {
   const o = 4, i = 12, z1 = 9.4;
   const wall = { down: [1, 1.5, 2], east: [1, 2, 3], west: [2, 3, 4] };
   for (const [near, far, half] of [[0, 3.7, 6], [3.7, 7.4, 7]]) {
@@ -92,17 +92,17 @@ function slide(p) {
   p.box([2.4, 13.1, 4.2], [13.6, 13.7, 4.8], 'st', 5); for (const x of [3, 7, 11]) p.box([x, 12.8, 4], [x + 2, 14, 5], 'gm', 4.5, { paint: on({ north: (s) => s.px(0, 0, 'gm:6').px(1, 0, 'gm:5') }) });
 }
 // ------------------------------------------------------------------------------------------------ fluid input: flange
-const BORE = [3, 3, 2.4];
-function pipeIn(p) {
-  ring(p, 8, 8, 4, 3.4, 8.6, 'bl', 2.5); ring(p, 8, 8, 6, 8.6, Z, 'st', 3);
-  ring(p, 8, 8, 6, 0.8, 3.4, 'bl', 3, BORE, (s, d, m, side) => {
+export const BORE = [3, 3, 2.4];
+export function pipeIn(p, r = 'bl') {
+  ring(p, 8, 8, 4, 3.4, 8.6, r, 2.5); ring(p, 8, 8, 6, 8.6, Z, 'st', 3);
+  ring(p, 8, 8, 6, 0.8, 3.4, r, 3, BORE, (s, d, m, side) => {
     if (d !== 'north') { if (d === 'west' || d === 'east') s.px(1, 0, s.h > 1 ? 'st:3' : s.at(1, 0)); return; }
     const row = Math.round(m * 2) / 2; // machined face round the bore, bare steel, then the paint
     if (Math.abs(m) < 3) { const e = side > 0 ? s.w - 1 : 0; s.rect(e, 0, 1, s.h, 'st:4.5');  }
     if (row === 3.5) s.rect(2, 0, s.w - 4, 1, 'st:5'); if (row === -3.5) s.rect(2, 0, s.w - 4, 1, 'st:3.5');
-    if (row === 4.5) { s.px(1, 0, 'bl:5'); }
+    if (row === 4.5) { s.px(1, 0, `${r}:5`); }
   });
-  p.box([4.8, 4.8, 2.7], [11.2, 11.2, 3], 'dk', 0, { flat: true, paint: (s) => { s.rect(0, 0, s.w, s.h, 'dk:0'); if (s.h > 3) s.rect(0, s.h - 1, s.w, 1, 'bl:1').rect(1, s.h - 1, 3, 1, 'bl:2'); } }); // wet floor of the pipe
+  p.box([4.8, 4.8, 2.7], [11.2, 11.2, 3], 'dk', 0, { flat: true, paint: (s) => { s.rect(0, 0, s.w, s.h, 'dk:0'); if (s.h > 3) s.rect(0, s.h - 1, s.w, 1, `${r}:1`).rect(1, s.h - 1, 3, 1, `${r}:2`); } }); // wet floor of the pipe
   for (const [i, j] of [[-4.9, 0], [4.9, 0], [0, 4.9], [0, -4.9]]) hex(p, 8 + i, 8 + j, 0.8);
   for (const z of [4.4, 6.4]) p.box([6.4, 12, z], [9.6, 12.7, z + 1], 'st', 4, { skip: ['south'] }); // pipe clamps
 }
@@ -122,7 +122,7 @@ function tap(p) {
   p.anim = { frames: 4, meta: { frametime: 6, frames: [{ index: 0, time: 50 }, 1, 2, { index: 3, time: 10 }] } };
 }
 // ------------------------------------------------------------------------------------------------ energy input: one bushing, one cable, one sign
-const BOLT = ['...kk.', '..kk..', '.kkkk.', '...kk.', '..kk..', '.kk...'];
+export const BOLT = ['...kk.', '..kk..', '.kkkk.', '...kk.', '..kk..', '.kk...'];
 function terminal(p) {
   p.box([2, 2, 8], [14, 14, Z], 'bl', 3, { paint: on({ north: (s) => { bolts(s, [[1, 1], [10, 1], [1, 9], [10, 9]], 'bl', 5.5); } }) });
   const y = 5, glaze = (s, d, m) => { if (d === 'up') s.rect(0, 0, s.w, s.h, 'iv:5').rect(1, 0, s.w - 2, 1, 'iv:6'); };
@@ -162,7 +162,7 @@ function firedoor(p) {
   p.box([2.6, 2, 3.4], [13.4, 3.8, 8.2], 'gm', 2, { paint: on({ north: (s) => { s.rect(1, 1, 2, 1, 'dk:0').rect(s.w - 3, 1, 2, 1, 'dk:0'); } }) }).box([6, 2.4, 2.4], [10, 3.4, 3.4], 'st', 4); // ash drawer, air holes
 }
 // ------------------------------------------------------------------------------------------------ controller
-function desk(p, opt, m) {
+export function desk(p, opt, m) {
   const rot = { origin: [8, 3, 3], axis: 'x', angle: 22.5 }, side = on({ east: FLANK, west: FLANK, north: (s) => { bolt(s, 0, 2, 'gm', 5.5); bolt(s, 0, 8, 'gm', 5.5); } });
   p.box([1, 1.4, 2.4], [15, 4, 8.8], 'st', 3, { paint: on({ north: (s) => { for (const x of [4, 6, 8, 10]) s.px(x, 1, 'st:0').sh(x, 2, 1); } }) }).box([0, 0, 1.6], [16, 1.4, 9], 'gm', 3, { paint: on({ up: (s) => s.shr(4, 0, 6, 1, 1) }) }).box([0, 1.4, 3], [1, 14, 9], 'gm', 3, { paint: side }).box([15, 1.4, 3], [16, 14, 9], 'gm', 3, { paint: side }).box([0, 14, 5], [16, 16, 9], 'gm', 4, { paint: on({ north: (s) => { bolts(s, [[1, 0], [14, 0]], 'gm', 5.5); chip2(s, 9, 0); } }) }).box([1, 4, 8.2], [15, 13, 9], 'st', 2);
   p.box([1.4, 3, 3], [14.6, 13.6, 5.4], 'gm', 3, { rot, paint: on({ north: (s) => s.rect(0, 0, s.w, s.h, 'gm:2') }) });
@@ -175,7 +175,7 @@ function desk(p, opt, m) {
   for (const [x, r] of [[7, 'br'], [10, 'br'], [12.6, 'rd']]) p.box([x - 0.7, 3.8, 2.2], [x + 0.7, 5, 3], r, 4, { rot });
 }
 export const NAMES = ['item_in', 'item_out', 'fluid_in', 'fluid_out', 'energy_in', 'kinetic_in', 'firebox', 'smelter_controller', 'assembler_controller'];
-const MAKE = { item_in: [hopper], item_out: [slide], fluid_in: [pipeIn], fluid_out: [tap], energy_in: [terminal], kinetic_in: [cog], firebox: [firedoor], smelter_controller: [desk, 'smelter'], assembler_controller: [desk, 'assembler'] };
+const MAKE = { item_in: [hopper], item_out: [slide], fluid_in: [(p) => pipeIn(p)], fluid_out: [tap], energy_in: [terminal], kinetic_in: [cog], firebox: [firedoor], smelter_controller: [desk, 'smelter'], assembler_controller: [desk, 'assembler'] };
 export function build(pack, opt = {}) {
   const out = { casing: pack.connected('casing', casing) };
   for (const n of NAMES) { const [f, m] = MAKE[n], deep = f !== desk && f !== firedoor, p = mount(deep ? 6 : 9, deep && f !== hopper); f(p, opt, m); out[n] = writePart(pack, n, p); }
