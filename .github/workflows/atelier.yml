@@ -1,0 +1,31 @@
+# 3D viewer (tools/atelier): build it, open it, play every model. One job per part keeps it under about 3 minutes.
+name: atelier
+on:
+  pull_request:
+    paths: ['tools/atelier/**', 'render/bbmodel.js', 'ui/fonts/**', 'package.json', 'package-lock.json', '.github/workflows/atelier.yml']
+  push:
+    branches: [main]
+    paths: ['tools/atelier/**', 'render/bbmodel.js', 'ui/fonts/**', 'package.json', 'package-lock.json', '.github/workflows/atelier.yml']
+permissions:
+  contents: read
+jobs:
+  atelier:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [desktop, phone, faults]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx playwright install --with-deps --only-shell chromium
+      - run: npm run atelier
+      - run: npm run atelier:check -- ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: atelier-${{ matrix.part }}-${{ github.sha }}
+          path: out/atelier/shots/
+          retention-days: 7

@@ -10,7 +10,7 @@
     "check": "node render/build.mjs --check",
     "lint": "node tools/lint/lint.mjs --snap",
     "lint:fast": "node tools/lint/lint.mjs",
-    "test": "node --test tools/lint/lint.test.mjs tools/pix/geckolib.test.mjs tools/scenes/website-hero/validate.test.mjs tools/wardrobe/lint.test.mjs tools/pix/phase.test.mjs tools/pix/visibility.test.mjs tools/pix/blockmodel.test.mjs",
+    "test": "node --test tools/lint/lint.test.mjs tools/pix/geckolib.test.mjs tools/scenes/website-hero/validate.test.mjs tools/wardrobe/lint.test.mjs tools/pix/phase.test.mjs tools/pix/visibility.test.mjs tools/pix/blockmodel.test.mjs tools/atelier/catalogue.test.mjs tools/atelier/viewer.test.mjs",
     "hero:check": "node tools/scenes/website-hero/validate.mjs",
     "geckolib": "node tools/pix/geckolib.mjs",
     "wardrobe": "node tools/wardrobe/build.mjs",
@@ -26,12 +26,15 @@
     "concepts:test": "python3 -m unittest discover -s tools/concepts",
     "concepts:review": "python3 tools/concepts/review.py out/concepts/r1",
     "tokens": "node ui/tokens/build.mjs",
-    "tokens:check": "node ui/tokens/build.mjs --check && node --test ui/tokens/build.test.mjs"
+    "tokens:check": "node ui/tokens/build.mjs --check && node --test ui/tokens/build.test.mjs",
+    "atelier": "node tools/atelier/build.mjs",
+    "atelier:check": "node tools/atelier/check.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
   },
   "devDependencies": {
+    "esbuild": "^0.25.12",
     "playwright": "^1.63.0"
   }
 }
