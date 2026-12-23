@@ -77,6 +77,27 @@ test('an animation that drives a part through another is caught, with its time',
   assert.ok(hit, JSON.stringify(r.findings)); assert.ok(hit.t > 0.1 && hit.t < 0.9);
 });
 
+test('screen animations may leave the grid and lose contact, but never pass through parts', () => {
+  const door = cube('door', [-8, 4, 8], [8, 12, 16]);
+  const bone = { name: 'door', origin: [0, 4, 8], uuid: 'bd', children: [door.uuid] };
+  const slide = (name, z, x = 0) => ({ name, length: 1, loop: 'hold', animators: { bd: { name: 'door', type: 'bone', keyframes: [
+    { channel: 'position', time: 0, interpolation: 'linear', data_points: [{ x: 0, y: 0, z: 0 }] },
+    { channel: 'position', time: 1, interpolation: 'linear', data_points: [{ x, y: 0, z }] }] } } });
+  const joints = { door: { type: 'free', why: 'the shell lifts away in the screen' } };
+  const ground = base();
+  const lint = (anim, meta, extra = []) => lintModel(model([ground, ...extra, door], { outliner: [ground.uuid, ...extra.map((e) => e.uuid), bone], animations: [anim], meta: { joints, ...meta } }), rules);
+  const out = slide('opening', 40);
+  assert.ok(checks(lint(out, {})).includes('footprint'));
+  const screen = { screen: { anims: ['opening'], why: 'drawn only in the machine screen' } };
+  assert.deepEqual(checks(lint(out, screen)), []);
+  assert.match(lint(out, screen).stats.budgetClass, /^medium .*screen model$/); // drawn one at a time: one budget class up
+  assert.ok(checks(lint(out, { screen: { anims: ['opening'] } })).includes('meta'));
+  assert.ok(checks(lint(out, { screen: { anims: ['opening', 'working'], why: 'x' } })).includes('meta')); // names no animation
+  assert.ok(checks(lint(out, { screen: { why: 'x' } })).includes('meta')); // lists none
+  const post = cube('post', [-14, 4, 12], [-10, 12, 16]); // keyframe x is in Blockbench's sign: +12 slides the door to -x
+  assert.ok(checks(lint(slide('opening', 10, 12), screen, [post])).includes('sweep'));
+});
+
 test('ports must sit on the boundary, centred on a block cell', () => {
   const meta = { kind: 'machine', ports: [{ id: 'in', kind: 'item', face: 'south', cell: [0, 0] }] };
   const good = cube('port_in', [-12, 4, 14], [-4, 12, 16]);
