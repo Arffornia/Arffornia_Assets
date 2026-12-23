@@ -7,7 +7,7 @@ from collections.abc import Callable
 import numpy as np
 
 from rocket import iron
-from synth import RATE, Tape, band, bubble, drift, moving_noise, noise, points, puff, reed, rng, strike, thud, times, tooth, warped
+from synth import RATE, Tape, band, bubble, contact, drift, moving_noise, noise, points, puff, reed, rng, strike, thud, times, tooth, warped
 
 FADE = 0.3
 
@@ -17,7 +17,7 @@ def wood(r: np.random.Generator, hz: float = 300, life: float = 0.12) -> np.ndar
 
 
 def clink(r: np.random.Generator, hz: float = 640, life: float = 0.25) -> np.ndarray:
-    return strike([(hz, life, 1), (hz * 1.47, life * 0.8, 0.6), (hz * 2.09, life * 0.5, 0.3), (hz * 0.5, life * 0.5, 0.5)], r, life * 1.3, 0.0012, 0.004)
+    return contact(strike([(hz, life, 1), (hz * 1.47, life * 0.8, 0.6), (hz * 2.09, life * 0.5, 0.3), (hz * 0.5, life * 0.5, 0.5)], r, life * 1.3, 0.0012, 0.004), r, 0.15)
 
 
 def creak(r: np.random.Generator, seconds: float, low: float, high: float) -> np.ndarray:
@@ -51,13 +51,13 @@ def _wheel(p: Tape, r: np.random.Generator, clock: Callable[[np.ndarray], np.nda
     # the wheel gives its force to the plate and slows, exactly as in the model
     squeeze = np.exp(-(((u - 3.75) / 0.42) ** 2))
     speed = np.clip(np.gradient(turn, dt), 0, 1) * (1 - 0.3 * squeeze)
-    p.bed(noise(p.n, r, [(20, -30), (50, -3), (90, 0), (170, -3), (420, -16), (1500, -44)]), 0.36 * speed**1.2 * (1 + 0.18 * np.cos(2 * np.pi * turn / TURN * 2)))
-    p.bed(noise(p.n, r, band(420, 1.4, 12)), 0.07 * speed**1.5)
-    p.bed(reed(t, 66 * np.maximum(speed, 0.2), 1.5, 7), 0.13 * speed**1.5)
+    p.bed(noise(p.n, r, [(20, -30), (50, -3), (90, 0), (170, -3), (420, -16), (1500, -44)]), 0.12 * speed**1.2 * (1 + 0.18 * np.cos(2 * np.pi * turn / TURN * 2)))
+    p.bed(noise(p.n, r, band(420, 1.4, 12)), 0.018 * speed**1.5)
+    p.bed(reed(t, 66 * np.maximum(speed, 0.2), 1.5, 7), 0.09 * speed**1.5)
     marks = np.arange(0, max(1, int(round(turn[-1] / TURN))) * TEETH) * TURN / TEETH
     for i, at in enumerate(warped(clock, t, list(marks))):
         k = float(np.interp(at, t, speed))
-        p.put(at + r.uniform(-0.006, 0.006), wood(r, 235 if i % 4 else 200, 0.09), (0.24 if i % 4 else 0.36) * k**0.6)
+        p.put(at + r.uniform(-0.006, 0.006), wood(r, 235 if i % 4 else 200, 0.09), (0.28 if i % 4 else 0.46) * k**0.6)
         p.put(at + 0.012, tooth(r, r.uniform(480, 540), 0.045), 0.10 * k)
     for at in warped(clock, t, [2.48]):
         p.put(at, clink(r, 590, 0.22), 0.34)
@@ -117,7 +117,7 @@ def wheel_stop() -> Tape:
 
 def wheel_idle() -> Tape:
     r, p = rng("wheel_idle"), Tape(8.0, loop=True)
-    p.bed(noise(p.n, r, band(210, 2.0, 10)), 0.10 * drift(p.n, r, 0.4, 0.3))
+    p.bed(noise(p.n, r, band(210, 2.0, 10)), 0.025 * drift(p.n, r, 0.4, 0.3))
     p.put(1.4, creak(r, 1.3, 52, 70), 0.20)
     p.put(5.3, creak(r, 0.9, 64, 58), 0.13)
     p.put(6.4, wood(r, 210, 0.1), 0.35)
@@ -145,7 +145,7 @@ def boil(p: Tape, r: np.random.Generator, per_second: float, amount: Callable[[f
 def bell_working() -> Tape:
     r, p = rng("bell_working"), Tape(8.0, loop=True)
     t = p.t
-    fire(p, r, np.full(p.n, 0.8), 0.11)
+    fire(p, r, np.full(p.n, 0.8), 0.035)
     boil(p, r, 34, lambda a: 0.85 if 0.2 < a < 2.9 else 1.0 if 4.4 < a < 6.1 else 0.35)
     # the weight dances on the pressure
     for k in range(5):
@@ -170,7 +170,7 @@ def bell_start() -> Tape:
     p.put(0.03, clink(r, 430, 0.14), 0.4)
     p.put(0.4, puff(r, 0.9, 620, 260, 0.06, 2.0), 0.6)
     p.put(0.4, thud(110, 60, 0.35), 0.5)
-    fire(p, r, points(p.t, (0, 0), (0.4, 0), (0.9, 1.1), (4.3, 0.8)), 0.13)
+    fire(p, r, points(p.t, (0, 0), (0.4, 0), (0.9, 1.1), (4.3, 0.8)), 0.05)
     boil(p, r, 34, lambda a: max(0.0, (a - 0.9) / 3.4) ** 1.3)
     p.put(2.9, clink(r, 780, 0.1), 0.12)
     p.put(3.5, clink(r, 800, 0.1), 0.15)
@@ -180,7 +180,7 @@ def bell_start() -> Tape:
 
 def bell_stop() -> Tape:
     r, p = rng("bell_stop"), Tape(4.0 + FADE)
-    fire(p, r, points(p.t, (0, 0.8), (1.0, 0.8), (1.7, 0.1), (4.3, 0)), 0.13)
+    fire(p, r, points(p.t, (0, 0.8), (1.0, 0.8), (1.7, 0.1), (4.3, 0)), 0.05)
     boil(p, r, 34, lambda a: max(0.0, 1 - a / 3.6) ** 1.6)
     p.put(0.5, puff(r, 2.4, 1100, 380, 0.15, 1.8), 0.42)
     p.put(2.5, bell(r, 1.8, 0.6), 0.32)
@@ -191,7 +191,7 @@ def bell_stop() -> Tape:
 
 def bell_idle() -> Tape:
     r, p = rng("bell_idle"), Tape(7.0, loop=True)
-    p.bed(noise(p.n, r, band(240, 1.8, 10)), 0.07 * drift(p.n, r, 0.4, 0.3))
+    p.bed(noise(p.n, r, band(240, 1.8, 10)), 0.02 * drift(p.n, r, 0.4, 0.3))
     for at, hz in ((0.9, 520), (3.1, 610), (3.26, 820), (5.6, 480)):
         p.put(at, bubble(r, hz), 0.5)
     p.put(4.7, clink(r, 700, 0.1), 0.12)
@@ -205,15 +205,15 @@ def smelter_working() -> Tape:
     r, p = rng("smelter_working"), Tape(6.0, loop=True)
     t = p.t
     # in quickly, out slowly, never silent
-    phase = np.mod(t / 3.0 + 0.1, 1)
+    phase = np.mod(t / 3.0, 1)
     breath = 0.42 + 0.75 * np.where(phase < 0.35, np.sin(np.pi * phase / 0.7), np.cos(np.pi * (phase - 0.35) / 1.3)) ** 2
-    fire(p, r, breath, 0.42)
-    crackles(p, r, 9, 0.20)
-    p.bed(noise(p.n, r, band(540, 1.2, 14)), 0.17 * points(t, (0, 0), (0.3, 0), (0.55, 1), (1.6, 0.8), (1.95, 0), (6, 0)) * drift(p.n, r, 9, 0.4))
+    fire(p, r, breath, 0.17)
+    crackles(p, r, 9, 0.24)
+    p.bed(noise(p.n, r, band(540, 1.2, 14)), 0.075 * points(t, (0, 0), (0.3, 0), (0.55, 1), (1.6, 0.8), (1.95, 0), (6, 0)) * drift(p.n, r, 9, 0.4))
     for _ in range(9):
         p.put(r.uniform(0.4, 1.7), bubble(r, r.uniform(170, 300)), 0.28)
     for a, b in ((2.2, 2.95), (3.45, 4.4)):
-        p.bed(noise(p.n, r, band(260, 1.2, 14)), 0.17 * np.clip(np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1)), 0, 1))
+        p.bed(noise(p.n, r, band(260, 1.2, 14)), 0.09 * np.clip(np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1)), 0, 1))
         p.put(b, iron(r, 0.6, 0.25, 0.4), 0.22)
     p.put(2.97, puff(r, 0.7, 1500, 700, 0.03), 0.30)
     p.put(3.2, iron(r, 0.62, 0.4, 0.6), 0.75)
@@ -229,9 +229,9 @@ def smelter_start() -> Tape:
     p.put(0.02, iron(r, 0.8, 0.3, 0.5), 0.45)
     for k in range(3):
         p.put(0.25 + 0.09 * k, tooth(r, 900, 0.03), 0.3)
-    p.put(0.55, puff(r, 1.3, 760, 240, 0.09, 2.2), 0.9)
-    p.put(0.55, thud(105, 54, 0.5), 0.9)
-    fire(p, r, points(p.t, (0, 0), (0.5, 0), (0.95, 1.3), (1.9, 0.6), (3.3, 0.75)), 0.42)
+    p.put(0.55, puff(r, 1.3, 760, 240, 0.09, 2.2), 0.55)
+    p.put(0.55, thud(105, 54, 0.5), 0.6)
+    fire(p, r, points(p.t, (0, 0), (0.5, 0), (0.95, 1.2), (1.9, 0.7), (3.3, 0.8)), 0.24)
     crackles(p, r, 14, 0.22, lambda a: min(1.0, a / 1.5))
     p.room(r, 0.6, 0.3, 1200)
     return p
@@ -239,7 +239,7 @@ def smelter_start() -> Tape:
 
 def smelter_stop() -> Tape:
     r, p = rng("smelter_stop"), Tape(3.5)
-    fire(p, r, points(p.t, (0, 0.8), (0.4, 0.95), (2.0, 0.12), (3.5, 0)), 0.42)
+    fire(p, r, points(p.t, (0, 0.6), (0.4, 0.95), (2.0, 0.12), (3.5, 0)), 0.18)
     crackles(p, r, 12, 0.22, lambda a: max(0.15, 1 - a / 3))
     p.put(0.9, puff(r, 1.8, 620, 230, 0.3, 1.8), 0.45)
     for at in (2.0, 2.35, 2.95):
@@ -251,8 +251,8 @@ def smelter_stop() -> Tape:
 def smelter_idle() -> Tape:
     r, p = rng("smelter_idle"), Tape(7.0, loop=True)
     # the draught in a cold chimney
-    p.bed(noise(p.n, r, band(190, 1.4, 12)), 0.16 * drift(p.n, r, 0.5, 0.45))
-    p.bed(noise(p.n, r, band(392, 0.25, 30)), 0.035 * drift(p.n, r, 0.6, 0.7))
+    p.bed(noise(p.n, r, band(190, 1.4, 12)), 0.07 * drift(p.n, r, 0.5, 0.45))
+    p.bed(noise(p.n, r, band(392, 0.25, 30)), 0.018 * drift(p.n, r, 0.6, 0.7))
     p.put(2.3, clink(r, 880, 0.1), 0.10)
     p.put(5.5, tooth(r, 420, 0.06), 0.25)
     p.room(r, 1.0, 0.4, 900)
@@ -283,7 +283,7 @@ def servo(seconds: float, r: np.random.Generator) -> np.ndarray:
 
 def assembler_working() -> Tape:
     r, p = rng("assembler_working"), Tape(2 * STEP, loop=True)
-    p.bed(noise(p.n, r, [(20, -30), (60, -2), (120, 0), (300, -8), (1200, -36)]), 0.12)
+    p.bed(noise(p.n, r, [(20, -30), (60, -2), (120, 0), (300, -8), (1200, -36)]), 0.035)
     for k in range(8):
         p.put(k * 0.625, chuff(r, 1.0 if k % 2 else 0.86), 0.24 if k % 2 else 0.31)
     for at in (0.0, STEP):
@@ -309,7 +309,7 @@ def assembler_working() -> Tape:
 
 def _engine(p: Tape, r: np.random.Generator, speed: np.ndarray) -> None:
     turns = np.cumsum(speed) / RATE / 0.625
-    p.bed(noise(p.n, r, [(20, -30), (60, -2), (120, 0), (300, -8), (1200, -36)]), 0.13 * speed)
+    p.bed(noise(p.n, r, [(20, -30), (60, -2), (120, 0), (300, -8), (1200, -36)]), 0.045 * speed)
     for k in range(int(turns[-1]) + 1):
         i = int(np.searchsorted(turns, k + 1e-6))
         if i < p.n:
@@ -340,7 +340,7 @@ def assembler_stop() -> Tape:
 
 def assembler_idle() -> Tape:
     r, p = rng("assembler_idle"), Tape(6.0, loop=True)
-    p.bed(noise(p.n, r, band(230, 1.6, 10)), 0.08 * drift(p.n, r, 0.5, 0.3))
+    p.bed(noise(p.n, r, band(230, 1.6, 10)), 0.02 * drift(p.n, r, 0.5, 0.3))
     for at in (0.8, 2.9, 4.6):
         p.put(at, puff(r, 0.5, 900, 520, 0.05), 0.10)
     for at in (1.9, 5.2):
@@ -350,8 +350,8 @@ def assembler_idle() -> Tape:
 
 
 SOUNDS = {f"machine/{name}": recipe for name, recipe in {
-    "great_wheel_idle": (wheel_idle, -40), "great_wheel_working": (wheel_working, -21), "great_wheel_start": (wheel_start, -21), "great_wheel_stop": (wheel_stop, -22),
-    "bell_vat_idle": (bell_idle, -40), "bell_vat_working": (bell_working, -22), "bell_vat_start": (bell_start, -23), "bell_vat_stop": (bell_stop, -23),
+    "great_wheel_idle": (wheel_idle, -40), "great_wheel_working": (wheel_working, -21), "great_wheel_start": (wheel_start, -20), "great_wheel_stop": (wheel_stop, -22),
+    "bell_vat_idle": (bell_idle, -40), "bell_vat_working": (bell_working, -22), "bell_vat_start": (bell_start, -21), "bell_vat_stop": (bell_stop, -23),
     "smelter_idle": (smelter_idle, -40), "smelter_working": (smelter_working, -22), "smelter_start": (smelter_start, -21), "smelter_stop": (smelter_stop, -23),
     "assembler_idle": (assembler_idle, -40), "assembler_working": (assembler_working, -21), "assembler_start": (assembler_start, -22), "assembler_stop": (assembler_stop, -23),
 }.items()}

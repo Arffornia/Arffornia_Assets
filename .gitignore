@@ -8,4 +8,3 @@ __pycache__/
 # Website hero loops are rebuilt by tools/scenes/website-hero/build.sh (too large for git, see its README)
 docs/website/direction-6/hero/kiln.webp
 docs/website/direction-6/hero/beehive.webp
-__pycache__/

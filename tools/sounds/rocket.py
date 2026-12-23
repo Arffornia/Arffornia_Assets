@@ -3,13 +3,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from synth import RATE, Tape, band, bubble, drift, moving_noise, noise, points, puff, reed, rng, strike, thud, times, tooth
+from synth import RATE, Tape, band, bubble, contact, drift, moving_noise, noise, points, puff, reed, rng, strike, thud, times, tooth
 
 IRON = [(118, 1.1, 0.8), (176, 1.3, 1.0), (271, 1.0, 0.75), (397, 0.75, 0.5), (588, 0.55, 0.36), (871, 0.36, 0.22), (1290, 0.22, 0.12), (1870, 0.12, 0.05)]
 
 
 def iron(r: np.random.Generator, size: float = 1.0, life: float = 1.0, seconds: float = 1.8) -> np.ndarray:
-    return strike([(hz / size, d * life, a) for hz, d, a in IRON], r, seconds, 0.002)
+    return contact(strike([(hz / size, d * life, a) for hz, d, a in IRON], r, seconds, 0.002), r, 0.35)
 
 
 def delivery_clunk() -> Tape:
@@ -28,8 +28,8 @@ def pump_loop() -> Tape:
     beat = 1.5
     push = np.maximum(0, np.sin(2 * np.pi * beat * p.t)) ** 1.3
     draw = np.maximum(0, -np.sin(2 * np.pi * beat * p.t)) ** 1.3
-    p.bed(noise(p.n, r, band(420, 1.6, 12)), 0.10 + 0.28 * push)
-    p.bed(noise(p.n, r, band(900, 1.4, 12)), 0.03 + 0.13 * draw)
+    p.bed(noise(p.n, r, band(420, 1.6, 12)), 0.03 + 0.13 * push)
+    p.bed(noise(p.n, r, band(900, 1.4, 12)), 0.01 + 0.06 * draw)
     p.bed(reed(p.t, 82.5, 1.3, 8), 0.10 + 0.13 * push)
     for k in range(6):
         p.put(k / beat, thud(130, 74, 0.2), 0.55)
@@ -110,15 +110,15 @@ def roar_deep() -> Tape:
 
 def roar_crackle() -> Tape:
     r, p = rng("roar_crackle"), Tape(4.0, loop=True)
-    for _ in range(230):
+    for _ in range(150):
         life = r.uniform(0.015, 0.06)
         t = times(life * 1.5)
         hz = r.uniform(260, 1100)
         # a pop is a steep push then a long pull: that lopsided shape is what makes an engine crackle
         pop = np.exp(-6 * t / life) * np.clip(t / 0.0012, 0, 1) * np.cos(2 * np.pi * hz * t * (1 - 0.3 * t / life))
         p.put(r.uniform(0, 4), pop, r.lognormal(-1.2, 0.6))
-    p.bed(noise(p.n, r, band(620, 1.6, 12)), 0.05 * _flutter(p.n, r, 24, 0.5))
-    p.room(r, 0.3, 0.35, 1400)
+    p.bed(noise(p.n, r, band(620, 1.6, 12)), 0.02 * _flutter(p.n, r, 24, 0.5))
+    p.room(r, 0.25, 0.18, 1400)
     return p
 
 
@@ -166,7 +166,7 @@ def relight() -> Tape:
 def _drive(p: Tape, r: np.random.Generator, speed: np.ndarray, gain: float) -> None:
     """A geared motor: a warm hum and the teeth of its rack, both following the speed (1 is full)."""
     p.bed(reed(p.t, 55 + 77 * speed, 1.35, 9) * speed**0.8, 0.20 * gain)
-    p.bed(noise(p.n, r, band(360, 1.4, 12)) * speed, 0.10 * gain)
+    p.bed(noise(p.n, r, band(360, 1.4, 12)) * speed, 0.03 * gain)
     turns = np.cumsum(speed) / RATE * 11
     for k in range(1, int(turns[-1]) + 1):
         at = float(p.t[np.searchsorted(turns, k)])
@@ -176,7 +176,7 @@ def _drive(p: Tape, r: np.random.Generator, speed: np.ndarray, gain: float) -> N
 def arms_move() -> Tape:
     r, p = rng("arms_move"), Tape(4.0, loop=True)
     p.bed(reed(p.t, 132, 1.35, 9), 0.17 * (1 + 0.12 * np.sin(2 * np.pi * 2.75 * p.t)))
-    p.bed(noise(p.n, r, band(360, 1.4, 12)), 0.09 * drift(p.n, r, 3, 0.2))
+    p.bed(noise(p.n, r, band(360, 1.4, 12)), 0.025 * drift(p.n, r, 3, 0.2))
     for k in range(44):
         p.put(k / 11 + r.uniform(-0.004, 0.004), tooth(r, r.uniform(330, 380), 0.06), 0.42 if k % 4 else 0.62)
     p.room(r, 0.5, 0.3)

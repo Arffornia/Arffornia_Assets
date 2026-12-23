@@ -79,6 +79,13 @@ def strike(modes: Sequence[tuple[float, float, float]], r: np.random.Generator, 
     return out * np.clip(t / attack, 0, 1)
 
 
+def contact(body: np.ndarray, r: np.random.Generator, gain: float) -> np.ndarray:
+    """The instant two bodies touch, a few thousandths of a second of dull noise: without it a knock sounds like a note."""
+    touch = puff(r, 0.03, 2600, 1300, 0.001, 1.6)
+    body[: len(touch)] += touch[: len(body)] * gain
+    return body
+
+
 def thud(top: float, low: float, life: float, seconds: float | None = None) -> np.ndarray:
     """A heavy soft body: a tone that falls from `top` to `low` as it dies."""
     t = times(seconds or life * 1.1)
