@@ -35,7 +35,8 @@
       "versions": [
         { "id": "v1", "moments": [0.6, 2.1, 4.2, 5.6], "file": "v1_bell.json", "date": "2026-12-22", "text": "Le modèle présenté en finale." },
         { "id": "v2", "moments": [0.6, 2.1, 4.2, 5.6], "file": "v1_bell_v2.json", "date": "2026-12-23", "text": "La version reprise après le choix." },
-        { "id": "v3", "moments": [0.6, 2.1, 4.2, 5.6], "file": "v1_bell_v3.json", "date": "2026-12-23", "text": "La cloche ressort mieux, le tuyau de vapeur passe plus bas, devant le foyer, et la vapeur usée sort par des tuyaux ouverts." }
+        { "id": "v3", "moments": [0.6, 2.1, 4.2, 5.6], "file": "v1_bell_v3.json", "date": "2026-12-23", "text": "La cloche ressort mieux, le tuyau de vapeur passe plus bas, devant le foyer, et la vapeur usée sort par des tuyaux ouverts." },
+        { "id": "v4", "moments": [0.6, 2.1, 4.2, 5.6], "file": "v1_bell_v4.json", "date": "2026-12-23", "text": "Le tuyau gris de droite a disparu. Un conduit de cuivre part de la chaudière, et un clapet lâche la vapeur quand la cloche descend. Les entrées, la brique, le sol et la cheminée sont les pièces communes." }
       ]
     },
     {
@@ -92,18 +93,19 @@
     },
     {
       "id": "p3_flywheel", "name": "La grande roue", "family": "presse", "status": "choisie",
-      "does": "Une grande roue et une longue bielle qui tendent un genou posé à plat, pour écraser la plaque.",
+      "does": "Une grande roue et une longue bielle qui poussent une presse guidée sur deux rails, pour écraser la plaque.",
       "steps": [
         { "text": "La plaque tombe par le dessus, entre les deux moules chauffés à la vapeur." },
-        { "text": "La grande roue tourne et sa bielle pousse le genou." },
-        { "text": "Le genou devient tout droit : c'est là que la presse serre le plus fort." },
-        { "text": "Le genou se replie et la pièce tombe à l'avant." }
+        { "text": "La grande roue tourne et sa bielle pousse la presse." },
+        { "text": "La presse serre la plaque entre les deux moules, au bout de sa course." },
+        { "text": "La presse recule, la pièce tombe et sort à l'avant." }
       ],
-      "facts": [["Moteur du genou", "Une manivelle, entraînée par la grande roue"], ["Chauffe", "Des moules chauffés à la vapeur"], ["Trajet de la pièce", "Entre par le dessus, sort à l'avant"]],
+      "facts": [["Mouvement", "Une manivelle et une bielle, entraînées par la grande roue"], ["Chauffe", "Des moules chauffés à la vapeur"], ["Trajet de la pièce", "Entre par le dessus, sort à l'avant"]],
       "decision": { "date": "2026-12-23", "text": "Choisie parmi les trois finalistes.", "reason": "Son atout noté avant le choix : c'est la plus reconnaissable de loin." },
       "versions": [
         { "id": "v1", "moments": [0.6, 1.4, 2.9, 4.5], "file": "p3_flywheel.json", "date": "2026-12-22", "text": "Le modèle présenté en finale." },
-        { "id": "v2", "moments": [0.6, 1.4, 2.9, 4.5], "file": "p3_flywheel_v2.json", "date": "2026-12-23", "text": "La version reprise après le choix." }
+        { "id": "v2", "moments": [0.6, 1.4, 2.9, 4.5], "file": "p3_flywheel_v2.json", "date": "2026-12-23", "text": "La version reprise après le choix." },
+        { "id": "v3", "file": "p3_flywheel_v3.json", "date": "2026-12-23", "text": "La mécanique est refaite : la roue entraîne une manivelle, une bielle, puis un coulisseau guidé sur deux rails. Plus rien ne se traverse. La roue met du temps à se lancer et à s'arrêter." }
       ]
     },
     {
@@ -174,6 +176,11 @@
           "id": "v2", "label": "Proposée", "status": "proposee", "file": "smelter_beehive_s2.json", "date": "2026-12-23",
           "text": "Des briques variées, un vrai foyer et des coins coupés. Les blocs d'entrée et de sortie posés par le joueur restent visibles.",
           "decision": { "date": "2026-12-23", "text": "Proposée, pas encore dans le jeu.", "reason": "Un juge indépendant lui donne 6,8 sur 10, contre 3 sur 10 pour la version en jeu." }
+        },
+        {
+          "id": "v3", "label": "Corrigée", "status": "proposee", "file": "smelter_beehive_s3.json", "date": "2026-12-23",
+          "text": "De la vraie brique partout, l'entrée du haut encastrée dans le four. Le métal est coulé dans un moule, puis le lingot passe un rideau et glisse en accélérant.",
+          "decision": { "date": "2026-12-23", "text": "Proposée, pas encore dans le jeu.", "reason": "Reprise après les retours du 23 décembre. Un juge indépendant lui donne 7 sur 10." }
         }
       ]
     },
@@ -188,7 +195,8 @@
       ],
       "facts": [["Énergie", "Un foyer à charbon au départ, la rotation de Create plus tard"], ["Postes", "Six, alignés de gauche à droite"], ["Cheminées", "Droites, à travers le toit"]],
       "decision": { "date": "2026-12-23", "text": "Acceptée, elle part dans le jeu.", "reason": "Le principe des deux poutres a été retenu le 16 décembre. Le 19 décembre, la machine a gagné un bloc de haut pour que ses cheminées droites dépassent du toit." },
-      "versions": [{ "id": "v8", "file": "assembler.json", "date": "2026-12-19", "text": "Le modèle accepté." }]
+      "versions": [{ "id": "v8", "file": "assembler.json", "date": "2026-12-19", "text": "Le modèle accepté." },
+        { "id": "v9", "file": "assembler_v9.json", "date": "2026-12-23", "text": "Les entrées, la sortie, la brique et le haut des cheminées viennent des pièces communes. La pièce ne grandit plus à vue d'œil : elle tombe d'une goulotte et sort par une trappe. La place des postes n'a pas changé." }]
     }
   ]
 }
