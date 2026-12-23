@@ -171,7 +171,9 @@ export const brick = define('brick', (b, name, o) => {
   if (o.openings) {
     const masses = cut ? [[[x0 + cut, y0, z0], [x1 - cut, y1, z1]], [[x0, y0, z0 + cut], [x1, y1 - 0.01, z1 - cut]]] : [[o.from, o.to]];
     const cuts = masses.map((m) => o.openings.reduce((list, h) => list.flatMap((q) => without(q, h)), [m])), all = cuts.flat(); let n = 0;
-    all.forEach(([f, t], i) => put(++n, f, t, { hide: buried(all, i) }));
+    // the ends of the two masses lie behind the cut corners
+    const ends = ([f, t], i) => (!cut ? [] : i < cuts[0].length ? [f[0] === x0 + cut && 'west', t[0] === x1 - cut && 'east'] : [f[2] === z0 + cut && 'north', t[2] === z1 - cut && 'south']).filter(Boolean);
+    all.forEach((q, i) => put(++n, ...q, { hide: [...buried(all, i), ...ends(q, i)] }));
     // the cut corners are slabs: a full one would reach into the openings
     if (cut) [[x1 - cut / 2, z1 - cut / 2, 45], [x1 - cut / 2, z0 + cut / 2, 135], [x0 + cut / 2, z0 + cut / 2, 225], [x0 + cut / 2, z1 - cut / 2, 315]].forEach(([x, z, a]) => put(++n, [x - s, y0, z - 1.5], [x + s, y1 - 0.02, z], { origin: [x, y0, z], rotation: [0, a, 0], hide: ['north', 'east', 'west'] }));
     return;
@@ -234,7 +236,7 @@ const tongue = (k0, k1) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let 
 } } });
 const coals = { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const h = hsh(x, y, c.seed), hot = h > (c.face === 'up' ? 0.45 : 0.7), col = hot ? hexRgb(FLAME[h > 0.85 ? 2 : 3]).map((v) => v * 0.85) : rgb(`gm:${h < 0.2 ? 0 : 0.6}`); c.put(x, y, col); } } };
 // [bone, x, z, width, height] of each tongue; z looks out of the mouth, 0.9 is just behind the bars
-const TONGUES = [[0, -3.6, 0, 2.8, 5], [0, 3.2, -2.6, 3, 6.4], [1, -0.4, -0.4, 3.4, 7.2], [1, -4.2, -3, 2.4, 6], [2, 3.5, 0.1, 2.6, 5.6], [2, -1.4, -3.2, 2.8, 6.8]];
+const TONGUES = [[0, -3.6, 0, 2.8, 5], [0, 3.2, -2.6, 3, 6.4], [1, -0.4, -0.4, 3.4, 7.2], [1, -3, -3, 2.8, 6.6], [2, 3.5, 0.1, 2.6, 5.6]];
 function fire(b, name, face, at) {
   const f = framed(b, face, at), FOOT = -2.4;
   f.box(`${name}_hearth`, [-6, -6, -5.6], [6, 6, -5], metal('gm', 0.8), { hide: ['up', 'down', 'east', 'west'] });
@@ -281,7 +283,7 @@ export function fireTracks(name, L, lit = () => true) {
 // it out through the curtain; it tips over the edge, speeds up on the chute and waits on the stop at its foot.
 // o: face, cell, closing 'curtain' | 'flap', item { size: [across, height, along], metal: [ramp, level], hot: true if it comes
 // out glowing and cools on the chute }. `shallow: true` is the exit of a machine that needs the cell: see shallowExit.
-const HEAT = { warm: ['#7c2614', '#a8341a', '#c4481f'], hot: ['#e0681c', '#ff9a30', '#ffd070'] }; // [edge, next, middle]
+const HEAT = { warm: ['#7c2614', '#a8341a', '#c4481f'], hot: ['#f08a24', '#ffc850', '#fff2c4'] }; // [edge, next, middle]
 const EDGE = [1, 0.648], SHELF = 5.8, STRIP = 3.1; // edge of the shelf, on the line of the chute: [y, z] from the block's centre
 export const itemExit = define('itemExit', (b, name, o) => {
   if (o.shallow) return shallowExit(b, name, o);
@@ -296,7 +298,7 @@ export const itemExit = define('itemExit', (b, name, o) => {
   for (const s of [-1, 1]) f.box(`${name}_tunnel#${s > 0 ? 5 : 4}`, [s * 4.6, EDGE[0] - 0.8, -6.3], [s * 6, 4.6, -0.5], inside);
   f.box(`${name}_tunnel#6`, [-6, -6, -6.9], [6, 6, -6.3], dark);
   f.group(`${name}_pusher`, [0, 2, -SHELF], () => { f.box(`${name}_pusher#1`, [-3.4, EDGE[0], -SHELF - 0.3], [3.4, 4.2, -SHELF + 1], metal('st', 4, rivets(3))); });
-  const n = o.closing === 'flap' ? 1 : 5, W = 9, hinge = [4.4, 0.3], bone = `${name}_${o.closing === 'flap' ? 'flap' : 'curtain'}`;
+  const n = o.closing === 'flap' ? 1 : 4, W = 9, hinge = [4.4, 0.3], bone = `${name}_${o.closing === 'flap' ? 'flap' : 'curtain'}`;
   f.group(bone, [0, ...hinge], () => { for (let i = 0; i < n; i++) {
     const x0 = -W / 2 + (i * W) / n, x1 = x0 + W / n;
     f.box(`${bone}#${i + 1}`, [x0 + 0.08, hinge[0] - STRIP + (n > 1 && i % 2 ? 0.12 : 0), hinge[1] - (i % 2 ? 0.3 : 0.4)], [x1 - 0.08, hinge[0], hinge[1] + (i % 2 ? 0.3 : 0.4)], n === 1 ? metal('st', 4, rivets(3)) : leather(i));
@@ -318,19 +320,19 @@ export const itemExit = define('itemExit', (b, name, o) => {
   });
   if (itemOf(o).hot) { declare(b, 'joints', Object.fromEntries(Object.keys(HEAT).map((k) => [`${name}_${k}`, { type: 'free', light: true, drawing: true, why: 'the glow of the item while it cools' }]))); allow(b, { a: `${name}_hot*`, check: 'thin', why: 'a glow' }, { a: `${name}_warm*`, check: 'thin', why: 'a glow' }); }
   declare(b, 'joints', { [`${name}_item`]: { type: 'free', item: true, respawn: true, why: 'the finished item: made inside, pushed out, then taken away' }, [`${name}_pusher`]: { type: 'prismatic', axis: f.axis('z') }, [bone]: { type: 'revolute', axis: f.axis('x') } });
-  allow(b, { a: `${name}_item*`, check: 'cantilever', why: 'a loose item that tips over the edge' }, { a: `${name}_item*`, check: 'thin', why: 'the item, not a driving part' }, { a: `${bone}*`, check: 'thin', why: 'a curtain, nothing is driven by it' }, { a: `${name}_pusher*`, check: 'thin', why: 'a plate as high as the item, on a hidden slide' });
+  allow(b, { a: `${name}_item*`, check: 'cantilever', why: 'a loose item that tips over the edge' }, { a: `${name}_item*`, check: 'thin', why: 'the item, not a driving part' }, ...(n === 1 ? [{ a: `${bone}*`, check: 'thin', why: 'a flap, nothing is driven by it' }] : []), { a: `${name}_pusher*`, check: 'thin', why: 'a plate as high as the item, on a hidden slide' });
   push(b, 'contacts', { a: `${bone}#*`, b: `${name}_item#*`, why: 'the curtain rubs on the item as it goes out' }, { a: `${bone}#*`, b: `${name}_rod`, why: 'the curtain hangs from this rod' });
 });
 // The same rim, brought to the front of the cell, round a mouth 3 px deep and open at the top: the machine drops its own product
-// behind the upper bar, on the tray. Free for the product, from the centre of the cell: 11.4 px across, from 2.2 (back) to 0.8
+// behind the upper bar, on the tray. Free for the product, from the centre of the cell: 11.4 px across, from 2.7 (back) to 0.8
 // (front) px behind the face, its foot 5.2 px below the centre.
 function shallowExit(b, name, o) {
   if (o.item || o.closing) throw new Error(`${name}: a shallow exit has no item and no curtain of its own, the machine drops its product in it`);
   const { block } = declarePort(b, name, { ...o, kind: 'item_out' }), c = cellCentre(b, o.face, o.cell), f = framed(b, o.face, c), stem = `port_${name}`, at = f.to([0, 0, 5.6]).map((v) => +v.toFixed(4));
   const span = (z) => { const p = f.to([-8, -8, z]), q = f.to([8, 8, 8]); return [p.map((v, k) => Math.min(v, q[k])), p.map((v, k) => Math.max(v, q[k]))]; };
   blockPart(b, stem, block, o.face, at, { keep: (el, i) => i > 1 && i < 9, clip: span(5) }); blockPart(b, stem, block, o.face, at, { keep: (el, i) => i === 1, clip: span(7.2) });
-  f.box(`${name}_back`, [-6, -6, 5], [6, 8, 5.4], metal('gm', 0.7), { hide: ['down', 'east', 'west'] });
-  f.box(`${name}_tray`, [-6, -6, 5.4], [6, -5.2, 7.9], metal('st', 3.5, rivets(3)), { hide: ['down', 'north', 'east', 'west'] });
+  f.box(`${name}_back`, [-6, -6, 5], [6, 8, 5.3], metal('gm', 0.7), { hide: ['down', 'east', 'west'] });
+  f.box(`${name}_tray`, [-6, -6, 5.3], [6, -5.2, 7.9], metal('st', 3.5, rivets(3)), { hide: ['down', 'north', 'east', 'west'] });
   const enamel = metal('or', 3.2, rivets(4)); // orange, as every exit
   for (const s of [-1, 1]) f.box(`${name}_trim#${s > 0 ? 2 : 1}`, [Math.min(s * 6, s * 7.8), -5, 7.6], [Math.max(s * 6, s * 7.8), 5, 7.95], enamel, { hide: ['north'] });
   f.box(`${name}_trim#3`, [-5, -7.8, 7.6], [5, -6, 7.95], enamel, { hide: ['north'] }); f.box(`${name}_trim#4`, [-5, 6, 7.6], [5, 7.8, 7.95], enamel, { hide: ['north'] });
@@ -420,11 +422,12 @@ export const floor = define('floor', (b, name, o = {}) => {
   for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) {
     if (!has(i, j)) continue;
     const x0 = X(i) + (has(i - 1, j) ? 0 : K), x1 = X(i + 1) - (has(i + 1, j) ? 0 : K), z0 = Z(j) + (has(i, j - 1) ? 0 : K), z1 = Z(j + 1) - (has(i, j + 1) ? 0 : K), r = (k) => hsh(i * 7 + k, j * 13 + 1, seed);
+    // cells side by side along x with the same edges share the plate under them, and the beam across them on a deck
+    const same = (a, c) => has(c, j) && has(a, j - 1) === has(c, j - 1) && has(a, j + 1) === has(c, j + 1) && grates.has(`${a},${j}`) === grates.has(`${c},${j}`), first = !same(i, i - 1);
+    let e = i; while (same(e, e + 1)) e++; const xe = X(e + 1) - (has(e + 1, j) ? 0 : K);
     if (o.variant === 'deck') {
-      // cells side by side along x with the same edges share the plate under them and the beam across them
-      const same = (a, c) => has(c, j) && has(a, j - 1) === has(c, j - 1) && has(a, j + 1) === has(c, j + 1) && grates.has(`${a},${j}`) === grates.has(`${c},${j}`), grate = grates.has(`${i},${j}`);
-      if (!same(i, i - 1)) {
-        let e = i; while (same(e, e + 1)) e++; const xe = X(e + 1) - (has(e + 1, j) ? 0 : K);
+      const grate = grates.has(`${i},${j}`);
+      if (first) {
         put([x0, 0, z0], [xe, grate ? 0.6 : 1.4, z1], metal('gm', 0.5), { hide: ['down'] });
         if (grate) { // bars over a real pit
           const count = Math.round((z1 - z0) / 2.6), step = (z1 - z0) / count;
@@ -442,7 +445,7 @@ export const floor = define('floor', (b, name, o = {}) => {
       }), { hide: ['down'] });
       continue;
     }
-    put([x0, 0, z0], [x1, 1.6, z1], metal('gm', 0.8), { hide: ['down'] });
+    if (first) put([x0, 0, z0], [xe, 1.6, z1], { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, rgb(`gm:${[0, 1, 1, 2][Math.floor(hsh(x >> 1, y, seed + 17) * 4)]}`)); } }, { hide: ['down'] });
     if (o.variant === 'brick') {
       const nx = Math.max(1, Math.round((x1 - x0) / 5.4)), nz = Math.max(1, Math.round((z1 - z0) / 5.4)), sx = (x1 - x0) / nx, sz = (z1 - z0) / nz;
       for (let p = 0; p < nx; p++) for (let q = 0; q < nz; q++) { const h = hsh(p + i * 9, q + j * 9, seed + 4); put([x0 + p * sx + 0.3, 1.6, z0 + q * sz + 0.3], [x0 + (p + 1) * sx - 0.3, FLOOR - (h < 0.3 ? 0.5 : h < 0.65 ? 0.25 : 0.02), z0 + (q + 1) * sz - 0.3], metal(h > 0.85 ? 'cu' : 'stone', h > 0.85 ? 2 : 0.8 + h * 1.6), { hide: ['down'] }); }
@@ -465,16 +468,17 @@ const run = (put, p, q, r, skin, lit = 0) => { // a round pipe as three crossed 
   [[1, 0.46], [0.46, 1], [0.8, 0.8]].forEach(([a, c], n) => { const e = n * 0.01, f = [...p], t = [...q], lo = Math.min(p[k], q[k]) + e, hi = Math.max(p[k], q[k]) - e; f[k] = lo; t[k] = hi; f[u] -= r * a; t[u] = p[u] + r * a; f[v] -= r * c; t[v] = p[v] + r * c; put(f, t, metal(skin[0], skin[1] + lit), { hide: [['west', 'east'], ['down', 'up'], ['north', 'south']][k] }); });
 };
 const ring = (put, c, axis, r, thick, mat) => { const k = AXES.indexOf(axis), f = c.map((v, i) => v - (i === k ? thick / 2 : r)), t = c.map((v, i) => v + (i === k ? thick / 2 : r)); put(f, t, mat); };
-// o: path [[x, y, z], ...] with right angles, r (half width, 1.5), carries, from, to, cause. Flanges at both ends and every 12 px
+// o: path [[x, y, z], ...] with right angles, r (half width, 1.5), carries, from, to, cause, clear [[x, y, z], ...]:
+// where a valve sits, so no flange is drawn inside it. Flanges at both ends and every 12 px
 export const pipe = define('pipe', (b, name, o) => {
   const { path, r = 1.5 } = o, skin = PIPE[o.carries] || PIPE.steam, flange = metal(skin[2], skin[3], (s) => { if (s.w > 3 && s.h > 3) for (const [x, y] of [[0, 0], [s.w - 1, 0], [0, s.h - 1], [s.w - 1, s.h - 1]]) s.sh(x, y, 1.5); }); let n = 0;
   const put = (f, t, mat, more) => b.box(`${name}#${++n}`, f, t, mat, more);
   path.slice(1).forEach((q, i) => {
     const p = path[i], k = [0, 1, 2].findIndex((a) => Math.abs(p[a] - q[a]) > 1e-6), s = Math.sign(q[k] - p[k]), L = Math.abs(q[k] - p[k]), at = (d) => p.map((v, a) => (a === k ? v + s * d : v)), first = i === 0, last = i === path.length - 2;
     run(put, at(0), at(L), r - i * 0.02, skin); // a hair thinner each time: no face shared at a bend
-    const marks = [...(first ? [0.6] : []), ...(last ? [L - 0.6] : [])]; for (let d = 12; d < L - 6; d += 12) marks.push(d);
+    const marks = [...(first ? [0.6] : []), ...(last ? [L - 0.6] : [])]; for (let d = 12; d < L - 6; d += 12) if (!(o.clear || []).some((c) => Math.hypot(...at(d).map((v, a) => v - c[a])) < r + 3.5)) marks.push(d);
     for (const d of marks) ring(put, at(d), AXES[k], r + 0.9, 1.2, flange);
-    if (!last) { ring(put, q, AXES[k], r + 0.55, (r + 0.55) * 2, metal(skin[0], skin[1] + 0.5)); }
+    if (!last) { const R = r + 0.55 - (i % 3) * 0.03; ring(put, q, AXES[k], R, R * 2, metal(skin[0], skin[1] + 0.5)); }
   });
   carry(b, name, o);
 });
@@ -502,15 +506,15 @@ export const exhaustTracks = (b, name, o, L) => {
   return { [`${name}_lid`]: { rotation: keysOf((t) => f.dir([-open(t), 0, 0]), 0, L) } };
 };
 // A stop valve with a hand wheel, on a pipe that runs along x or z of the part. o: at (centre of the pipe), pipe (its name),
-// face (the wheel's side), r. Animate `<name>_wheel` only if it opens in the clip, and then waive its `thin` warning
+// face (the wheel's side), r, wheel (half its width, r + 2.4). Animate `<name>_wheel` only if it opens in the clip, and then waive its `thin` warning
 export const valve = define('valve', (b, name, o) => {
-  const f = framed(b, o.face, o.at), r = o.r || 1.5, B = r + 1.3, W = r + 2.4, z = B + 1.8;
+  const f = framed(b, o.face, o.at), r = o.r || 1.5, B = r + 1.3, W = o.wheel || r + 2.4, z = B + 1.8;
   f.box(`${name}#1`, [-B, -B, -B], [B, B, B], metal('br', 3, rivets(3))); for (const s of [-1, 1]) f.box(`${name}#${s > 0 ? 3 : 2}`, [s * B, -r - 0.9, -r - 0.9], [s * (B + 1.2), r + 0.9, r + 0.9], metal('br', 4));
   f.box(`${name}#4`, [-1.6, -1.6, B], [1.6, 1.6, B + 1], metal('gm', 3));
   f.group(`${name}_wheel`, [0, 0, z], () => {
     f.box(`${name}_wheel#1`, [-1, -1, B + 0.6], [1, 1, z + 1.4], metal('st', 5));
     const red = metal('rd', 3.5); [[-W, W - 1.5, W, W], [-W, -W, W, -W + 1.5], [-W, -W + 1.5, -W + 1.5, W - 1.5], [W - 1.5, -W + 1.5, W, W - 1.5]].forEach(([a, c, d, e], i) => f.box(`${name}_wheel#${2 + i}`, [a + (i < 2 ? 1 : 0), c, z - 0.5], [d - (i < 2 ? 1 : 0), e, z + 1], red));
-    f.box(`${name}_wheel#6`, [-W + 1.5, -0.6, z - 0.2], [W - 1.5, 0.6, z + 0.7], red); f.box(`${name}_wheel#7`, [-0.6, -W + 1.5, z - 0.19], [0.6, W - 1.5, z + 0.69], red);
+    if (W > 3) { f.box(`${name}_wheel#6`, [-W + 1.5, -0.6, z - 0.2], [W - 1.5, 0.6, z + 0.7], red); f.box(`${name}_wheel#7`, [-0.6, -W + 1.5, z - 0.19], [0.6, W - 1.5, z + 0.69], red); } // a small wheel has no room for spokes
   });
   declare(b, 'joints', { [`${name}_wheel`]: { type: 'revolute', axis: f.axis('z') } });
   allow(b, { a: `${name}#*`, b: `${o.pipe}#*`, check: 'overlap', why: 'the pipe runs through the valve' });
@@ -563,7 +567,7 @@ export const chimney = define('chimney', (b, name, o) => {
   if (top === 'crown') { // the brick steps out twice, then a stone ring
     brick(b, `${name}_step1`, { ...sq(1, yb, yb + 3), palette, seed: seed + 2, hide: [] });
     brick(b, `${name}_step2`, { ...sq(2, yb + 3, yb + 6), palette, seed: seed + 3, hollow: t + 2, hide: [] });
-    box('hole', sq(-t - 1, yb + 3, yb + 3.4), dark); ringOf('rim', 2.6, t + 1.3, yb + 6, y1, metal('stone', 2.4), soot);
+    box('hole', sq(0.2 - t, yb + 3, yb + 3.4), dark); ringOf('rim', 2.6, t + 1.3, yb + 6, y1, metal('stone', 2.4), soot);
   } else if (top === 'cowl') { // an iron collar, four legs and a lid: rain stays out, smoke leaves on the sides
     box('collar#1', sq(0.9, yb, yb + 1.4), metal('gm', 4, rivets(3))); ringOf('collar_top', 0.5, 1.4, yb + 1.4, yb + 3, metal('st', 3), soot); box('hole', sq(-0.9, yb + 1.4, yb + 1.7), dark);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(`${name}_leg${sx}${sz}`, [x + sx * (w / 2 - 0.3) - 0.8, yb + 3, z + sz * (w / 2 - 0.3) - 0.8], [x + sx * (w / 2 - 0.3) + 0.8, yb + 6, z + sz * (w / 2 - 0.3) + 0.8], metal('gm', 4));
