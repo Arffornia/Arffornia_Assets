@@ -2,7 +2,7 @@
 // weighted wheel, its crank pushes a rod, and the rod drives a slide held by a way on each side. A blank drops between the
 // dies, is squeezed, drops out when the slide draws its ledge back, and leaves through the curtain.
 // Drawn with the press shut: phi = 0, crank pin on the side of the dies.
-import { brick, chimney, dark, exhaust, exhaustTracks, exitTracks, fireTracks, floor, gauge, gaugeTracks, HIDDEN, itemExit, keysOf, metal, pipe, plated, port, rivets, SHOWN } from '../kit.mjs';
+import { brick, chimney, exhaust, exhaustTracks, exitTracks, fireTracks, floor, gauge, gaugeTracks, HIDDEN, itemExit, keysOf, metal, pipe, plated, port, rivets, SHOWN } from '../kit.mjs';
 import { rgb } from '../../../concepts/hand-blocks/kit.mjs';
 import { bolt } from '../../../concepts/hand-blocks/v3/material.mjs';
 
@@ -91,7 +91,7 @@ const timber = { paint(c) { const long = c.w >= c.h; for (let y = 0; y < c.h; y+
 const oiler = (put, x, y, z, h = 2.6) => { put([x - 1.1, y, z - 1.1], [x + 1.1, y + h - 0.7, z + 1.1], metal('br', 3.5)); put([x - 0.7, y + h - 0.7, z - 0.7], [x + 0.7, y + h, z + 0.7], metal('st', 5)); };
 
 export function build(b) {
-  floor(b, 'floor', { variant: 'slabs', holes: [[0, 0], [3, 0], [3, 2]], seed: 5 });
+  floor(b, 'floor', { variant: 'slabs', tone: 'dark', holes: [[0, 0], [3, 0], [3, 2]], seed: 5 });
   port(b, 'in', { kind: 'kinetic_in', face: 'north', cell: [0, 0] });
   port(b, 'ore', { kind: 'item_in', face: 'up', cell: [3, 1] });
   port(b, 'fire', { kind: 'firebox', face: 'east', cell: [0, 0] });
@@ -156,24 +156,24 @@ export function build(b) {
   });
 
   // ---- press head, still die, magazine under the input port
-  b.box('head#1', [26, 19, -3.2], [31.2, 32, 10.4], livery); b.box('head#2', [24.4, 20.8, -3.4], [26, 22.4, 10.6], frame); b.box('head#3', [24.4, 27, -3.4], [26, 28.8, 10.6], frame); b.box('head#4', [24.6, 19, -1.2], [26, 29.2, 8], cast);
+  b.box('head#1', [26, 19, -3.2], [31.2, 32, 10.4], livery); b.box('head#2', [24.4, 20.8, -3.4], [26, 22.4, 10.6], frame, { hide: ['east'] }); b.box('head#3', [24.4, 27, -3.4], [26, 28.8, 10.6], frame, { hide: ['east'] }); b.box('head#4', [24.6, 19, -1.2], [26, 29.2, 8], cast, { hide: ['east'] });
   for (const [i, z] of [-1.6, 6.8].entries()) b.box(`head#${5 + i}`, [31.2, 19.4, z], [32, 31.6, z + 2], frame);
   b.box('head_leg0', [25, 3, -3.1], [31, 19, -1], frame); b.box('head_leg1', [20, 16, 8.2], [31, 18, 10.4], frame); b.box('head_leg1b', [26, 18, 8.1], [31, 19, 10.39], frame);
   b.box('still_die', [DIE, SILL + 0.1, 0.2], [24.4, 28.4, 6.8], die);
-  b.box('cheek', [20.4, SILL + 0.12, -0.75], [24.4, 28.2, 0.15], foot);
   gauge(b, 'dial', DIAL);
   b.box('post#1', [15.8, 4.4, -6.2], [18.6, 29.4, -3.4], frame); b.box('post#2', [14.8, 3, -7.2], [19.6, 4.4, -2.6], foot);
   b.box('beam', [15.4, 29.4, -7.6], [19, 32, 8.2], livery);
   b.box('magazine#1', [19, 29.4, -7.6], [26, 32, 0.8], cast); b.box('magazine#2', [19, 29.4, 6.2], [26, 32, 8.1], cast); b.box('magazine#3', [23, 29.4, 0.8], [26, 32, 6.2], cast);
-  b.box('sight#1', [17.4, 32, 8], [30.6, 42, 9.2], sight); b.box('sight#2', [15.4, 29.4, 8.2], [26, 32, 10], livery); b.box('ear#2', [18, 32, -9.2], [30, 39, -8], livery);
+  b.box('sight#1', [17.4, 32, 8], [30.6, 42, 9.2], sight); b.box('sight#2', [15.4, 29.4, 8.2], [26, 32, 10], livery); b.box('ear#2', [17.4, 32, -9.2], [30.6, 45.4, -8], livery);
+  // an iron collar round the input port: it stands in the head of the press instead of on it
+  for (const [i, [f, t]] of [[[15, 42, 8], [32, 45.4, 9.4]], [[14.6, 41.98, -8], [16, 45.38, 8]], [[31, 41.98, -8], [31.98, 45.38, 8]]].entries()) b.box(`collar#${i + 1}`, f, t, i > 1 ? iron : frame);
   b.group('blank', [DIE, SILL, CZ], () => { b.box('blank#1', [DIE - THICK, SILL, CZ - 2.2], [DIE, SILL + 6, CZ + 2.2], sheet); });
 
   // ---- chute box: takes the plate from under the dies to the exit
   for (const [n, f, t] of [[1, [17.4, 3, -0.8], [18.6, 14.8, 7.9]], [2, [25.4, 3, -0.8], [26.6, 14.8, 7.9]], [3, [18.6, 3, -0.8], [25.4, 14.8, 0]]]) b.box(`chute#${n}`, f, t, frame);
-  b.box('chute#4', [18.6, 3, 0], [25.4, 3.4, 7.9], dark);
 
   // ---- what the fitter left on the deck: blanks on a timber pallet
-  for (const [i, z] of [16.4, 20.4].entries()) b.box(`pallet#${i + 1}`, [-2, 3, z], [12, 4.2, z + 1.8], timber); for (const [i, x] of [-2, 5.4].entries()) b.box(`pallet#${i + 3}`, [x, 4, 15.6], [x + 6.6, 5.2, 23], timber);
+  b.box('pallet#1', [-1, 3, 17], [11, 4.2, 21.6], timber); b.box('pallet#2', [-2, 4, 15.6], [12, 5.2, 23], timber);
   for (const [i, [x, y, z]] of [[-1, 5.2, 16.6], [5.6, 5.2, 16.8], [-0.4, 8.2, 17]].entries()) b.box(`stock#${i + 1}`, [x, y, z], [x + 5.6, y + 3, z + 5], metal('cu', 5.2 - i * 0.3, (s, f) => { if (f !== 'up' && s.w > 4) s.shr(1, 1, 2, 1, -1.5); }));
  
 
@@ -181,7 +181,7 @@ export function build(b) {
   const boiler = counter(b, 'boiler'); round(boiler, [23, 23.4, -16], 7, 15.8, 'x', ['cu', 3, copper]);
   for (const x of [16.2, 29.7]) round(boiler, [x, 23.4, -16], 7.5, 1.4, 'x', ['br', 3.5, brass]);
   b.box('boiler#hatch', [30.9, 20.6, -18.8], [31.8, 26.2, -13.2], metal('br', 3, (q, f) => { if (f === 'east') { cornerBolts(q); q.shr(2, 2, 2, 1, -1.5); } }));
-  chimney(b, 'stack', { at: [10.3, -16], y0: 3, y1: 47.8, w: 8, top: 'cowl', palette: 'red', from: 'fire', cause: 'fire', door: 'west', seed: 7 });
+  chimney(b, 'stack', { at: [10.3, -16], y0: 3, y1: 47.8, w: 8, top: 'cowl', palette: 'red', from: 'fire', cause: 'fire', door: 'west', bands: 1, seed: 7 });
   pipe(b, 'heat', { path: [[28, 24, -9.4], [28, 24, -3.2]], r: 1.5, carries: 'steam', from: 'boiler', to: 'head', cause: 'fire' });
   exhaust(b, 'safety', SAFETY);
 
