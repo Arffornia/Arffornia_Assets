@@ -42,10 +42,11 @@ async function init(o) {
   const [w, h] = o.size, canvas = document.getElementById('c'); canvas.width = w; canvas.height = h;
   R = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(w, h, false); R.outputColorSpace = THREE.SRGBColorSpace;
   R.toneMapping = THREE.NoToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
-  scene = new THREE.Scene(); scene.background = new THREE.Color(o.bg || '#a9b4be'); if (!o.ortho) scene.fog = new THREE.Fog(o.bg || '#a9b4be', 16, 48);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(o.bg || (o.night ? '#10151f' : '#a9b4be')); if (!o.ortho) scene.fog = new THREE.Fog(o.bg || (o.night ? '#10151f' : '#a9b4be'), 16, 48);
   for (const q of o.items) {
     const model = await buildModel(q.model, { emissive: false, material: { roughness: 0.95, metalness: 0 } });
     model.root.traverse((n) => { if (!n.isMesh) return; n.castShadow = !/^glass/.test(n.name); for (const m of [].concat(n.material)) { if (m.transparent) { m.opacity = 0.25; m.color = new THREE.Color('#cfe6ee'); } if (o.clay) { m.map = null; m.color = new THREE.Color('#b9b2a6'); } } });
+    if (q.glow) { const map = await new THREE.TextureLoader().loadAsync(q.glow); map.colorSpace = THREE.SRGBColorSpace; map.magFilter = map.minFilter = THREE.NearestFilter; model.root.traverse((n) => { if (n.isMesh) for (const m of [].concat(n.material)) if (m.map) { m.emissiveMap = map; m.emissive = new THREE.Color(1, 1, 1); m.needsUpdate = true; } }); }
     const g = new THREE.Group(); g.add(model.root); g.position.set(q.at?.[0] || 0, 0, q.at?.[1] || 0); g.rotation.y = THREE.MathUtils.degToRad(q.yaw || 0); scene.add(g); items.push({ model, anim: q.anim, t: q.t });
     const an = q.model.animations.find((a) => a.name === q.anim);
     for (const e of (an && o.fx !== false ? q.model.arffornia.fx || [] : [])) { if (e.anims && !e.anims.includes(q.anim)) continue; const ps = []; for (let i = 0; i < (e.count || 8); i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: e.color || (e.kind === 'smoke' ? '#77716c' : '#f1f3f4'), roughness: 1, transparent: true, depthWrite: false })); m.renderOrder = 4; g.add(m); ps.push(m); } fx.push({ e, ps, life: e.life || 2, g, len: an.length }); }
@@ -53,8 +54,8 @@ async function init(o) {
   for (const p of o.players || []) { const g = player(); g.position.set(p.at[0], 0, p.at[1]); g.rotation.y = THREE.MathUtils.degToRad(p.yaw || 0); scene.add(g); }
   poseAll(o.t || 0);
   const T = new THREE.Vector3(...(o.target || [0, 1.2, 0]));
-  scene.add(new THREE.HemisphereLight('#dfe8f2', '#6d655c', 1.9));
-  const key = new THREE.DirectionalLight('#fff0dc', 2.5), ky = THREE.MathUtils.degToRad(o.sun ?? -30); key.position.set(T.x + Math.sin(ky) * 14, T.y + 17, T.z + Math.cos(ky) * 14); key.target.position.copy(T); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 60 }); scene.add(key, key.target);
+  scene.add(new THREE.HemisphereLight('#dfe8f2', '#6d655c', o.night ? 0.45 : 1.9));
+  const key = new THREE.DirectionalLight(o.night ? '#9fb4e0' : '#fff0dc', o.night ? 0.5 : 2.5), ky = THREE.MathUtils.degToRad(o.sun ?? -30); key.position.set(T.x + Math.sin(ky) * 14, T.y + 17, T.z + Math.cos(ky) * 14); key.target.position.copy(T); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 60 }); scene.add(key, key.target);
   const ft = floorTex(); ft.repeat.set(60, 60); const off = o.floorOffset || [0, 0]; const fl = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ map: ft, roughness: 1 })); fl.rotation.x = -Math.PI / 2; fl.position.set(off[0], -0.002, off[1]); fl.receiveShadow = true; scene.add(fl);
   const yaw = THREE.MathUtils.degToRad(o.yaw ?? 30), pit = THREE.MathUtils.degToRad(o.pitch ?? 22), dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit));
   if (o.ortho) { const H = o.ortho, W = H * w / h; camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 100); camera.position.copy(T).addScaledVector(dir, 40); }
