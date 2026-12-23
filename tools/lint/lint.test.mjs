@@ -6,6 +6,8 @@ import path from 'node:path';
 import { lintModel } from './checks.mjs';
 import { density } from '../pix/density.mjs';
 import { Model, png } from '../da/kit.mjs';
+import { toGeckoLib } from '../pix/geckolib.mjs';
+import { shard } from './lint.mjs';
 
 const rules = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'rules.json'), 'utf8'));
 let uid = 0;
@@ -297,4 +299,21 @@ test('budget: 48 bones pass and 49 do not, on a machine of one block', () => {
 });
 test('budget: preview bones, which the export leaves out, cost nothing', () => {
   assert.equal(withBones(60, 'preview'), '');
+});
+test('budget: loose cubes cost the `body` bone that the export makes for them', () => {
+  const run = (n) => { const b = new Model('bones', { kind: 'machine', status: 'concept', footprint: [1, 1], height: 1 }), paint = { paint: (c) => c.fill?.(0) }; b.box('base', [-4, 0, -4], [4, 1, 4], paint); for (let i = 0; i < n; i++) b.group(`g_${i}`, [0, 0, 0], () => b.box(`g_${i}#1`, [-1, 1, -1], [1, 2 + i / 100, 1], paint)); const { bbmodel } = b.build(); return [lintModel(bbmodel, rules).stats.bones, toGeckoLib(bbmodel, 'bones').geo['minecraft:geometry'][0].bones.length]; };
+
+  assert.deepEqual(run(47), [48, 48]);
+});
+const elevatorSized = (name) => { const m = model(Array.from({ length: 420 }, (_, i) => cube(`rib${i}`, [-150 + (i % 30) * 10, 0, -150 + Math.floor(i / 30) * 10], [-146 + (i % 30) * 10, 4, -146 + Math.floor(i / 30) * 10])), { meta: { footprint: [19, 19] } }); m.name = name; return lintModel(m, rules).findings.filter((f) => f.check === 'budget' && f.level === 'error').map((f) => f.msg).join(); };
+test('budget: only the Space Elevator may pass 400 cubes, not every structure of its size', () => {
+  assert.equal(elevatorSized('space_elevator'), ''); assert.match(elevatorSized('launch_tower'), /cubes 420 .*\(400\)/);
+});
+test('shards of the lint cover every model once', () => {
+  const list = Array.from({ length: 11 }, (_, i) => ({ id: `m${i}` }));
+
+  assert.deepEqual([1, 2, 3].flatMap((i) => shard(list, `${i}/3`)).map((m) => m.id).sort(), list.map((m) => m.id).sort());
+});
+for (const bad of ['0/3', '4/3', '1', 'a/b', undefined]) test(`a shard of ${bad} is refused instead of checking nothing`, () => {
+  assert.throws(() => shard([], bad), /--shard/);
 });
