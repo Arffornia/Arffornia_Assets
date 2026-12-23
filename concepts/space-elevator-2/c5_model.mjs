@@ -31,8 +31,8 @@ function ship(b) {
     range(12).forEach((i) => b.group(`load${i}`, [0, PAD + 239 + Math.floor(i / 3) * 24, 14], () => { const c = i % 3, x = (c - 1) * 19, y = PAD + 239 + Math.floor(i / 3) * 24; unit(b, `load_box${i}`, Math.floor(i / 3), x, y, 17.5); }));
     const w = RS * Math.tan(Math.PI / 12);
     for (const s of [-1, 1]) b.group(s > 0 ? 'door_r' : 'door_l', [s * 31.5, PAD + 234, 31.5], () => {
-      b.box(`door_side${s}`, [-w, PAD + 235, RS - 2.5], [w, PAD + 333, RS + 0.4], X.hull, { origin: [0, PAD, 0], rotation: [0, s * 30, 0] });
-      b.box(`door_front${s}`, [0, PAD + 235, RS - 2.5], [s * w, PAD + 333, RS + 0.42], X.hull);
+      b.box(`door_side${s}`, [-w, PAD + 235, RS - 2.5], [w, PAD + 333, RS + 0.4], X.door, { origin: [0, PAD, 0], rotation: [0, s * 30, 0] });
+      b.box(`door_front${s}`, [0, PAD + 235, RS - 2.5], [s * w, PAD + 333, RS + 0.42], X.door);
       for (const y of [252, 312]) b.box(`door_bar${s}${y}`, [s * 1.5, PAD + y, RS + 0.4], [s * w, PAD + y + 5, RS + 2.4], X.bandS);
       b.box(`door_hinge${s}`, [-w * 0.8, PAD + 262, RS + 0.4], [w * 0.8, PAD + 306, RS + 1.8], X.accentS, { origin: [0, PAD, 0], rotation: [0, s * 30, 0] });
     });
@@ -40,7 +40,7 @@ function ship(b) {
     cyl(b, 'cockpit', o, PAD + 404, PAD + 424, RS - 1.5, X.cockpit, { back: X.tiles, cap: 'none' }); cyl(b, 'brow', o, PAD + 424, PAD + 430, RS + 1.2, X.bandS);
     cone(b, 'nose_a', o, PAD + 430, PAD + 458, RS, 36, X.hullFine, { back: X.tiles }); cone(b, 'nose_b', o, PAD + 458, PAD + 482, 36, 24, X.hullFine, { back: X.tiles }); cone(b, 'nose_c', o, PAD + 482, PAD + 498, 24, 11, X.accentS); cyl(b, 'nose_tip', o, PAD + 497, PAD + 508, 8, X.bandS, { sides: 8 }); b.box('nose_probe', [-1.5, PAD + 508, -1.5], [1.5, PAD + 530, 1.5], X.steel);
     // side ailerons high above the boosters; four short fins at the foot, which the clamps hold
-    for (const s of [-1, 1]) b.group(s > 0 ? 'flap_r' : 'flap_l', [s * 42, PAD + 372, -8], () => { for (const [i, x0, x1, y0, y1] of [[0, 42, 54, 346, 402], [1, 54, 65, 346, 390], [2, 65, 75, 346, 376]]) b.box(`flap${s}${i}`, [s * x0, PAD + y0, -12 + i * 0.4], [s * x1, PAD + y1, -4 - i * 0.4], i === 2 ? X.bandS : X.tiles); b.box(`flap_root${s}`, [s * 40, PAD + 350, -14], [s * 47, PAD + 398, -2], X.steel); });
+    for (const s of [-1, 1]) b.group(s > 0 ? 'flap_r' : 'flap_l', [s * 42, PAD + 372, -8], () => { for (const [i, x0, x1, y0, y1] of [[0, 42, 54, 346, 402], [1, 54, 65, 346, 390], [2, 65, 75, 346, 376]]) b.box(`flap${s}${i}`, [s * x0, PAD + y0, -12 + i * 0.4], [s * x1, PAD + y1, -4 - i * 0.4], i === 2 ? X.bandS : X.tiles); b.box(`flap_root${s}`, [s * 39.5, PAD + 351, -12.6], [s * 47, PAD + 397, -3.4], X.steel); });
     for (const a of [45, 135, 225, 315]) { const q = { origin: [0, PAD, 0], rotation: [0, a, 0] }; b.box(`aft${a}a`, [-3, PAD + 4, 44], [3, PAD + 74, 55], X.tiles, q); b.box(`aft${a}b`, [-3.02, PAD + 4, 55], [3.02, PAD + 48, 65], X.bandS, q); b.box(`aft${a}c`, [-6, PAD - 1, 46], [6, PAD + 5, 67], X.steel, q); }
     // raceways, tank ports for the hoses, small details of the front
     for (const a of [-52, 52]) { onto(b, `race${a}`, o, a, RS - 5, 10, 7, PAD + 56, PAD + 183, X.steel); onto(b, `race_cap${a}`, o, a, RS - 5, 11.5, 10, PAD + 142, PAD + 154, X.accentS); }
@@ -93,10 +93,10 @@ function trench(b, T) {
   for (const x of [-122, -57, 57, 122]) { b.box(`tb_beam${x}`, [x - 6, top + 1, -58], [x + 6, PAD - 3, 58], T.plate); b.box(`tb_plate${x}`, [x - 7, PAD - 3, -58], [x + 7, PAD - 1, 58], X.slat); }
   for (const s of [-1, 1]) b.box(`tb_long${s}`, [-51, top + 1.1, s * 50], [51, PAD - 3.1, s * 58], T.plate);
   // four clamps hold the ship by its foot fins, two carry each booster
-  for (const [i, sx, sz] of [[0, 1, 1], [1, 1, -1], [2, -1, -1], [3, -1, 1]]) b.group(`hold${i}`, [sx * 53, PAD - 4, sz * 53], () => { b.box(`hd_a${i}`, [sx * 46, PAD - 6, sz * 46], [sx * 58, PAD + 10, sz * 58], T.orange); b.box(`hd_b${i}`, [sx * 40, PAD + 6, sz * 40], [sx * 54, PAD + 14, sz * 54], X.steel); });
+  for (const [i, sx, sz] of [[0, 1, 1], [1, 1, -1], [2, -1, -1], [3, -1, 1]]) b.group(`hold${i}`, [sx * 53, PAD - 4, sz * 53], () => { b.box(`hd_a${i}`, [sx * 47.5, PAD - 6, sz * 47.5], [sx * 58, PAD + 10, sz * 58], T.orange); b.box(`hd_b${i}`, [sx * 40, PAD + 6, sz * 40], [sx * 54, PAD + 14, sz * 54], X.steel); });
   for (const s of [-1, 1]) for (const z of [-1, 1]) b.box(`bs_seat${s}${z}`, [s * BX - 16, PAD - 6, z * 27], [s * BX + 16, PAD + 7, z * 35], T.orange), b.box(`bs_beam${s}${z}`, [s * 63, PAD - 12, z * 27.5], [s * 116, PAD - 6, z * 34.5], X.steel);
   // ten countdown lamps along the front, a walkway above them, seen from the dock below
-  for (const i of range(10)) { const x = -112 + i * 24.9; b.box(`cd_case${i}`, [x - 9, y0 + 3, 66], [x + 9, y0 + 21, 71], T.white); b.box(`cd_glass${i}`, [x - 6.5, y0 + 5.5, 71], [x + 6.5, y0 + 18.5, 71.8], X.glassO); b.group(`cd_on${i}`, [x, y0 + 12, 71], () => b.box(`lit_cd${i}`, [x - 6.5, y0 + 5.5, 71.7], [x + 6.5, y0 + 18.5, 72.8], X.lampO)); }
+  for (const i of range(10)) { const x = [-114, -96, -70, -52, -14, 14, 52, 70, 96, 114][i]; b.box(`cd_case${i}`, [x - 8.6, y0 + 3, 66], [x + 8.6, y0 + 21, 71], T.white); b.box(`cd_glass${i}`, [x - 6.5, y0 + 5.5, 71], [x + 6.5, y0 + 18.5, 71.8], X.glassO); b.group(`cd_on${i}`, [x, y0 + 12, 71], () => b.box(`lit_cd${i}`, [x - 6.5, y0 + 5.5, 71.7], [x + 6.5, y0 + 18.5, 72.8], X.lampO)); }
   for (const s of [-1, 1]) { b.box(`wk_floor${s}`, [-134, top + 2, s * 68], [134, top + 5, s * 88], X.slat); b.box(`wk_rail${s}`, [-134, top + 5, s * 87], [134, top + 23, s * 88], X.rail, { hide: ['up', 'down', 'east', 'west'] }); for (const x of [-105, -61, 61, 105]) bar(b, `wk_strut${s}${x}`, [x, y0 + 26, s * 70], [x, top + 2, s * 84], 4, 4, X.steel); }
   // two work lamps under the trench light the dock
   for (const s of [-1, 1]) { b.box(`wl_case${s}`, [s * 46 - 11, y0 - 11, 62], [s * 46 + 11, y0 - 5, 78], T.orange); b.box(`lit_dock${s}`, [s * 46 - 8, y0 - 13, 64], [s * 46 + 8, y0 - 11, 76], X.lampW); }
@@ -129,7 +129,7 @@ function tower(b, T) {
 
   // the carriage: rollers on the rails, a thick frame, and an arm on each side
   b.group('carriage', [0, GRIP, f], () => {
-    b.box('ca_plate', [-34, GRIP - 32, f + 7], [34, GRIP + 34, f + 14], T.plate); for (const y of [-32, 24]) b.box(`ca_beam${y}`, [-46, GRIP + y, f + 5], [46, GRIP + y + 10, f + 17], T.orange);
+    b.box('ca_plate', [-28, GRIP - 32, f + 7], [28, GRIP + 34, f + 14], T.plate); for (const y of [-32, 24]) b.box(`ca_beam${y}`, [-46, GRIP + y, f + 5], [46, GRIP + y + 10, f + 17], T.orange);
     for (const s of [-1, 1]) { for (const y of [-26, 20]) b.box(`ca_roll${s}${y}`, [s * 17, GRIP + y, f + 1], [s * 31, GRIP + y + 9, f + 8], X.rubber); b.box(`ca_knuckle${s}`, [s * (HX - 8), GRIP - 24, HZ - 8], [s * (HX + 8), GRIP + 26, HZ + 6], T.white); b.box(`ca_lamp${s}`, [s * 9, GRIP - 14, f + 14], [s * 21, GRIP - 2, f + 17], T.plate); b.box(`lit_ca${s}`, [s * 10.5, GRIP - 12.5, f + 16.6], [s * 19.5, GRIP - 3.5, f + 18], X.lampT); }
     b.box('ca_hazard', [-34, GRIP + 4, f + 14], [34, GRIP + 14, f + 16], X.hazard);
     for (const s of [-1, 1]) { const k = s > 0 ? 'r' : 'l', x = s * HX, D = REACH, at = (z) => HZ + z; b.group(`arm_${k}`, [x, GRIP, HZ], () => {
@@ -147,7 +147,7 @@ function tower(b, T) {
   });
 
   // ten teal lamps up the front of the tower: the time left before the ship is back, readable from anywhere in front
-  b.box('tl_strip', [-7, 500, f - 3], [7, 962, f + 1], X.armour); for (const i of range(10)) { const y = 508 + i * 45; b.box(`tl_case${i}`, [-6, y, f + 1], [6, y + 36, f + 2.4], T.plate); b.group(`tl_on${i}`, [0, y + 18, f + 2], () => b.box(`lit_tl${i}`, [-4.5, y + 2, f + 2], [4.5, y + 34, f + 3.2], X.lampT)); }
+  b.box('tl_strip', [-7, 500, f - 3], [7, 962, f + 1], X.armour); for (const i of range(10)) { const y = 508 + i * 45; b.box(`tl_case${i}`, [-6, y, f + 1], [6, y + 36, f + 2.4], X.dim); b.group(`tl_on${i}`, [0, y + 18, f + 2], () => b.box(`lit_tl${i}`, [-4.5, y + 2, f + 2], [4.5, y + 34, f + 3.2], X.lampT)); }
 
   // the bascule crane: its rear weight drops into the head as the boom rises
   b.group('slew', [0, TOWER + 9, GZ], () => {
@@ -160,7 +160,7 @@ function tower(b, T) {
     b.box('bm_top', [-3, BOOM_Y + 12, GZ - 40], [3, BOOM_Y + 18, GZ + BOOM - 40], T.orange); b.box('bm_webm', [-1, BOOM_Y - 5, GZ - 40], [1, BOOM_Y + 13, GZ + BOOM - 20], X.web, { hide: ['up', 'down', 'north', 'south'] }); b.box('bm_webl', [-6, BOOM_Y - 8, GZ - 40], [6, BOOM_Y - 6, GZ + BOOM], X.web, { hide: ['north', 'south', 'east', 'west'] });
     b.box('bm_pin', [-14, BOOM_Y - 7, GZ - 7], [14, BOOM_Y + 7, GZ + 7], X.steel); b.box('bm_weight', [-10, BOOM_Y - 24, GZ - 51], [10, BOOM_Y + 10, GZ - 28], X.hazard); b.box('bm_nose', [-13, BOOM_Y - 12, GZ + BOOM - 6], [13, BOOM_Y - 2, GZ + BOOM + 4], T.plate); b.box('lit_red_boom', [-3, BOOM_Y - 2, GZ + BOOM - 3], [3, BOOM_Y + 4, GZ + BOOM + 3], X.lampR);
     b.group('trolley', [0, BOOM_Y - 10, TZ], () => { b.box('tro', [-14, BOOM_Y - 16, TZ - 9], [14, BOOM_Y - 10, TZ + 9], T.plate); b.group('hang', [0, BOOM_Y - 16, TZ], () => { b.group('rope', [0, BOOM_Y - 16, TZ], () => { for (const s of [-1, 1]) b.box(`rope${s}`, [s * 7 - 0.8, BOOM_Y - 116, TZ - 0.8], [s * 7 + 0.8, BOOM_Y - 16, TZ + 0.8], X.steel); });
-      b.group('hook', [0, BOOM_Y - 116, TZ], () => { const y = BOOM_Y - 116; b.box('hook_bar', [-30, y - 6, TZ - 5], [30, y, TZ + 5], T.orange); b.box('hook_block', [-10, y, TZ - 5], [10, y + 8, TZ + 5], X.steel); b.box('lit_hook', [-4, y - 9, TZ - 3], [4, y - 6, TZ + 3], X.lampW); b.group('sling', [0, y - 6, TZ], () => { b.box('pal_net', [-28.5, y - 14, TZ - 6], [28.5, y - 11, TZ + 6], X.steel); for (const s of [-1, 1]) b.box(`pal_sling${s}`, [s * 26, y - 11, TZ - 1], [s * 24, y - 6, TZ + 1], X.steel); }); }); }); });
+      b.group('hook', [0, BOOM_Y - 116, TZ], () => { const y = BOOM_Y - 116; b.box('hook_bar', [-30, y - 6, TZ - 5], [30, y, TZ + 5], T.orange); b.box('hook_block', [-10, y, TZ - 5], [10, y + 8, TZ + 5], X.steel); b.box('lit_hook', [-4, y - 9, TZ - 3], [4, y - 6, TZ + 3], X.lampW); b.group('sling', [0, y - 6, TZ], () => { b.box('pal_net', [-28.5, y - 14, TZ - 6], [28.5, y - 11, TZ + 6], X.steel); for (const i of [-1, 0, 1]) b.box(`pal_strap${i}`, [i * 19 - 1.2, y - 31.3, TZ - 9.2], [i * 19 + 1.2, y - 13.5, TZ + 9.2], X.rubber); for (const s of [-1, 1]) b.box(`pal_sling${s}`, [s * 26, y - 11, TZ - 1], [s * 24, y - 6, TZ + 1], X.steel); }); }); }); });
   });
   });
 
@@ -181,7 +181,7 @@ function lamps(b, T) {
   // two floodlight masts in front, aimed at the rocket; four more on the galleries
   const flood = (n, x, y, z, yaw, tilt) => { b.group(`fl_${n}`, [x, y, z], () => { b.box(`fl_case${n}`, [x - 13, y - 8, z - 5], [x + 13, y + 8, z + 4], T.plate); for (const q of [-1, 1]) b.box(`lit_fl${n}${q}`, [x + q * 6.3 - 5, y - 5.5, z + 3.6], [x + q * 6.3 + 5, y + 5.5, z + 5.4], X.lampW); }, [tilt, yaw, 0]); const r = Math.PI / 180, d = [Math.sin(yaw * r) * Math.cos(tilt * r), -Math.sin(tilt * r), Math.cos(yaw * r) * Math.cos(tilt * r)]; meta.anchors.floods.push({ at: [x + d[0] * 5, y + d[1] * 5, z + d[2] * 5], dir: d.map((v) => Math.round(v * 1000) / 1000) }); };
   meta.anchors.floods.length = 0;
-  for (const s of [-1, 1]) { const x = s * 76, z = 158; b.box(`lm_foot${s}`, [x - 9, -1, z - 9], [x + 9, 7, z + 9], X.conc); b.box(`lm_pole${s}`, [x - 3.5, 7, z - 3.5], [x + 3.5, 142, z + 3.5], T.white); b.box(`lm_boot${s}`, [x - 6, 7, z - 6], [x + 6, 22, z + 6], T.orange); b.box(`lm_bar${s}`, [x - 17, 134, z - 3], [x + 17, 140, z + 3], X.steel); flood(`m${s > 0 ? 'r' : 'l'}`, x, 149, z, s * -150.5, -71); flood(`g${s > 0 ? 'r' : 'l'}`, s * (GM + 25), 712, GZ + GM + 2, s * -14, 24); flood(`h${s > 0 ? 'r' : 'l'}`, s * (GM + 4), TOWER - 12, GZ + GM + 18, s * -10, 50); }
+  for (const s of [-1, 1]) { const x = s * 76, z = 158; b.box(`lm_foot${s}`, [x - 9, -1, z - 9], [x + 9, 7, z + 9], X.conc); b.box(`lm_pole${s}`, [x - 3.5, 7, z - 3.5], [x + 3.5, 142, z + 3.5], T.white); b.box(`lm_boot${s}`, [x - 6, 7, z - 6], [x + 6, 22, z + 6], T.orange); b.box(`lm_bar${s}`, [x - 17, 134, z - 3], [x + 17, 140, z + 3], X.steel); flood(`m${s > 0 ? 'r' : 'l'}`, x, 149, z, s * -150.5, -71); flood(`g${s > 0 ? 'r' : 'l'}`, s * (GM + 32), 712, GZ + GM + 2, s * -14, 24); flood(`h${s > 0 ? 'r' : 'l'}`, s * (GM + 4), TOWER - 12, GZ + GM + 18, s * -10, 50); }
 }
 
 // one delivered unit, 17 px: bars, crates, drums or coils
@@ -198,8 +198,9 @@ function stands(b, T) {
       b.box(`st_foot${i}`, [x - 32, -1, z - 37], [x + 32, 2, z + 14], X.conc); b.box(`st_deck${i}`, [x - 30, 2, z - 12], [x + 30, DECK_Y, z + 12], X.pallet);
       b.box(`st_hut${i}`, [x - 31.5, 2, z - 35], [x + 31.5, 28, z - 12], X.hut); b.box(`st_roof${i}`, [x - 33, 28, z - 37], [x + 33, 32, z - 10], T.orange);
       b.box(`st_lampc${i}`, [x - 8, 32, z - 27], [x + 8, 36, z - 17], T.plate); b.box(`lit_stand${i}`, [x - 6, 36, z - 25], [x + 6, 39, z - 19], X.lampW);
+      b.box(`st_board${i}`, [x - 20, 32, z - 14], [x + 20, 58, z - 10.4], T.plate); b.box(`lit_board${i}`, [x - 18, 34, z - 10.4], [x + 18, 56, z - 9.6], X.board); b.box(`st_mat${i}`, [x + side * 41 - 8, -1, z + 5], [x + side * 41 + 8, 0.7, z + 19], X.arrow);
       for (const j of range(3)) b.group(`cur${i}_${j}`, [x + (j - 1) * UNIT, DECK_Y + 18.5, z - 11], () => b.box(`st_cur${i}${j}`, [x + (j - 1) * UNIT - 9, DECK_Y + 0.5, z - 11.6], [x + (j - 1) * UNIT + 9, DECK_Y + 18.5, z - 10.8], X.curtain));
-      inputPort(b, `port${i}`, [x + side * 41, 0, z - 20]);
+      inputPort(b, `port${i}`, [x + side * 41, 0, z - 4]);
     }, [0, a, 0]);
     b.group(`pal${i}`, [x, DECK_Y, z], () => { for (const j of range(3)) b.group(`unit${i}_${j}`, [x + (j - 1) * UNIT, DECK_Y, z], () => unit(b, `un${i}${j}`, i, x + (j - 1) * UNIT, DECK_Y, z)); }, [0, a, 0]); });
 }
@@ -208,7 +209,7 @@ function dockExtras(b, T) {
   // the launch post, alone in the middle of the dock
   const lx = 0, z = 154; b.box('lv_foot', [lx - 15, 8.6, z - 15], [lx + 15, 12, z + 11], T.orange); b.box('lv_base', [lx - 11, 12, z - 11], [lx + 11, 30, z + 8], T.white); b.box('lv_top', [lx - 13, 30, z - 13], [lx + 13, 34, z + 10], X.hazard);
   b.box('lv_post', [lx - 3, 34, z - 12], [lx + 3, 60, z - 8], X.steel); b.box('lv_frame', [lx - 14, 60, z - 14], [lx + 14, 86, z - 10], T.orange); b.box('lit_sign', [lx - 12, 62, z - 10], [lx + 12, 84, z - 9], X.signGo);
-  b.group('lever', [lx, 33, z], () => { b.box('lv_arm', [lx - 2, 33, z - 2], [lx + 2, 51, z + 2], X.steel); b.box('lit_lever', [lx - 6, 50, z - 5], [lx + 6, 60, z + 5], X.lampO); });
+  b.group('lever', [lx, 33, z], () => { b.box('lv_arm', [lx - 2, 33, z - 2], [lx + 2, 51, z + 2], X.steel); b.box('lit_lever', [lx - 9, 50, z - 3], [lx + 9, 56, z + 3], X.lampO); });
   // landing lights on the four corners of the table, they blink when the ship comes home
   for (const [i, sx, sz] of [[0, 1, 1], [1, 1, -1], [2, -1, -1], [3, -1, 1]]) { b.box(`gd_case${i}`, [sx * 124, PAD - 9, sz * 74], [sx * 132, PAD + 3, sz * 82], T.orange); b.box(`lit_guide${i}`, [sx * 125, PAD + 3, sz * 75], [sx * 131, PAD + 8, sz * 81], X.lampT); }
 }

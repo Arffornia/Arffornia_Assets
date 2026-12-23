@@ -24,6 +24,11 @@ const cl = (k) => Math.max(0, Math.min(4, k));
 const rgb = (r, k) => hex(RAMPS[r][cl(k)]);
 // fn(x, y, c) returns [ramp, shade], [ramp, shade, alpha] or null for a see-through texel
 const ROCKET = ['.....#.....', '....###....', '...#####...', '...#ooo#...', '...#ooo#...', '...#####...', '...#####...', '..#######..', '.#########.', '.##.###.##.', '....***....', '...**+**...', '....*+*....', '.....*.....'];
+const ICON = [
+  ['............', '...SSSSSS...', '..Ssssssd...', '..sssssdd...', '............', 'SSSSS.SSSSS.', 'Ssssd.Ssssd.', 'ssssd.ssssd.', '............', '............'],
+  ['............', '.OOOOOOOOOO.', '.OowwwwwwO..', '.OwowwwwwO..', '.OwwowwwwO..', '.OwwwowwwO..', '.OwwwwowwO..', '.OwwwwwowO..', '.OOOOOOOOOO.', '............'],
+  ['....TTTT....', '..TTttttTT..', '..tTTTTTTt..', '..tttttttt..', '..wwwwwwww..', '..wwwwwwww..', '..tttttttt..', '..tttttttt..', '...tttttt...', '............'],
+  ['............', '.gCCCCCCCCg.', '.gcCcCcCcCg.', '.gcCcCcCcCg.', '.gcCcCcCcCg.', '.gcCcCcCcCg.', '.gcCcCcCcCg.', '.gcCcCcCcCg.', '.gccccccccg.', '............']];
 const tx = (fn) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const r = fn(x, y, c); if (!r) c.put(x, y, [0, 0, 0], 0); else c.put(x, y, rgb(r[0], r[1]), r[2] ?? 255); } } });
 const side = (c) => c.face !== 'up' && c.face !== 'down';
 const wy = (c, y) => Math.round(c.y1 - y);
@@ -82,7 +87,7 @@ export const X = {
   lampW: tx((x, y, c) => ['lampO', x % 5 === 0 || y % 5 === 0 ? 3 : 4]), lampO: tx((x, y, c) => ['lampO', rim(c, x, y) ? 1 : 2]), lampT: tx((x, y, c) => ['lampT', rim(c, x, y) ? 1 : 3]), lampR: tx((x, y, c) => ['lampR', rim(c, x, y) ? 1 : 2]),
   cockpit: tx((x, y, c) => (x === 0 || x === c.w - 1 || y === 0 || y === c.h - 1 ? ['gph', 2] : y === c.h - 2 || x === 1 || x === c.w - 2 ? ['gph', 0] : (x + y * 2) % 19 < 4 ? ['lampT', 3] : y > c.h * 0.62 ? ['lampO', 2] : ['gls', y < c.h * 0.35 ? 3 : 2])),
   // frost shell: solid, with icicles of clear ice along its top edge, which rides the filling level
-  frostSkin: tx((x, y, c) => { if (!side(c)) return HOLE; const e = 3 + hsh(x >> 1, 3, c.seed) * 13 + hsh(x, 4, c.seed) * 4; if (y < e) return HOLE; if (y < e + 3) return ['ice', 0]; if (y < e + 6) return ['ice', 1]; if (hsh(x >> 1, y >> 2, c.seed + 2) < 0.035) return HOLE; const r = hsh(x >> 1, y >> 3, c.seed); return ['ice', r < 0.18 ? 2 : r > 0.8 || y % 32 === 31 ? 4 : 3]; }),
+  frostSkin: tx((x, y, c) => { if (!side(c)) return HOLE; const e = 3 + hsh(x >> 1, 3, c.seed) * 13 + hsh(x, 4, c.seed) * 4; if (y < e) return HOLE; if (y < e + 3) return ['ice', 0]; if (y < e + 6) return ['ice', 1]; const r = hsh(x >> 1, y >> 3, c.seed); return ['ice', r < 0.18 ? 2 : r > 0.8 || y % 32 === 31 ? 4 : 3]; }),
   // soot climbs in tongues; its edge only is broken
   sootLow: tx((x, y, c) => { if (!side(c)) return HOLE; const h = c.h - y, t = c.h * (0.25 + 0.45 * hsh(x >> 2, 1, c.seed) + 0.25 * hsh(x, 2, c.seed)); if (h > t || (h > t * 0.7 && hsh(x, y >> 2, c.seed) < 0.5)) return HOLE; return ['sut', cl(Math.round((h / t) * 3.4 + hsh(x >> 1, y >> 3, c.seed) - 0.6))]; }),
   sootHigh: tx((x, y, c) => { if (!side(c)) return HOLE; const w = hsh(x >> 2, 1, c.seed) + hsh(x, 2, c.seed) * 0.4; if (w < 0.72) return HOLE; const t = c.h * (0.35 + 0.6 * hsh(x >> 1, 3, c.seed)); return y > t || (y > t * 0.7 && hsh(x, y >> 2, c.seed) < 0.5) ? HOLE : ['sut', cl(2 + Math.round((y / t) * 2))]; }),
@@ -104,7 +109,13 @@ export const X = {
   // hut the deliveries come out of: three dark mouths behind the curtains
   hut: tx((x, y, c) => { if (rim(c, x, y)) return ['wht', rim(c, x, y) > 0 ? 4 : 1]; if (c.face === 'south') { const q = (x - 3) % 19; if (y > 4 && x > 2 && x < c.w - 3 && q >= 0 && q < 18) return ['gph', 0]; return ['wht', 2]; } if (!side(c)) return ['wht', y % 8 === 0 ? 1 : 3]; return ['wht', x % 16 === 0 ? 1 : hsh(x >> 1, y >> 1, c.seed) < 0.1 ? 2 : 3]; }),
   curtain: tx((x, y, c) => (side(c) ? (x % 4 === 3 ? HOLE : ['gph', y < 2 ? 4 : x % 4 === 0 ? 3 : y > c.h - 4 ? 1 : 2]) : ['gph', 2])),
-  pallet: tx((x, y, c) => (side(c) ? (y === 0 ? ['sig', 4] : ['sig', x % 20 < 3 ? 1 : 2]) : x % 19 === 0 ? ['gph', 0] : y % 5 === 0 ? ['stl', 1] : ['stl', 2])),
+  pallet: tx((x, y, c) => (side(c) ? (y === 0 ? ['sig', 4] : ['sig', x % 20 < 3 ? 1 : 2]) : (() => { const u = (x - 1 + 19) % 19, v = Math.abs(y - c.h / 2 + 0.5); return v < 9 && u > 0 && u < 18 && (u === 1 || u === 17 || v > 7.4) && (u < 6 || u > 12) ? ['sig', 3] : x % 19 === 0 ? ['gph', 0] : y % 5 === 0 ? ['stl', 1] : ['stl', 2]; })())),
+  // lit board over a stand: a picture of what it wants, four times life size
+  board: tx((x, y, c) => { if (c.face !== 'south') return ['gph', 1]; if (rim(c, x, y)) return ['lampT', 1]; const k = +c.name.slice(-1), u = Math.floor((x - (c.w - 24) / 2) / 2), v = Math.floor((y - (c.h - 20) / 2) / 2), p = ICON[k][v]?.[u]; return !p || p === '.' ? ['gph', 0] : { s: ['stl', 3], S: ['stl', 4], d: ['stl', 1], o: ['sig', 2], O: ['sig', 4], w: ['wht', 3], t: ['oxy', 2], T: ['oxy', 4], c: ['cop', 2], C: ['cop', 4], g: ['gph', 3] }[p]; }),
+  // painted on the ground in front of the port: put it in here
+  arrow: tx((x, y, c) => { if (side(c)) return ['gph', 2]; const u = Math.abs(x - c.w / 2 + 0.5), v = y; return (v < 7 && u <= v + 0.5) || (v >= 7 && v < 13 && u < 2.6) ? ['sig', 4] : ['gph', (x + y) % 5 === 0 ? 2 : 1]; }),
+  dim: tx((x, y, c) => (rim(c, x, y) ? ['stl', 2] : ['lampT', 0])),
+  door: { paint(c) { (c.face === 'north' ? X.hold : X.hull).paint(c); } },
   blank: tx(() => ['hul', 3]), mark: tx((x, y, c) => ['bnd', rim(c, x, y) < 0 ? 1 : 2]), badge: tx((x, y, c) => (rim(c, x, y) ? ['gph', 1] : ['acc', x + y < c.w ? 4 : 2])),
 };
 

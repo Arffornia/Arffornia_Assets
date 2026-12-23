@@ -94,7 +94,7 @@ export function idlePose(fill, time = 0, load = 0) {
   for (let k = 0; k < 12; k++) { const r = Math.floor(k / 3), here = done || r < i || (r === i && u >= 0.86); o[`load${k}`] = { p: [0, 0, here && r === i && !done ? 56.5 * (1 - ramp(u, 0.86, 0.94)) : 0], s: here ? [1, 1, 1] : HIDE }; }
   const open = 1 - ramp(L, 0.99, 0.9999); o.door_r = { r: [0, 112 * open, 0] }; o.door_l = { r: [0, -112 * open, 0] };
   rest(o); o.lever = { r: [-28, 0, 0] };
-  return { bones: o, sig: { frost: { ship: lin(f, 0.02, 1), boost: 0.96, tank: 0.95 - 0.55 * f }, cd: done ? 10 : 0, wait: 10, ready: done ? 1 : 0, vent: 0.25 + 0.75 * f, flames: [], heat: 0, flood: 0, siren: 0, holdLight: open, armLight: 0, guide: 0, scan: 0, water: 0 } };
+  return { bones: o, sig: { frost: { ship: lin(f, 0.02, 1), boost: 0.96, tank: 0.95 - 0.55 * f }, cd: 10, wait: 10, grime: 0, ready: done ? 1 : 0, vent: 0.25 + 0.75 * f, flames: [], heat: 0, flood: 0, siren: 0, holdLight: open, armLight: 0, guide: 0, scan: 0, water: 0 } };
 }
 function rest(o, c = { dy: 0, l: A_DOCK, r: A_DOCK }) {
   o.carriage = { p: [0, c.dy, 0] }; const L0 = TOWER + 12 - (GRIP + 34); for (const k of ['l', 'r']) { o[`cable_${k}`] = { s: [1, (L0 - c.dy) / L0, 1] }; o[`arm_${k}`] = { r: [0, (k === 'r' ? 1 : -1) * (c[k] - A_DOCK), 0] }; }
@@ -113,7 +113,7 @@ export function launchPose(grade, t, next = 0) {
   const thrust = lin(t, I, F), quake = t > I && t < F ? (0.35 + thrust * 0.7) * (grade ? 1 : 0.6) : 0, jx = quake * Math.sin(t * 71), jz = quake * Math.cos(t * 83);
   const sh = shipFlight(G, t); o.ship = { p: [sh.p[0] + jx, sh.p[1], sh.p[2] + jz], r: sh.r, ...(sh.seen ? {} : { s: HIDE }) };
   const test = late ? 0 : Math.sin(lin(t, F - 5.4, F - 4) * Math.PI * 4) * 16, bel = t > S - 7 && t < S - 3 ? 1 : 0; for (const k of ['l', 'r']) o[`flap_${k}`] = { r: [test * (k === 'r' ? 1 : -1) + bel * 14 * Math.sin(t * 5 + (k === 'r' ? 0 : 1.7)) + 24 * (ramp(t, S - 7, S - 6) - ramp(t, S - 4, S - 3)), 0, 0] };
-  [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([sx, sz], i) => { const a = 34 * (ramp(t, F - 0.04, F + 0.22) - ramp(t, S + 0.2, S + 0.7)); o[`hold${i}`] = { r: [sz * a, 0, -sx * a] }; });
+  [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([sx, sz], i) => { const a = 9 * (ramp(t, F - 0.12, F + 0.04) - ramp(t, S + 0.2, S + 0.7)); o[`hold${i}`] = { p: [sx * a, 0, sz * a] }; });
   const flames = [];
   for (const k of ['l', 'r']) {
     const C = (G.C || 0) + OFF[k]; for (const q of ['a', 'b']) o[`claw_${k}${q}`] = { r: [0, (q === 'a' ? 1 : -1) * 46 * claw(G, k, t), 0] }; o[`head_${k}`] = { p: [0, 0, reach(G, k, t)] };
@@ -129,10 +129,11 @@ export function launchPose(grade, t, next = 0) {
   const heat = t < I ? 0 : t < F + 1.4 ? lin(t, I, F) : Math.exp(-(t - F - 1.4) / 7), hot2 = t > S - 1.6 ? 0.55 * lin(t, S - 1.6, S) * (t < S ? 1 : Math.exp(-(t - S) / 5)) : 0;
   const n0 = late ? 0.1 : 0.4, cd = t < n0 ? 10 : Math.max(0, Math.ceil(10 * (1 - lin(t, n0, F))));
   const cold = t < I + 0.15 ? 1 : 0, wait = t < I ? 10 : t < G.W ? 0 : Math.min(10, Math.floor((10 * (t - G.W)) / (end - 0.5 - G.W))), fuel = late ? 0 : step(G, t, 'fuel');
+  const grime = late || t < G.C ? 0 : t < G.C + (STEP.wash[0] + STEP.wash[1]) / 2 ? 1 : 0;
   const frost = late ? { ship: cold, boost: 0.96, tank: 0.4 + 0.55 * ramp(t, F + 10, end - 4) } : { ship: cold, boost: Math.max(cold, 0.96 * fuel), tank: 0.4 - 0.28 * fuel + 0.83 * step(G, t, 'farm') };
   const guide = ramp(t, S - (late ? 14 : 35), S - (late ? 13 : 33)) - ramp(t, S + 0.4, S + 1.4), scan = late ? 0 : ramp(t, G.C + STEP.fuel[0], G.C + STEP.fuel[0] + 3) - ramp(t, G.C + STEP.farm[0], G.C + STEP.farm[0] + 3);
   const water = G.boosters ? ramp(t, I - 2.2, I - 1.6) * (1 - ramp(t, F + 2, F + 3.4)) + ramp(t, G.C + STEP.wash[0], G.C + STEP.wash[0] + 1) - ramp(t, G.C + STEP.wash[1] - 2, G.C + STEP.wash[1]) : 0;
-  return { bones: o, sig: { frost, cd, wait, ready: 0, vent: t < I ? 1 : fuel * 0.5, flames, heat: Math.max(heat, hot2), flood: ramp(t, 0, 0.6) - ramp(t, end - 1, end), siren: t < F ? 1 : 0, holdLight: open, armLight: G.boosters && t > F + 3 && t < G.C + STEP.seat[1] ? 1 : 0, guide, scan, water } };
+  return { bones: o, sig: { frost, cd: t < F + 0.5 ? cd : wait, wait, grime, ready: 0, vent: t < I ? 1 : fuel * 0.5, flames, heat: Math.max(heat, hot2), flood: ramp(t, 0, 0.6) - ramp(t, end - 1, end), siren: t < F ? 1 : 0, holdLight: open, armLight: G.boosters && t > F + 3 && t < G.C + STEP.seat[1] ? 1 : 0, guide, scan, water } };
 }
 // lamps and frost as bones, for the clips of the .bbmodel; the page draws a finer frost edge from sig.frost
 export const lampBones = ({ frost, cd, wait }) => ({ ...Object.fromEntries([...Array(10).keys()].flatMap((i) => [[`cd_on${i}`, show(i < cd)], [`tl_on${i}`, show(i < wait)]])), frost_ship: { s: [1, frost.ship, 1] }, ...Object.fromEntries(['l', 'r'].flatMap((k) => [[`frost_${k}`, { s: [1, frost.boost, 1] }], [`frost_t${k}`, { s: [1, frost.tank, 1] }]])) });

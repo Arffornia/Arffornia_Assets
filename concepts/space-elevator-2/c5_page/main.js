@@ -42,7 +42,7 @@ async function toggleOld(v) { const f = S.film; S.c4 = v; if (v && !old) { const
 // ------------------------------------------------------------------ one frame of the show, from S alone
 let dockLight; const TEAL = new THREE.Color('#35d8c4'), tmp = V(), P2 = (p) => tmp.set(p[0], p[1], p[2]);
 function pose() {
-  const fl = S.grade !== null, G = fl ? GRADES[S.grade] : null, p = fl ? launchPose(S.grade, S.t, S.more) : idlePose(S.fill, S.clock, S.load), g = p.sig, bones = { ...p.bones, ...S.wear }, dark = world.night;
+  const fl = S.grade !== null, G = fl ? GRADES[S.grade] : null, p = fl ? launchPose(S.grade, S.t, S.more) : idlePose(S.fill, S.clock, S.load), g = p.sig, bones = { ...p.bones, ...S.wear, ...(g.grime ? { soot2_l: {}, soot2_r: {}, soot_l: {}, soot_r: {} } : {}) }, dark = world.night;
   for (let i = 0; i < 10; i++) { bones[`cd_on${i}`] = { s: i < g.cd ? [1, 1, 1] : [0, 0, 0] }; bones[`tl_on${i}`] = { s: i < g.wait ? [1, 1, 1] : [0, 0, 0] }; }
   // the two ground lamps look the boosters over from foot to nose while they fill
   const sweep = g.scan * 17 * Math.sin(S.clock * (fl ? 0.5 : 0)); for (const k of ['ml', 'mr']) bones[`fl_${k}`] = { r: [sweep, 0, 0] };
@@ -56,7 +56,7 @@ function pose() {
   const L = env.uL.value; for (const v of L) v.w = 0; for (const l of pts) l.intensity = 0; for (const k of ['ship', 'r', 'l']) { for (const f of flames[k]) f.visible = false; halos[k].visible = false; }
   const flick = 0.92 + 0.08 * Math.sin(S.clock * 57) + 0.05 * Math.sin(S.clock * 31);
   for (const f of g.flames) { const i = ['ship', 'r', 'l'].indexOf(f.on), bone = f.on === 'ship' ? 'ship' : `booster_${f.on}`, tr = p.bones[bone], x0 = f.on === 'ship' ? 0 : f.on === 'r' ? BX : -BX, bells = f.on === 'ship' ? BELLS : [[x0, 0]];
-    bells.forEach(([bx, bz], j) => { if (f.one && j) return; const q = place(bone, tr, [bx, PAD - 15, bz]), m = flames[f.on][j], alt = q[1], floor = Math.abs(q[0]) < 9 && Math.abs(q[2]) < 4.5 ? 17.6 : 0, full = (f.on === 'ship' ? 11 : 15) * (0.35 + 0.65 * f.k) * (1 + Math.min(1, Math.max(0, alt - 90) / 160) * 0.9); m.position.set(...q); m.rotation.copy(model.bones.get(bone).rotation); m.userData.set(Math.min(full, Math.max(1.4, alt - floor + 0.6)), Math.min(1, f.k * 1.15) * flick, Math.min(1, Math.max(0, alt - 100) / 180)); });
+    bells.forEach(([bx, bz], j) => { if (f.one && j) return; const q = place(bone, tr, [bx, PAD - 15, bz]), m = flames[f.on][j], alt = q[1], floor = Math.abs(q[0]) < 9 && Math.abs(q[2]) < 4.5 ? 17.6 : 0, full = (f.on === 'ship' ? 11 : 15) * (0.35 + 0.65 * f.k) * (1 + Math.min(1, Math.max(0, alt - 90) / 160) * 0.9) * (f.land && f.on === 'ship' ? 1.9 : 1); m.position.set(...q); m.rotation.copy(model.bones.get(bone).rotation); m.userData.set(Math.min(full, Math.max(1.4, alt - floor + 0.6)), Math.min(1, f.k * 1.15) * flick, Math.min(1, Math.max(0, alt - 100) / 180)); });
     const c = place(bone, tr, [x0, PAD - 40, 0]), pw = f.k * flick, wide = S.grade ? 1 : 0.75; L[i].set(c[0], Math.max(16, c[1] - 2), c[2], pw * 3.3 * wide); pts[i].position.set(c[0], Math.max(19.2, c[1] - 1), c[2]); pts[i].intensity = pw * (i ? 300 : 420) * wide; halos[f.on].visible = true; halos[f.on].position.set(...c); const far = camera.position.distanceTo(P2(c)); halos[f.on].scale.setScalar((i ? 13 : 17) * (0.6 + f.k * 0.5) + far * 0.035); halos[f.on].material.color.copy(teal ? TEAL : halos[f.on].userData.color).multiplyScalar(0.34 * pw * (0.28 + dark * 0.75)); }
   // fire thrown out of the trench ends lights the ground and the smoke from inside
   let blast = 0; if (fl) { const { I, F, S: D } = G; blast = (ramp(S.t, I, F) * (1 - ramp(S.t, F + 0.7, F + 2.4))) * [0.6, 1, 1.3][S.grade] + 0.4 * ramp(S.t, D - 1.4, D - 0.5) * (1 - ramp(S.t, D, D + 0.4)); }
@@ -66,10 +66,10 @@ function pose() {
   const flood = Math.max(g.flood * 0.9, dark > 0.45 ? 1 : 0) * (0.25 + 0.75 * dark), bl = (S.clock * 0.8) % 1 < 0.42 ? 1 : 0.06; for (const s of spots) { s.c.material.uniforms.k.value = flood * dark * (s.low ? 0.26 : 0.18); s.h.material.color.set('#ffe9c4').multiplyScalar(0.15 + flood * 0.7); if (s.l) s.l.intensity = flood * dark * (s.low ? 200 : 80); }
   L[6].set(5, 12, 12, flood * dark * 0.35); L[7].set(-5, 12, 12, flood * dark * 0.35); env.uC.value[6].set('#ffe0b8'); env.uC.value[7].set('#ffe0b8');
   for (const h of [...halos.red, halos.boom]) h.material.color.set('#ff4a30').multiplyScalar(bl * (0.4 + 0.6 * dark)); for (const h of halos.cd) h.material.color.set('#ffb347').multiplyScalar(0.35 + 0.5 * dark); const aL = g.armLight ? ((S.clock * 2.4) % 1 < 0.5 ? 1 : 0.1) : 0; for (const h of halos.arm) h.material.color.set('#4fe0cb').multiplyScalar(aL); halos.lever.material.color.set('#ffb347').multiplyScalar(g.ready ? 0.5 + 0.4 * Math.sin(S.clock * 5) : 0);
-  dockLight.intensity = 46 * dark; for (const l of halos.stand) l.intensity = 60 * dark; halos.core.intensity = 5 + 14 * dark; for (const h of halos.tl) h.material.color.set('#4fe0cb').multiplyScalar(0.22 + 0.42 * dark); const gd = g.guide * ((S.clock * 1.6) % 1 < 0.5 ? 1 : 0.12); for (const h of halos.guide) h.material.color.set('#7ff5e2').multiplyScalar(gd * (0.6 + 0.4 * dark));
+  dockLight.intensity = 46 * dark; for (const l of halos.stand) l.intensity = 90 * dark; halos.core.intensity = 5 + 14 * dark; for (const h of halos.tl) h.material.color.set('#4fe0cb').multiplyScalar(0.22 + 0.42 * dark); const gd = g.guide * ((S.clock * 1.6) % 1 < 0.5 ? 1 : 0.12); for (const h of halos.guide) h.material.color.set('#7ff5e2').multiplyScalar(gd * (0.6 + 0.4 * dark));
   spots.forEach((s) => { if (!s.low) return; const d = s.dir.clone().applyAxisAngle(s.side, (sweep * Math.PI) / 180); s.c.lookAt(s.c.position.clone().add(d)); if (s.l) s.l.target.position.copy(s.c.position).addScaledVector(d, 20); });
   halos.hold.intensity = g.holdLight * (6 + 26 * dark);
-  const K = { red: bl, cd: 1.1, fl: 0.45 + 0.75 * flood, arm: 0.25 + aL * 0.9, ca: 0.25 + aL * 0.9, lever: g.ready ? 0.6 + 0.5 * Math.sin(S.clock * 5) : 0.35, house: 0.5 + 0.6 * dark, dock: 0.4 + 0.8 * dark, sign: g.ready ? 0.85 + 0.35 * Math.sin(S.clock * 5) : 0.42, hold: 1, hook: 0.9, guide: 0.25 + gd, stand: 0.6 + 0.5 * dark, bay: 0.35 + 0.5 * dark + g.heat, tl: 1, core: 0.9, port: 0.95 }, keys = Object.keys(K).sort((a, b) => b.length - a.length); for (const m of model.lits) { const n = m.name.slice(4); m.material.color.setScalar(K[keys.find((k) => n.startsWith(k))] ?? 1); }
+  const K = { red: bl, cd: 1.1, fl: 0.45 + 0.75 * flood, arm: 0.25 + aL * 0.9, ca: 0.25 + aL * 0.9, lever: g.ready ? 0.6 + 0.5 * Math.sin(S.clock * 5) : 0.35, house: 0.5 + 0.6 * dark, dock: 0.4 + 0.8 * dark, sign: g.ready ? 0.85 + 0.35 * Math.sin(S.clock * 5) : 0.42, hold: 1, hook: 0.9, guide: 0.25 + gd, stand: 0.6 + 0.5 * dark, board: 0.95, bay: 0.35 + 0.5 * dark + g.heat, tl: 1, core: 0.9, port: 0.95 }, keys = Object.keys(K).sort((a, b) => b.length - a.length); for (const m of model.lits) { const n = m.name.slice(4); m.material.color.setScalar(K[keys.find((k) => n.startsWith(k))] ?? 1); }
   // sky things
   const hole = fl && S.grade === 2 ? ramp(S.t, G.F + 4.1, G.F + 6.4) * (1 - ramp(S.t, G.F + 14, G.F + 70)) * 20 : fl && S.grade === 1 ? ramp(S.t, G.F + 4.1, G.F + 6) * (1 - ramp(S.t, G.F + 12, G.F + 50)) * 9 : 0; world.cloudHole.hole.value = hole; const newStar = fl && S.grade === 2 ? ramp(S.t, G.F + 13, G.F + 14.5) : 0;
   starList.forEach((h, i) => { const on = i < S.stages ? 1 : i === S.stages ? newStar : 0, boost = i === S.stages && newStar ? 1 + 2.5 * Math.exp(-Math.max(0, S.t - G.F - 13.6)) : 1; h.visible = on > 0.01 && dark > 0.4; h.scale.setScalar((17 + 3 * Math.sin(S.clock * 1.3 + i)) * boost); h.material.color.set(i % 2 ? '#ffcf96' : '#a8f4e8').multiplyScalar(on * dark); });
@@ -93,12 +93,13 @@ function film(p) {
   const w = t - C; if (t < D - 9) {
     if (w < STEP.seat[0] - 1) { const a = 0.75 - w * 0.006; return look([Math.sin(a) * 50, 34 - w * 0.12, Math.cos(a) * 50], [0, 35 - ramp(w, 8, 32) * 5, -2], 50); }
     if (w < STEP.wash[0] - 2) return look([19, 23.6, 15 + sway], [5.5, 21.6, 0], 46);
-    if (w < STEP.fuel[0]) return look([-21 + sway, 1.62, 33], [0, 18, 0], 72);
+    if (w < STEP.fuel[0]) return look([19 + sway, 26, 19], [1.5, 28, 0], 60);
     if (w < STEP.farm[0]) { const a = -0.9 + (w - STEP.fuel[0]) * 0.012; return look([Math.sin(a) * 58, 27, Math.cos(a) * 58], [0, 28, 0], 50); }
     if (w < STEP.guide[0]) return look([24, 6.5, 36], [2, 7, 8], 52);
     return look([-12, 1.62, 40], [0, 27, 0], 72);
   }
-  if (t < D + 0.9) return look([13, 1.62, 34], [sh[0] * 0.4, 33 + Math.max(0, sh[1]) * 0.42, 0], 80);
+  if (t < D - 4.6) return look([13, 1.62, 38], [sh[0] * 0.4, 33 + Math.max(0, sh[1]) * 0.42, 0], 80);
+  if (t < D + 1.2) return look([-30 + sway, 26, 40], [0, 34 + Math.max(0, sh[1]) * 0.36, 0], 66);
   const u = (t - D) * 0.07; look([Math.sin(0.55 - u) * 78, 30 + u * 6, Math.cos(0.55 - u) * 78], [0, 36, 0], 44); void end;
 }
 // The browser's own antialiasing drops whole meshes on some frames with the NVIDIA GL driver (595, Chrome 159): the picture is smoothed in a target of ours, then copied.

@@ -63,14 +63,14 @@ Built on C4 after the owner chose a reusable rocket. What the sections above say
 
 - **Deliveries** go into the real item input port of one of four stands, slide out through a curtain and stay there as piles. When the goal is met the crane takes the four pallets into the hold.
 - **Flight**: the tower catches both boosters, one in each arm. The ship stays in space.
-- **Reassembly, 5 minutes** (hard goal and stage): boosters lowered, right one put back, left one, set down, trench washed, boosters refilled, ground tanks refilled, landing lights, then the ship lands between them. Ten teal lamps on the tower come back one by one, 30 s each. The stands stay open the whole time.
+- **Reassembly, 5 minutes** (hard goal and stage): boosters lowered, right one put back, left one, set down, trench washed, boosters refilled, ground tanks refilled, landing lights, then the ship lands between them. The ten lamps of the deck and the ten on the tower come back one by one, 30 s each. The stands stay open the whole time.
 - **Ordinary delivery**: the ship alone, back after a minute.
 
 Clips: `idle`, `filling` (play it by share delivered), `loading`, the three grades `launch`, `launch_goal`, `launch_stage`, and
 `countdown`, `ascent`, `return`, `restack`, `landing` cut out of the stage launch.
 
-1,653 cubes: 1,420 of the machine itself, 114 of the second booster, 119 of the four port blocks, which are real blocks in the game.
-7,002 faces, one 1024 x 1024 texture, 11 clips. C4 has 1,285 cubes, 7,014 faces and a 4096 x 2048 texture.
+1,669 cubes: 1,435 of the machine itself, 114 of the second booster, 120 of the four port blocks, which are real blocks in the game.
+7,073 faces, one 1024 x 1024 texture, 11 clips. C4 has 1,285 cubes, 7,014 faces and a 4096 x 2048 texture.
 The production lint does not look into this folder and C5 would not pass it (overlaps, footprint, budget).
 
 | File | Role |
