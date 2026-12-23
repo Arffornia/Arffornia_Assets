@@ -19,8 +19,8 @@ export function tower(b) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { b.box(`tw_boot${sx}${sz}`, [sx * (GM + 5), 7, GZ + sz * (GM + 5)], [sx * (GM - 16), 19, GZ + sz * (GM - 16)], plate('gun'), { hide: ['down'] }); b.box(`tw_shoe${sx}${sz}`, [sx * (GM + 2.5), 19, GZ + sz * (GM + 2.5)], [sx * (GM - 13.5), 44, GZ + sz * (GM - 13.5)], orange, { hide: ['down'] }); }
   const span = (tag, lo, hi) => { for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(`tw_post${tag}${sx}${sz}`, [sx * GM, lo, GZ + sz * GM], [sx * (GM - 11), hi, GZ + sz * (GM - 11)], white, { hide: UD }); };
   const bay = (j) => { const y = y0 + j * BAY, up = y + BAY;
-    for (const s of [-1, 1]) { b.box(`tw_girt${s}${j}`, [s * (GM - 1), up - 9, GZ - 25], [s * (GM - 9), up, GZ + 25], girt, { hide: NS }); for (const q of [-1, 1]) bar(b, `tw_x${s}${j}${q}`, [s * (GM - 5) + q * 1.3, y + 1, GZ - q * 24], [s * (GM - 5) + q * 1.3, up - 10, GZ + q * 24], 4, 5, brace, { hide: UD });
-      b.box(`tw_hub${s}${j}`, [s * (GM - 1), y + BAY / 2 - 12, GZ - 7], [s * (GM - 9), y + BAY / 2 + 2, GZ + 7], number(j), { hide: UD }); }
+    for (const s of [-1, 1]) { b.box(`tw_girt${s}${j}`, [s * (GM - 1), up - 9, GZ - 25], [s * (GM - 9), up, GZ + 25], girt, { hide: NS }); for (const q of [-1, 1]) bar(b, `tw_x${s}${j}${q}`, [s * (GM - 5) + q * 1.3, y + 1, GZ - q * 24], [s * (GM - 5) + q * 1.3, up - 10, GZ + q * 24], 4, 5, brace, { hide: [...UD, s > 0 ? 'west' : 'east'] });
+      b.box(`tw_hub${s}${j}`, [s * (GM - 1), y + BAY / 2 - 12, GZ - 7], [s * (GM - 9), y + BAY / 2 + 2, GZ + 7], number(j), { hide: [...UD, ...NS] }); }
     b.box(`tw_girtn${j}`, [-25, up - 9, GZ - GM + 1], [25, up, GZ - GM + 8], girt, { hide: ['east', 'west'] }); if (j < 5) b.box(`tw_girts${j}`, [-25, up - 9, f - 9], [25, up, f - 3], girt, { hide: ['east', 'west'] });
   };
   // gallery: open grating, toe board, rail; the shaft stays open for the counterweight and the lift

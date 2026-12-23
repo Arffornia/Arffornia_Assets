@@ -3,7 +3,7 @@ import { X, mk, mkc, beam, plate, tube, chrome, chequer, grating, steel, hazard,
 import { PAD, RS, FROST, HOSE_Y } from './c5_spec.mjs';
 import { unit } from './c5_model.mjs';
 import { shipEngines } from './c6_engines.mjs';
-import { panel, isogrid, tiles, band, arch, plumb, lattice, quilt, foam } from './c6_skins.mjs';
+import { panel, isogrid, tiles, band, arch, plumb, lattice, quilt, foam, frost } from './c6_skins.mjs';
 
 const hull = panel(), UD = ['up', 'down'], EW = ['east', 'west'], T = RS * Math.tan(Math.PI / 12), RAD = Math.PI / 180;
 // hold lining: a padded blanket between aluminium rails, a pocket and a strap on some of the pillows
@@ -33,17 +33,18 @@ export function ship(b) {
     b.group('sg_cap', [0, PAD + 119, 0], () => cyl(b, 'cap_ring', o, PAD + 119, PAD + 124, RS + 1.4, band('acc')));
     b.group('sg_inter', [0, PAD + 184, 0], () => {
       cyl(b, 'tank_top', o, PAD + 184, PAD + 189, RS + 1.4, band('hul')); cyl(b, 'inter', o, PAD + 189, PAD + 222, RS - 2, lattice, { cap: 'none' }); cyl(b, 'inter_core', o, PAD + 189, PAD + 222, 20, quilt('foil'), { ...q8, cap: 'none' }); cyl(b, 'lit_core', o, PAD + 204, PAD + 206, 20.6, lamp('lampT'), { ...q8, cap: 'none' });
-      for (const a of [45, 135, 225, 315]) { const q = at(a, 31), m = a % 180 === 45 ? 'oxy' : 'cop'; b.box(`bottle${a}`, [q[0] - 6, PAD + 194, q[1] - 6], [q[0] + 6, PAD + 213, q[1] + 6], tube(m, { s: 14 }), { hide: ['down'] }); b.box(`bottle_neck${a}`, [q[0] - 2, PAD + 213, q[1] - 2], [q[0] + 2, PAD + 222, q[1] + 2], chrome, { hide: UD }); }
+      for (const a of [45, 135, 225, 315]) { const q = at(a, 31), m = a % 180 === 45 ? 'oxy' : 'cop'; b.box(`bottle${a}`, [q[0] - 6, PAD + 194, q[1] - 6], [q[0] + 6, PAD + 213, q[1] + 6], tube(m, { s: 14 }), { hide: ['down'] }); }
       cyl(b, 'inter_band', o, PAD + 222, PAD + 234, RS + 2, band('bnd', 1));
     });
     b.group('sg_top', [0, PAD + 234, 0], () => top(b));
     // four short fins at the foot, which the clamps hold: hot tiles, a coloured leading edge, a steel shoe
     for (const a of [45, 135, 225, 315]) { const q = { origin: [0, PAD, 0], rotation: [0, a, 0] }; b.box(`aft${a}a`, [-3, PAD + 4, 44], [3, PAD + 74, 55], tiles, { ...q, hide: ['north', 'down', 'south'] }); b.box(`aft${a}b`, [-3.6, PAD + 5, 55], [3.6, PAD + 50, 65], band('bnd', 2), { ...q, hide: ['down', 'north'] }); b.box(`aft${a}d`, [-3.6, PAD + 50, 50], [3.6, PAD + 76, 57], band('bnd', 2), { ...q, hide: ['north'] }); b.box(`aft${a}c`, [-6, PAD - 1, 46], [6, PAD + 5, 67], steel('gun'), { ...q, hide: ['up'] }); }
     // the two fuelling ports and the lids that fall shut when the hoses leave
-    for (const s of [-1, 1]) { const a = 180 - s * 26, m = s > 0 ? 'oxy' : 'cop'; onto(b, `port${s}`, o, a, RS - 5, 10, 16, HOSE_Y - 9, HOSE_Y + 9, port(m), { hide: ['north'] }); const p = at(a, RS + 6); b.group(`mv_lid_${s > 0 ? 'ox' : 'fuel'}`, [p[0], HOSE_Y + 10, p[1]], () => b.box(`port_lid${s}`, [p[0] - 8, HOSE_Y - 8, p[1] - 0.9], [p[0] + 8, HOSE_Y + 10, p[1] + 0.9], plate(m, { s: 40 })), [0, a, 0]); }
+    const lids = []; for (const s of [-1, 1]) { const a = 180 - s * 26, m = s > 0 ? 'oxy' : 'cop'; onto(b, `port${s}`, o, a, RS - 5, 10, 16, HOSE_Y - 9, HOSE_Y + 9, port(m), { hide: ['north'] }); const p = at(a, RS + 6); lids.push([s, a, p, m]); }
+    b.group('mv_lid', [0, HOSE_Y + 10, lids[0][2][1]], () => { for (const [s, a, p, m] of lids) b.box(`port_lid${s}`, [p[0] - 8, HOSE_Y - 8, p[1] - 0.9], [p[0] + 8, HOSE_Y + 10, p[1] + 0.9], plate(m, { s: 40 }), { origin: [p[0], HOSE_Y + 10, p[1]], rotation: [0, a, 0] }); });
     b.group('nm_long', [0, PAD + 58, RS], () => onto(b, 'decal_name', o, 0, RS - 5, 7.4, 15, PAD + 58, PAD + 182, X.blank, { hide: ['north'] })); b.group('nm_short', [0, PAD + 58, RS], () => onto(b, 'decal_name2', o, 0, RS - 5, 7.4, 11, PAD + 55, PAD + 119, X.blank, { hide: ['north'] }));
     b.group('soot_ship', [0, PAD, 0], () => cyl(b, 'soot_s', o, PAD + 55, PAD + 98, RS - 3.65, X.sootLow, { cap: 'none' }));
-    b.group('frost_ship', [0, FROST.ship[0], 0], () => cyl(b, 'frost_s', o, FROST.ship[0], FROST.ship[0] + FROST.ship[1], RS - 3.3, X.frostSkin, { cap: 'none' }));
+    b.group('frost_ship', [0, FROST.ship[0], 0], () => cyl(b, 'frost_s', o, FROST.ship[0], FROST.ship[0] + FROST.ship[1], RS - 3.3, frost, { cap: 'none' }));
     // last level: swept fins on the four shoulders of the foot
     b.group('mv_l3f', [0, PAD, 0], () => { for (const a of [45, 135, 225, 315]) b.box(`l3_fin${a}`, [-2.6, PAD + 22, 65], [2.6, PAD + 66, 76], band('acc', 2), { origin: [0, PAD, 0], rotation: [0, a, 0], hide: ['north'] }); });
   });
@@ -61,16 +62,16 @@ function top(b) {
     b.box(`door_side${s}#${s > 0 ? 2 : 12}`, [-T, PAD + 235, RS - 2.5], [T, PAD + 333, RS + 0.4], doorSkin, q); b.box(`door_front${s}`, [0, PAD + 235, RS - 2.5], [s * T, PAD + 333, RS + 0.42], doorSkin);
     // stiffeners, and three hinges that wrap the corner
     for (const y of [252, 312]) b.box(`door_bar${s}${y}`, [s * 1.5, PAD + y, RS + 0.4], [s * T, PAD + y + 6, RS + 2.6], band('bnd'), { hide: ['north'] }); for (const y of [246, 280, 314]) b.box(`door_hinge${s}${y}`, [s * T * 0.35, PAD + y, RS + 0.4], [s * T, PAD + y + 10, RS + 2.4], plate('acc'), { ...q, hide: ['north'] });
+    // four bolts slide out of the right door across the joint
+    if (s > 0) b.group('mv_dlatch', [8, PAD + 284, RS + 1.4], () => { for (const y of [246, 270, 294, 320]) b.box(`door_latch${y}`, [-7, PAD + y - 2, RS + 0.5], [8, PAD + y + 2, RS + 2.8], steel('chr'), { hide: ['north'] }); });
     b.box(`door_strut${s}`, [s * T * 0.1 - 1.5, PAD + 262, RS - 5], [s * T * 0.1 + 1.5, PAD + 306, RS - 2.5], chrome, { ...q, hide: ['south'] });
   });
-  // the four latches that turn across the joint of the closed doors
-  for (const [i, y] of [[0, 246], [1, 270], [2, 294], [3, 320]]) b.group(`mv_dlatch${i}`, [0, PAD + y, RS + 1.4], () => b.box(`door_latch${i}`, [-7, PAD + y - 2, RS + 0.5], [7, PAD + y + 2, RS + 2.8], steel('chr'), { hide: ['north'] }));
   cyl(b, 'collar', o, PAD + 334, PAD + 343, RS + 1.6, band('acc', 1));
   // the ledge the cradle carries the ship by
   cyl(b, 'ledge', o, PAD + 356, PAD + 361, RS + 9, band('bnd')); cyl(b, 'fore', o, PAD + 343, PAD + 404, RS, hull, { back: tiles, cap: 'none' });
   for (const a of [-75, 75]) onto(b, `fore_vent${a}`, o, a, RS - 1, 3, 13, PAD + 372, PAD + 392, plate('gun', { s: 40, f: 'v' }), { hide: ['north'] });
   for (const s of [-1, 1]) { onto(b, `porth${s}`, o, s * 60, RS - 1, 3.4, 17, PAD + 367, PAD + 384, port('hul'), { hide: ['north'] }); onto(b, `lit_port${s}`, o, s * 60, RS + 1.9, 0.9, 7, PAD + 372, PAD + 379, lamp('lampW2'), { hide: ['north'] }); }
-  cyl(b, 'cockpit', o, PAD + 404, PAD + 424, RS - 2.5, window_, { back: tiles, cap: 'none' }); cyl(b, 'brow', o, PAD + 424, PAD + 430, RS + 2.4, band('bnd')); cyl(b, 'sill', o, PAD + 401, PAD + 405, RS + 1.4, band('bnd')); for (const a of [-45, -15, 15, 45]) onto(b, `mullion${a}`, o, a, RS - 1.5, 3, 3, PAD + 405, PAD + 424, beam('hul', { solid: 1 }), { hide: ['north', ...UD] });
+  cyl(b, 'cockpit', o, PAD + 404, PAD + 424, RS - 2.5, window_, { back: tiles, cap: 'none' }); cyl(b, 'brow', o, PAD + 424, PAD + 430, RS + 2.4, band('bnd')); cyl(b, 'sill', o, PAD + 401, PAD + 405, RS + 0.5, band('bnd')); for (const a of [-45, -15, 15, 45]) onto(b, `mullion${a}`, o, a, RS - 1.5, 3, 3, PAD + 405, PAD + 424, beam('hul', { solid: 1 }), { hide: ['north', ...UD] });
   cone(b, 'nose_a', o, PAD + 430, PAD + 458, RS, 36, hull, { back: tiles, hide: UD }); cone(b, 'nose_b', o, PAD + 458, PAD + 482, 36, 24, panel({ course: 24, few: 1 }), { back: tiles, hide: UD }); cone(b, 'nose_c', o, PAD + 482, PAD + 498, 24, 11, band('acc', 2), { hide: UD }); cyl(b, 'nose_tip', o, PAD + 497, PAD + 508, 8, band('bnd'), { sides: 8, cap: 'up' }); b.box('nose_probe', [-1.5, PAD + 508, -1.5], [1.5, PAD + 530, 1.5], chrome, { hide: ['down'] });
   // thruster blocks that hold the ship upright on its way home: four mouths each
   for (const a of [-105, 105]) onto(b, `rcs${a}`, o, a, RS - 2, 6, 12, PAD + 436, PAD + 448, mk((d) => { d.relief(0, 0, d.w, d.h, 'gun', 2); if (d.w > 10) for (const x of [2, 7]) for (const y of [2, 7]) { d.r(x, y, 3, 3, 'blk', 0); d.hl(x, y + 3, 3, 'chr', 3); } }), { hide: ['north'] });
@@ -84,6 +85,6 @@ function top(b) {
   // from the middle of the game: short wings under the nose
   b.group('mv_l2', [0, PAD + 440, 0], () => { for (const s of [-1, 1]) { b.box(`l2_wing${s}a`, [s * 38, PAD + 438, 6], [s * 50, PAD + 456, 10], tiles, { hide: [s > 0 ? 'west' : 'east'] }); b.box(`l2_wing${s}b`, [s * 50, PAD + 438, 6.4], [s * 58, PAD + 449, 9.6], band('acc', 2), { hide: [s > 0 ? 'west' : 'east'] }); } });
   // last level: a second crown of lamps, a dish, heavier wing tips
-  b.group('mv_l3', [0, PAD + 440, 0], () => { cyl(b, 'l3_crown', o, PAD + 454, PAD + 460, 38.6, band('foil')); cyl(b, 'lit_l3', o, PAD + 456, PAD + 458, 39.1, lamp('lampT'), { cap: 'none' }); for (const a of [150, 210]) { onto(b, `l3_mast${a}`, o, a, 30, 14, 4, PAD + 462, PAD + 466, chrome, { hide: ['north', 'south'] }); onto(b, `l3_dish${a}`, o, a, 44, 3, 16, PAD + 456, PAD + 472, port('foil'), {}); } });
+  b.group('mv_l3', [0, PAD + 440, 0], () => { for (const y of [236, 326]) cyl(b, `l3_belt${y}`, o, PAD + y, PAD + y + 6, RS + 0.9, band('foil', 1), { back: tiles, cap: 'none' }); cyl(b, 'l3_crown', o, PAD + 454, PAD + 460, 38.6, band('foil')); cyl(b, 'lit_l3', o, PAD + 456, PAD + 458, 39.1, lamp('lampT'), { cap: 'none' }); for (const a of [150, 210]) { onto(b, `l3_mast${a}`, o, a, 30, 14, 4, PAD + 462, PAD + 466, chrome, { hide: ['north', 'south'] }); onto(b, `l3_dish${a}`, o, a, 44, 3, 16, PAD + 456, PAD + 472, port('foil'), {}); } });
   void at; void grating;
 }

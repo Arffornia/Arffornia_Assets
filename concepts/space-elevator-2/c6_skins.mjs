@@ -25,3 +25,6 @@ export const lattice = mk((d) => d.fill((x, y) => { if (!d.side) return null; if
 export const quilt = (r) => mk((d) => d.fill((x, y) => { const u = x % 9, v = y % 9, e = Math.min(u, v); if (u === 8 || v === 8) return [r, 0]; if ((u === 0 && v === 0) || (u === 7 && v === 7)) return [r, 1]; return [r, e === 0 ? 4 : u + v < 6 ? 3 : u + v > 11 ? 1 : 2]; }));
 // tank foam of the drop tanks: sprayed in turns, trimmed at the joints
 export const foam = mk((d) => d.fill((x, y) => { if (!d.side) return ['foam', 2]; const v = (y + (x >> 3)) % 6; return ['foam', y % 30 === 29 ? 0 : v === 0 ? 4 : v === 5 ? 1 : v < 3 ? 3 : 2]; }));
+// frost: long needles hang from the filling level, then a white coat that has grown in overlapping scales with a blue shadow under each
+const NEEDLE = [9, 5, 13, 8, 4, 16, 11, 6, 14, 7, 10, 4];
+export const frost = mk((d) => d.fill((x, y) => { if (!d.side) return null; const e = NEEDLE[(x >> 1) % 12] + (x % 2) * 2; if (y < e) return null; if (y < e + 2) return ['ice', 1]; if (y < e + 5) return ['ice', 2]; const r = Math.floor(y / 9), u = (x + (r % 2) * 6 + (r % 3) * 2) % 12, v = y % 9, low = 5 + Math.round(3 * Math.sin(((u + 0.5) * Math.PI) / 12)); return ['ice', v === low ? 2 : v === low - 1 ? 4 : v === low - 2 && u > 3 && u < 8 ? 4 : 3]; }));

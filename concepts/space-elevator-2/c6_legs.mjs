@@ -14,6 +14,8 @@ const water = mk((d) => d.fill((x, y) => ['lampT', y < 2 ? 4 : (x + (y >> 1)) % 
 const tin = mk((d) => { d.fill(() => ['acc', 2]); d.hl(0, 0, d.w, 'acc', 4); d.hl(0, 2, d.w, 'acc', 0); if (d.w > 4) d.r((d.w >> 1) - 1, 2, 2, 2, 'chr', 3); });
 
 export function legs(b) {
+  loads.length = 0;
+
   for (const [k, sx, sz, yaw] of SIDES) { const cx = sx * 127, cz = sz * 127;
     b.box(`foot_${k}_block`, [cx - 41, -2, cz - 41], [cx + 41, 6, cz + 41], conc, { hide: ['down'] });
     b.group(`leg_${k}_pad`, [cx, 0, cz], () => { b.box(`leg_${k}_shoe`, [cx - 27, 6, cz - 27], [cx + 27, 13, cz + 27], base, { hide: ['down'] });
@@ -29,7 +31,7 @@ export function legs(b) {
       if (sz > 0) { X('gauge', -6, 6, 0, 20, 17, 19, plate('blk'), ['north']); }
     }, [TILT, 0, 0]), [0, yaw, 0]);
     // the load on each front leg: a bar that rises with the propellant and jumps when the engines push
-    if (sz > 0) { const o = [cx, 14, cz], r = tilt([0, 14, FOOT], [TILT, 0, 0]), a = (yaw * Math.PI) / 180, c = Math.cos((31.4 * Math.PI) / 180), s = Math.sin((31.4 * Math.PI) / 180), out = 19.3 * c + 1 * s, up = 2 * c + 19.3 * s, at = [Math.sin(a) * (FOOT + out - 2 * s), 14 + up, Math.cos(a) * (FOOT + out - 2 * s)]; void o; void r; b.group(`mv_load_${k}`, at, () => b.box(`lit_load_${k}`, [at[0] - 2, at[1], at[2] - 0.5], [at[0] + 2, at[1] + 16, at[2] + 0.5], lamp('lampO'), { hide: ['north', 'down', 'east', 'west', 'up'] }), [TILT, yaw, 0]); }
+    if (sz > 0) { const o = [cx, 14, cz], r = tilt([0, 14, FOOT], [TILT, 0, 0]), a = (yaw * Math.PI) / 180, c = Math.cos((31.4 * Math.PI) / 180), s = Math.sin((31.4 * Math.PI) / 180), out = 19.3 * c + 1 * s, up = 2 * c + 19.3 * s, at = [Math.sin(a) * (FOOT + out - 2 * s), 14 + up, Math.cos(a) * (FOOT + out - 2 * s)]; void o; void r; loads.push([k, at, yaw]); }
   }
   for (const s of [-1, 1]) for (const q of [-1, 1]) { b.box(`gbeam_z${s}${q}`, [s * 127 - 8, -2, q > 0 ? 24 : -86], [s * 127 + 8, 4, q > 0 ? 86 : -24], conc, { hide: ['down', 'north', 'south'] }); b.box(`gbeam_x${s}${q}`, [q > 0 ? 70 : -86, -2, s * 127 - 8], [q > 0 ? 86 : -70, 4, s * 127 + 8], conc, { hide: ['down', 'east', 'west'] }); }
   // seen only from close: someone's lunch, forgotten on the footing
@@ -37,10 +39,11 @@ export function legs(b) {
   trunk(b); collar(b);
 }
 
+const loads = [];
 function trunk(b) {
   const wall = plate('gun', { s: 40, f: 'bvx' }), in1 = plate('gun', { s: 28, k: 1 });
   b.group('bay', [0, 0, 0], () => {
-    b.box('bay_plinth', [-70, 0, -47], [70, 6, 50], conc, { hide: ['down'] });
+    for (const s of [-1, 1]) b.box(`bay_plinth${s}`, [s * 70, 0, -47], [0, 6, 50], conc, { hide: ['down', s > 0 ? 'west' : 'east'] });
     for (const s of [-1, 1]) { b.box(`bay_wall${s}`, [s * 46, 6, -36], [s * 40, 86, 34], wall, { hide: ['up', 'down', 'north', 'south'] }); b.box(`bay_post${s}`, [s * 47, 6, 28], [s * 30, 86, 36], beam('pnt', { s: 40 }), { hide: ['up', 'down'] });
       // cooling fins of the pump motor stand out of the side walls
       b.box(`bay_vent${s}`, [s * 46, 22, -26], [s * 51, 70, 18], plate('pnt', { s: 24, f: 'v', worn: 1 }), { hide: [s > 0 ? 'west' : 'east'] }); b.box(`bay_kick${s}`, [s * 46, 6, -36], [s * 49, 14, 28], hazard, { hide: [s > 0 ? 'west' : 'east', 'down', 'north'] }); b.box(`bay_corner${s}`, [s * 48, 6, -38], [s * 34, 86, -30], beam('pnt', { s: 40 }), { hide: ['up', 'down', 'south'] }); }
@@ -51,6 +54,7 @@ function trunk(b) {
     b.prism('bay_pump', [0, 28, 4], 15, 14, 'z', casing, 8); b.box('bay_bed', [-20, 7, -14], [20, 13, 14], orange, { hide: ['down'] }); b.box('bay_motor', [-10, 16, -24], [10, 38, -3], plate('pnt', { f: 'b' }), { hide: ['down', 'north', 'south'] }); b.box('bay_suction', [15, 7, 0], [24, 60, 9], tube('oxy'), { hide: ['down', 'up'] }); b.box('bay_header', [-40, 60, 0], [40, 68, 8], tube('oxy', { s: 26 }), { hide: ['east', 'west'] });
     b.box('bay_board', [-39, 26, -16], [-34, 58, 8], plate('pnt', { s: 32, f: 'g' }), { hide: ['west'] }); void in1;
   });
+  b.group('mv_load', [0, loads[0][1][1], 0], () => { for (const [k, at, yaw] of loads) b.box(`lit_load_${k}`, [at[0] - 2, at[1], at[2] - 0.5], [at[0] + 2, at[1] + 16, at[2] + 0.5], lamp('lampO'), { origin: at, rotation: [TILT, yaw, 0], hide: ['north', 'down', 'east', 'west', 'up'] }); });
   b.group('mv_pump', [0, 28, 12], () => b.box('bay_flywheel', [-10, 18, 11.5], [10, 38, 13], handwheel, { hide: ['up', 'down', 'east', 'west'] }));
   b.group('core', [0, 98, 0], () => { const o = [0, 0], e = { sides: 8 };
     cyl(b, 'core_skirt', o, 100, 110, 29, plate('gun'), { ...e, cap: 'none' }); cyl(b, 'core_tank', o, 108, 214, 32, tankWall, { ...e, cap: 'none' });
