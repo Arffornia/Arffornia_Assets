@@ -1,5 +1,5 @@
 // What links the installations to the tower: two lines from the depot that cross the walkway on a portal, the reserve's line, and the rope from the winch's derrick.
-import { hsh, M, bar, box, disc, mesh, metal, only, paint, planks, range, roll, skin, stone } from './c6_ground_kit.mjs';
+import { hsh, M, bar, box, disc, netting, metal, only, paint, planks, range, roll, skin, stone } from './c6_ground_kit.mjs';
 import { ROPE } from './c6_ground_spec.mjs';
 import { arrow3, flange, path, rod, saddle, valve } from './c6_pipe_kit.mjs';
 import { PIPE } from './c6_tank.mjs';
@@ -9,7 +9,7 @@ const face = disc((d, a, R) => (d > R - 1.3 ? ['brass', 4] : d > R - 3 && Math.a
 // the cold line is wrapped in canvas: overlapping turns, a brass band every 24 px, two dark stains where frost melts
 const lag = skin((s, c) => { const v = s.h > s.w, L = Math.max(s.w, s.h), T = Math.min(s.w, s.h); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const l = v ? y : x, a = v ? x : y, k = (l + a) % 8, q = l % 24; s.px(x, y, q < 2 ? 'brass' : 'canvas', q === 0 ? 5 : q === 1 ? 3 : (k === 0 ? 3.7 : k === 1 ? 5 : 4.5) + (a === 0 ? 0.6 : a === T - 1 ? -1 : 0) - (s.r(l >> 5) < 0.2 && l % 32 < 14 ? 0.7 : 0)); } void L; void c; });
 const lagged = (b, n, p, q, r = 4.3) => { rod(b, n, p, q, r, lag, { hide: ['east', 'west'] }); };
-const web = mesh(['#......#', '.#....#.', '..#..#..', '...##...', '...##...', '..#..#..', '.#....#.', '#......#'], { '#': ['steel', 4.6] });
+const web = netting;
 const gate = skin((s, c) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const b1 = x < 16 || x > s.w - 17, o = ((x + y) % 12) < 6; if (b1 && s.side) s.px(x, y, o ? 'orange' : 'iron', o ? 4 : 1.4); else s.px(x, y, 'pine', 4 + (y === 0 ? 1.4 : y === s.h - 1 ? -1.6 : 0)); if (hsh(x >> 1, y, c.seed) < 0.05) s.px(x, y, 'steel', 4.6); if (!b1 && x % 11 === 4 && y === 2) s.px(x, y, 'steel', 6).px(x, y + 1, 'iron', 1); } });
 
 export function fuelLines(b) {

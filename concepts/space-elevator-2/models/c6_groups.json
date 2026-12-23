@@ -1497,6 +1497,12 @@
    ]
   },
   {
+   "name": "bay9",
+   "levels": [
+    4
+   ]
+  },
+  {
    "name": "arms",
    "levels": [
     3,
@@ -1526,6 +1532,7 @@
   {
    "name": "sg_long",
    "levels": [
+    2,
     3,
     4
    ]
@@ -1583,6 +1590,7 @@
   {
    "name": "nm_long",
    "levels": [
+    2,
     3,
     4
    ]
@@ -1590,8 +1598,7 @@
   {
    "name": "nm_short",
    "levels": [
-    1,
-    2
+    1
    ]
   },
   {
@@ -1860,6 +1867,7 @@
    "board",
    "board_got",
    "board_d",
+   "board_lv",
    "ready",
    "pict_bar_l",
    "pict_bar_r",
@@ -1875,6 +1883,17 @@
   "dock": [
    "dock"
   ],
+  "red": [
+   "red_tw",
+   "red_mast",
+   "red_h",
+   "red_boom",
+   "red_l",
+   "red_bl",
+   "red_br",
+   "red_rp",
+   "red_py"
+  ],
   "ca": [
    "ca",
    "ca_jl",
@@ -1886,19 +1905,11 @@
   ],
   "house": [
    "house",
+   "house_fu",
+   "house_pww",
    "house_pw",
    "house_rl",
    "house_rs"
-  ],
-  "red": [
-   "red_mast",
-   "red_h",
-   "red_boom",
-   "red_l",
-   "red_bl",
-   "red_br",
-   "red_rp",
-   "red_py"
   ],
   "fl": [
    "flhl",
@@ -1924,7 +1935,9 @@
    "sign"
   ],
   "warn": [
+   "warn_bar_l_t",
    "warn_bar_l",
+   "warn_bar_r_t",
    "warn_bar_r"
   ],
   "yard": [
@@ -1943,6 +1956,7 @@
    "gauge_sa",
    "gauge_a",
    "gauge_pw",
+   "gauge_oil",
    "gauge_srs",
    "gauge_rs",
    "gauge_sfl",

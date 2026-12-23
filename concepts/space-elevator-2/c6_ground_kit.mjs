@@ -86,6 +86,8 @@ export const glass = (ramp = 'glass', k = 1.5) => skin((s) => { s.fill(ramp, k);
 // round face cut out of a square plate; fn(d, angle in degrees from the top, clockwise) gives [ramp, tone]
 export const disc = (fn, deco) => skin((s, c) => { const cx = (s.w - 1) / 2, cy = (s.h - 1) / 2, R = s.w / 2; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const d = Math.hypot(x - cx, y - cy); if (d > R - 0.1) s.px(x, y, null); else s.px(x, y, ...fn(d, (Math.atan2(x - cx, cy - y) * 180) / Math.PI, R)); } deco?.(s, c); }, { open: true });
 // see-through: # solid, . empty, repeated
+// welded netting: upright rods in front, a flat bar every 8 px behind them, a bright dot where they cross
+export const netting = skin((s) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const v = x % 4 === 1, h = y % 8 === 3; if (v || h) s.px(x, y, 'steel', v && h ? 6 : v ? 4.6 : 2.6); } }, { open: true });
 export const mesh = (rows, map) => skin((s) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const m = map[rows[y % rows.length][x % rows[0].length]]; m ? s.px(x, y, ...m) : s.px(x, y, null); } }, { open: true });
 export const picture = (rows, map, ground = ['iron', 1], { z = 1, back = metal('iron', 2) } = {}) => skin((s, c) => { if (c.face !== 'south') { s.out = () => back.paint(c); return; } s.fill(...ground); const X = (s.w - rows[0].length * z) >> 1, Y = (s.h - rows.length * z) >> 1; rows.forEach((l, j) => [...l].forEach((ch, i) => { if (map[ch]) s.rect(X + i * z, Y + j * z, z, z, ...map[ch]); })); });
 
