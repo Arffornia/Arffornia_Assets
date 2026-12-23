@@ -32,6 +32,7 @@ export function createPlayer({ clipNames, marks = [], onMark }) {
   function play() { if (progress >= 1) progress = 0; playing = true; sync(); }
   function pause() { playing = false; sync(); }
   function step(direction) {
+    if (!clip) return;
     playing = false;
     const frames = Math.round(longest() * (clipOf(assets[0])?.fps || 20));
     const frame = Math.round(progress * frames) + direction;
@@ -68,7 +69,7 @@ export function createPlayer({ clipNames, marks = [], onMark }) {
   return {
     element, play, pause, step, select,
     toggle: () => (playing ? pause() : play()),
-    seek(at) { if (clip !== 'working') select('working'); pause(); progress = at / longest(); sync(); },
+    seek(at) { if (!clips.includes('working')) return; if (clip !== 'working') select('working'); pause(); progress = at / longest(); sync(); },
     setAssets(next) {
       const previous = clip;
       assets = next;

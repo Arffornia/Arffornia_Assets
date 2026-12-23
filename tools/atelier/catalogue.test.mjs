@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { presentCatalogue } from './build.mjs';
+import { readEffects } from './src/loaders.js';
 
 const catalogue = JSON.parse(readFileSync(new URL('catalogue.json', import.meta.url), 'utf8'));
 const path = (file) => new URL(`models/${file}`, import.meta.url);
@@ -20,8 +21,15 @@ test('every animation has a French name', () => {
   }
 });
 
+test('every effect names animations that exist in its file', () => {
+  for (const { file } of catalogue.models.flatMap((m) => m.versions).filter((v) => existsSync(path(v.file)))) {
+    const { animations, arffornia } = JSON.parse(readFileSync(path(file), 'utf8'));
+    for (const { clips } of readEffects(arffornia?.fx)) for (const clip of clips) assert.ok(animations.some((a) => a.name === clip), `${file}: effect on ${clip}`);
+  }
+});
+
 test('moments match the steps and stay inside the working cycle', () => {
-  for (const model of catalogue.models) for (const { moments, file } of model.versions.filter((v) => v.moments)) {
+  for (const model of catalogue.models) for (const { moments, file } of model.versions.filter((v) => v.moments && existsSync(path(v.file)))) {
     assert.equal(moments.length, model.steps.length, file);
     const { length } = JSON.parse(readFileSync(path(file), 'utf8')).animations.find((a) => a.name === 'working');
     assert.ok(moments.every((at, i) => at > (moments[i - 1] ?? -1) && at < length), file);

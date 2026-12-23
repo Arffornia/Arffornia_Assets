@@ -20,10 +20,23 @@ async function prepare(file) {
     stage.resize(WIDTH, HEIGHT, 1);
   }
   const asset = await loadAsset(file);
+  current = null;
   stage.setAsset(asset);
   stage.view('trois');
   current = { file, asset };
   return asset;
+}
+
+function showFailure(picture) {
+  const text = 'Image indisponible', ctx = picture.getContext('2d');
+  picture.dataset.state = 'error';
+  picture.setAttribute('role', 'img');
+  picture.setAttribute('aria-label', text);
+  ctx.clearRect(0, 0, WIDTH, HEIGHT);
+  ctx.font = '600 44px Montserrat, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#1d1528';
+  ctx.fillText(text, WIDTH / 2, HEIGHT / 2);
 }
 
 const enqueue = (job) => (queue = queue.then(job, job));
@@ -41,7 +54,7 @@ export function thumbnail(file) {
       const asset = await prepare(file);
       draw(picture, asset, asset.hero.time);
       picture.dataset.state = 'ready';
-    } catch (error) { console.error(error); picture.dataset.state = 'error'; }
+    } catch (error) { console.error(error); showFailure(picture); pictures.delete(file); }
     await new Promise((resolve) => setTimeout(resolve));
   });
   return picture;
@@ -54,13 +67,14 @@ export function animateOnHover(card, file) {
   card.addEventListener('pointerenter', () => {
     inside = true;
     enqueue(async () => {
-      if (!inside) return;
-      const asset = await prepare(file), picture = pictures.get(file);
+      const picture = pictures.get(file);
+      if (!inside || !picture) return;
+      const asset = await prepare(file);
       const start = performance.now(), length = (asset.clips.find((c) => c.name === 'working') || asset.clips[0])?.length;
       if (!length) return;
       await new Promise((resolve) => {
         const frame = (now) => {
-          if (!inside || !picture.isConnected) { draw(picture, asset, asset.hero.time); resolve(); return; }
+          if (!inside || !card.isConnected) { draw(picture, asset, asset.hero.time); resolve(); return; }
           draw(picture, asset, (asset.hero.time + Math.max(0, now - start) / 1000) % length);
           requestAnimationFrame(frame);
         };

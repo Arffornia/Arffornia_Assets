@@ -7,7 +7,24 @@ import { buildModel, pose } from '../../../render/bbmodel.js';
 
 const GLASS = new THREE.Color('#cfe6ee');
 
+// A bone held in one pose by equal keyframes is animated in the file but does not move.
+export function movingBones(animation) {
+  return Object.values(animation?.animators || {}).filter(({ keyframes = [] }) => {
+    const values = {};
+    for (const { channel, data_points: points } of keyframes) for (const { x, y, z } of points) (values[channel] ||= new Set()).add([x, y, z].map(Number).join());
+    return Object.values(values).some((distinct) => distinct.size > 1);
+  }).map((animator) => animator.name);
+}
+
+export function readEffects(effects = []) {
+  return effects.map((effect) => {
+    if (effect.at?.length !== 3 || !effect.at.every(Number.isFinite)) throw new Error(`Effet « ${effect.id || effect.kind} » sans position valide.`);
+    return { ...effect, clips: [effect.clips ?? effect.anims ?? effect.clip ?? effect.anim ?? []].flat() };
+  });
+}
+
 async function loadBlockbench(json) {
+  const fx = readEffects(json.arffornia?.fx);
   const model = await buildModel(json, { emissive: false, material: { roughness: 0.95, metalness: 0 } });
   const info = json.arffornia || {};
   model.root.traverse((node) => {
@@ -24,9 +41,9 @@ async function loadBlockbench(json) {
     pose: (clip, t) => pose(model, t, clip),
     movingParts: (clip) => {
       const animation = (json.animations || []).find((a) => a.name === clip);
-      return Object.values(animation?.animators || {}).filter((a) => a.keyframes?.length).map((a) => model.bones.get(a.name)).filter(Boolean);
+      return movingBones(animation).map((name) => model.bones.get(name)).filter(Boolean);
     },
-    fx: (info.fx || []).map((e) => ({ ...e, clips: [e.clips ?? e.anims ?? e.clip ?? e.anim ?? []].flat() })),
+    fx,
     hero: { yaw: hero.yaw ?? 30, pitch: hero.pitch ?? 25, time: info.shots?.[hero.shot ?? 0] ?? 0.5 },
     partCount: (json.elements || []).length,
     dispose: () => disposeTree(model.root),

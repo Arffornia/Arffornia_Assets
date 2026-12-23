@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 const COLOURS = { smoke: '#77716c', steam: '#f1f3f4', ember: '#ff9a3c' };
 const PX = 1 / 16;
+const ROUNDING = 1e-6;
 const cube = new THREE.BoxGeometry(1, 1, 1);
 const random = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -18,7 +19,7 @@ export function createFx(emitters) {
     return { e, puffs, life: e.life || 2 };
   });
 
-  function update(clip, time, length) {
+  function update(clip, time, length, loops) {
     for (const { e, puffs, life } of systems) {
       const active = !e.clips.length || e.clips.includes(clip);
       const cycles = Math.max(1, Math.round(length / life));
@@ -26,8 +27,9 @@ export function createFx(emitters) {
       puffs.forEach((puff, i) => {
         const phase = (time / length) * cycles + i / puffs.length;
         const age = phase % 1, cycle = Math.floor(phase) % cycles;
-        const born = ((((phase - age - i / puffs.length) / cycles) * length) % length + length) % length;
-        puff.visible = active && (!e.when || e.when.some(([from, to]) => born >= from && born <= to));
+        const birth = ((phase - age - i / puffs.length) / cycles) * length;
+        const born = loops ? (birth % length + length) % length : birth;
+        puff.visible = active && (!e.when || e.when.some(([from, to]) => born >= from - ROUNDING && born <= to + ROUNDING));
         if (!puff.visible) return;
         const dir = e.dir || [0, 1, 0];
         const spread = (e.spread || 2) * PX * (1 + age * 2.5), rise = age * (e.rise || 24) * PX;

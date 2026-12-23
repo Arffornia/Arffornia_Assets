@@ -189,7 +189,7 @@ export class Stage {
       if (!moves) part.position.copy(base);
       if (k) part.position.addScaledVector(away, k * SPREAD);
     }
-    this.fx.update(clip, time, length);
+    this.fx.update(clip, time, length, this.asset.clips.find((c) => c.name === clip)?.loop);
     this.dirty = true;
   }
 

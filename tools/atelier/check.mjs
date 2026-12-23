@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Opens the built page the way its strictest host does (sandboxed iframe, no external request allowed), then walks through
 // every machine, version and animation on a desktop and a phone. Fails on a console error, a blocked request, a model that
-// does not load, a picture that does not move when it plays, or a page wider than the screen.
+// does not load, a picture that does not move when it plays, or a page wider than the screen. A last visit serves broken
+// models on purpose and expects the rest of the page to keep working.
 // Screenshots go to out/atelier/shots/. CHROME_PATH picks the browser when Playwright has none.
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { movingBones } from './src/loaders.js';
 
 const output = join(dirname(fileURLToPath(import.meta.url)), '../../out/atelier');
 const shots = join(output, 'shots');
@@ -38,13 +40,16 @@ mkdirSync(shots, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb'] });
 const only = process.argv.slice(2);
 
-async function open(name, options, url = '/') {
+async function open(name, options, url = '/', broken = null) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
-  page.on('console', (message) => { if (message.type() === 'error') expect(false, `${name}: console: ${message.text()}`); });
-  page.on('pageerror', (error) => expect(false, `${name}: ${error.message}`));
-  page.on('requestfailed', (request) => expect(false, `${name}: request failed: ${request.url().slice(0, 120)}`));
+  if (broken) await page.route('**/models/*', broken);
+  else {
+    page.on('console', (message) => { if (message.type() === 'error') expect(false, `${name}: console: ${message.text()}`); });
+    page.on('pageerror', (error) => expect(false, `${name}: ${error.message}`));
+    page.on('requestfailed', (request) => expect(false, `${name}: request failed: ${request.url().slice(0, 120)}`));
+  }
   await page.goto(address + url);
   const frame = url === '/' ? page.frames().find((f) => f.url().endsWith('/page')) : page.mainFrame();
   await frame.waitForSelector('.card');
@@ -77,21 +82,25 @@ async function walk(name, options) {
     const animations = JSON.parse(readFileSync(join(output, 'site/models', version.file), 'utf8')).animations;
     const buttons = await frame.locator('.clips button').evaluateAll((all) => all.map((b) => b.dataset.clip));
     expect(JSON.stringify(buttons.sort()) === JSON.stringify(animations.map((a) => a.name).sort()), `${name} ${id}: clip buttons ${buttons}`);
+    // Wireframe hides smoke and steam, which move even when the machine is frozen.
+    const wireframe = frame.getByRole('button', { name: 'Filaire', exact: true });
+    await wireframe.click();
     for (const animation of animations) {
       await frame.locator(`.clips [data-clip="${animation.name}"]`).click();
       const before = await frame.locator('.time').textContent();
       await frame.waitForFunction((t) => document.querySelector('.time').textContent !== t, before);
       const slider = frame.locator('.track input');
       const pictures = new Set();
-      for (const at of [0.02, 0.3, 0.55, 0.8]) {
+      for (const at of [0.3, 0.55, 0.8]) {
         await slider.evaluate((input, value) => { input.value = value; input.dispatchEvent(new Event('input')); }, at);
         await page.waitForTimeout(120);
         pictures.add((await frame.locator('.pane canvas').screenshot()).toString('base64'));
       }
-      const moves = Object.values(animation.animators || {}).some((a) => new Set(a.keyframes.map((k) => JSON.stringify([k.channel, k.data_points]))).size > new Set(a.keyframes.map((k) => k.channel)).size);
+      const moves = movingBones(animation).length > 0;
       expect(!moves || pictures.size > 1, `${name} ${id}: ${animation.name} does not move`);
       console.log(`${name} ${id} ${animation.name}: ${pictures.size} different pictures`);
     }
+    await wireframe.click();
     await fits(frame, `${name} ${id}`);
     await shot(id);
   }
@@ -143,6 +152,83 @@ async function walk(name, options) {
   await page.waitForTimeout(800);
   expect(await right() !== unturned, `${name}: turning the left machine turns the right one`);
   await shot('compare-turned');
+
+  await frame.getByLabel('Machine de droite').selectOption('p1-lying@v1');
+  await frame.waitForFunction(() => location.hash.endsWith('/p1-lying@v1') && document.querySelectorAll('.pane[data-state=ready]').length === 2);
+  expect(await frame.evaluate(() => document.activeElement.getAttribute('aria-label')) === 'Machine de droite', `${name}: the picker that changed keeps the focus`);
+  expect(await frame.locator('.tabs [aria-current=page]').textContent() === 'Comparer', `${name}: the current tab is announced`);
+
+  await goto(frame, '#%E0%A4%A');
+  await frame.waitForSelector('.card');
+  if (name === 'desktop') await searchWhileHovering(page, frame);
+  await page.context().close();
+}
+
+// Typing replaces the cards under the pointer, so the old one never hears that the pointer left.
+async function searchWhileHovering(page, frame) {
+  const picture = () => frame.locator('.card canvas').first().evaluate((canvas) => canvas.toDataURL());
+  await frame.getByRole('searchbox').fill('cloche');
+  await frame.locator('.card').first().hover();
+  const before = await picture();
+  await frame.waitForFunction((still) => document.querySelector('.card canvas').toDataURL() !== still, before);
+  await frame.getByRole('searchbox').evaluate((input) => { input.value = 'la cloche'; input.dispatchEvent(new Event('input')); });
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(500);
+  const stopped = await picture();
+  await page.waitForTimeout(500);
+  expect(await picture() === stopped, 'desktop: a card replaced by the search stops playing');
+}
+
+async function brokenModels() {
+  const { frame, page, shot } = await open('broken', { viewport: { width: 1400, height: 900 } }, '/site/', async (route) => {
+    const file = route.request().url().split('/').pop();
+    if (file === 'p1_lying.json') return route.fulfill({ status: 500 });
+    if (!['v5_globe.json', 'v4_kettle.json'].includes(file)) return route.continue();
+    const json = JSON.parse(readFileSync(join(output, 'site/models', file), 'utf8'));
+    if (file === 'v5_globe.json') json.arffornia.fx[0].when = 5; else delete json.arffornia.fx[0].at;
+    return route.fulfill({ json });
+  });
+  await frame.waitForFunction(() => document.querySelectorAll('.card canvas[data-state=loading]').length === 0);
+  expect(await frame.locator('.card canvas[aria-label="Image indisponible"]').count() === 3, 'broken: the three cards say their picture is missing');
+  await shot('gallery');
+
+  await goto(frame, '#p1-lying');
+  await frame.waitForSelector('.pane[data-state=error]');
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await frame.getByRole('button', { name: 'Image suivante' }).click();
+  await frame.locator('.steps button').first().click();
+  await page.waitForTimeout(100);
+  expect(!pageErrors.length, `broken: step buttons without a model: ${pageErrors}`);
+
+  await goto(frame, '#v4-kettle');
+  await frame.waitForFunction(() => /sans position valide/.test(document.querySelector('.pane[data-state=error] .message')?.textContent));
+
+  const plays = async (where) => {
+    const before = await frame.locator('.time').textContent();
+    expect(await frame.waitForFunction((t) => document.querySelector('.time').textContent !== t, before, { timeout: 5000 }).then(() => true, () => false), `broken: ${where} does not play`);
+  };
+  for (const [hash, side] of [['#comparer/p1-lying/p3-flywheel', 1], ['#comparer/p3-flywheel/p1-lying', 0]]) {
+    await goto(frame, hash);
+    await frame.waitForSelector('.pane[data-state=error]');
+    await ready(frame);
+    await plays(hash);
+    const canvas = frame.locator('.pane canvas').nth(side);
+    await frame.getByRole('button', { name: 'Pause' }).click();
+    const picture = async () => { await page.waitForTimeout(200); return (await canvas.screenshot()).toString('base64'); };
+    const threeQuarters = await picture();
+    await frame.getByRole('button', { name: 'Face', exact: true }).click();
+    expect(await picture() !== threeQuarters, `broken: ${hash}: the view buttons move the machine that loaded`);
+    await shot(`compare-${side}`);
+  }
+
+  await goto(frame, '#v5-globe');
+  await ready(frame);
+  await page.waitForTimeout(300);
+  await goto(frame, '#v1-bell');
+  await frame.waitForFunction(() => document.querySelector('.title h1')?.textContent === 'La cloche');
+  await ready(frame);
+  await plays('the sheet opened after a malformed model');
   await page.context().close();
 }
 
@@ -155,6 +241,7 @@ try {
     await frame.waitForSelector('.title');
     await ready(frame);
     await page.context().close();
+    await brokenModels();
   }
 } catch (error) { expect(false, error.stack); } finally { await browser.close(); server.close(); }
 console.log(problems.length ? `${problems.length} problem(s)` : 'atelier: every machine opens, every animation plays, no console error');

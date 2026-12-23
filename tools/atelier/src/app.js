@@ -6,7 +6,7 @@ import { animateOnHover, thumbnail } from './thumbnails.js';
 
 const page = document.getElementById('page');
 const filters = { family: '', status: '', text: '' };
-let catalogue, frameHandler = null, keyHandler = null, visit = 0;
+let catalogue, frameHandler = null, keyHandler = null, visit = 0, changedPicker = null;
 
 const slug = (id) => id.replaceAll('_', '-');
 const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -22,7 +22,9 @@ const compareLink = (a, b) => `#comparer/${a}/${b}`;
 const reference = (model, version) => `${slug(model.id)}@${version.id}`;
 
 function find(text) {
-  const [id, versionId] = decodeURIComponent(text || '').split('@');
+  let decoded;
+  try { decoded = decodeURIComponent(text || ''); } catch { return null; }
+  const [id, versionId] = decoded.split('@');
   const model = catalogue.models.find((m) => slug(m.id) === slug(id));
   return model && { model, version: model.versions.find((v) => v.id === versionId) || latest(model) };
 }
@@ -127,6 +129,9 @@ function run(panes, player, assets) {
   let leader = panes[0].stage;
   for (const { stage } of panes) stage.canvas.onpointerdown = stage.canvas.onwheel = () => { leader = stage; };
   frameHandler = (delta) => {
+    const live = panes.filter((_, i) => assets()[i]);
+    if (!live.length) return;
+    if (!live.some(({ stage }) => stage === leader)) leader = live[0].stage;
     player.tick(delta);
     leader.controls.update();
     const cameraMoved = leader.dirty;
@@ -201,35 +206,39 @@ function comparison(left, right) {
   const player = createPlayer({ clipNames: catalogue.clips });
   const reframe = (name = camera) => {
     camera = name;
-    const [a, b] = assets;
-    if (!a || !b) return;
-    const size = a.size.map((value, axis) => Math.max(value, b.size[axis]));
-    const widest = panes[0].stage.camera.aspect <= panes[1].stage.camera.aspect ? 0 : 1;
-    const { yaw, pitch } = a.hero;
-    if (name === 'trois') panes[widest].stage.frame({ yaw, pitch, size }); else panes[widest].stage.view(name, size);
-    panes[1 - widest].stage.follow(panes[widest].stage);
-    const { near, far } = panes[widest].stage.scene.fog;
-    Object.assign(panes[1 - widest].stage.scene.fog, { near, far });
+    const loaded = assets.filter(Boolean);
+    if (!loaded.length) return;
+    const size = [0, 1, 2].map((axis) => Math.max(...loaded.map((asset) => asset.size[axis])));
+    const [narrowest, ...others] = panes.filter((_, i) => assets[i]).map((p) => p.stage).sort((a, b) => a.camera.aspect - b.camera.aspect);
+    const { yaw, pitch } = loaded[0].hero;
+    if (name === 'trois') narrowest.frame({ yaw, pitch, size }); else narrowest.view(name, size);
+    const { near, far } = narrowest.scene.fog;
+    for (const other of others) { other.follow(narrowest); Object.assign(other.scene.fog, { near, far }); }
   };
   const picker = (index) => {
     const select = h('select', { 'aria-label': index ? 'Machine de droite' : 'Machine de gauche', onchange: () => {
       const references = chosen.map((c) => reference(c.model, c.version));
       references[index] = select.value;
+      changedPicker = index;
       open(compareLink(...references));
     } }, catalogue.families.map((f) => h('optgroup', { label: f.name }, catalogue.models.filter((m) => m.family === f.id).flatMap((m) => m.versions.map((v) =>
       h('option', { value: reference(m, v), selected: m === chosen[index].model && v === chosen[index].version }, m.versions.length > 1 ? `${m.name}, ${label(v)}` : m.name))))));
     return select;
   };
+  const pickers = panes.map((_, i) => picker(i));
   const sizes = [h('span', {}, '…'), h('span', {}, '…')];
   page.replaceChildren(h('div', { class: 'compare' },
-    h('div', { class: 'duo' }, panes.map((p, i) => h('section', {}, h('header', {}, picker(i), h('div', {}, statusTag(chosen[i].model), sizes[i], h('a', { href: `#${reference(chosen[i].model, chosen[i].version)}` }, 'Voir la fiche'))), p.element))),
+    h('div', { class: 'duo' }, panes.map((p, i) => h('section', {}, h('header', {}, pickers[i], h('div', {}, statusTag(chosen[i].model), sizes[i], h('a', { href: `#${reference(chosen[i].model, chosen[i].version)}` }, 'Voir la fiche'))), p.element))),
     h('div', { class: 'dock' }, player.element, tools(panes, reframe))));
   for (const p of panes) p.element.addEventListener('reframe', () => reframe());
-  run(panes, player, () => (assets[0] && assets[1] ? assets : []));
+  if (changedPicker !== null) pickers[changedPicker].focus({ preventScroll: true });
+  changedPicker = null;
+  run(panes, player, () => assets);
   Promise.all(panes.map((p, i) => p.load(chosen[i].version.file, () => token === visit))).then((loaded) => {
-    if (loaded.some((a) => !a)) return;
-    loaded.forEach((a, i) => { assets[i] = a; sizes[i].textContent = blocks(a.size); });
-    player.setAssets(assets);
+    if (token !== visit) return;
+    loaded.forEach((a, i) => { assets[i] = a; sizes[i].textContent = a ? blocks(a.size) : ''; });
+    if (!loaded.some(Boolean)) return;
+    player.setAssets(loaded.filter(Boolean));
     reframe();
   });
 }
@@ -248,7 +257,7 @@ function route(force) {
   const [first, a, b] = hash.split('/');
   const isCompare = first === 'comparer', target = isCompare ? null : find(first);
   document.body.dataset.view = isCompare ? 'compare' : target ? 'sheet' : 'gallery';
-  for (const tab of document.querySelectorAll('.tabs a')) tab.toggleAttribute('aria-current', (tab.dataset.tab === 'compare') === isCompare);
+  for (const tab of document.querySelectorAll('.tabs a')) if ((tab.dataset.tab === 'compare') === isCompare) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
   scrollTo(0, 0);
   if (isCompare) {
     const picked = [...catalogue.models].sort((x, y) => (y.status === 'choisie') - (x.status === 'choisie'));
@@ -263,8 +272,8 @@ let previous = performance.now();
 function loop(now) {
   const delta = Math.min(0.1, (now - previous) / 1000);
   previous = now;
-  frameHandler?.(delta);
   requestAnimationFrame(loop);
+  frameHandler?.(delta);
 }
 
 addEventListener('keydown', (event) => keyHandler?.(event));
