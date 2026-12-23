@@ -125,7 +125,7 @@ function tools(panes, reframe) {
 
 function run(panes, player, assets) {
   let leader = panes[0].stage;
-  for (const { stage } of panes) for (const event of ['pointerdown', 'wheel']) stage.canvas.addEventListener(event, () => { leader = stage; }, { passive: true });
+  for (const { stage } of panes) stage.canvas.onpointerdown = stage.canvas.onwheel = () => { leader = stage; };
   frameHandler = (delta) => {
     player.tick(delta);
     leader.controls.update();
@@ -163,8 +163,8 @@ function sheet({ model, version }) {
   view.element.addEventListener('reframe', () => reframe());
 
   const sisters = catalogue.models.filter((m) => m.family === model.family && m !== model);
-  const other = model.versions.length > 1 ? { model, version: model.versions.find((v) => v !== version) } : { model: sisters[0], version: latest(sisters[0]) };
-  const [first, second] = model.versions.length > 1 ? model.versions.slice(-2).map((v) => reference(model, v)) : [reference(model, version), reference(other.model, other.version)];
+  const other = sisters[0] || catalogue.models.find((m) => m !== model) || model;
+  const [first, second] = model.versions.length > 1 ? model.versions.slice(-2).map((v) => reference(model, v)) : [reference(model, version), reference(other, latest(other))];
   const position = catalogue.models.indexOf(model), count = catalogue.models.length;
   const neighbour = (offset) => catalogue.models[(position + offset + count) % count];
 
@@ -251,9 +251,9 @@ function route(force) {
   for (const tab of document.querySelectorAll('.tabs a')) tab.toggleAttribute('aria-current', (tab.dataset.tab === 'compare') === isCompare);
   scrollTo(0, 0);
   if (isCompare) {
-    const picked = catalogue.models.filter((m) => m.status === 'choisie');
+    const picked = [...catalogue.models].sort((x, y) => (y.status === 'choisie') - (x.status === 'choisie'));
     const twoVersions = catalogue.models.find((m) => m.versions.length > 1);
-    const defaults = twoVersions ? twoVersions.versions.slice(-2).map((version) => ({ model: twoVersions, version })) : [picked[0], picked[1]].map((model) => ({ model, version: latest(model) }));
+    const defaults = twoVersions ? twoVersions.versions.slice(-2).map((version) => ({ model: twoVersions, version })) : [picked[0], picked[1] || picked[0]].map((model) => ({ model, version: latest(model) }));
     comparison(find(a) || defaults[0], find(b) || defaults[1]);
   } else if (target) sheet(target);
   else gallery();
