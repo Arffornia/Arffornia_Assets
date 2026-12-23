@@ -1,3 +1,4 @@
+import { LOOK } from './c5_spec.mjs';
 // Team livery: swaps the exact colours of the three livery ramps, then writes the name and the emblem in their reserved rectangles.
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const COLORS = {
@@ -23,10 +24,10 @@ export function paintLivery(px, W, slots, o) {
   for (const k of ['hull', 'band', 'accent']) BASE[k].forEach((c, i) => { const [r, g, b] = hex(c); map.set((r << 16) | (g << 8) | b, hex(to(k)[i])); });
   for (let i = 0; i < px.length; i += 4) { const c = map.get((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]); if (c) { px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; } }
   const put = (s, x, y, c) => { if (x < 0 || y < 0 || x >= s[2] || y >= s[3]) return; const i = ((s[1] + y) * W + s[0] + x) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255; };
-  const band = to('band').map(hex), acc = to('accent').map(hex), white = hex('#fbfcfc'), dark = hex('#1c1f25');
+  const wipe = (s, x, y) => { px[((s[1] + y) * W + s[0] + x) * 4 + 3] = 0; }, band = to('band').map(hex), acc = to('accent').map(hex), white = hex('#fbfcfc'), dark = hex('#1c1f25');
   // the long plate takes letters of twice the size, the short one of the small rockets takes them plain
-  for (const [n, z] of [[slots.name, 2], [slots.name2, 1]]) { if (!n) continue; const name = cleanName(o.name || ''); for (let y = 0; y < n[3]; y++) for (let x = 0; x < n[2]; x++) put(n, x, y, x === 0 || y === 0 ? band[4] : x === n[2] - 1 || y === n[3] - 1 ? band[0] : band[2]);
-    const y0 = Math.floor((n[3] - name.length * 8 * z + z) / 2), x0 = Math.floor((n[2] - 5 * z) / 2); [...name].forEach((ch, k) => { const g = F[ch]; if (g) for (let c = 0; c < 5; c++) { const v = parseInt(g.slice(c * 2, c * 2 + 2), 16); for (let r = 0; r < 7; r++) if ((v >> r) & 1) for (let a = 0; a < z; a++) for (let b = 0; b < z; b++) put(n, x0 + c * z + a, y0 + k * 8 * z + r * z + b, white); } }); }
-  const art = EMBLEMS[o.emblem]?.[1] || EMBLEMS.etoile[1]; for (const [k, s] of Object.entries(slots)) { if (!k.startsWith('emblem')) continue; const z = s[2] >= 24 ? 2 : 1, m = Math.floor((s[2] - 12 * z) / 2); for (let y = 0; y < s[3]; y++) for (let x = 0; x < s[2]; x++) { const u = Math.floor((x - m) / z), v = Math.floor((y - m) / z), on = u >= 0 && v >= 0 && u < 12 && v < 12 && art[v * 12 + u] === '#'; put(s, x, y, on ? (v < 5 ? acc[3] : acc[2]) : dark); } }
+  for (const [n, z] of [[slots.name, 2], [slots.name2, 1]]) { if (!n) continue; const name = cleanName(o.name || ''); for (let y = 0; y < n[3]; y++) for (let x = 0; x < n[2]; x++) LOOK ? wipe(n, x, y) : put(n, x, y, x === 0 || y === 0 ? band[4] : x === n[2] - 1 || y === n[3] - 1 ? band[0] : band[2]);
+    const y0 = Math.floor((n[3] - name.length * 8 * z + z) / 2), x0 = Math.floor((n[2] - 5 * z) / 2); [...name].forEach((ch, k) => { const g = F[ch]; if (g) for (let c = 0; c < 5; c++) { const v = parseInt(g.slice(c * 2, c * 2 + 2), 16); for (let r = 0; r < 7; r++) if ((v >> r) & 1) for (let a = 0; a < z; a++) for (let b = 0; b < z; b++) put(n, x0 + c * z + a, y0 + k * 8 * z + r * z + b, LOOK ? dark : white); } }); }
+  const art = EMBLEMS[o.emblem]?.[1] || EMBLEMS.etoile[1]; for (const [k, s] of Object.entries(slots)) { if (!k.startsWith('emblem')) continue; const z = s[2] >= 24 ? 2 : 1, m = Math.floor((s[2] - 12 * z) / 2); for (let y = 0; y < s[3]; y++) for (let x = 0; x < s[2]; x++) { const u = Math.floor((x - m) / z), v = Math.floor((y - m) / z), on = u >= 0 && v >= 0 && u < 12 && v < 12 && art[v * 12 + u] === '#'; if (LOOK && !on) wipe(s, x, y); else put(s, x, y, on ? (v < 5 ? acc[3] : acc[2]) : dark); } }
   return px;
 }
