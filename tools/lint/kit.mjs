@@ -33,7 +33,7 @@ export function lintKit(json, rules, only, onWaived = () => {}) {
 // A part that says it comes from the kit is the part the kit makes: built again from its options, same cubes, same texels.
 function checkCopies({ json, meta, add, read, parts, made }) {
   if (!parts.length || !read) return;
-  const { kit, ports, joints, lint, fx, masonry, pipes, contacts, sources, ...own } = meta, b = new Model(json.name, own);
+  const { kit, ports, joints, lint, fx, masonry, pipes, contacts, sources, fires, ...own } = meta, b = new Model(json.name, own);
   for (const p of parts) { if (!PARTS[p.part]) { add('copy', `${p.name}: the kit has no part called ${p.part}.`); continue; } b.kitDepth = 1; try { PARTS[p.part](b, p.name, p.o); } catch (e) { add('copy', `the kit refuses ${p.part} ${e.message}.`, [p.name]); } }
   const fresh = b.build().bbmodel, readFresh = texels(fresh), mine = new Map(json.elements.map((e) => [e.name, e])), same = (a, c) => (a || []).length === (c || []).length && (a || []).every((v, i) => Math.abs(v - c[i]) < 1e-3), wrong = new Map();
   for (const e of fresh.elements) {
@@ -155,11 +155,13 @@ function checkPipes({ json, meta, add, sk, made, onWaived }) {
     const miss = ['carries', 'from', 'to', 'cause'].filter((k) => !p[k]); if (miss.length) { add('pipes', `pipe ${p.name} does not say its ${miss.join(', ')}.`, [p.name]); continue; }
     const mine = of(p.name), lost = (p.clips || []).filter((c) => !(json.animations || []).some((a) => a.name === c)); if (lost.length) add('pipes', `pipe ${p.name} works in the clip ${lost.join(', ')}, which the machine does not have.`, [p.name]);
     for (const end of ['from', 'to']) if (p[end] !== 'air' && !of(p[end]).some((o) => mine.some((m) => sat(o, m) >= -0.5 * PX))) add('pipes', `pipe ${p.name} does not touch ${p[end]}, where it says it ${end === 'from' ? 'starts' : 'ends'}.`, [p.name, p[end]]);
+    const fire = (meta.fires || []).find((q) => q.name === p.cause);
     const movers = [...bones].filter((n) => n === p.cause || n.startsWith(`${p.cause}_`)), anims = (json.animations || []).filter((a) => (p.clips ? p.clips.includes(a.name) : /working/.test(a.name)));
-    if (!movers.length) { add('pipes', `pipe ${p.name}: its cause ${p.cause} is not a moving part of the machine.`, [p.name]); continue; }
+    if (!movers.length && !fire) { add('pipes', `pipe ${p.name}: its cause ${p.cause} is not a moving part of the machine.`, [p.name]); continue; }
     if (p.to !== 'air' || !anims.length) continue;
     const box = mine.map(aabb), near = (f) => box.some((q) => f.at.every((v, k) => v * PX > q.min[k] - 4 * PX && v * PX < q.max[k] + 4 * PX)), fx = (meta.fx || []).filter(near);
     if (!fx.length) { add('pipes', `${p.name} opens to the air but nothing ever comes out of it.`, [p.name]); continue; }
+    if (fire) { checkFire({ sk, add }, p, fire, anims); continue; }
     // what comes out does so while its cause is at work: the cause moves in the second before each puff
     // a pipe that says no moments flows all the time, so its cause has to work all the time
     for (const an of anims) for (const [t0] of p.when || Array.from({ length: Math.max(1, Math.floor(an.length)) }, (_, i) => [i + 1])) {
@@ -168,6 +170,20 @@ function checkPipes({ json, meta, add, sk, made, onWaived }) {
       poseAt(sk, from, an.name); const first = obbs(sk); let moved = 0; for (let t = from; t <= Math.min(t0 + 0.2, an.length); t += 0.05) { poseAt(sk, t, an.name); const now = obbs(sk); for (const i of idx) moved = Math.max(moved, now[i].c.distanceTo(first[i].c), ...[0, 1, 2].map((k) => 1 - Math.abs(now[i].u[k].dot(first[i].u[k]))), Math.abs(now[i].e[0] - first[i].e[0])); }
       if (moved < 1e-3) add('pipes', `${an.name}: ${p.name} lets go at ${at(t0)}, but ${p.cause} does not move in the second before.`, [p.name], { t: t0 });
     }
+  }
+}
+
+// A fire has no mechanism: it is at work when it burns, that is when its flames are seen and move. So smoke needs a fire that
+// is lit in the second before each puff, and is still lit in the last second of it.
+function checkFire({ sk, add }, p, fire, anims) {
+  const flames = fire.bones.map((n) => sk.bones.get(n)).filter(Boolean), STEP = 0.05; if (!flames.length) { add('pipes', `pipe ${p.name}: its fire ${fire.name} has no flames.`, [p.name]); return; }
+  for (const an of anims) {
+    const N = Math.max(1, Math.round(an.length / STEP)), seen = Array.from({ length: N + 1 }, (_, i) => { poseAt(sk, Math.min(i * STEP, an.length - 1e-6), an.name); return flames.map((g) => { g.updateWorldMatrix(true, false); const m = g.matrixWorld.elements; return { size: Math.hypot(m[4], m[5], m[6]), key: [...m].map((v) => v.toFixed(4)).join() }; }); });
+    const burns = (i) => i > 0 && seen[i].some((f, k) => f.size > 0.3 && seen[i - 1][k].size > 0.3 && f.key !== seen[i - 1][k].key), within = (t) => { const z = Math.min(N, Math.round(t / STEP)); for (let i = Math.max(1, Math.min(z, Math.round((t - 1) / STEP))); i <= z; i++) if (burns(i)) return true; return false; };
+    const when = p.when || [[0, an.length]], cold = when.flatMap(([a, z]) => { const out = []; for (let t = Math.max(a, STEP); t < z; t++) out.push(t); return [...out, Math.min(z, an.length)]; }).find((t) => !within(t));
+    if (cold === undefined) continue;
+    const lit = seen.some((q) => q.some((f) => f.size > 0.3));
+    add('pipes', `${an.name}: ${p.name} smokes at ${at(cold)}, but ${lit && !seen.some((_, i) => burns(i)) ? `the flames of ${fire.name} stand still, like a picture. Use fireTracks()` : `${fire.name} has not burned in the second before`}.`, [p.name], { t: cold });
   }
 }
 

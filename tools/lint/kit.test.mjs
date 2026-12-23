@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Model, png } from '../da/kit.mjs';
-import { chimney, exitTracks, fireTracks, itemExit, keysOf, metal, pipe, port } from '../pix/kit.mjs';
+import { brick, chimney, exitTracks, fireTracks, floor, itemExit, keysOf, metal, pipe, port } from '../pix/kit.mjs';
 import * as corner from '../pix/machines/kit_corner.mjs';
 import { readPng } from '../pix/png.mjs';
 import { lintModel } from './checks.mjs';
@@ -58,7 +58,7 @@ test('a puff with nothing moving before it is refused', () => {
 test('a chimney that smokes with its fire out is refused', () => {
   const json = make('kit_corner', structuredClone(corner.meta), corner.build); for (const a of json.animations) for (const [id, bone] of Object.entries(a.animators)) if (/^fire_/.test(bone.name)) delete a.animators[id];
 
-  assert.match(check(json, 'pipes').join(), /chimney lets go at .* but fire does not move/);
+  assert.match(check(json, 'pipes').join(), /chimney smokes at .* the flames of fire stand still/);
 });
 for (const key of ['carries', 'from', 'to', 'cause']) test(`a pipe that does not say its ${key} is refused`, () => {
   const json = example(); delete json.arffornia.pipes.find((p) => p.name === 'main')[key];
@@ -214,4 +214,17 @@ test('a part that moves through the drawn part of a cut port is refused', () => 
   const json = cut((b) => { b.group('arm', [-8, 8, -4], () => b.box('arm#1', [-10, 6, -8], [-6, 10, -4], metal())); b.anim('working', 1, { arm: { position: [[0, [0, 0, 0]], [0.5, [0, 0, -5]], [1, [0, 0, 0]]] } }); });
 
   assert.match(check(json, 'ports').join(), /arm#1 goes [\d.]+ px into the 7 px that are drawn \(working/);
+});
+
+const smoking = (tracks, when) => { const b = new Model('small', { kind: 'machine', status: 'concept', footprint: [2, 2], height: 3, density: true }); floor(b, 'floor', { holes: [[1, 1]] }); port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] }); brick(b, 'hearth', { from: [1, 3, -13], to: [15, 15, -0.1] }); chimney(b, 'stack', { at: [8, -8], y0: 15, y1: 44, w: 8, foot: false, from: 'hearth', cause: 'fire', when }); b.anim('working', 4, tracks); return JSON.parse(JSON.stringify(b.build().bbmodel)); };
+test('smoke above a fire that burns is accepted although no mechanism moves', () => {
+  assert.deepEqual(check(smoking(fireTracks('fire', 4)), 'pipes'), []);
+});
+test('smoke above flames that stand still is refused', () => {
+  assert.match(check(smoking({ stub: { position: [[0, [0, 0, 0]], [4, [0, 0, 0]]] } }), 'pipes').join(), /flames of fire stand still/);
+});
+test('smoke that goes on long after the fire went out is refused, smoke that stops with it is not', () => {
+  const lit = fireTracks('fire', 4, (t) => t < 1.5);
+
+  assert.match(check(smoking(lit, [[0.5, 3.5]]), 'pipes').join(), /stack smokes at .* fire has not burned/); assert.deepEqual(check(smoking(lit, [[0.5, 2]]), 'pipes'), []);
 });

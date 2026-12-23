@@ -177,3 +177,33 @@ test('a depth of 16 draws the same port as no depth', () => {
 
   assert.deepEqual(draw({ depth: 16 }), draw({}));
 });
+
+test('a wall with an opening leaves the cell of the port empty and keeps one colour per brick', () => {
+  for (const cut of [0, 6]) {
+    const b = model(), hole = [[-8, 3, 0], [8, 16, 20]]; floor(b, 'floor'); brick(b, 'wall', { from: [-15, 3, -15], to: [15, 21, 15], cut, openings: [hole] });
+    const parts = b.build().bbmodel.elements.filter((e) => e.name.startsWith('wall#') && !e.rotation?.some(Boolean));
+
+    assert.ok(parts.length > 1); assert.ok(parts.every((e) => [0, 1, 2].some((k) => e.to[k] <= hole[0][k] + 1e-6 || e.from[k] >= hole[1][k] - 1e-6)));
+    assert.deepEqual(errors(b), []);
+  }
+});
+for (const face of ['north', 'south', 'east', 'west']) test(`a shallow exit facing ${face} stays in the front 3 px of its cell`, () => {
+  const b = model(); itemExit(b, 'out', { face, cell: [1, 0], shallow: true });
+  const els = b.build().bbmodel.elements, k = face === 'east' || face === 'west' ? 0 : 2, s = face === 'east' || face === 'south' ? 1 : -1;
+
+  assert.ok(els.every((e) => Math.min(e.from[k] * s, e.to[k] * s) >= 21 - 1e-6 && Math.max(e.from[k] * s, e.to[k] * s) <= 24 + 1e-6));
+});
+test('a shallow exit has no item of its own', () => {
+  assert.throws(() => itemExit(model(), 'out', { face: 'south', cell: [1, 0], shallow: true, item: { size: [4, 2, 4] } }), /drops its product/);
+});
+test('a hot item cools after it has come to rest, and is hot again for the next loop', () => {
+  const b = model(), o = { face: 'south', cell: [1, 0], item: { hot: true } }; itemExit(b, 'out', o);
+  const T = exitTracks(b, 'out', o, { L: 6, t0: 1, gone: 5 }), at = (k, t) => T[k].scale.findLast(([q]) => q <= t)[1][0];
+
+  assert.deepEqual([at('out_hot', 1.2), at('out_hot', 4), at('out_warm', 2.6), at('out_warm', 4.9), at('out_hot', 5.9)], [1, 0.02, 1, 0.02, 1]);
+});
+test('a deck of three by three blocks takes at most 32 cubes', () => {
+  const b = model(); floor(b, 'floor', { variant: 'deck' });
+
+  assert.ok(b.build().bbmodel.elements.length <= 32);
+});
