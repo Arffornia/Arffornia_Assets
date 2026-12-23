@@ -21,6 +21,8 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   const waivers = ((meta.lint || {}).allow || []).map((w) => ({ ...w, ra: glob(w.a), rb: glob(w.b || '*'), used: 0 }));
   const waived = (a, b, check) => waivers.find((w) => (!w.check || w.check === check) && ((w.ra.test(a) && w.rb.test(b)) || (w.ra.test(b) && w.rb.test(a))));
   const waivedOne = (name, check) => { const w = waivers.find((x) => x.check === check && x.ra.test(name)); if (w) w.used++; return w; };
+  // on a model of the kit a contact declared with its reason counts for the sweep too, so it is written once
+  const contacts = (meta.kit ? meta.contacts || [] : []).filter((c) => c.why).map((c) => ({ ra: glob(c.a), rb: glob(c.b || '*'), used: 0 })), declared = (a, b) => contacts.find((c) => (c.ra.test(a) && c.rb.test(b)) || (c.ra.test(b) && c.rb.test(a)));
   const EMBED = rules.embedPx * PX;
 
   if (!fp) add('meta', 'error', 'arffornia.footprint is missing: the lint cannot check the block grid.');
@@ -150,7 +152,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
         const a = O[i].name, b = O[j].name;
         if (lightNames.has(a) || lightNames.has(b)) continue;
         if (stemOf(a) === stemOf(b) && a.includes('#')) continue;
-        const w = waived(a, b, 'sweep') || waived(a, b, 'overlap'); if (w) { w.used++; continue; }
+        const w = waived(a, b, 'sweep') || waived(a, b, 'overlap') || declared(a, b); if (w) { w.used++; continue; }
         const key = `${a}|${b}`; const h = hits.get(key);
         if (!h || pen > h.pen) hits.set(key, { a, b, pen, t, first: h ? h.first : t });
       }
@@ -269,6 +271,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
 
   // 8c. the shared kit (docs/KIT.md): its rules bind a model as soon as it uses one part
   if (meta.kit) findings.push(...lintKit(json, rules));
+  else if (meta.density && meta.kind === 'machine') add('kit', 'warn', 'no part comes from the shared kit (docs/KIT.md), so its rules are not checked. See `node tools/lint/kit-report.mjs <file>`.');
 
   // 9. budget
   const facesDrawn = sk.elements.reduce((s, x) => s + Object.values(x.el.faces || {}).filter((f) => f && f.texture !== null && f.texture !== undefined).length, 0);

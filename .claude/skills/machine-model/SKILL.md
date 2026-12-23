@@ -178,8 +178,8 @@ A machine module exports `meta`, an optional `look`, and `build(b, { mat })`. Se
 ## Start from the kit (Brian, 2026-12-23)
 
 `docs/KIT.md` is the list of shared parts: ports, brick, floor, chimney, pipes and exhaust, item exit, gauge, lamp, frame, panel.
-Never redraw one of them on a machine. Copy `tools/pix/machines/kit_corner.mjs` as a start. The lint refuses what kept coming
-back: a port that is not the player's block, a brick with two colours, a part through another, a product that grows from
+Never redraw one of them on a machine. Copy `tools/pix/machines/kit_corner.mjs` as a start. As soon as a model uses one
+part of the kit, the lint refuses what kept coming back: a port that is not the player's block, a brick with two colours, a part through another, a product that grows from
 nothing or falls at a constant speed, a pipe with no purpose, a floor of your own. A part is missing or wrong? Change the kit.
 
 ## Mechanics must be proven, not eyeballed

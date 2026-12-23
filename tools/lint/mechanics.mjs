@@ -418,9 +418,9 @@ export function checkKinematics(ctx) {
       for (let s = 1; s <= k; s++) {
         const t = (s / k) * L; const cur = snap(t);
         for (const i of respawn) {
-          // an item is made at its full size out of sight (tools/lint/kit.mjs checks that), so only its place counts, not its growth
+          // an item is made at its full size out of sight (tools/lint/kit.mjs checks that on a model of the kit), so only its place counts, not its growth
           const mid = (cs) => cs.reduce((a, c) => a.add(c), new THREE.Vector3()).multiplyScalar(1 / 8);
-          const d = joints[boneOfEl(i)].item ? mid(cur[i]).distanceTo(mid(prev[i])) : Math.max(...cur[i].map((c, q) => c.distanceTo(prev[i][q])));
+          const d = meta.kit && joints[boneOfEl(i)].item ? mid(cur[i]).distanceTo(mid(prev[i])) : Math.max(...cur[i].map((c, q) => c.distanceTo(prev[i][q])));
           if (d > rules.maxJumpPx * PX && sk.elements[i].obj.getWorldScale(new THREE.Vector3()).length() > 0.05 * Math.sqrt(3)) add('kinematics', 'error', `${an.name}: ${sk.elements[i].name} respawns ${px(d)} px away at ${fmtT(t)} while visible; scale it below 5% first.`, [sk.elements[i].name], { anim: an.name, t });
         }
         const { m, who } = moved(keepOut(prev), keepOut(cur)); if (m > rules.maxJumpPx * PX && (!jump || m > jump.m)) jump = { m, who, t }; prev = cur;
