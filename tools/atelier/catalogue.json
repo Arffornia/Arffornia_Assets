@@ -1,0 +1,183 @@
+{
+  "families": [
+    { "id": "cuve", "name": "La cuve", "text": "Elle transforme les os en colle, l'écorce en tanin et la saumure en sel." },
+    { "id": "presse", "name": "La presse", "text": "Elle fabrique les pièces dures et les plaques pressées à chaud." },
+    { "id": "premieres", "name": "Les premières machines", "text": "Celles que le joueur possède déjà avant la cuve et la presse." }
+  ],
+  "statuses": [
+    { "id": "choisie", "name": "Choisie" },
+    { "id": "acceptee", "name": "Acceptée" },
+    { "id": "jeu", "name": "Dans le jeu" },
+    { "id": "ecartee", "name": "Écartée" }
+  ],
+  "clips": {
+    "working": "En marche",
+    "idle": "À l'arrêt",
+    "start": "Démarrage",
+    "stop": "Arrêt",
+    "blocked": "Bloquée"
+  },
+  "models": [
+    {
+      "id": "v1_bell", "name": "La cloche", "family": "cuve", "status": "choisie",
+      "does": "Une large cuve ronde fermée par une lourde cloche de cuivre, que deux vérins à vapeur soulèvent tout droit.",
+      "steps": [
+        { "text": "On met les os ou l'écorce, avec de l'eau. Quatre crochets ferment la cloche et le feu chauffe le cuivre sous pression. La soupape à poids laisse partir la vapeur en trop." },
+        { "text": "Le liquide sort par le robinet, dans le bac en pierre à l'avant." },
+        { "text": "Les vérins à vapeur soulèvent la cloche tout droit." },
+        { "text": "Cuve ouverte, l'eau salée s'évapore et laisse une croûte blanche : le sel." }
+      ],
+      "facts": [["Fermeture", "Quatre crochets et une soupape à poids"], ["Chauffe", "Un feu sous la cuve"], ["Sortie", "Un robinet et un bac en pierre, à l'avant"]],
+      "decision": { "date": "2026-12-23", "text": "Choisie parmi les trois finalistes.", "reason": "Son atout noté avant le choix : c'est la plus compacte des trois." },
+      "versions": [
+        { "id": "v1", "moments": [0.6, 2.1, 4.2, 5.6], "file": "v1_bell.json", "date": "2026-12-22", "text": "Le modèle présenté en finale." },
+        { "id": "v2", "moments": [0.6, 2.1, 4.2, 5.6], "file": "v1_bell_v2.json", "date": "2026-12-23", "text": "La version reprise après le choix." }
+      ]
+    },
+    {
+      "id": "v3_saltline", "name": "La ligne de sel", "family": "cuve", "status": "ecartee",
+      "does": "Une cuve couchée et rivetée sur son foyer, suivie d'un long bac à sel chauffé par la même fumée. Les deux travaux se voient côte à côte.",
+      "steps": [
+        { "text": "La cuve couchée cuit les os ou l'écorce sous pression, porte ronde vissée." },
+        { "text": "La chaleur du foyer passe ensuite sous le long bac ouvert." },
+        { "text": "L'eau salée s'évapore et laisse une croûte blanche." },
+        { "text": "Un râteau pousse le sel vers la sortie." }
+      ],
+      "facts": [["Fermeture", "Une barre et une vis sur la porte ronde"], ["Chauffe", "Un feu sous la cuve, la fumée sous le bac"], ["Sortie", "Un râteau pousse le sel vers une goulotte"]],
+      "decision": { "date": "2026-12-23", "text": "Finaliste, écartée au profit de la cloche.", "reason": "C'était la recommandation de l'équipe, gagnante de tous ses duels : on suit tout le travail d'un coup d'œil. Sa limite : le sel se fait dans un bac à côté, pas dans la cuve." },
+      "versions": [{ "id": "v1", "file": "v3_saltline.json", "date": "2026-12-22", "text": "Le modèle présenté en finale." }]
+    },
+    {
+      "id": "v2_crane", "name": "La grue", "family": "cuve", "status": "ecartee",
+      "does": "Une cuve droite dont le couvercle porte un panier de fer rempli d'os. Une grue sort le tout d'un seul geste.",
+      "steps": [
+        { "text": "Le panier d'os cuit dans la cuve fermée, sous pression." },
+        { "text": "La grue soulève d'un coup le couvercle et le panier." },
+        { "text": "Elle tourne et les pose sur la table d'égouttage." },
+        { "text": "La cuve reste ouverte : l'eau salée s'évapore et laisse le sel." }
+      ],
+      "facts": [["Fermeture", "Trois crochets et une soupape à poids"], ["Chauffe", "Un feu sous la cuve"], ["Sortie", "Une table d'égouttage et un robinet"]],
+      "decision": { "date": "2026-12-23", "text": "Finaliste, écartée au profit de la cloche.", "reason": "Son atout noté avant le choix : c'est celle qui offre le plus de spectacle." },
+      "versions": [{ "id": "v1", "moments": [0.8, 3.9, 6.1, 7.2], "file": "v2_crane.json", "date": "2026-12-22", "text": "Le modèle présenté en finale." }]
+    },
+    {
+      "id": "v4_kettle", "name": "La marmite basculante", "family": "cuve", "status": "ecartee",
+      "does": "Une marmite posée sur deux pivots au-dessus d'un foyer ouvert. Une grande roue dentée la fait basculer pour la vider.",
+      "steps": [
+        { "text": "La marmite chauffe au-dessus du foyer ouvert, couvercle tenu par une barre." },
+        { "text": "Le couvercle se rabat en arrière." },
+        { "text": "La roue dentée fait basculer toute la marmite, qui verse." },
+        { "text": "Elle se redresse pour le cycle suivant." }
+      ],
+      "facts": [["Fermeture", "Une barre en travers du couvercle"], ["Chauffe", "Un foyer ouvert"], ["Sortie", "Toute la marmite verse"]],
+      "decision": { "date": "2026-12-22", "text": "Écartée avant la finale.", "reason": "Elle n'est pas dans le trio de tête des duels à l'aveugle. Deux juges différents ont donné le même trio." },
+      "versions": [{ "id": "v1", "moments": [0.8, 3.6, 6.1, 8.0], "file": "v4_kettle.json", "date": "2026-12-22", "text": "Le modèle du premier tour." }]
+    },
+    {
+      "id": "v5_globe", "name": "Le globe", "family": "cuve", "status": "ecartee",
+      "does": "Un globe de cuivre à huit pans qui tourne sur un axe creux. La vapeur arrive par cet axe.",
+      "steps": [
+        { "text": "On charge le globe par sa trappe, puis on la barre." },
+        { "text": "La chaudière envoie la vapeur dans le globe, à travers l'axe." },
+        { "text": "Le globe tourne pendant la cuisson." },
+        { "text": "Il se vide dans le bac placé dessous." }
+      ],
+      "facts": [["Fermeture", "Une trappe barrée"], ["Chauffe", "La vapeur, à travers l'axe"], ["Sortie", "Un bac sous le globe"]],
+      "decision": { "date": "2026-12-22", "text": "Écarté avant la finale.", "reason": "Il n'est pas dans le trio de tête des duels à l'aveugle. Deux juges différents ont donné le même trio." },
+      "versions": [{ "id": "v1", "file": "v5_globe.json", "date": "2026-12-22", "text": "Le modèle du premier tour." }]
+    },
+    {
+      "id": "p3_flywheel", "name": "La grande roue", "family": "presse", "status": "choisie",
+      "does": "Une grande roue et une longue bielle qui tendent un genou posé à plat, pour écraser la plaque.",
+      "steps": [
+        { "text": "La plaque tombe par le dessus, entre les deux moules chauffés à la vapeur." },
+        { "text": "La grande roue tourne et sa bielle pousse le genou." },
+        { "text": "Le genou devient tout droit : c'est là que la presse serre le plus fort." },
+        { "text": "Le genou se replie et la pièce tombe à l'avant." }
+      ],
+      "facts": [["Moteur du genou", "Une manivelle, entraînée par la grande roue"], ["Chauffe", "Des moules chauffés à la vapeur"], ["Trajet de la pièce", "Entre par le dessus, sort à l'avant"]],
+      "decision": { "date": "2026-12-23", "text": "Choisie parmi les trois finalistes.", "reason": "Son atout noté avant le choix : c'est la plus reconnaissable de loin." },
+      "versions": [
+        { "id": "v1", "moments": [0.6, 1.4, 2.9, 4.5], "file": "p3_flywheel.json", "date": "2026-12-22", "text": "Le modèle présenté en finale." },
+        { "id": "v2", "moments": [0.6, 1.4, 2.9, 4.5], "file": "p3_flywheel_v2.json", "date": "2026-12-23", "text": "La version reprise après le choix." }
+      ]
+    },
+    {
+      "id": "p1_lying", "name": "Le genou couché", "family": "presse", "status": "ecartee",
+      "does": "Un long bâti bas, quatre barres de fer et un seul genou, poussé par un vérin à vapeur debout.",
+      "steps": [
+        { "text": "La plaque tombe par le dessus, entre les deux moules chauffés." },
+        { "text": "Le vérin à vapeur pousse le genou par en dessous." },
+        { "text": "Le genou devient tout droit et écrase la plaque." },
+        { "text": "Le genou se replie et la pièce tombe en dessous." }
+      ],
+      "facts": [["Moteur du genou", "Un vérin à vapeur debout, sous le genou"], ["Chauffe", "Des moules chauffés à la vapeur"], ["Trajet de la pièce", "Entre par le dessus, tombe en dessous"]],
+      "decision": { "date": "2026-12-23", "text": "Finaliste, écarté au profit de la grande roue.", "reason": "C'était la recommandation de l'équipe : le mécanisme se comprend tout de suite et la machine reste simple." },
+      "versions": [{ "id": "v1", "moments": [0.6, 1.9, 2.8, 4.6], "file": "p1_lying.json", "date": "2026-12-22", "text": "Le modèle présenté en finale." }]
+    },
+    {
+      "id": "p2_twin", "name": "Les deux genoux", "family": "presse", "status": "ecartee",
+      "does": "Un portique bas avec un genou de chaque côté. Les deux serrent la plaque en même temps, au centre.",
+      "steps": [
+        { "text": "La plaque tombe par le dessus, au centre." },
+        { "text": "Un vérin à vapeur pousse chaque genou." },
+        { "text": "Les deux genoux deviennent droits et serrent la plaque des deux côtés." },
+        { "text": "Ils se replient et la pièce sort à l'avant." }
+      ],
+      "facts": [["Moteur des genoux", "Un vérin à vapeur debout sous chaque genou"], ["Chauffe", "Des moules chauffés à la vapeur"], ["Trajet de la pièce", "Entre par le dessus, sort à l'avant"]],
+      "decision": { "date": "2026-12-23", "text": "Finaliste, écarté au profit de la grande roue.", "reason": "Plus imposant, mais proche du genou couché : c'est le même mécanisme, en double." },
+      "versions": [{ "id": "v1", "moments": [0.6, 1.9, 2.7, 4.6], "file": "p2_twin.json", "date": "2026-12-22", "text": "Le modèle présenté en finale." }]
+    },
+    {
+      "id": "p4_accumulator", "name": "Le contrepoids", "family": "presse", "status": "ecartee",
+      "does": "Une caisse lourde, dans une tour, descend lentement et donne sa force au vérin qui pousse le genou.",
+      "steps": [
+        { "text": "La plaque tombe par le dessus, entre les moules." },
+        { "text": "La caisse chargée descend lentement et pousse le genou." },
+        { "text": "Le genou devient tout droit et écrase la plaque." },
+        { "text": "La pièce sort à l'avant, puis la pompe à vapeur remonte la caisse." }
+      ],
+      "facts": [["Moteur du genou", "Un poids qui descend"], ["Chauffe", "Des moules chauffés à la vapeur"], ["Trajet de la pièce", "Entre par le dessus, sort à l'avant"]],
+      "decision": { "date": "2026-12-22", "text": "Écarté avant la finale.", "reason": "Il n'est pas dans les trois premiers des duels à l'aveugle." },
+      "versions": [{ "id": "v1", "moments": [0.8, 2.8, 3.8, 6.0], "file": "p4_accumulator.json", "date": "2026-12-22", "text": "Le modèle du premier tour." }]
+    },
+    {
+      "id": "p5_turret", "name": "La tourelle", "family": "presse", "status": "ecartee",
+      "does": "Quatre moules sur un plateau tournant. À chaque quart de tour, un genou couché presse dans le moule suivant.",
+      "steps": [
+        { "text": "Premier arrêt : la plaque est chargée dans un moule." },
+        { "text": "Deuxième arrêt : elle chauffe devant le foyer de briques." },
+        { "text": "Troisième arrêt : le genou se tend et la presse." },
+        { "text": "Quatrième arrêt : la pièce est éjectée." }
+      ],
+      "facts": [["Moteur du genou", "Un vérin à vapeur"], ["Chauffe", "Un foyer de briques, au deuxième arrêt"], ["Trajet de la pièce", "Charger, chauffer, presser, éjecter"]],
+      "decision": { "date": "2026-12-22", "text": "Écartée avant la finale.", "reason": "De très peu : la grande roue et la tourelle étaient presque à égalité pour la troisième place." },
+      "versions": [{ "id": "v1", "file": "p5_turret.json", "date": "2026-12-22", "text": "Le modèle retouché avant le second tour." }]
+    },
+    {
+      "id": "smelter_beehive_s1", "name": "La Fonderie", "family": "premieres", "status": "jeu",
+      "does": "Un four de briques à étages, au feu visible. Il produit les métaux d'Arffornia.",
+      "steps": [
+        { "text": "On alimente le foyer avec un combustible de base du jeu, comme le charbon." },
+        { "text": "En marche, la couleur change et les flammes se voient de tous les côtés." },
+        { "text": "Le métal obtenu sert ensuite à fabriquer les pièces dans l'Assembleuse." }
+      ],
+      "facts": [["Énergie", "Un foyer à combustible. L'électricité ou la rotation de Create peuvent le remplacer"], ["Vitesse", "Celle d'un four du jeu de base. Plusieurs fours reliés vont plus vite"]],
+      "decision": { "date": "2026-12-09", "text": "Une dernière passe ciblée, puis intégration dans le jeu.", "reason": "L'arrêt et la marche doivent se distinguer par la couleur et par des flammes visibles de chaque côté." },
+      "versions": [{ "id": "v1", "label": "En jeu", "file": "smelter_beehive_s1.json", "text": "Le modèle en jeu." }]
+    },
+    {
+      "id": "assembler", "name": "L'Assembleuse", "family": "premieres", "status": "acceptee",
+      "does": "Un long atelier ouvert qui fabrique les pièces des autres machines. Deux poutres soulèvent la pièce, l'avancent d'un poste et la reposent.",
+      "steps": [
+        { "text": "La pièce entre à gauche et chauffe dans le foyer de briques." },
+        { "text": "Un marteau, levé par une came, la forge sur l'enclume." },
+        { "text": "Une presse à levier ajoute la pièce froide." },
+        { "text": "Elle passe dans les pots de goudron et de cire, puis sort par la goulotte." }
+      ],
+      "facts": [["Énergie", "Un foyer à charbon au départ, la rotation de Create plus tard"], ["Postes", "Six, alignés de gauche à droite"], ["Cheminées", "Droites, à travers le toit"]],
+      "decision": { "date": "2026-12-23", "text": "Acceptée, elle part dans le jeu.", "reason": "Le principe des deux poutres a été retenu le 16 décembre. Le 19 décembre, la machine a gagné un bloc de haut pour que ses cheminées droites dépassent du toit." },
+      "versions": [{ "id": "v8", "file": "assembler.json", "date": "2026-12-23", "text": "Le modèle accepté." }]
+    }
+  ]
+}

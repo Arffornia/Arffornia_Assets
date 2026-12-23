@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// Opens the built page the way its strictest host does (sandboxed iframe, no external request allowed), then walks through
+// every machine, version and animation on a desktop and a phone. Fails on a console error, a blocked request, a model that
+// does not load, a picture that does not move when it plays, or a page wider than the screen.
+// Screenshots go to out/atelier/shots/. CHROME_PATH picks the browser when Playwright has none.
+import { createServer } from 'node:http';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { dirname, extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const output = join(dirname(fileURLToPath(import.meta.url)), '../../out/atelier');
+const shots = join(output, 'shots');
+const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:";
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+const HOST = '<!DOCTYPE html><meta name="viewport" content="width=device-width"><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block;overflow:hidden}</style><iframe sandbox="allow-scripts" src="/page"></iframe>';
+
+const server = createServer((request, response) => {
+  const path = new URL(request.url, 'http://localhost').pathname;
+  if (path === '/') return response.writeHead(200, { 'content-type': 'text/html' }).end(HOST);
+  if (path === '/favicon.ico') return response.writeHead(204).end();
+  if (path === '/page') return response.writeHead(200, { 'content-type': 'text/html', 'content-security-policy': CSP }).end(readFileSync(join(output, 'index.html')));
+  try {
+    const file = normalize(join(output, path.endsWith('/') ? `${path}index.html` : path));
+    if (!file.startsWith(join(output, 'site'))) throw new Error('outside the site');
+    response.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }).end(readFileSync(file));
+  } catch { response.writeHead(404).end(); }
+});
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const address = `http://127.0.0.1:${server.address().port}`;
+
+const catalogue = JSON.parse(readFileSync(join(output, 'site/catalogue.json'), 'utf8'));
+const problems = [];
+const expect = (condition, text) => { if (!condition) { problems.push(text); console.error(`FAIL ${text}`); } };
+rmSync(shots, { recursive: true, force: true });
+mkdirSync(shots, { recursive: true });
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--force-color-profile=srgb'] });
+const only = process.argv.slice(2);
+
+async function open(name, options, url = '/') {
+  const context = await browser.newContext(options);
+  const page = await context.newPage();
+  page.setDefaultTimeout(30000);
+  page.on('console', (message) => { if (message.type() === 'error') expect(false, `${name}: console: ${message.text()}`); });
+  page.on('pageerror', (error) => expect(false, `${name}: ${error.message}`));
+  page.on('requestfailed', (request) => expect(false, `${name}: request failed: ${request.url().slice(0, 120)}`));
+  await page.goto(address + url);
+  const frame = url === '/' ? page.frames().find((f) => f.url().endsWith('/page')) : page.mainFrame();
+  await frame.waitForSelector('.card');
+  return { page, frame, shot: (file) => page.screenshot({ path: join(shots, `${name}-${file}.png`) }) };
+}
+const ready = (frame, count = 1) => frame.waitForFunction((n) => document.querySelectorAll('.pane[data-state=ready]').length === n && document.querySelector('.time').textContent, count);
+const fits = async (frame, where) => expect(await frame.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where}: wider than the screen`);
+const goto = (frame, hash) => frame.evaluate((h) => { location.hash = h; }, hash);
+
+async function walk(name, options) {
+  const { page, frame, shot } = await open(name, options);
+  await frame.waitForFunction(() => { const c = [...document.querySelectorAll('.card canvas')]; return c.length && c.every((x) => x.dataset.state === 'ready'); });
+  await page.waitForTimeout(400);
+  await fits(frame, `${name} gallery`);
+  await shot('gallery');
+  expect(await frame.locator('.card').count() === catalogue.models.length, `${name}: one card per machine`);
+  await frame.getByRole('button', { name: 'Choisie' }).click();
+  expect(await frame.locator('.card').count() === catalogue.models.filter((m) => m.status === 'choisie').length, `${name}: status filter`);
+  await frame.getByRole('button', { name: 'Tous', exact: true }).click();
+  await frame.getByRole('searchbox').fill('ecartee tourelle');
+  expect(await frame.locator('.card').count() === 1, `${name}: search`);
+  await frame.getByRole('searchbox').fill('');
+
+  for (const model of catalogue.models) for (const version of model.versions) {
+    const id = `${model.id.replaceAll('_', '-')}@${version.id}`;
+    if (only.length && !only.some((o) => id.startsWith(o))) continue;
+    await goto(frame, `#${id}`);
+    await frame.waitForFunction((n) => document.querySelector('.title h1')?.textContent === n, model.name);
+    await ready(frame);
+    const animations = JSON.parse(readFileSync(join(output, 'site/models', version.file), 'utf8')).animations;
+    const buttons = await frame.locator('.clips button').evaluateAll((all) => all.map((b) => b.dataset.clip));
+    expect(JSON.stringify(buttons) === JSON.stringify(animations.map((a) => a.name)), `${name} ${id}: clip buttons ${buttons}`);
+    for (const animation of animations) {
+      await frame.locator(`.clips [data-clip="${animation.name}"]`).click();
+      const before = await frame.locator('.time').textContent();
+      await frame.waitForFunction((t) => document.querySelector('.time').textContent !== t, before);
+      const slider = frame.locator('.track input');
+      const pictures = new Set();
+      for (const at of [0.02, 0.3, 0.55, 0.8]) {
+        await slider.evaluate((input, value) => { input.value = value; input.dispatchEvent(new Event('input')); }, at);
+        await page.waitForTimeout(120);
+        pictures.add((await frame.locator('.pane canvas').screenshot()).toString('base64'));
+      }
+      const moves = Object.values(animation.animators || {}).some((a) => new Set(a.keyframes.map((k) => JSON.stringify([k.channel, k.data_points]))).size > new Set(a.keyframes.map((k) => k.channel)).size);
+      expect(!moves || pictures.size > 1, `${name} ${id}: ${animation.name} does not move`);
+      console.log(`${name} ${id} ${animation.name}: ${pictures.size} different pictures`);
+    }
+    await fits(frame, `${name} ${id}`);
+    await shot(id);
+  }
+  if (only.length) return page.context().close();
+
+  await goto(frame, '#v1-bell');
+  await frame.waitForFunction(() => document.querySelector('.title h1')?.textContent === 'La cloche');
+  await ready(frame);
+  const still = async () => { await page.waitForTimeout(150); return (await frame.locator('.pane canvas').first().screenshot()).toString('base64'); };
+  await frame.getByRole('button', { name: 'Image suivante' }).click();
+  const base = await still(), moment = await frame.locator('.time').textContent();
+  await frame.getByRole('button', { name: 'Image suivante' }).click();
+  expect(await frame.locator('.time').textContent() !== moment, `${name}: frame step`);
+  await frame.getByRole('button', { name: 'Image précédente' }).click();
+  expect(await still() === base, `${name}: stepping back gives the same picture`);
+  for (const text of ['Joueur', 'Blocs', 'Filaire']) {
+    await frame.getByRole('button', { name: text, exact: true }).click();
+    expect(await still() !== base, `${name}: ${text} changes the picture`);
+    await shot(`tool-${text}`);
+    await frame.getByRole('button', { name: text, exact: true }).click();
+  }
+  expect(await still() === base, `${name}: every tool can be switched back`);
+  await frame.locator('.explode input').evaluate((input) => { input.value = 0.7; input.dispatchEvent(new Event('input')); input.dispatchEvent(new Event('change')); });
+  await still();
+  await shot('tool-exploded');
+
+  await goto(frame, '#comparer/p3-flywheel/v1-bell');
+  await frame.waitForSelector('.duo');
+  await ready(frame, 2);
+  await page.waitForTimeout(500);
+  await fits(frame, `${name} compare`);
+  await shot('compare');
+  await frame.getByRole('button', { name: 'Pause' }).click();
+  const right = () => frame.locator('.pane canvas').nth(1).screenshot().then((b) => b.toString('base64'));
+  await page.waitForTimeout(200);
+  const unturned = await right();
+  const box = await frame.locator('.pane canvas').first().boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(800);
+  expect(await right() !== unturned, `${name}: turning the left machine turns the right one`);
+  await shot('compare-turned');
+  await page.context().close();
+}
+
+try {
+  await walk('desktop', { viewport: { width: 1400, height: 900 } });
+  await walk('phone', { viewport: { width: 400, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  if (!only.length) {
+    const { frame, page } = await open('site', { viewport: { width: 1400, height: 900 } }, '/site/');
+    await goto(frame, '#assembler');
+    await frame.waitForSelector('.title');
+    await ready(frame);
+    await page.context().close();
+  }
+} catch (error) { expect(false, error.stack); } finally { await browser.close(); server.close(); }
+console.log(problems.length ? `${problems.length} problem(s)` : 'atelier: every machine opens, every animation plays, no console error');
+process.exitCode = problems.length ? 1 : 0;

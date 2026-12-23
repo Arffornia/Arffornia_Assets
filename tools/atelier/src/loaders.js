@@ -1,0 +1,78 @@
+// The seam between file formats and the viewer. A loader takes a file name and its raw content and returns an asset:
+//   { root, size: [x, y, z] in blocks, clips: [{ name, length, loop, fps }], pose(clipName, t), movingParts(clipName),
+//     fx: [emitter], hero: { yaw, pitch, time }, partCount, dispose() }
+// The machine stands on y = 0, centred on x and z, front towards +z. To support GLB or STL, add one entry to LOADERS.
+import * as THREE from 'three';
+import { buildModel, pose } from '../../../render/bbmodel.js';
+
+const GLASS = new THREE.Color('#cfe6ee');
+
+async function loadBlockbench(json) {
+  const model = await buildModel(json, { emissive: false, material: { roughness: 0.95, metalness: 0 } });
+  const info = json.arffornia || {};
+  model.root.traverse((node) => {
+    if (!node.isMesh) return;
+    for (const material of [].concat(node.material)) if (material.transparent) { material.opacity = 0.25; material.color = GLASS; }
+  });
+  const clips = (json.animations || []).map((a) => ({ name: a.name, length: a.length || 1, loop: a.loop === 'loop', fps: a.snapping || 20 }));
+  const [width, depth] = info.footprint || boundsOf(model.root);
+  const hero = info.hero || {};
+  return {
+    root: model.root,
+    size: [width, info.height || Math.ceil(new THREE.Box3().setFromObject(model.root).max.y), depth],
+    clips,
+    pose: (clip, t) => pose(model, t, clip),
+    movingParts: (clip) => {
+      const animation = (json.animations || []).find((a) => a.name === clip);
+      return Object.values(animation?.animators || {}).filter((a) => a.keyframes?.length).map((a) => model.bones.get(a.name)).filter(Boolean);
+    },
+    fx: (info.fx || []).map((e) => ({ ...e, clips: [e.clips ?? e.anims ?? e.clip ?? e.anim ?? []].flat() })),
+    hero: { yaw: hero.yaw ?? 30, pitch: hero.pitch ?? 25, time: info.shots?.[hero.shot ?? 0] ?? 0.5 },
+    partCount: (json.elements || []).length,
+    dispose: () => disposeTree(model.root),
+  };
+}
+
+function boundsOf(root) {
+  const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
+  return [Math.ceil(size.x), Math.ceil(size.z)];
+}
+
+export function disposeTree(root) {
+  root.traverse((node) => {
+    node.geometry?.dispose();
+    for (const material of [].concat(node.material || [])) { material.map?.dispose(); material.dispose(); }
+  });
+}
+
+const LOADERS = {
+  json: { read: (response) => response.json(), load: loadBlockbench },
+  bbmodel: { read: (response) => response.json(), load: loadBlockbench },
+};
+
+const contents = new Map();
+
+// In the single-page build each model sits in the page as a JSON script; on the self-hosted site it is a file in models/.
+function readContent(file, loader) {
+  const embedded = document.getElementById(`model:${file}`);
+  if (embedded) return JSON.parse(embedded.textContent);
+  return fetch(`models/${file}`).then((response) => {
+    if (!response.ok) throw new Error(`models/${file} : ${response.status}`);
+    return loader.read(response);
+  });
+}
+
+export async function loadAsset(file) {
+  const loader = LOADERS[file.split('.').pop().toLowerCase()];
+  if (!loader) throw new Error(`Format non pris en charge : ${file}`);
+  if (!contents.has(file)) contents.set(file, readContent(file, loader));
+  try { return await loader.load(await contents.get(file)); } catch (error) { contents.delete(file); throw error; }
+}
+
+export async function loadCatalogue() {
+  const embedded = document.getElementById('catalogue');
+  if (embedded) return JSON.parse(embedded.textContent);
+  const response = await fetch('catalogue.json');
+  if (!response.ok) throw new Error(`catalogue.json : ${response.status}`);
+  return response.json();
+}
