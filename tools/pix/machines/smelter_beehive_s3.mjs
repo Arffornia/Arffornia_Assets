@@ -62,7 +62,7 @@ export function build(b) {
   floor(b, 'floor', { variant: 'slabs', tone: 'dark', holes: [[1, 1], [1, 2], [2, 1]], seed: 4 });
   port(b, 'ore', { kind: 'item_in', face: 'up', cell: [1, 1] });
   // its own bone: the mod hides it when a Create port takes the firebox's place, and draws that port itself
-  b.group('drive', [0, 8, 16], () => port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] }));
+  b.group('drive_firebox', [0, 8, 16], () => port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] }));
   itemExit(b, 'out', OUT);
 
   // ---------------------------------------------------------------- the kiln

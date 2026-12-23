@@ -30,7 +30,7 @@ export function build(b, P) {
   const front = [], b2 = Object.create(b); let clips = {};
   b2.anims = [];
   b2.box = (name, ...rest) => { if (REDRAWN.test(name) || MADE.test(name)) return null; if (FRONT.test(name)) { front.push([name, rest]); return null; } return b.box(name, ...rest); };
-  b2.group = (name, origin, fn, rotation) => (name === 'drive' || FRONT.test(name) || MADE.test(name) ? fn() : b.group(name === 'glow' ? 'fire' : name, origin, fn, rotation));
+  b2.group = (name, origin, fn, rotation) => (name === 'drive_firebox' || FRONT.test(name) || MADE.test(name) ? fn() : b.group(name === 'glow' ? 'fire' : name, origin, fn, rotation));
   b2.anim = (name, length, tracks) => { clips[name] = tracks; b2.anims.push({}); };
   world(b2, P);
   // what the kit wrote about its parts holds for the whole machine, not for this cut
@@ -69,10 +69,11 @@ export function build(b, P) {
     if (part === 'back') { put(1, [-zc - 0.1, y, -w], [zc + 0.1, y + h, -r], {}); put(2, [-w, y, -zc], [-r, y + h, zc], {}); put(3, [r, y, -zc], [w, y + h, zc], {}); slab(4, m, -m, 135); slab(5, -m, -m, 225); }
     else { put(1, [-zc - 0.1, y, r], [zc + 0.1, y + h, w], {}); slab(2, m, m, 45); slab(3, -m, m, 315); }
   };
-  COURSES.forEach((c) => course(c, 'back')); HOOPS.forEach((h, i) => hoop(h, i, 'back'));
+  COURSES.forEach((c) => course(c, 'back')); course(COURSES[3], 'front'); // the top course stays whole: it hides the underside of the ore port
+  HOOPS.forEach((h, i) => hoop(h, i, 'back'));
   // drawn once more, see-through, while the screen opens
   b.group('shell_front', [0, 3, 8], () => {
-    COURSES.forEach((c) => course(c, 'front')); HOOPS.forEach((h, i) => hoop(h, i, 'front'));
+    COURSES.slice(0, 3).forEach((c) => course(c, 'front')); HOOPS.forEach((h, i) => hoop(h, i, 'front'));
     for (const [name, rest] of front.filter(([n]) => !/^(fire_flame|hot_)/.test(n))) b.box(name, ...rest);
     b.group('fire_front', [0, 5.6, 14.6], () => { for (const [name, rest] of front.filter(([n]) => /^(fire_flame|hot_)/.test(n))) b.box(name, ...rest); });
   });
