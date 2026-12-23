@@ -58,15 +58,28 @@ fork's capacitor weights, the ribbon's clamp arms and rollers end a little off i
 Smoke, sparks and lights are not Blockbench geometry: they are listed in the model's `arffornia.fx` for the mod to spawn.
 
 ## Concept 5, the rocket in the tower's arms
-Built on C4 after the owner chose a reusable rocket. The tower holds the rocket, catches both boosters, one in each arm,
-and the ship lands between them. Frost on the tanks is the progress gauge. Three grades: `launch`, `launch_goal`,
-`launch_stage`; the stage launch burns teal. Clips: `idle`, `filling` (played by fill, not by time), `countdown`,
-`ascent`, `return`, `restack` and the three grades.
+Built on C4 after the owner chose a reusable rocket. What the sections above say about launch lengths, `arffornia.fx`,
+`renders/<id>/`, `render.mjs` and the freight pod is for C1 to C4 only.
+
+- **Deliveries** go into the real item input port of one of four stands, slide out through a curtain and stay there as piles. When the goal is met the crane takes the four pallets into the hold.
+- **Flight**: the tower catches both boosters, one in each arm. The ship stays in space.
+- **Reassembly, 5 minutes** (hard goal and stage): boosters lowered, right one put back, left one, set down, trench washed, boosters refilled, ground tanks refilled, landing lights, then the ship lands between them. Ten teal lamps on the tower come back one by one, 30 s each. The stands stay open the whole time.
+- **Ordinary delivery**: the ship alone, back after a minute.
+
+Clips: `idle`, `filling` (play it by share delivered), `loading`, the three grades `launch`, `launch_goal`, `launch_stage`, and
+`countdown`, `ascent`, `return`, `restack`, `landing` cut out of the stage launch.
+
+1,653 cubes: 1,420 of the machine itself, 114 of the second booster, 119 of the four port blocks, which are real blocks in the game.
+7,002 faces, one 1024 x 1024 texture, 11 clips. C4 has 1,285 cubes, 7,014 faces and a 4096 x 2048 texture.
+The production lint does not look into this folder and C5 would not pass it (overlaps, footprint, budget).
 
 | File | Role |
 |---|---|
 | `c5_spec.mjs`, `c5_kit.mjs`, `c5_model.mjs` | sizes, materials and texture packing, geometry |
+| `c5_port.mjs` | copies the item input port from the block pack, texel for texel |
 | `c5_motion.mjs`, `c5_fx.mjs`, `c5_livery.mjs` | pose, puffs and colours, all pure functions of time |
 | `c5_build.mjs` | writes `models/c5_rocket.bbmodel`, and the page with `--page <html> --esbuild <bin>` |
+| `c5_page/` | source of that page: scene, model, puffs, sound, controls |
 | `c5_seen.mjs`, `c5_seen.json` | faces a player can see; the rest is dropped. After a change of shape: build with `--full --page <tmp.html>`, run `c5_seen.mjs <tmp.html>`, build again |
+| `c5_clear.mjs` | every moving part against all others over the loading and the three flights; fails past 2.5 px |
 | `c5_shots.mjs`, `c5_live.mjs` | pictures of any moment; a visitor's clicks with frames per second |

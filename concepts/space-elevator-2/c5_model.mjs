@@ -14,7 +14,7 @@ function ship(b) {
   const o = [0, 0];
   b.group('ship', [0, PAD, 0], () => {
     BELLS.forEach(([x, z], i) => { cyl(b, `bell_b${i}`, [x, z], PAD - 7, PAD + 14, 10, X.bellHot, { sides: 8 }); cyl(b, `bell_a${i}`, [x, z], PAD - 15, PAD - 7, 13.5, X.bellHot, { sides: 8 }); });
-    cone(b, 'skirt', o, PAD + 4, PAD + 45, 50, 45, X.arch); cyl(b, 'engine_bay', o, PAD + 14, PAD + 44, 33, X.plumb, { cap: 'down' }); cyl(b, 'lit_bay', o, PAD + 40, PAD + 43, 41, X.lampO, { cap: 'down' });
+    cone(b, 'skirt', o, PAD + 4, PAD + 45, 46, 45, X.arch); cyl(b, 'engine_bay', o, PAD + 14, PAD + 44, 33, X.plumb, { cap: 'down' }); cyl(b, 'lit_bay', o, PAD + 40, PAD + 43, 41, X.lampO, { cap: 'down' });
     cyl(b, 'skirt_band', o, PAD + 44, PAD + 54, 46.5, X.band);
     cyl(b, 'tank', o, PAD + 54, PAD + 184, RS - 4, X.tank, { back: X.tiles, cap: 'none' });
     for (const y of [118]) cyl(b, `tank_hoop${y}`, o, PAD + y, PAD + y + 5, RS + 1.4, X.steel);
@@ -68,7 +68,7 @@ function booster(b, s) {
     cone(b, `b_nose_a${k}`, o, PAD + 293, PAD + 316, RB, 19, X.hullFine, E); cone(b, `b_nose_b${k}`, o, PAD + 316, PAD + 333, 19, 8.5, X.band, E); cyl(b, `b_tip${k}`, o, PAD + 332, PAD + 340, 6, X.steel, { sides: 8 });
     for (const i of range(4)) { const a = 45 + i * 90; b.group(`gf_yaw_${k}${i}`, [x, PAD + 256, 0], () => { b.box(`gf_root${k}${i}`, [x - 7, PAD + 252, 23], [x + 7, PAD + 260, 30], X.steel); b.group(`gridfin_${k}${i}`, [x, PAD + 256, 29], () => b.box(`gf${k}${i}`, [x - 12, PAD + 256, 27.5], [x + 12, PAD + 285, 31.5], X.grid)); }, [0, a, 0]); }
     b.box(`b_race${k}`, [x - 4, PAD + 44, 21], [x + 4, PAD + 214, 29], X.steel, { origin: [x, PAD, 0], rotation: [0, s * 128, 0] });
-    for (const y of [62, 262]) { b.box(`b_link${k}${y}`, [x - s * 24, PAD + y, -5], [x - s * 41, PAD + y + 8, 5], X.steel); b.box(`b_pad${k}${y}`, [x - s * 38, PAD + y - 3, -8], [x - s * 42.6, PAD + y + 11, 8], X.bandS); }
+    for (const y of [62, 262]) { b.box(`b_link${k}${y}`, [x - s * 24, PAD + y, -5], [x - s * 41, PAD + y + 8, 5], X.steel); b.box(`b_pad${k}${y}`, [x - s * 36, PAD + y - 3, -8], [x - s * 41, PAD + y + 11, 8], X.bandS); }
     b.box(`decal_emblem_b${k}`, [x - 6.4, PAD + 174, RB - 4], [x + 6.4, PAD + 187, RB + 1.4], X.blank);
     b.group(`soot_${k}`, [x, PAD, 0], () => cyl(b, `soot_b${k}`, o, PAD + 42, PAD + 104, RB - 2.65, X.sootLow, { ...E, cap: 'none' })); b.group(`soot2_${k}`, [x, PAD, 0], () => cyl(b, `soot_t${k}`, o, PAD + 132, PAD + 216, RB - 2.65, X.sootHigh, { ...E, cap: 'none' }));
     b.group(`frost_${k}`, [x, FROST.boost[0], 0], () => cyl(b, `frost_b${k}`, o, FROST.boost[0], FROST.boost[0] + FROST.boost[1], RB - 2.3, X.frostSkin, { ...E, cap: 'none' }));
@@ -112,11 +112,13 @@ function tower(b, T) {
   const n = 8, h = (TOWER - 26) / n;
   for (const j of range(n + 1)) { const y = 22 + j * h; for (const s of [-1, 1]) b.box(`tw_girt${s}${j}`, [s * (GM - 2), y, GZ - 25], [s * (GM - 8), y + 7, GZ + 25], X.steel); b.box(`tw_girtn${j}`, [-25, y, GZ - GM + 2], [25, y + 7, GZ - GM + 8], X.steel); if (j && j < n) b.box(`tw_girts${j}`, [-25, y, f - 9], [25, y + 7, f - 3], T.plate); }
   for (const j of range(n)) { const y = 22 + j * h + 5, z = 24; for (const s of [-1, 1]) for (const q of [-1, 1]) bar(b, `tw_x${s}${j}${q}`, [s * (GM - 5) + q * 1.1, y, GZ - q * z], [s * (GM - 5) + q * 1.1, y + h - 4, GZ + q * z], 4, 4, T.white); }
-  b.box('tw_web', [-25, 30, GZ - GM + 4], [25, TOWER, GZ - GM + 6], X.web, { hide: ['up', 'down', 'east', 'west'] });
+  for (const i of range(5)) b.box(`tw_web${i}`, [-25, 30 + i * 200, GZ - GM + 4], [25, 230 + i * 200, GZ - GM + 6], X.web, { hide: ['up', 'down', 'east', 'west'] });
   // two rails for the carriage, supply lines inside, winch house and lamps on the head
   for (const s of [-1, 1]) b.box(`tw_rail${s}`, [s * 20, 470, f - 1], [s * 28, TOWER, f + 6], X.steel);
-  b.box('ln_ox', [17, 24, GZ - 20], [23, PAD + 146, GZ - 14], X.pipeT); b.box('ln_fuel', [-23, 24, GZ - 20], [-17, PAD + 146, GZ - 14], X.pipeO); b.box('ln_lift', [-8, 22, GZ - 26], [8, TOWER, GZ - 14], T.plate);
-  for (const [i, y] of [[0, 300], [1, 690], [2, 880]]) { b.box(`gal_floor${i}`, [-GM - 18, y, GZ - GM - 16], [GM + 18, y + 4, f - 4], X.grate); b.box(`gal_edge${i}`, [-GM - 19, y - 3, GZ - GM - 17], [GM + 19, y + 0.5, f - 3.5], T.orange); b.box(`gal_rn${i}`, [-GM - 18, y + 4, GZ - GM - 16], [GM + 18, y + 22, GZ - GM - 15], X.rail, { hide: ['up', 'down', 'east', 'west'] }); for (const s of [-1, 1]) b.box(`gal_r${i}${s}`, [s * (GM + 17), y + 4, GZ - GM - 16], [s * (GM + 18), y + 22, f - 4], X.rail, { hide: ['up', 'down', 'north', 'south'] }); }
+  b.box('ln_ox', [17, 24, GZ - 20], [23, PAD + 146, GZ - 14], X.pipeT); b.box('ln_fuel', [-23, 24, GZ - 20], [-17, PAD + 146, GZ - 14], X.pipeO); for (const i of range(5)) b.box(`ln_lift${i}`, [-8, 22 + i * 203, GZ - 26], [8, 225 + i * 203, GZ - 14], T.plate, { hide: ['up', 'down'] });
+  for (const [i, y] of [[0, 300], [1, 690], [2, 880]]) { b.box(`gal_floorb${i}`, [-GM - 18, y, GZ - GM - 16], [GM + 18, y + 4, GZ - 28], X.grate); b.box(`gal_edgeb${i}`, [-GM - 19, y - 3, GZ - GM - 17], [GM + 19, y + 0.5, GZ - GM - 12], T.orange);
+    // the shaft stays open for the counterweight
+    for (const s of [-1, 1]) { b.box(`gal_floor${i}${s}`, [s * 25, y, GZ - 28], [s * (GM + 18), y + 4, f - 4], X.grate); b.box(`gal_edge${i}${s}`, [s * (GM + 14), y - 3, GZ - GM - 12], [s * (GM + 19), y + 0.5, f - 3.5], T.orange); } b.box(`gal_rn${i}`, [-GM - 18, y + 4, GZ - GM - 16], [GM + 18, y + 22, GZ - GM - 15], X.rail, { hide: ['up', 'down', 'east', 'west'] }); for (const s of [-1, 1]) b.box(`gal_r${i}${s}`, [s * (GM + 17), y + 4, GZ - GM - 16], [s * (GM + 18), y + 22, f - 4], X.rail, { hide: ['up', 'down', 'north', 'south'] }); }
   b.box('hd_floor', [-GM - 12, TOWER, GZ - GM - 10], [GM + 12, TOWER + 9, f + 12], T.orange); for (const s of [-1, 1]) { b.box(`hd_house${s}`, [s * 26, TOWER + 9, GZ - 30], [s * (GM + 8), TOWER + 36, GZ + 14], T.panel); b.box(`lit_house${s}`, [s * 28, TOWER + 20, GZ + 13.5], [s * (GM + 5), TOWER + 29, GZ + 14.8], X.lampW); }
   b.group('winch', [0, TOWER + 20, f - 2], () => b.prism('winch_drum', [0, TOWER + 20, f - 2], 10, 24, 'x', X.rubber, 8));
   for (const s of [-1, 1]) b.group(`cable${s > 0 ? '_r' : '_l'}`, [s * 7, TOWER + 12, f + 8], () => b.box(`cable_b${s}`, [s * 7 - 1.3, GRIP + 34, f + 6.7], [s * 7 + 1.3, TOWER + 12, f + 9.3], X.steel));
@@ -132,12 +134,15 @@ function tower(b, T) {
     b.box('ca_hazard', [-34, GRIP + 4, f + 14], [34, GRIP + 14, f + 16], X.hazard);
     for (const s of [-1, 1]) { const k = s > 0 ? 'r' : 'l', x = s * HX, D = REACH, at = (z) => HZ + z; b.group(`arm_${k}`, [x, GRIP, HZ], () => {
       // built pointing at +z, turned to its docked angle by the bone
-      for (const y of [-20, 13]) b.box(`arm_ch${k}${y}`, [x - 6, GRIP + y, at(6)], [x + 6, GRIP + y + 9, at(D - 36)], T.white);
-      b.box(`arm_hub${k}`, [x - 9, GRIP - 23, at(-7)], [x + 9, GRIP + 25, at(9)], T.orange); b.box(`arm_head${k}`, [x - 13, GRIP - 23, at(D - 44)], [x + 13, GRIP + 25, at(D - 33)], T.plate);
-      b.box(`arm_web${k}`, [x - 3.5, GRIP - 11, at(8)], [x + 3.5, GRIP + 13, at(D - 44)], X.web); b.box(`arm_ram${k}`, [x + s * 6, GRIP - 3, at(-2)], [x + s * 12, GRIP + 3, at(36)], T.plate); b.box(`arm_rod${k}`, [x + s * 7.5, GRIP - 1.5, at(36)], [x + s * 10.5, GRIP + 1.5, at(D - 44)], X.steel);
-      b.box(`lit_arm${k}`, [x - 4, GRIP + 25, at(D - 41)], [x + 4, GRIP + 28, at(D - 35)], X.lampT);
-      for (const q of [-1, 1]) b.group(`claw_${k}${q > 0 ? 'a' : 'b'}`, [x + q * 23, GRIP, at(D - 33)], () => { b.box(`claw_k${k}${q}`, [x + q * 14, GRIP - 9, at(D - 41)], [x + q * 28, GRIP + 11, at(D - 27)], X.steel);
-        for (const [i, a] of [140, 101, 62].entries()) { b.box(`claw_s${k}${q}${i}`, [x - 14, GRIP - 7 - (i === 1 ? 3 : 0), at(D) + 31], [x + 14, GRIP + 9 + (i === 1 ? 3 : 0), at(D) + 39], i === 1 ? T.orange : T.plate, { origin: [x, GRIP, at(D)], rotation: [0, q * a, 0] }); if (i !== 1) b.box(`claw_p${k}${q}${i}`, [x - 9, GRIP - 5, at(D) + 28.4], [x + 9, GRIP + 7, at(D) + 31], X.rubber, { origin: [x, GRIP, at(D)], rotation: [0, q * a, 0] }); } });
+      for (const y of [-20, 13]) b.box(`arm_ch${k}${y}`, [x - 6, GRIP + y, at(6)], [x + 6, GRIP + y + 9, at(D - 58)], T.white);
+      b.box(`arm_hub${k}`, [x - 9, GRIP - 23, at(-7)], [x + 9, GRIP + 25, at(9)], T.orange);
+      b.box(`arm_web${k}`, [x - 3.5, GRIP - 11, at(8)], [x + 3.5, GRIP + 13, at(D - 54)], X.web); b.box(`arm_ram${k}`, [x + s * 6, GRIP - 3, at(-2)], [x + s * 12, GRIP + 3, at(36)], T.plate); b.box(`arm_rod${k}`, [x + s * 7.5, GRIP - 1.5, at(36)], [x + s * 10.5, GRIP + 1.5, at(D - 54)], X.steel);
+      b.group(`head_${k}`, [x, GRIP, at(D)], () => {
+        b.box(`arm_head${k}`, [x - 13, GRIP - 23, at(D - 54)], [x + 13, GRIP + 19, at(D - 45)], T.plate); b.box(`lit_arm${k}`, [x - 4, GRIP + 19, at(D - 52)], [x + 4, GRIP + 21, at(D - 46)], X.lampT); b.box(`arm_neck${k}`, [x - 10, GRIP - 10, at(D - 45)], [x + 10, GRIP + 12, at(D - 41)], X.steel);
+        const arc = (n, a, r0, r1, w, h, m, o = {}) => b.box(n, [x - w, GRIP + 1 - h, at(D) + r0], [x + w, GRIP + 1 + h, at(D) + r1], m, { origin: [x, GRIP, at(D)], rotation: [0, a, 0], ...o });
+        // two palms outside, one finger on each side that slides out of its palm round the collar
+        for (const q of [-1, 1]) { arc(`palm${k}${q}`, q * 152, 36.5, 41, 15, 10, T.orange); if (q > 0) arc(`palm_p${k}`, 180, 31, 41, 4, 6, X.rubber); b.group(`claw_${k}${q > 0 ? 'a' : 'b'}`, [x, GRIP, at(D)], () => { arc(`claw_s${k}${q}`, q * 100, 31.5, 35.5, 14, 8, T.plate); arc(`claw_p${k}${q}`, q * 100, 30.3, 31.5, 9, 5, X.rubber); }); }
+      });
     }, [0, s * A_DOCK, 0]); }
   });
 
@@ -150,12 +155,12 @@ function tower(b, T) {
     for (const s of [-1, 1]) { b.box(`hd_cheek${s}`, [s * 14, TOWER + 16, GZ - 13], [s * 22, BOOM_Y + 12, GZ + 13], T.white); b.box(`hd_cap${s}`, [s * 12.5, BOOM_Y - 9, GZ - 9], [s * 24, BOOM_Y + 9, GZ + 9], X.steel); }
   b.group('boom', [0, BOOM_Y, GZ], () => {
     b.box('bm_king', [-4, BOOM_Y + 7, GZ - 4], [4, BOOM_Y + 74, GZ + 4], T.white); b.box('bm_crown', [-6, BOOM_Y + 70, GZ - 7], [6, BOOM_Y + 78, GZ + 7], T.orange);
-    for (const [i, z] of [[0, 190], [1, 350]]) bar(b, `bm_tie${i}`, [0, BOOM_Y + 73 + i * 1.5, GZ + 5], [0, BOOM_Y + 17, GZ + z], 2, 2, X.steel); bar(b, 'bm_tie2', [0, BOOM_Y + 73, GZ - 5], [0, BOOM_Y + 9, GZ - 50], 3, 3, X.steel);
-    for (const s of [-1, 1]) { b.box(`bm_low${s}`, [s * 11, BOOM_Y - 10, GZ - 58], [s * 5, BOOM_Y - 4, GZ + BOOM], T.orange); }
+    for (const [i, z] of [[0, 190], [1, 350]]) bar(b, `bm_tie${i}`, [0, BOOM_Y + 73 + i * 1.5, GZ + 5], [0, BOOM_Y + 17, GZ + z], 2, 2, X.steel); bar(b, 'bm_tie2', [0, BOOM_Y + 73, GZ - 5], [0, BOOM_Y + 9, GZ - 44], 3, 3, X.steel);
+    for (const s of [-1, 1]) { b.box(`bm_low${s}`, [s * 11, BOOM_Y - 10, GZ - 52], [s * 5, BOOM_Y - 4, GZ + BOOM], T.orange); }
     b.box('bm_top', [-3, BOOM_Y + 12, GZ - 40], [3, BOOM_Y + 18, GZ + BOOM - 40], T.orange); b.box('bm_webm', [-1, BOOM_Y - 5, GZ - 40], [1, BOOM_Y + 13, GZ + BOOM - 20], X.web, { hide: ['up', 'down', 'north', 'south'] }); b.box('bm_webl', [-6, BOOM_Y - 8, GZ - 40], [6, BOOM_Y - 6, GZ + BOOM], X.web, { hide: ['north', 'south', 'east', 'west'] });
-    b.box('bm_pin', [-14, BOOM_Y - 7, GZ - 7], [14, BOOM_Y + 7, GZ + 7], X.steel); b.box('bm_weight', [-10, BOOM_Y - 24, GZ - 62], [10, BOOM_Y + 10, GZ - 34], X.hazard); b.box('bm_nose', [-13, BOOM_Y - 12, GZ + BOOM - 6], [13, BOOM_Y - 2, GZ + BOOM + 4], T.plate); b.box('lit_red_boom', [-3, BOOM_Y - 2, GZ + BOOM - 3], [3, BOOM_Y + 4, GZ + BOOM + 3], X.lampR);
-    b.group('trolley', [0, BOOM_Y - 10, TZ], () => { b.box('tro', [-14, BOOM_Y - 16, TZ - 9], [14, BOOM_Y - 10, TZ + 9], T.plate); b.group('rope', [0, BOOM_Y - 16, TZ], () => { for (const s of [-1, 1]) b.box(`rope${s}`, [s * 7 - 0.8, BOOM_Y - 116, TZ - 0.8], [s * 7 + 0.8, BOOM_Y - 16, TZ + 0.8], X.steel); });
-      b.group('hook', [0, BOOM_Y - 116, TZ], () => { const y = BOOM_Y - 116; b.box('hook_bar', [-30, y - 6, TZ - 5], [30, y, TZ + 5], T.orange); b.box('hook_block', [-10, y, TZ - 5], [10, y + 8, TZ + 5], X.steel); b.box('lit_hook', [-4, y - 9, TZ - 3], [4, y - 6, TZ + 3], X.lampW); b.group('sling', [0, y - 6, TZ], () => { b.box('pal_net', [-28.5, y - 14, TZ - 6], [28.5, y - 11, TZ + 6], X.steel); for (const s of [-1, 1]) b.box(`pal_sling${s}`, [s * 26, y - 11, TZ - 1], [s * 24, y - 6, TZ + 1], X.steel); }); }); });
+    b.box('bm_pin', [-14, BOOM_Y - 7, GZ - 7], [14, BOOM_Y + 7, GZ + 7], X.steel); b.box('bm_weight', [-10, BOOM_Y - 24, GZ - 51], [10, BOOM_Y + 10, GZ - 28], X.hazard); b.box('bm_nose', [-13, BOOM_Y - 12, GZ + BOOM - 6], [13, BOOM_Y - 2, GZ + BOOM + 4], T.plate); b.box('lit_red_boom', [-3, BOOM_Y - 2, GZ + BOOM - 3], [3, BOOM_Y + 4, GZ + BOOM + 3], X.lampR);
+    b.group('trolley', [0, BOOM_Y - 10, TZ], () => { b.box('tro', [-14, BOOM_Y - 16, TZ - 9], [14, BOOM_Y - 10, TZ + 9], T.plate); b.group('hang', [0, BOOM_Y - 16, TZ], () => { b.group('rope', [0, BOOM_Y - 16, TZ], () => { for (const s of [-1, 1]) b.box(`rope${s}`, [s * 7 - 0.8, BOOM_Y - 116, TZ - 0.8], [s * 7 + 0.8, BOOM_Y - 16, TZ + 0.8], X.steel); });
+      b.group('hook', [0, BOOM_Y - 116, TZ], () => { const y = BOOM_Y - 116; b.box('hook_bar', [-30, y - 6, TZ - 5], [30, y, TZ + 5], T.orange); b.box('hook_block', [-10, y, TZ - 5], [10, y + 8, TZ + 5], X.steel); b.box('lit_hook', [-4, y - 9, TZ - 3], [4, y - 6, TZ + 3], X.lampW); b.group('sling', [0, y - 6, TZ], () => { b.box('pal_net', [-28.5, y - 14, TZ - 6], [28.5, y - 11, TZ + 6], X.steel); for (const s of [-1, 1]) b.box(`pal_sling${s}`, [s * 26, y - 11, TZ - 1], [s * 24, y - 6, TZ + 1], X.steel); }); }); }); });
   });
   });
 
@@ -176,7 +181,7 @@ function lamps(b, T) {
   // two floodlight masts in front, aimed at the rocket; four more on the galleries
   const flood = (n, x, y, z, yaw, tilt) => { b.group(`fl_${n}`, [x, y, z], () => { b.box(`fl_case${n}`, [x - 13, y - 8, z - 5], [x + 13, y + 8, z + 4], T.plate); for (const q of [-1, 1]) b.box(`lit_fl${n}${q}`, [x + q * 6.3 - 5, y - 5.5, z + 3.6], [x + q * 6.3 + 5, y + 5.5, z + 5.4], X.lampW); }, [tilt, yaw, 0]); const r = Math.PI / 180, d = [Math.sin(yaw * r) * Math.cos(tilt * r), -Math.sin(tilt * r), Math.cos(yaw * r) * Math.cos(tilt * r)]; meta.anchors.floods.push({ at: [x + d[0] * 5, y + d[1] * 5, z + d[2] * 5], dir: d.map((v) => Math.round(v * 1000) / 1000) }); };
   meta.anchors.floods.length = 0;
-  for (const s of [-1, 1]) { const x = s * 76, z = 158; b.box(`lm_foot${s}`, [x - 9, -1, z - 9], [x + 9, 7, z + 9], X.conc); b.box(`lm_pole${s}`, [x - 3.5, 7, z - 3.5], [x + 3.5, 142, z + 3.5], T.white); b.box(`lm_boot${s}`, [x - 6, 7, z - 6], [x + 6, 22, z + 6], T.orange); b.box(`lm_bar${s}`, [x - 17, 134, z - 3], [x + 17, 140, z + 3], X.steel); flood(`m${s > 0 ? 'r' : 'l'}`, x, 149, z, s * -150.5, -71); flood(`g${s > 0 ? 'r' : 'l'}`, s * (GM + 12), 712, GZ + GM + 2, s * -14, 24); flood(`h${s > 0 ? 'r' : 'l'}`, s * (GM + 4), TOWER - 12, GZ + GM + 18, s * -10, 50); }
+  for (const s of [-1, 1]) { const x = s * 76, z = 158; b.box(`lm_foot${s}`, [x - 9, -1, z - 9], [x + 9, 7, z + 9], X.conc); b.box(`lm_pole${s}`, [x - 3.5, 7, z - 3.5], [x + 3.5, 142, z + 3.5], T.white); b.box(`lm_boot${s}`, [x - 6, 7, z - 6], [x + 6, 22, z + 6], T.orange); b.box(`lm_bar${s}`, [x - 17, 134, z - 3], [x + 17, 140, z + 3], X.steel); flood(`m${s > 0 ? 'r' : 'l'}`, x, 149, z, s * -150.5, -71); flood(`g${s > 0 ? 'r' : 'l'}`, s * (GM + 25), 712, GZ + GM + 2, s * -14, 24); flood(`h${s > 0 ? 'r' : 'l'}`, s * (GM + 4), TOWER - 12, GZ + GM + 18, s * -10, 50); }
 }
 
 // one delivered unit, 17 px: bars, crates, drums or coils

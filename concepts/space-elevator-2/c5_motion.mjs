@@ -20,7 +20,8 @@ const step = (G, t, k) => ramp(t, G.C + STEP[k][0], G.C + STEP[k][1]);
 const HOVER = 34; // px the boosters stay above their seats while the arms swing
 
 const climb = (g, u) => (u <= 0 ? 0 : g ? 3 * u * u + 0.9 * u ** 3 : 3.8 * u * u + 1.5 * u ** 3) * B;
-const drift = (u) => -0.35 * Math.max(0, u - 1.6) ** 2.6 * B;
+// away from the tower and its raised crane
+const drift = (u) => 0.35 * Math.max(0, u - 1.6) ** 2.6 * B;
 const lean = (g, u) => { const e = 0.05, dy = climb(g, u + e) - climb(g, u), dz = drift(u + e) - drift(u); return u <= 0.1 ? 0 : (Math.atan2(dz, dy) / RAD) * ramp(u, 1.2, 2.4); };
 
 // the point where an open arm holds a booster, relative to its docked place
@@ -35,7 +36,9 @@ function carriage(G, t) {
   const { F, C } = G, up = ramp(t, F + 3, F + 8), sag = t > C ? CATCH_UP * Math.exp(-(t - C) * 1.6) * Math.cos((t - C) * 9) * -1 : 0, open = ramp(t, F - 3, F - 1);
   return { dy: LIFT * up - (LIFT - HOVER) * step(G, t, 'lower') - HOVER * step(G, t, 'seat') + sag, r: mix(A_DOCK, A_OPEN, open - step(G, t, 'right')), l: mix(A_DOCK, A_OPEN, open - step(G, t, 'left')) };
 }
-const claw = (G, k, t) => { if (!G.boosters) return 0; const c = G.C + OFF[k]; return 54 * (ramp(t, G.F - 3.7, G.F - 3) - ramp(t, c - 0.42, c - 0.02)); };
+const claw = (G, k, t) => { if (!G.boosters) return 0; const c = G.C + OFF[k]; return ramp(t, G.F - 4.4, G.F - 3.8) - ramp(t, c - 0.3, c); };
+// the head slides back along its arm before the arm swings away, and reaches out for the catch
+const reach = (G, k, t) => { if (!G.boosters) return 0; const c = G.C + OFF[k]; return -18 * (ramp(t, G.F - 3.8, G.F - 3) - ramp(t, c - 0.6, c - 0.2)); };
 
 function boosterFlight(G, k, t) {
   const s = k === 'r' ? 1 : -1, C = G.C + OFF[k], hold = onArm(k, A_OPEN, LIFT);
@@ -59,15 +62,15 @@ function shipFlight(G, t) {
   if (w < 0) return { p: [0, 9000, 0], r: [0, 0, 0], seen: false };
   if (t >= G.S) return { p: [0, 0, 0], r: [0, 0, 0], seen: true };
   const y = t < burn ? mix(330 * B, low, lin(t, G.S - back, burn) ** 1.25) : low * (1 - lin(t, burn, G.S)) ** 2.1;
-  const belly = 78 * (1 - ramp(t, burn - 1.1, burn + 0.35)) - 7 * (ramp(t, burn - 0.2, burn + 0.5) - ramp(t, burn + 0.6, burn + 1.7));
+  const belly = -78 * (1 - ramp(t, burn - 1.1, burn + 0.35)) + 7 * (ramp(t, burn - 0.2, burn + 0.5) - ramp(t, burn + 0.6, burn + 1.7));
   // steady before the bells come between the two boosters
-  return { p: [6 * Math.sin((t - burn) * 1.4) * (1 - ramp(t, burn, burn + (G.S - burn) * 0.36)), y, -30 * B * (1 - ramp(t, G.S - back, burn + 1.2))], r: [belly, 0, 0], seen: true };
+  return { p: [6 * Math.sin((t - burn) * 1.4) * (1 - ramp(t, burn, burn + (G.S - burn) * 0.36)), y, 30 * B * (1 - ramp(t, G.S - back, burn + 1.2))], r: [belly, 0, 0], seen: true };
 }
 
 const HOOK_REST = BOOM_Y - 116, ROPE = 100, HOOK_TOP = HOOK_REST + 46, SLING = 31, TROLLEY = GZ + STAND_R;
 // crane: hookY is the height of the hook bar, z the reach of the trolley along the boom; up is the boom angle, slew its turn
 function crane(o, { up = 0, hookY = HOOK_TOP, z = PARK_Z, slew = 0, swing = 0 }) {
-  const d = hookY - HOOK_REST; o.slew = { r: [0, slew, 0] }; o.boom = { r: [-82 * up, 0, 0] }; o.trolley = { p: [0, 0, z - TROLLEY] }; o.hook = { p: [0, d, 0], r: [swing, 0, 0] }; o.rope = { s: [1, Math.max(0.05, (ROPE - d) / ROPE), 1], r: [swing * 0.2, 0, 0] };
+  const d = hookY - HOOK_REST; o.slew = { r: [0, slew, 0] }; o.boom = { r: [-82 * up, 0, 0] }; o.trolley = { p: [0, 0, z - TROLLEY] }; o.hang = { r: [82 * up, 0, 0] }; o.hook = { p: [0, d, 0], r: [swing, 0, 0] }; o.rope = { s: [1, Math.max(0.05, (ROPE - d) / ROPE), 1], r: [swing * 0.2, 0, 0] };
 }
 const HIDE = [0, 0, 0], show = (v) => ({ s: v ? [1, 1, 1] : HIDE });
 export const TRIPS = 4, UNITS = 12;
@@ -109,11 +112,11 @@ export function launchPose(grade, t, next = 0) {
   o.lever = { r: [mix(-28, 34, ramp(t, 0, 0.25)) - 62 * ramp(t, end - 1, end - 0.3), 0, 0] };
   const thrust = lin(t, I, F), quake = t > I && t < F ? (0.35 + thrust * 0.7) * (grade ? 1 : 0.6) : 0, jx = quake * Math.sin(t * 71), jz = quake * Math.cos(t * 83);
   const sh = shipFlight(G, t); o.ship = { p: [sh.p[0] + jx, sh.p[1], sh.p[2] + jz], r: sh.r, ...(sh.seen ? {} : { s: HIDE }) };
-  const test = late ? 0 : Math.sin(lin(t, F - 5.4, F - 4) * Math.PI * 4) * 16, bel = t > S - 7 && t < S - 3 ? 1 : 0; for (const k of ['l', 'r']) o[`flap_${k}`] = { r: [test * (k === 'r' ? 1 : -1) + bel * 14 * Math.sin(t * 5 + (k === 'r' ? 0 : 1.7)), 0, (k === 'r' ? 1 : -1) * (24 * ramp(t, S - 7, S - 6) - 24 * ramp(t, S - 4, S - 3))] };
-  [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([sx, sz], i) => { const a = 40 * (ramp(t, F - 0.04, F + 0.22) - ramp(t, S + 0.2, S + 0.7)); o[`hold${i}`] = { r: [sz * a, 0, -sx * a] }; });
+  const test = late ? 0 : Math.sin(lin(t, F - 5.4, F - 4) * Math.PI * 4) * 16, bel = t > S - 7 && t < S - 3 ? 1 : 0; for (const k of ['l', 'r']) o[`flap_${k}`] = { r: [test * (k === 'r' ? 1 : -1) + bel * 14 * Math.sin(t * 5 + (k === 'r' ? 0 : 1.7)) + 24 * (ramp(t, S - 7, S - 6) - ramp(t, S - 4, S - 3)), 0, 0] };
+  [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([sx, sz], i) => { const a = 34 * (ramp(t, F - 0.04, F + 0.22) - ramp(t, S + 0.2, S + 0.7)); o[`hold${i}`] = { r: [sz * a, 0, -sx * a] }; });
   const flames = [];
   for (const k of ['l', 'r']) {
-    const C = (G.C || 0) + OFF[k]; for (const q of ['a', 'b']) o[`claw_${k}${q}`] = { r: [0, (q === 'a' ? 1 : -1) * claw(G, k, t), 0] };
+    const C = (G.C || 0) + OFF[k]; for (const q of ['a', 'b']) o[`claw_${k}${q}`] = { r: [0, (q === 'a' ? 1 : -1) * 46 * claw(G, k, t), 0] }; o[`head_${k}`] = { p: [0, 0, reach(G, k, t)] };
     if (!G.boosters) { o[`booster_${k}`] = { p: [0, 0, 0], r: [0, 0, 0] }; continue; }
     const s = k === 'r' ? 1 : -1, held = t >= C, q = held ? onArm(k, c[k], c.dy) : t >= F ? boosterFlight(G, k, t) : { p: [jx, 0, jz], r: [0, 0, 0] };
     o[`booster_${k}`] = q;
