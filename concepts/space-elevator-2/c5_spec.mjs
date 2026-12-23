@@ -19,7 +19,7 @@ export const STANDS = [[-112, 240], [-240, 96], [240, 96], [112, 240]], STAND_YA
 export const STAND_A = STANDS.map(([x, z]) => (Math.atan2(x, z - GZ) * 180) / Math.PI), STAND_R = STANDS.map(([x, z]) => Math.hypot(x, z - GZ)), TROLLEY_Z = GZ + 400;
 // The site grows by level. top: shift of the hold and nose, and of the booster collar, since one carriage holds both; tow: shift of the tower head; lift: how far above the pad the tower catches; frost: share of the shells in use
 // the slim rockets stand almost as high as the crane, so the carriage has less rail left above them; tip is the height of the nose
-const SLIM = [{ top: -70, lift: 140, ship: 92 / 330, tip: 470 }, { top: 30, lift: 180, ship: 170 / 330, tip: 600 }, { top: 90, lift: 240, ship: 230 / 330, boost: 250 / 390, tip: 725 }, { top: 230, lift: 350, ship: 1, boost: 1, tip: 900 }];
+const SLIM = [{ top: -70, lift: 140, ship: 92 / 330, tip: 470 }, { top: 30, lift: 174, ship: 170 / 330, tip: 600 }, { top: 90, lift: 240, ship: 230 / 330, boost: 250 / 390, tip: 725 }, { top: 230, lift: 350, ship: 1, boost: 1, tip: 900 }];
 export const LEVELS = [
   { id: 'start', name: 'Départ', top: -110, tow: -2 * BAY, lift: 180, boosters: false, bells: 1, stands: [0, 3], ship: 63 / 256, boost: 0, power: 0.5 },
   { id: 'stage2', name: 'Étape 2', top: 0, tow: -BAY, lift: 192, boosters: false, bells: 3, stands: [0, 3], ship: 126 / 256, boost: 0, power: 0.72 },

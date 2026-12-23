@@ -13,11 +13,11 @@ export const SPECS = {
     nose: at((t, H) => [H - 125, H, R, hot, 1]), booster: { skin: steel, top: ribs('sst', 2), nose: [268, 346, 1], noseSkin: steel, foot: ribs('sst', 2), fins: 'sst' }, gridfins: (t, i) => (i > 1 ? 377 : 150) + t },
   // three equal white cores, black skirt between the stages, a fairing a little wider than the second stage
   trio: { skin: white, foot: ribs('crb', 2), flap: 'grid',
-    body: at((t, H, i) => { const f = H - [150, 175, 185, 205][i]; return [[45, 184 + t, R, R, white], [184 + t, 234 + t, R, R, black], [334 + t, f - 12, R, R, white], [f - 12, f, R, 41, white], [f, H - 78, 41, 41, white]]; }),
-    nose: at((t, H) => [H - 78, H, 41, white, 0.72]), booster: { skin: white, top: ribs('crb', 2), nose: [268, 352, 0.9], noseSkin: white, foot: ribs('crb', 2), fins: 'gun' } },
+    body: at((t, H, i) => { const f = H - [128, 150, 185, 205][i], w = i > 1 ? 41 : 39; return [[45, 184 + t, R, R, white], [184 + t, 234 + t, R, R, black], [334 + t, f - 12, R, R, white], [f - 12, f, R, w, white], [f, H - 78, w, w, white]]; }),
+    nose: at((t, H, i) => [H - 78, H, i > 1 ? 41 : 39, white, 0.72]), booster: { skin: white, top: ribs('crb', 2), nose: [268, 336, 0.9], noseSkin: white, foot: ribs('crb', 2), fins: 'gun' } },
   // the moon rocket: broad below, narrower above, black quarters, four fins, a capsule under its escape tower
   lune: { skin: white, foot: null, flap: 'pod', rBase: 44, fins: true,
-    body: at((t, H, i) => { const c = 208 + t, W = [40, 44, 44, 44][i], m = Math.round(45 + (c - 45) * 0.56), rows = i ? [[45, 92, W, W, quarters('hul', 3)], [92, m - 22, W, W, white], [m - 22, m, W, W, quarters('hul', 3, 1)], [m, c, W, W, white]] : [[45, 84, W, W, quarters('hul', 3)], [84, c, W, W, white]];
+    body: at((t, H, i) => { const c = 208 + t, W = [40, 44, 44, 44][i], m = Math.round(45 + (c - 45) * 0.56), rows = i ? [[45, 92, W, W, quarters('hul', 3)], [92, m - 22, W, W, white], [m - 22, m, W, W, i > 2 ? quarters('hul', 3, 1) : white], [m, c, W, W, white]] : [[45, 84, W, W, quarters('hul', 3)], [84, c, W, W, white]];
       return rows.concat([[c, 234 + t, W, R, dark], [334 + t, 372 + t, R, R, white]], H - (372 + t) > 200 ? [[372 + t, H - 226, R, R, white], [H - 226, H - 218, R, R, dark]] : []); }),
     capsule: at((t, H) => [Math.max(372 + t, H - 218), H]), booster: { skin: white, top: quarters('hul', 3), nose: [268, 336, 0.8], noseSkin: white, foot: quarters('hul', 3), fins: 'gun' } },
   // a plain ivory column with a long pointed fairing, two slimmer boosters with long cones

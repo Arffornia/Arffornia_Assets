@@ -5,7 +5,7 @@ import path from 'node:path';
 import * as THREE from 'three';
 import { GRADES, timing, idlePose, launchPose } from './c6_motion.mjs';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname), j = JSON.parse(fs.readFileSync(path.join(HERE, `models/${process.env.LOOK ? `look_${process.env.LOOK}` : process.env.ROCKET || 'c6'}_rocket.bbmodel`), 'utf8')), by = new Map(j.elements.map((e) => [e.uuid, e])), RAD = Math.PI / 180, STEP = +process.argv[2] || 0.4, DEEP = 2.5; // px a hinge may bite into its own seat
+const HERE = path.dirname(new URL(import.meta.url).pathname), j = JSON.parse(fs.readFileSync(path.join(HERE, `models/${process.env.LOOK ? `look_${process.env.LOOK}${process.env.BASE ? `_${process.env.BASE}` : ''}` : process.env.ROCKET || 'c6'}_rocket.bbmodel`), 'utf8')), by = new Map(j.elements.map((e) => [e.uuid, e])), RAD = Math.PI / 180, STEP = +process.argv[2] || 0.4, DEEP = 2.5; // px a hinge may bite into its own seat
 const T = (v) => new THREE.Matrix4().makeTranslation(...v), E = (r) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...r.map((v) => v * RAD), 'ZYX')), neg = (v) => v.map((x) => -x);
 // rollers run on their rails; light, frost and soot are not bodies; ropes, slings and curtains are soft; a delivery waits inside its hut, the arm's head slides on the arm
 const SOFT = /^(lit_|frost_|soot_|rope|cable|pal_|st\d_cur|winch)/, parts = [];
