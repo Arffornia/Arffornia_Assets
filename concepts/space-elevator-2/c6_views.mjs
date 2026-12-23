@@ -24,7 +24,7 @@ const FOLLOW = { hook: ['hook', 38, [3.5, 1.2, 4.5], [0, -0.8, 0]], booster: ['b
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const [page, out, only] = process.argv.slice(2); fs.mkdirSync(out, { recursive: true }); void G3;
-  const br = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist', '--force-color-profile=srgb'] });
+  const br = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-angle=vulkan', '--enable-gpu', '--ignore-gpu-blocklist', '--force-color-profile=srgb'] });
   const pg = await br.newPage({ viewport: { width: 960, height: 720 } }); pg.on('pageerror', (e) => console.log('!', e.message));
   await pg.addInitScript(() => { window.SHOT = true; }); await pg.goto('file://' + path.resolve(page)); await pg.waitForFunction(() => window.FUSEE?.ready, null, { timeout: 40000 });
   await pg.addStyleTag({ content: 'footer,#panel,#cam,#hud{display:none!important}' });

@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import path from 'node:path';
 const [page, out] = process.argv.slice(2), bad = [];
-const br = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const br = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-angle=vulkan', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const pg = await br.newPage({ viewport: { width: 1600, height: 900 } }); pg.on('pageerror', (e) => bad.push(e.message)); pg.on('console', (m) => { if (/error|warn/i.test(m.type())) bad.push(m.text().slice(0, 400)); }); pg.on('request', (q) => { if (/^https?:/.test(q.url())) bad.push('request ' + q.url()); });
 await pg.goto('file://' + path.resolve(page)); await pg.waitForFunction(() => window.FUSEE?.ready, null, { timeout: 60000 });
 const fps = (label, ms = 3000) => pg.evaluate((ms) => new Promise((ok) => { const d = []; let last = performance.now(); const t0 = last, f = (n) => { d.push(n - last); last = n; if (n - t0 < ms) requestAnimationFrame(f); else { d.sort((a, b) => a - b); ok({ fps: +(d.length / (ms / 1000)).toFixed(1), worst5: +d[Math.floor(d.length * 0.95)].toFixed(1), quality: window.FUSEE.S.q }); } }; requestAnimationFrame(f); }), ms).then((r) => console.log(label, JSON.stringify(r)));

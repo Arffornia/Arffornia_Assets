@@ -124,7 +124,8 @@ export function trench(b, T) {
   for (const s of [-1, 1]) { for (const z of [-44, 0, 44]) { bar(b, `prop${s}${z}`, [s * 48, 216, z * 0.75], [s * 112, y0 - 4, z], 11, 11, T.white); b.box(`prop_h${s}${z}`, [s * 101, y0 - 10, z - 8], [s * 121, y0 - 4, z + 8], T.orange); } for (const x of [-30, 30]) bar(b, `propz${s}${x}`, [x, 222, s * 50], [x, y0 - 3, s * 65], 9, 9, T.white); b.box(`rib${s}`, [s * 84, y0 - 11, -58], [s * 92, y0 - 5, 58], X.steel); }
 }
 
-export const flood = (b, T, n, x, y, z, yaw, tilt) => { b.group(`fl_${n}`, [x, y, z], () => { b.box(`fl_case${n}`, [x - 13, y - 8, z - 5], [x + 13, y + 8, z + 4], T.plate); for (const q of [-1, 1]) b.box(`lit_fl${n}${q}`, [x + q * 6.3 - 5, y - 5.5, z + 3.6], [x + q * 6.3 + 5, y + 5.5, z + 5.4], X.lampW); }, [tilt, yaw, 0]); const r = Math.PI / 180, d = [Math.sin(yaw * r) * Math.cos(tilt * r), -Math.sin(tilt * r), Math.cos(yaw * r) * Math.cos(tilt * r)]; meta.anchors.floods.push({ on: n[0] === 'h' ? 'tw_top' : null, at: [x + d[0] * 5, y + d[1] * 5, z + d[2] * 5], dir: d.map((v) => Math.round(v * 1000) / 1000) }); };
+export const aim = (on, at, yaw, tilt) => { const r = Math.PI / 180, d = [Math.sin(yaw * r) * Math.cos(tilt * r), -Math.sin(tilt * r), Math.cos(yaw * r) * Math.cos(tilt * r)]; return { on, at: at.map((v, i) => v + d[i] * 5), dir: d.map((v) => Math.round(v * 1000) / 1000) }; };
+export const flood = (b, T, n, x, y, z, yaw, tilt) => { b.group(`fl_${n}`, [x, y, z], () => { b.box(`fl_case${n}`, [x - 13, y - 8, z - 5], [x + 13, y + 8, z + 4], T.plate); for (const q of [-1, 1]) b.box(`lit_fl${n}${q}`, [x + q * 6.3 - 5, y - 5.5, z + 3.6], [x + q * 6.3 + 5, y + 5.5, z + 5.4], X.lampW); }, [tilt, yaw, 0]); meta.anchors.floods.push(aim(n[0] === 'h' ? 'tw_top' : null, [x, y, z], yaw, tilt)); };
 // What stands on the last bay and rises with it: winch house, crane, lamps, the column of the wait.
 function head(b, T) {
   const f = GZ + GM;
@@ -242,13 +243,16 @@ export function stands(b, T) {
     b.group(`pal${i}`, [x, DECK_Y, z], () => { for (const j of range(3)) b.group(`unit${i}_${j}`, [x + (j - 1) * UNIT, DECK_Y, z], () => unit(b, `un${i}${j}`, i, x + (j - 1) * UNIT, DECK_Y, z)); }); });
 }
 
+export function guides(b, T) {
+  // landing lights on the four corners of the table, they blink when the ship comes home
+  for (const [i, sx, sz] of [[0, 1, 1], [1, 1, -1], [2, -1, -1], [3, -1, 1]]) { b.box(`gd_case${i}`, [sx * 124, PAD - 9, sz * 74], [sx * 132, PAD + 3, sz * 82], T.orange); b.box(`lit_guide${i}`, [sx * 125, PAD + 3, sz * 75], [sx * 131, PAD + 8, sz * 81], X.lampT); }
+}
 export function dockExtras(b, T) {
   // the launch post, alone in the middle of the dock
   const lx = 0, z = 154; b.box('lv_foot', [lx - 15, 8.6, z - 15], [lx + 15, 12, z + 11], T.orange); b.box('lv_base', [lx - 11, 12, z - 11], [lx + 11, 30, z + 8], T.white); b.box('lv_top', [lx - 13, 30, z - 13], [lx + 13, 34, z + 10], X.hazard);
   b.box('lv_post', [lx - 3, 34, z - 12], [lx + 3, 60, z - 8], X.steel); b.box('lv_frame', [lx - 14, 60, z - 14], [lx + 14, 86, z - 10], T.orange); b.box('lit_sign', [lx - 12, 62, z - 10], [lx + 12, 84, z - 9], X.signGo);
   b.group('lever', [lx, 33, z], () => { for (const s of [-1, 1]) b.box(`lv_arm${s}`, [lx + s * 10 - 2, 33, z - 2], [lx + s * 10 + 2, 52, z + 2], X.steel); b.box('lit_lever', [lx - 16, 51, z - 4], [lx + 16, 59, z + 4], X.lampO); });
-  // landing lights on the four corners of the table, they blink when the ship comes home
-  for (const [i, sx, sz] of [[0, 1, 1], [1, 1, -1], [2, -1, -1], [3, -1, 1]]) { b.box(`gd_case${i}`, [sx * 124, PAD - 9, sz * 74], [sx * 132, PAD + 3, sz * 82], T.orange); b.box(`lit_guide${i}`, [sx * 125, PAD + 3, sz * 75], [sx * 131, PAD + 8, sz * 81], X.lampT); }
+  guides(b, T);
 }
 
 // removes whole bones of the shared base

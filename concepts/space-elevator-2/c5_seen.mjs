@@ -20,7 +20,7 @@ for (const L of [0, 1, 2, 3]) {
   for (const t of [...(G.C ? [G.C - 3, G.C - 0.6, G.C + 3, G.hug + 12, G.hug + 25] : []), G.S - 3, G.S - 0.8, G.S + 0.6, G.S + 3, (G.down[0] + G.down[1]) / 2]) jobs.push([at(t), [...high(L), ...ring(26, 30, 12, 30)]]);
   if (G.C) for (const on of ['r', 'l']) for (const t of [G.Ts + 2, G.C - 8]) jobs.push([{ ...at(t), on }, around(13, 12)]);
 }
-const page = process.argv[2], br = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist'] }), pg = await br.newPage(); pg.on('pageerror', (e) => console.error(e.message));
+const page = process.argv[2], br = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-angle=vulkan', '--enable-gpu', '--ignore-gpu-blocklist'] }), pg = await br.newPage(); pg.on('pageerror', (e) => console.error(e.message));
 await pg.addInitScript(() => { window.SHOT = true; }); await pg.goto('file://' + path.resolve(page)); await pg.waitForFunction(() => window.FUSEE?.ready); await pg.evaluate(() => { Object.assign(window.FUSEE.S, { flights: 20, stages: 5 }); window.FUSEE.wear(); });
 let hit; for (const [o, cams] of jobs) hit = await pg.evaluate(([a, c]) => window.FUSEE.seen(a, c), [{ on: '', ...o }, cams]);
 const meta = await pg.evaluate(() => { const j = JSON.parse(document.querySelector('#m-c5').textContent); return { print: j.arffornia.print, names: j.elements.map((e) => e.name) }; }); await br.close();

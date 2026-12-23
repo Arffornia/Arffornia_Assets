@@ -1,6 +1,6 @@
 // Concept 5: every pose and every signal as a pure function of (grade, t, level) or (fill, level). No state, so a flight can be joined midway.
 // Positions in px relative to rest, rotations in degrees, world sense. The mod reads the same clips from the .bbmodel.
-import { PAD, BX, GZ, HX, HZ, LINK, DOCK, WIDE, GRIP, CTOP, TOWER, BOOM_Y, HOLD_Y, STAND_R, STAND_A, STANDS, PARK_Z, INSIDE, TROLLEY_Z, LEVELS } from './c5_spec.mjs';
+import { PAD, BX, GZ, HX, HZ, LINK, DOCK, WIDE, GRIP, CTOP, TOWER, BOOM_Y, HOLD_Y, STAND_R, STAND_A, STANDS, STAND_YAW, PARK_Z, INSIDE, TROLLEY_Z, LEVELS } from './c5_spec.mjs';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = (u) => { const v = clamp(u); return v * v * (3 - 2 * v); };
 export const ramp = (t, a, b) => smooth((t - a) / (b - a)), lin = (t, a, b) => clamp((t - a) / (b - a)), mix = (a, b, u) => a + (b - a) * u;
@@ -109,9 +109,9 @@ export function idlePose(fill, time = 0, load = 0, level = 2) {
   const id = L.stands[i], A = STAND_A[id], zs = GZ + STAND_R[id], row = HOLD_Y + L.top + id * 24 + 26, at = 74, low = 6 + SLING, high = HOOK_REST + 46 + L.tow; rest(o, L); cradle(o, 0);
   if (busy) {
     const y = u < 0.3 ? mix(high, low, ramp(u, 0.08, 0.29)) : u < 0.9 ? mix(low, row, ramp(u, 0.33, 0.62)) : mix(row, high, ramp(u, 0.95, 1));
-    const z = u < 0.3 ? mix(i ? at : PARK_Z, zs, ramp(u, 0, 0.1)) : mix(zs, at, ramp(u, 0.64, 0.82)), slew = A * (ramp(u, 0, 0.1) - ramp(u, 0.46, 0.63));
-    crane(o, L, { hookY: y, z, slew, twist: -slew }); const grab = u >= 0.31 && u < 0.86; o.sling = show(grab);
-    if (grab) { const q = slew * RAD, d = z - GZ; o[`pal${id}`] = { p: [d * Math.sin(q) - STANDS[id][0], y - low, GZ + d * Math.cos(q) - STANDS[id][1]] }; }
+    const z = u < 0.3 ? mix(i ? at : PARK_Z, zs, ramp(u, 0, 0.1)) : mix(zs, at, ramp(u, 0.64, 0.82)), slew = A * (ramp(u, 0, 0.1) - ramp(u, 0.46, 0.63)), yaw = STAND_YAW[id] * (ramp(u, 0, 0.1) - ramp(u, 0.46, 0.63));
+    crane(o, L, { hookY: y, z, slew, twist: yaw - slew }); const grab = u >= 0.31 && u < 0.86; o.sling = show(grab);
+    if (grab) { const q = slew * RAD, d = z - GZ; o[`pal${id}`] = { p: [d * Math.sin(q) - STANDS[id][0], y - low, GZ + d * Math.cos(q) - STANDS[id][1]], r: [0, yaw - STAND_YAW[id], 0] }; }
   } else { crane(o, L, { swing: Math.sin(time * 0.9) * 0.5, z: done ? 74 : PARK_Z }); o.sling = show(false); }
   stands(o, L, f, done ? trips : busy ? i + (u >= 0.86 ? 1 : 0) : 0);
   for (let k = 0; k < 12; k++) { const r = L.stands.indexOf(Math.floor(k / 3)), here = r >= 0 && (done || r < i || (r === i && u >= 0.86)); o[`load${k}`] = { p: [0, 0, here && r === i && !done ? 56.5 * (1 - ramp(u, 0.86, 0.94)) : 0], ...show(here) }; }

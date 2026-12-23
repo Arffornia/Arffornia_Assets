@@ -1,8 +1,9 @@
 // The rocket and its tower, one file per module. Same bones, pivots, clips and grid as concept 5; bones called mv_* are new and only add life.
 import { base } from './c6_kit.mjs';
-import { meta, farm, lamps, dockExtras, stands, prune, flood } from './c5_model.mjs';
-import { site } from './c5_site.mjs';
-import { PAD, RS, RB, TOWER, GZ } from './c5_spec.mjs';
+import { meta, aim, prune, flood, guides } from './c5_model.mjs';
+import { ground } from './c6_ground.mjs';
+import { FARM_Z } from './c6_ground_spec.mjs';
+import { PAD, RS, RB, TOWER, GZ, GM } from './c5_spec.mjs';
 import { legs } from './c6_legs.mjs';
 import { deck } from './c6_deck.mjs';
 import { tower, waitColumn } from './c6_tower.mjs';
@@ -18,6 +19,7 @@ export function build(b) {
   const T = base(b, { drop: mine }); prune(b, /^(cargo|freight|cart|leg_.*|deck|bay|core|line_.*)$/); meta.anchors.floods.length = 0;
   // the old footings are poured after the drop filter, so they go here
   { const gone = new Set(b.elements.filter((e) => /^(foot_|gbeam)/.test(e.name)).map((e) => e.uuid)); b.elements = b.elements.filter((e) => !gone.has(e.uuid)); b.root.splice(0, b.root.length, ...b.root.filter((g) => !gone.has(g))); }
-  legs(b); deck(b); tower(b); arms(b); b.group('tw_top', [0, TOWER, GZ], () => { head(b, flood, T); waitColumn(b); crane(b); }); umbilicals(b); farm(b, T); lamps(b, T); dockExtras(b, T); stands(b, T); site(b, T); ship(b); for (const s of [-1, 1]) booster(b, s);
-  Object.assign(meta.anchors, { vents: { ship: [[RS * 0.7, PAD + 196, RS * 0.7], [-RS * 0.7, PAD + 197, RS * 0.7]], boost: [0, PAD + 214, RB], tank: [[92, 178, -150], [-92, 178, -150]] } });
+  legs(b); deck(b); tower(b); arms(b); b.group('tw_top', [0, TOWER, GZ], () => { head(b, flood, T); waitColumn(b); crane(b); }); umbilicals(b); for (const s of [-1, 1]) flood(b, T, `g${s > 0 ? 'r' : 'l'}`, s * (GM + 38), 712, GZ + 22, s * -14, 24); guides(b, T); ship(b); for (const s of [-1, 1]) booster(b, s);
+  ground(b); for (const s of [-1, 1]) meta.anchors.floods.push(aim(null, [s * 144, 149, 182], s * -141.6, -68));
+  Object.assign(meta.anchors, { vents: { ship: [[RS * 0.7, PAD + 196, RS * 0.7], [-RS * 0.7, PAD + 197, RS * 0.7]], boost: [0, PAD + 214, RB], tank: [[92, 178, FARM_Z], [-92, 178, FARM_Z]] } });
 }
