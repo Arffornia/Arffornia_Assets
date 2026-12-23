@@ -42,8 +42,8 @@ export const meta = {
   lint: { allow: [
     { a: 'tyre_*', b: 'shell_*', check: 'overlap', why: 'riding tyres are shrunk onto the shell' },
     { a: 'ring_gear#*', b: 'shell_*', check: 'overlap', why: 'the girth gear is bolted round the shell' },
-    { a: 'pylon_*#1', b: 'pylon_*_hinge', check: 'overlap', why: 'the pylon foot turns round the hinge pin inside its knuckle' },
-    { a: 'feed_spout', b: 'shell_*', check: 'overlap', why: 'the stationary feed spout enters the drum along its axis' },
+    { a: 'pylon_*#1', b: 'pylon_*_hinge', check: 'clip', why: 'the pylon foot turns round the hinge pin inside its knuckle' },
+    { a: 'feed_spout', b: 'shell_*', check: 'clip', why: 'the stationary feed spout enters the drum along its axis' },
   ] },
 };
 export const look = { glow: 1.3 };
