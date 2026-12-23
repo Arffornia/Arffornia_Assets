@@ -29,6 +29,11 @@ const ICON = [
   ['............', '.OOOOOOOOOO.', '.OowwwwwwO..', '.OwowwwwwO..', '.OwwowwwwO..', '.OwwwowwwO..', '.OwwwwowwO..', '.OwwwwwowO..', '.OOOOOOOOOO.', '............'],
   ['....TTTT....', '..TTttttTT..', '..tTTTTTTt..', '..tttttttt..', '..wwwwwwww..', '..wwwwwwww..', '..tttttttt..', '..tttttttt..', '...tttttt...', '............'],
   ['............', '.gCCCCCCCCg.', '.gcCcCcCcCg.', '.gcCcCcCcCg.', '.gcCcCcCcCg.', '.gcCcCcCcCg.', '.gcCcCcCcCg.', '.gcCcCcCcCg.', '.gccccccccg.', '............']];
+// what each installation asks for: turning force, fuel, power
+const PICT = {
+  winch: ['....OOOO....', '.OO.OOOO.OO.', '.OOOOOOOOOO.', '..OOO..OOO..', 'OOOO....OOOO', 'OOOO....OOOO', '..OOO..OOO..', '.OOOOOOOOOO.', '.OO.OOOO.OO.', '....OOOO....'],
+  fuel: ['.....TT.....', '.....TT.....', '....TTTT....', '...TTTTTT...', '...TTTTTT...', '..TTTTTTTT..', '..TwTTTTTT..', '..TwwTTTTT..', '...TwwTTT...', '....TTTT....'],
+  power: ['......wwww..', '.....wwww...', '....wwww....', '...wwww.....', '..wwwwwwww..', '..wwwwwwww..', '.....wwww...', '....wwww....', '...www......', '..ww........'] };
 const tx = (fn) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const r = fn(x, y, c); if (!r) c.put(x, y, [0, 0, 0], 0); else c.put(x, y, rgb(r[0], r[1]), r[2] ?? 255); } } });
 const side = (c) => c.face !== 'up' && c.face !== 'down';
 const wy = (c, y) => Math.round(c.y1 - y);
@@ -112,6 +117,7 @@ export const X = {
   pallet: tx((x, y, c) => (side(c) ? (y === 0 ? ['sig', 4] : ['sig', x % 20 < 3 ? 1 : 2]) : (() => { const u = (x - 1 + 19) % 19, v = Math.abs(y - c.h / 2 + 0.5); return v < 9 && u > 0 && u < 18 && (u === 1 || u === 17 || v > 7.4) && (u < 6 || u > 12) ? ['sig', 3] : x % 19 === 0 ? ['gph', 0] : y % 5 === 0 ? ['stl', 1] : ['stl', 2]; })())),
   // lit board over a stand: a picture of what it wants, four times life size
   board: tx((x, y, c) => { if (c.face !== 'south') return ['gph', 1]; if (rim(c, x, y)) return ['lampT', 1]; const k = +c.name.slice(-1), u = Math.floor((x - (c.w - 24) / 2) / 2), v = Math.floor((y - (c.h - 20) / 2) / 2), p = ICON[k][v]?.[u]; return !p || p === '.' ? ['gph', 0] : { s: ['stl', 3], S: ['stl', 4], d: ['stl', 1], o: ['sig', 2], O: ['sig', 4], w: ['wht', 3], t: ['oxy', 2], T: ['oxy', 4], c: ['cop', 2], C: ['cop', 4], g: ['gph', 3] }[p]; }),
+  pict: tx((x, y, c) => { if (c.face !== 'south') return ['gph', 1]; if (rim(c, x, y)) return ['lampT', 1]; const u = Math.floor((x - (c.w - 24) / 2) / 2), v = Math.floor((y - (c.h - 20) / 2) / 2), p = PICT[c.name.split('_').pop()][v]?.[u]; return !p || p === '.' ? ['gph', 0] : { O: ['sig', 3], T: ['oxy', 3], w: ['lampO', 3] }[p]; }),
   // painted on the ground in front of the port: put it in here
   arrow: tx((x, y, c) => { if (side(c)) return ['gph', 2]; const u = Math.abs(x - c.w / 2 + 0.5), v = y; return (v < 7 && u <= v + 0.5) || (v >= 7 && v < 13 && u < 2.6) ? ['sig', 4] : ['gph', (x + y) % 5 === 0 ? 2 : 1]; }),
   dim: tx((x, y, c) => (rim(c, x, y) ? ['stl', 2] : ['lampT', 0])),

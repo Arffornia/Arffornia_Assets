@@ -1,10 +1,19 @@
 // Concept 5, the numbers the model, the motion, the particles and the page share. Px, 16 = 1 block, front = +z.
-export const PAD = 336, BX = 88, GZ = -142, GM = 36, RS = 44, RB = 26;
-// arm hinge, arm length and angles: a booster held by the claw moves on the circle of radius REACH round the hinge
-export const HX = 38, HZ = -88, REACH = Math.hypot(BX - HX, HZ), A_DOCK = (Math.atan2(BX - HX, -HZ) * 180) / Math.PI, A_OPEN = 84;
-export const GRIP = PAD + 234, LIFT = 178, TOWER = 1040, BOOM_Y = 1112, BOOM = 416, HOLD_Y = PAD + 244;
-export const HOSE_A = 24, FROST = { ship: [PAD + 56, 126], boost: [PAD + 42, 176], tank: [24, 128] };
+export const PAD = 336, BX = 88, GZ = -142, GM = 36, RS = 44, RB = 26, BAY = 126.75;
+// two-link arms: shoulder, link length, then the hand in polar form round the shoulder (angle from +z outwards, distance)
+export const HX = 38, HZ = -88, LINK = 70, DOCK = [Math.atan2(BX - HX, -HZ), Math.hypot(BX - HX, HZ)], WIDE = [(84 * Math.PI) / 180, 138];
+export const GRIP = PAD + 234, CRADLE = PAD + 345, CTOP = GRIP + 135, TOWER = 1040, BOOM_Y = 1112, BOOM = 416, HOLD_Y = PAD + 244;
+// the cradle: two jaws of two phalanges that close round the ship under its ledge
+export const JAW = [14, -62], KNUCKLE = [54, -15];
+export const HOSE_A = 24, HOSE_Y = PAD + 96, FROST = { ship: [PAD + 56, 191], boost: [PAD + 42, 241], tank: [24, 128] };
 export const BELLS = [[0, 24], [-21, -12], [21, -12]];
-// the four stands where deliveries pile up, on a circle round the tower that the hook can follow; deck height, three units each
-export const STAND_R = 400, STAND_A = [-27, -10, 10, 27], DECK_Y = 6, UNIT = 19, PARK_Z = 200, INSIDE = -24;
-export const STANDS = STAND_A.map((a) => [STAND_R * Math.sin((a * Math.PI) / 180), GZ + STAND_R * Math.cos((a * Math.PI) / 180)]);
+// four stands squared to the block grid; the crane turns to each and its hook swivels back
+export const STANDS = [[-208, 192], [-80, 240], [80, 240], [208, 192]], DECK_Y = 6, UNIT = 19, PARK_Z = 200, INSIDE = -24;
+export const STAND_A = STANDS.map(([x, z]) => (Math.atan2(x, z - GZ) * 180) / Math.PI), STAND_R = STANDS.map(([x, z]) => Math.hypot(x, z - GZ)), TROLLEY_Z = GZ + 400;
+// The site grows by level. top: shift of the hold and nose; tow: shift of the tower head; lift: how far above the pad the tower catches; frost: share of the shells in use
+export const LEVELS = [
+  { id: 'start', name: 'Départ', top: -110, tow: -2 * BAY, lift: 180, boosters: false, bells: 1, stands: [1, 2], ship: 63 / 191, boost: 0, power: 0.5 },
+  { id: 'stage2', name: 'Étape 2', top: -65, tow: -BAY, lift: 256, boosters: false, bells: 3, stands: [1, 2], ship: 63 / 191, boost: 0, power: 0.72 },
+  { id: 'middle', name: 'Milieu', top: 0, tow: 0, lift: 320, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 126 / 191, boost: 176 / 241, power: 1 },
+  { id: 'end', name: 'Fin', top: 65, tow: BAY, lift: 384, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 1, boost: 1, power: 1.35 },
+].map((l, i) => ({ ...l, i }));
