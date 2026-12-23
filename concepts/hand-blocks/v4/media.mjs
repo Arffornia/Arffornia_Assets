@@ -13,7 +13,7 @@ import { LINKS, scene, camera } from './plugged.mjs';
 const { OUT } = process.env, M = path.join(OUT, 'media'), R = path.join(OUT, 'roots'), tmp = path.join(OUT, 'frames');
 for (const d of [M, tmp]) { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
 const blocks = (name, make, opt) => { const root = path.join(R, name); return { root, f: make(new Pack(root, 'arffornia'), opt) }; };
-const still = blocks('still', build, { level: 0 }), work = blocks('work', build, { working: true, open: true, level: 3 }), old = blocks('old', buildR3, {});
+const still = blocks('still', build, { level: 0 }), plugged = blocks('plugged', build, { working: true, open: true, level: 2, plugged: true }), work = blocks('work', build, { working: true, open: true, level: 3 }), old = blocks('old', buildR3, {});
 const NEAR = { eye: [-0.6, 1.62, -1.75], at: [0.47, 0.5, 0.42], fov: 34, size: [480, 440] };
 const jpg = (name, w, cam, tick = 0, dark = false) => draw(w, { ...cam, frame: at(tick), ...(dark ? { sky: NIGHT_SKY } : {}) }, path.join(M, `${name}.png`));
 function loop(name, frames, step) { // frames: list of [world, camera, tick, dark]
@@ -30,7 +30,7 @@ loop('old_firebox_work', ticks(50, 5).map((t) => [oldFire, NEAR, t]), 5);
 loop('old_item_in_work', ticks(82, 2).map((t) => [oldBelt, NEAR, t]), 2);
 loop('new_firebox_work', ticks(24, 3).map((t) => [fire, NEAR, t]), 3);
 loop('night_firebox_work', ticks(24, 3).map((t) => [fireN, NEAR, t, true]), 3);
-loop('new_item_in_work', ticks(12, 2).map((t) => [feed, NEAR, t]), 2);
+loop('new_item_in_work', ticks(12, 3).map((t) => [feed, NEAR, t]), 3);
 loop('new_gauge_work', [0, 1, 2, 3, 4, 3, 2, 1].map((level) => { const b = blocks(`g${level}`, build, { level }); return [one(b, 'gauge'), NEAR, 0]; }), 10);
 jpg('new_valve_open', one(work, 'valve'), NEAR);
 for (const c of 'abcd') for (const m of ['smelter', 'assembler']) {
@@ -43,9 +43,9 @@ for (const [m, cam] of Object.entries(VIEWS)) {
   for (const c of 'abcd') { const pick = (f) => (q) => f[`${q}_controller_${c}`];
     jpg(`mach_${m}_${c}_idle`, machines(still.root, still.f, pick(still.f)), V);
     jpg(`mach_${m}_${c}_night`, night(machines(work.root, work.f, pick(work.f)), LAMPS(true)), V, 9, true);
-    if ('bc'.includes(c)) { const w = machines(work.root, work.f, pick(work.f)); loop(`mach_${m}_${c}_work`, ticks(24, 1).map((t) => [w, V, t]), 1); }
+    if ('bc'.includes(c)) { const w = machines(work.root, work.f, pick(work.f)); loop(`mach_${m}_${c}_work`, ticks(24, 3).map((t) => [w, V, t]), 3); }
   }
 }
 for (const [n, put] of Object.entries(LINKS)) {
-  jpg(`plug_${n}`, scene(work.root, work.f, put), camera(n), 6);
+  jpg(`plug_${n}`, scene(plugged.root, plugged.f, put), camera(n), 6);
 }

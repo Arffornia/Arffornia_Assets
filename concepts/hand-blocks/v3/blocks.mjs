@@ -76,7 +76,7 @@ export function hopper(p) {
   [[4.1, 6.4], [6.1, 5.6], [8.1, 6], [10.1, 5.4]].forEach(([x, y], n) => p.box([x, y, 7.4], [x + 1.8, 12, 7.9], 'gm', 3, { paint: on({ north: (s) => { s.rect(0, 0, 2, s.h, 'gm:3').rect(0, 0, 1, s.h, 'gm:3.5').rect(0, 0, 2, 1, 'st:4').px(n % 2, 3, 'gm:2').px(n % 2, 4, 'gm:2.5').rect(0, s.h - 2, 2, 1, 'gm:4').rect(0, s.h - 1, 2, 1, 'gm:4.5').px((n + 1) % 2, s.h - 1, 'gm:2'); } }) }));
 }
 // ------------------------------------------------------------------------------------------------ item output: slide
-function slide(p) {
+export function slide(p) {
   p.box([3, 3, 8.2], [13, 12.5, 8.8], 'dk', 0, { flat: true, paint: on({ north: (s) => s.rect(0, 0, 12, 10, 'dk:0') }) });
   const rot = { origin: [8, 1.6, 0.8], axis: 'x', angle: -45 };
   const cheek = on({ east: (s) => { bolt(s, 1, 1, 'or', 5.5); bolt(s, 3, 4, 'or', 5.5); }, west: (s) => { bolt(s, 1, 1, 'or', 5.5); bolt(s, 3, 4, 'or', 5.5); }, north: (s) => { } });

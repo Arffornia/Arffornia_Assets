@@ -66,7 +66,8 @@ function screen(m, { working }) {
   bezel(p, 1.5, 4, 14.5, 13.8, 1.8, 2.8, 1.1, { rot });
   p.anim = working && { frames: 8, size: 64, meta: { frametime: 3 } };
   p.box([2.5, 5, 2.3], [13.5, 12.8, 2.6], 'dk', 0, { rot, flat: true, dense: 2, ...(working ? { light: 13, animated: ['north'] } : {}), skip: ['south', 'up', 'down', 'east', 'west'], paint: (s, d, f) => screenArt(s, m, working, f || 0) });
-  for (const [x, r] of [[4, 'st'], [6.6, 'st'], [9.2, 'st']]) p.box([x - 0.9, 2.4, 2], [x + 0.9, 3.6, 2.7], r, 4.5, { rot, skip: ['south'] });
+  p.box([2.6, 2.4, 2.2], [10, 3.6, 2.7], 'gm', 3.5, { rot, skip: ['south'], paint: on({ north: (s) => { for (let x = 1; x < s.w; x += 2) s.px(x, 0, 'dk:0'); } }) }); // a vent, no button to try
+ 
   p.box([11.4, 2.3, 2], [13.4, 3.7, 2.7], working ? 'or' : 'rd', working ? 5 : 2, { rot, skip: ['south'], ...(working ? { light: 13 } : {}) });
   return p;
 }
@@ -75,24 +76,25 @@ function screen(m, { working }) {
 function showcase(m, { working }) {
   const p = housing(12);
   bezel(p, 1.4, 2, 14.6, 14, 2.4, 3.4, 1.1);
+  lamp(p, 13.4, 3.1, 2.4, working ? 'or' : 'rd', working);
   p.box([2.5, 3, 11.8], [13.5, 13, 12], 'iv', 3, { light: working ? 9 : 0, flat: true, skip: ['south', 'up', 'down', 'east', 'west'], paint: on({ north: (s) => { for (let y = 0; y < s.h; y++) s.rect(0, y, s.w, 1, `bl:${1.5 + y * 0.18}`); } }) }); // backcloth, lit when the machine works
   p.box([1.4, 2, 3.4], [14.6, 3.6, 12], 'gm', 3, { skip: ['south', 'down', 'east', 'west'], paint: on({ up: (s) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, (x % 4 === 0 || y % 4 === 0) ? 'gm:2' : 'gm:4'); } }) });
   p.anim = working && { frames: 8, size: 64, meta: { frametime: 3 } };
-  const courses = (s, d) => { if (d === 'up') return; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, `or:${[2.5, 1.8, 3, 2.2][(x + (y % 2) * 2 + (y >> 1)) % 4]}`); };
+  const courses = (s, d) => { if (d === 'up') return; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, `brick:${[2.6, 1.8, 3.2, 2.2][(x + (y % 2) * 2 + (y >> 1)) % 4]}`); };
   if (m === 'smelter') {
     p.box([3.6, 3.6, 5.4], [12.4, 4.6, 11.4], 'gm', 4);
-    p.box([4.4, 4.6, 6], [11.6, 8, 11], 'or', 2.5, { paint: courses }).box([5.2, 8, 6.6], [10.8, 9.6, 10.6], 'or', 2.5, { paint: courses }).box([6.2, 9.6, 7.2], [9.8, 10.6, 10], 'or', 2.5, { paint: courses });
+    p.box([4.4, 4.6, 6], [11.6, 8, 11], 'brick', 2.5, { paint: courses }).box([5.2, 8, 6.6], [10.8, 9.6, 10.6], 'brick', 2.5, { paint: courses }).box([6.2, 9.6, 7.2], [9.8, 10.6, 10], 'brick', 2.5, { paint: courses });
     p.box([8.6, 10.6, 8], [10, 12.8, 9.4], 'gm', 4).box([5.4, 10.4, 7.4], [7.4, 11.6, 9.4], 'bl', 4);
     p.box([6.2, 4.6, 5.4], [9.8, 5, 6], 'st', 4).box([6, 5, 5.6], [6.6, 8, 6], 'gm', 4).box([9.4, 5, 5.6], [10, 8, 6], 'gm', 4).box([5.8, 7.6, 5.5], [10.2, 8.2, 5.98], 'gm', 5);
-    p.box([6.6, 5, 5.8], [9.4, 7.6, 5.95], 'dk', 0, { flat: true, ...(working ? { light: 15, animated: ['north'] } : {}), skip: ['south', 'up', 'down', 'east', 'west'], paint: (s, d, f) => { s.rect(0, 0, s.w, s.h, 'dk:0'); if (working) for (let x = 0; x < 3; x++) { const h = 1 + ((f + x * 3) % 4 > 1 ? 1 : 0) + (x === 1 ? 1 : 0); s.rect(x, s.h - h, 1, h, 'or:3').px(x, s.h - 1, 'or:5'); } } });
+    p.box([6.6, 5, 5.8], [9.4, 7.6, 5.95], 'dk', 0, { flat: true, ...(working ? { light: 15, animated: ['north'] } : {}), skip: ['south', 'up', 'down', 'east', 'west'], paint: (s, d, f) => { s.rect(0, 0, s.w, s.h, 'dk:0'); if (working) for (let x = 0; x < 3; x++) { const h = [[1, 2, 3, 2, 1, 2, 1, 2], [3, 2, 2, 3, 3, 2, 3, 1], [2, 1, 1, 2, 3, 3, 2, 1]][x][f]; s.rect(x, s.h - h, 1, h, 'or:3').px(x, s.h - 1, 'or:5'); if (h > 1) s.px(x, s.h - 2, 'or:4'); } } });
     p.box([11.6, 4.8, 7.4], [13.2, 5.8, 9.6], 'or', 4); // the way out
   } else {
     p.box([3.2, 3.6, 5], [12.8, 4.4, 11.2], 'gm', 4);
-    for (const x of [3.4, 11.2]) p.box([x, 4.4, 6], [x + 1.4, 10, 8.6], 'or', 3, { paint: on({ north: (s) => bolt(s, 0, 1, 'or', 5.5) }) });
-    p.box([3, 10, 5.6], [13, 11.6, 9], 'or', 4, { paint: on({ north: (s) => bolts(s, [[1, 0], [8, 0]], 'or', 6) }) }).box([5.6, 4.4, 5.6], [10.4, 5.4, 9], 'st', 4);
+    for (const x of [3.4, 11.2]) p.box([x, 4.4, 6], [x + 1.4, 10, 8.6], 'gm', 4, { paint: on({ north: (s) => bolt(s, 0, 1, 'gm', 6) }) });
+    p.box([3, 10, 5.6], [13, 11.6, 9], 'gm', 4.5, { paint: on({ north: (s) => bolts(s, [[1, 0], [8, 0]], 'gm', 6) }) }).box([5.6, 4.4, 5.6], [10.4, 5.4, 9], 'st', 4);
     p.box([6.6, 5.4, 6.2], [9.4, 6.2, 8.4], 'or', 5, working ? { light: 13, flat: true } : {});
     // the ram slides by whole texels: a drawing on a box, not a moving part
-    const ram = (s, d, f) => { const y = working ? [0, 0, 1, 2, 2, 1, 0, 0][f || 0] : 0; s.rect(0, 0, s.w, s.h, '-'); s.rect(1, 0, 2, 1 + y, 'st:5').rect(0, y, 4, 2, 'st:5').rect(0, y + 1, 4, 1, 'st:2'); };
+    const ram = (s, d, f) => { const y = working ? [0, 0, 1, 2, 2, 1, 0, 0][f || 0] : 0; s.rect(0, 0, s.w, s.h, '-'); s.rect(1, 0, 2, 1 + y, 'iv:4').rect(0, y, 4, 2, 'iv:5').rect(0, y + 1, 4, 1, 'br:3'); };
     p.box([6, 6.2, 6.6], [10, 10, 8.2], 'st', 4, { flat: true, animated: working ? ['north'] : [], skip: ['south', 'up', 'down', 'east', 'west'], paint: ram });
   }
   return p;

@@ -2,7 +2,7 @@
 // Front is north. State options are for parts the game picks by blockstate: opt.working, opt.open (valve), opt.level 0 to 4 (gauge).
 import { Part, writePart } from '../v3/part.mjs';
 import { bolt, bolts, chip } from '../v3/material.mjs';
-import { build as buildR3, on, mount, ring, hex, hopper, pipeIn, FLANK, BOLT, chip2 } from '../v3/blocks.mjs';
+import { build as buildR3, on, mount, ring, hex, hopper, slide, pipeIn, FLANK, BOLT, chip2 } from '../v3/blocks.mjs';
 import { ROWS } from '../v2/takes.mjs';
 import { CONTROLLERS } from './controllers.mjs';
 
@@ -10,23 +10,28 @@ import { CONTROLLERS } from './controllers.mjs';
 // Shape says what goes through, the arrow says which way: no sign needs its colour to be read
 const SIGN = {
   energy: { rows: BOLT, paper: 'yellow:2', ink: 'dk:0' },
-  fluid: { rows: ['..k...', '..kk..', '.kkkk.', 'kkkkkk', 'kkkkkk', '.kkkk.'], paper: 'iv:4', ink: 'dk:1' },
-  gas: { rows: ['..kk..', '.kkkk.', 'kkkkkk', '......', 'kkk.kk', '......'], paper: 'iv:4', ink: 'dk:1' },
+  fluid: { rows: ['..kk..', '..kk..', '.kkkk.', 'kkkkkk', 'kkkkkk', '.kkkk.'], paper: 'iv:4', ink: 'dk:1' },
+  gas: { rows: ['.kk...', '.kk.kk', '....kk', 'kk....', 'kk.kk.', '...kk.'], paper: 'iv:4', ink: 'dk:1' },
 };
 const ARROW = ['..k...', '.k....', 'kkkkkk', '.k....', '..k...'];
 const RAMP_OF = { in: 'bl', out: 'or' };
 function signed(p, kind, way) {
-  const { rows, paper, ink } = SIGN[kind], tone = `${RAMP_OF[way]}:4`;
+  const { rows, paper, ink } = SIGN[kind];
   for (const post of p.boxes.filter((b) => b.from[1] === 2 && b.to[1] === 14 && b.to[0] - b.from[0] === 2)) post.paint = on(Object.fromEntries(['west', 'east'].map((d) => [d, (s) => {
     FLANK(s);
     const x0 = 2, [r, k] = paper.split(':');
     s.rect(x0, 1, 6, 6, paper).rect(x0, 1, 6, 1, `${r}:${+k + 0.5}`).rect(x0, 6, 6, 1, `${r}:${+k - 0.5}`);
     rows.forEach((row, y) => [...row].forEach((c, x) => c === 'k' && s.px(x0 + x, 1 + y, ink)));
-    s.rect(x0, 7, 6, 5, 'st:1');
+    s.rect(x0, 7, 6, 5, `${RAMP_OF[way]}:2.5`);
     const left = (d === 'west') === (way === 'out'); // the front is on the left of the west side
-    ARROW.forEach((row, y) => [...row].forEach((c, x) => c === 'k' && s.px(x0 + (left ? x : 5 - x), 7 + y, tone)));
+    ARROW.forEach((row, y) => [...row].forEach((c, x) => c === 'k' && s.px(x0 + (left ? x : 5 - x), 7 + y, 'iv:6')));
   }])));
   return p;
+}
+
+// a coloured plate wider than any pipe end of the pack (10 px, 12 for the biggest), so that blue or orange still shows once plugged
+function collar(p, r, z0, z1, k = 3) {
+  p.box([2, 2, z0], [14, 14, z1], r, k).box([1, 3.95, z0 + 0.1], [15, 12.05, z1 - 0.1], r, k).box([3.95, 1, z0 + 0.2], [12.05, 15, z1 - 0.2], r, k);
 }
 
 // ------------------------------------------------------------------------------------------------ energy input: a socket
@@ -35,7 +40,7 @@ function socket(p) {
     if (d === 'up') s.rect(0, 0, s.w, s.h, 'iv:5').rect(1, 0, s.w - 2, 1, 'iv:6');
     if (d === 'north' && Math.abs(m) < 3) s.rect(side > 0 ? s.w - 1 : 0, 0, 1, s.h, 'iv:3');
   };
-  ring(p, 8, 8, 6, 5.4, 10, 'bl', 3); // painted boss, as on the other entries
+  collar(p, 'bl', 6, 7.4); ring(p, 8, 8, 6, 7.4, 10, 'bl', 3); ring(p, 8, 8, 4, 5.4, 6, 'iv', 1.5); // painted plate, as on the other entries
   ring(p, 8, 8, 5, 3.8, 5.4, 'iv', 3); // ceramic: two sheds, then the mouth
   ring(p, 8, 8, 5, 0.8, 3, 'iv', 4, [3, 3, 2.4], glaze);
   ring(p, 8, 8, 4, 3, 3.8, 'iv', 1.5);
@@ -44,7 +49,7 @@ function socket(p) {
   for (const [a, b] of [[[5.8, 9.4], [10.2, 10.2]], [[5.8, 5.8], [10.2, 6.6]], [[5.8, 6.6], [6.6, 9.4]], [[9.4, 6.6], [10.2, 9.4]]]) p.box([...a, 1.6], [...b, 2.6], 'cu', 4, { skip: ['south'] });
   p.box([7.2, 7.2, 1], [8.8, 8.8, 2.6], 'cu', 4, { skip: ['south'], paint: on({ north: (s) => s.px(0, 0, 'cu:6').px(1, 0, 'cu:5').px(0, 1, 'cu:5').px(1, 1, 'cu:3') }) });
   // a yellow ear on each side of the socket: a flash three texels wide
-  const mini = ['..k', '.k.', 'k..', '.kk', '..k', '.k.', 'k..'];
+  const mini = ['..k', '.kk', '.k.', 'kkk', '.k.', 'kk.', 'k..'];
   for (const x of [0.2, 12.8]) p.box([x, 3.5, 4.6], [x + 3, 12.5, 6], 'yellow', 2, { flat: true, skip: ['south'], paint: on({ north: (s) => { s.rect(0, 0, 3, 9, 'yellow:2').rect(0, 0, 3, 1, 'yellow:3').rect(0, 8, 3, 1, 'yellow:1'); mini.forEach((row, y) => [...row].forEach((c, i) => c === 'k' && s.px(i, y + 1, 'dk:0'))); } }) });
 }
 
@@ -60,32 +65,40 @@ function coupling(p, r = 'bl') {
 }
 
 // ------------------------------------------------------------------------------------------------ item input: a belt with chevrons over the rollers
-const CLEAT = ['.kk....kk.', '..kk..kk..', '...kkkk...', '....kk....'];
+const CHEVRON = ['k....k', '.k..k.', '..kk..'];
 function belt(p) {
   hopper(p);
   const drums = p.boxes.filter((b) => b.animated); // the four rollers of v3 carry a belt now: only the first and the last still show
   p.boxes = p.boxes.filter((b) => !drums.slice(1, 3).includes(b));
   const step = (f) => (s, d) => {
     if (d !== 'up') return;
+    const x0 = Math.floor((s.w - 6) / 2);
     for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
-      const row = CLEAT[(y - f + 6) % 6] || '', edge = x === 0 || x === s.w - 1, cx = x - Math.floor((s.w - 10) / 2);
-      s.px(x, y, edge ? 'gm:1' : row[cx] === 'k' ? 'st:6' : 'dk:3');
+      const at = (y - f + 4) % 4, row = CHEVRON[at] || ''; // slats four texels long, a chevron on each
+      s.px(x, y, x === 0 || x === s.w - 1 ? 'st:3' : row[x - x0] === 'k' ? 'st:5.5' : at === 3 ? 'dk:0' : at === 0 ? 'gm:2.5' : 'gm:1.5');
     }
   };
-  p.anim = { frames: 6, meta: { frametime: 2 } };
+  p.anim = { frames: 4, meta: { frametime: 3 } };
   const o = 4, z1 = 9.4, rot = { origin: [8, o, z1], axis: 'x', angle: -22.5 };
   for (const b of drums) b.paint = drum(drums.indexOf(b));
   p.box([2.4, 4.4, 1.9], [13.6, 5.2, 9], 'gm', 2, { rot, flat: true, animated: ['up'], skip: ['south', 'down'], paint: (s, d, f) => step(f)(s, d) });
 }
 const drum = (n) => (s, d, f) => { // two light bands and two dark ones, a texel further every frame
   if (d !== 'up' && d !== 'north') return;
-  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, (x + f + n) % 6 < 2 ? 'st:2' : d === 'up' ? 'st:5' : 'st:3');
+  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, (x + f + n) % 4 < 2 ? 'st:2' : d === 'up' ? 'st:5' : 'st:3');
 };
+
+// what a bus or a pipe end sits on. The game shows it only when something is plugged in front (state plugged)
+function dock(p, r, back) {
+  for (const [a, b] of [[[4, 11, 0], [12, 12.4, 1.6]], [[4, 3.6, 0], [12, 5, 1.6]], [[4, 5, 0], [5.6, 11, 1.6]], [[10.4, 5, 0], [12, 11, 1.6]]]) p.box(a, b, 'st', 4);
+  for (const x of [0.6, 12]) p.box([x, 7, 0.3], [x + 3.4, 9, 1.4], r, 3.5);
+  if (back > 2) for (const x of [0.6, 14]) p.box([x, 7, 1.4], [x + 1.4, 9, back], r, 3);
+}
 
 // ------------------------------------------------------------------------------------------------ firebox: cold when empty, a fire with depth when it burns
 const FLAME = ['or:6', 'or:5', 'or:4', 'or:3', 'rd:3', 'rd:2'];
 // [x, z, width, height, first drawing]: tongues stand on three rows of the bed, the tall ones at the back
-const TONGUES = [[3.4, 6.8, 2, 4, 0], [6.4, 7.2, 3, 5, 3], [10.4, 6.9, 2, 4, 5], [4.6, 9, 3, 7, 2], [9, 9.2, 3, 7, 6], [6.8, 10.8, 3, 7, 4]];
+const TONGUES = [[3.4, 6.8, 2, 4, 0], [6.4, 7.2, 3, 5, 3], [10.4, 6.9, 2, 4, 5], [4.6, 9, 3, 6, 2], [9, 9.2, 3, 6, 6], [6.8, 10.8, 3, 6.4, 4]];
 const LICK = [0, 1, 2, 1, 0, -1, -2, -1];
 function firebox(p, { working } = {}) {
   p.boxes = p.boxes.filter((b) => b.to[2] - b.from[2] !== 6 || b.from[1] !== 2 || b.to[0] - b.from[0] !== 12); // the plate of the frame goes back to open the hearth
@@ -93,7 +106,7 @@ function firebox(p, { working } = {}) {
   p.box([2, 2, 13], [14, 14, 16], 'gm', 1, { flat: true, skip: ['up', 'down', 'east', 'west'], paint: soot });
   p.box([0, 14, 3], [16, 16, 9], 'gm', 4, { paint: on({ north: (s) => { s.shr(4, 1, 8, 1, -1); chip2(s, 2, 0); bolts(s, [[1, 0], [14, 0]], 'gm', 5.5); }, up: (s) => bolts(s, [[1, 2], [14, 2]], 'gm', 5.5) }) }).box([0, 0, 3], [16, 2, 9], 'gm', 3);
   for (const x of [0, 14.4]) p.box([x, 2, 3], [x + 1.6, 14, 9], 'gm', 3, { skip: ['up', 'down'], paint: on({ east: FLANK, west: FLANK }) });
-  const inner = (s) => { s.rect(0, 0, s.w, s.h, 'gm:1').rect(0, 0, s.w, 2, 'gm:0.5'); for (let y = 2; y < s.h; y += 3) s.rect(0, y, s.w, 1, 'gm:0'); };
+  const inner = (s) => { s.rect(0, 0, s.w, s.h, 'gm:1').rect(0, 0, s.w, 2, 'gm:0.5'); for (let y = 2; y < s.h; y += 3) s.rect(0, y, s.w, 1, 'gm:0'); if (working) for (let y = 3; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.at(x, y) === 'gm:1') s.px(x, y, `brick:${Math.min(2.5, y * 0.35)}`); }; // brick lit by the fire
   const jamb = on({ north: (s) => { chip(s, 0, 4); s.sh(0, 0, -1); }, west: inner, east: inner });
   p.box([1.6, 12.6, 3.6], [14.4, 14, 12.9], 'bl', 4, { paint: on({ north: (s) => { bolts(s, [[1, 0], [11, 0]], 'bl', 5.5); s.rect(4, 0, 5, 1, 'bl:2').px(5, 0, 'bl:1').px(6, 0, 'bl:1').px(7, 0, 'bl:1.5'); }, down: (s) => s.rect(1, 0, s.w - 2, s.h, 'dk:2') }) });
   for (const x of [1.6, 13]) p.box([x, 5, 3.6], [x + 1.4, 12.6, 12.9], 'bl', 3, { paint: jamb, skip: ['up', 'down'] });
@@ -133,11 +146,11 @@ function valve(p, { open } = {}) {
   line(p);
   p.box([4.6, 4.2, 4.2], [11.4, 11.8, 11.8], 'gm', 3.5, { paint: on({ north: (s) => bolts(s, [[0, 0], [6, 0], [0, 6], [6, 6]], 'gm', 5.5), up: (s) => bolts(s, [[1, 1], [5, 1]], 'gm', 5.5) }) });
   ring(p, 8, 8, 3, 2.6, 4.2, 'st', 4);
-  const rot = { origin: [8, 8, 1.6], axis: 'z', angle: open ? 45 : 0 }, spoke = on({ north: (s) => (s.w > s.h ? s.rect(0, 0, s.w, 1, 'rd:4') : s.rect(0, 0, 1, s.h, 'rd:4')) });
+  const arm = (along, r, z, t) => p.box(along ? [3.4, 8 - t, z] : [8 - t, 3.4, z], along ? [12.6, 8 + t, z + 0.7] : [8 + t, 12.6, z + 0.7], r, 4);
   p.box([7.3, 7.3, 0.6], [8.7, 8.7, 2.6], 'st', 5.5);
   ring(p, 8, 8, 6, 0.9, 2.1, 'rd', 3, [4.6, 4.6, 4.2, 3.2], (s, d, m) => { if (d === 'north' && m > 4) s.rect(0, 0, s.w, 1, 'rd:5'); });
-  p.box([3.4, 7.3, 1.1], [12.6, 8.7, 1.9], 'rd', 3, { rot, paint: spoke }).box([7.3, 3.4, 1.15], [8.7, 12.6, 1.85], 'rd', 3, { rot, paint: spoke });
-  // a flag on the roof: along the pipe when it is open, across it when it is shut
+  arm(!open, 'rd', 1.2, 0.6); arm(open, 'iv', 1, 1.1); // cream bar: along the pipe it is open, across it is shut
+  // the same sign on the roof
   p.box(open ? [4.4, 12.4, 7.2] : [7.2, 12.4, 4.4], open ? [11.6, 13.4, 8.8] : [8.8, 13.4, 11.6], 'iv', 4).box([7, 11.8, 7], [9, 12.4, 9], 'st', 4);
 }
 function gauge(p, { level = 0 } = {}) {
@@ -157,10 +170,11 @@ function gauge(p, { level = 0 } = {}) {
 // ------------------------------------------------------------------------------------------------ all of them
 export const CHANGED = {
   energy_in: () => { const p = signed(mount(6, true), 'energy', 'in'); socket(p); return p; },
-  item_in: () => { const p = mount(6, false); belt(p); return p; },
+  item_in: (o) => { const p = mount(6, false); belt(p); if (o?.plugged) dock(p, 'bl', 0); return p; },
+  item_out: (o) => { const p = mount(6, true); slide(p); if (o?.plugged) dock(p, 'or', 6); return p; },
   firebox: (o) => { const p = mount(9, false); firebox(p, o); return p; },
-  fluid_in: () => { const p = signed(mount(6, true), 'fluid', 'in'); pipeIn(p); return p; },
-  fluid_out: () => { const p = signed(mount(6, true), 'fluid', 'out'); pipeIn(p, 'or'); return p; },
+  fluid_in: () => { const p = signed(mount(6, true), 'fluid', 'in'); collar(p, 'bl', 3.6, 5); pipeIn(p); return p; },
+  fluid_out: () => { const p = signed(mount(6, true), 'fluid', 'out'); collar(p, 'or', 3.6, 5, 4); pipeIn(p, 'or'); return p; },
   gas_in: () => { const p = signed(mount(6, true), 'gas', 'in'); coupling(p); return p; },
   gas_out: () => { const p = signed(mount(6, true), 'gas', 'out'); coupling(p, 'or'); return p; },
   valve: (o) => { const p = new Part(); valve(p, o); return p; },

@@ -11,7 +11,7 @@ import { CONTROLLERS } from './controllers.mjs';
 const HERE = import.meta.dirname, LEVELS = [0, 1, 2, 3, 4];
 const PORTS = [
   ['energy_input_port', 'energy_in'], ['fluid_input_port', 'fluid_in'], ['fluid_output_port', 'fluid_out'], ['gas_input_port', 'gas_in'], ['gas_output_port', 'gas_out'],
-  ['item_input_port_working', 'item_in'], ['firebox', 'firebox'], ['firebox_working', 'firebox', { working: true }],
+  ['item_input_port_working', 'item_in'], ['item_input_port_plugged_working', 'item_in', { plugged: true }], ['item_output_port_plugged', 'item_out', { plugged: true }], ['firebox', 'firebox'], ['firebox_working', 'firebox', { working: true }],
   ['pipe_valve', 'valve'], ['pipe_valve_open', 'valve', { open: true }], ...LEVELS.map((level) => [`pressure_gauge_${level}`, 'gauge', { level }]),
 ];
 const packs = { pack: PORTS.map(([name, k, o = {}]) => [name, () => CHANGED[k](o)]) };
@@ -30,11 +30,13 @@ for (const [dir, list] of Object.entries(packs)) {
     fs.writeFileSync(file, JSON.stringify(model));
   }
   if (dir === 'pack') { // the belt at rest is the first drawing of the moving one
-    const file = path.join(B, 'item_input_port_working.json'), model = JSON.parse(fs.readFileSync(file)), moving = model.textures.a, still = moving.replace('_working_a', '_still');
-    const src = path.join(T, `${moving.split('/').pop()}.png`), { execFileSync } = await import('node:child_process');
-    execFileSync('magick', [src, '-crop', '64x64+0+0', '+repage', '-strip', '-define', 'png:exclude-chunks=date,time', path.join(T, `${still.split('/').pop()}.png`)]);
-    fs.writeFileSync(path.join(B, 'item_input_port.json'), JSON.stringify({ ...model, textures: { ...model.textures, a: still } }));
-    fs.writeFileSync(file, JSON.stringify({ parent: 'arffornia:block/item_input_port', textures: { a: moving } }));
+    for (const name of ['item_input_port', 'item_input_port_plugged']) {
+      const file = path.join(B, `${name}_working.json`), model = JSON.parse(fs.readFileSync(file)), moving = model.textures.a, still = 'arffornia:block/item_input_port_still';
+      const src = path.join(T, `${moving.split('/').pop()}.png`), { execFileSync } = await import('node:child_process');
+      if (name === 'item_input_port') execFileSync('magick', [src, '-crop', '64x64+0+0', '+repage', '-strip', '-define', 'png:exclude-chunks=date,time', path.join(T, 'item_input_port_still.png')]);
+      fs.writeFileSync(path.join(B, `${name}.json`), JSON.stringify({ ...model, textures: { ...model.textures, a: still } }));
+      fs.writeFileSync(file, JSON.stringify({ parent: `arffornia:block/${name}`, textures: { a: moving } }));
+    }
   }
   const px = (f) => { const b = fs.readFileSync(path.join(T, f)); return b.readUInt32BE(16) * b.readUInt32BE(20); };
   console.log(`\n${dir}`);
