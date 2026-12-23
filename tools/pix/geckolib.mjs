@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // .bbmodel (free format, per-face UV) -> GeckoLib: <name>.geo.json, <name>.animation.json, <name>.png, <name>_glowmask.png
-//   node tools/pix/geckolib.mjs <id> [--name <asset name>] [--out <dir>]
+//   node tools/pix/geckolib.mjs <id> [--name <asset name>] [--out <dir>] [--prune]
+// --prune leaves out the cubes and faces nobody can see (prune.mjs).
 // Reads concepts/pix/<id>/ (written by build.mjs) and writes out/geckolib/<id>/ by default.
 // The conversion follows Blockbench's own Bedrock codec, so GeckoLib renders what the viewer and Blockbench show:
 // x is mirrored (Bedrock space), up/down UVs are stored from their far corner with a negative size, and keyframe
 // values are already in Blockbench's keyframe signs (the kit converts world sense when it records them).
 import fs from 'node:fs';
 import path from 'node:path';
+import { prune } from './prune.mjs';
 
 const LOOP = { loop: true, hold: 'hold_on_last_frame', once: false };
 const LERP = new Set(['linear', 'catmullrom']);
@@ -102,7 +104,7 @@ function main(args) {
   if (!id) { console.error('usage: geckolib.mjs <id> [--name <asset name>] [--out <dir>]'); process.exit(2); }
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
   const name = opt('--name', id), src = path.join(root, 'concepts/pix', id), out = opt('--out', path.join(root, 'out/geckolib', id));
-  const bb = JSON.parse(fs.readFileSync(path.join(src, `${id}.bbmodel`), 'utf8'));
+  const full = JSON.parse(fs.readFileSync(path.join(src, `${id}.bbmodel`), 'utf8')), bb = args.includes('--prune') ? prune(full).json : full;
   const { geo, animation } = toGeckoLib(bb, name);
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, `${name}.geo.json`), JSON.stringify(geo, null, 1) + '\n');

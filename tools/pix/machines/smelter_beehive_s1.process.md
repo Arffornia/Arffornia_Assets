@@ -42,3 +42,24 @@ hand-placed blocks found again on the machine, the Firebox block's fire, and mor
 | Exhaust | chimney at the back with a cleaning door | smoke, `meta.fx` |
 
 The east stoke hole and the glowing joint round the drum are gone: neither had a source the player could see.
+
+## Third finish (`smelter_beehive_s3`, 2026-12-23, waits for the owner)
+
+The owner's points M3 to M5: it hardly read as brick, the ingot grew from nothing and slid at a constant speed, and the
+top input was far too imposing. Every shared part now comes from the kit (`docs/KIT.md`). The first finish stays in the
+game until he approves this one.
+
+| Step | Part in the model | Animation (6 s loop, one ingot) |
+|---|---|---|
+| Load | the Item Input Port sunk in the crown, its rim under 3 px above the brick; ore in its mouth | none |
+| Fire | the Firebox in the middle of the front; the same fire behind two stoke holes, west and north | flame drawings |
+| Pour | tap in the wall above the output side, mould on rails on an iron bench over the output port | 0.3 to 1.7 s: the metal runs and rises in the mould |
+| Unmould | the mould rolls under its hood and its end plate shuts it, 2.2 to 2.95 s | the ingot drops out of sight into the port and the mould comes back empty |
+| Output | the kit's item exit with its curtain, just below the hood | pushed from 3.1 s, through the curtain, faster and faster down the chute, taken at 5.8 s |
+| Byproduct | slag notch and pot, right of the fire | none, the bone budget is spent on the casting |
+| Exhaust | brick flue from the dome to the kit's chimney, which stands on the floor | smoke |
+
+The kiln's lower wall and crown go round three port blocks, so they are drawn with the kit's bricks (`brickAt`) on slabs
+that leave those cells empty: `brick()` only makes full masses.
+
+Export it with `node tools/pix/geckolib.mjs smelter_beehive_s3 --name smelter --prune`.
