@@ -9,6 +9,7 @@ test('gateOf: fit and physics gate the blockout, paint the texture phase, motion
   assert.equal(gateOf({ check: 'envelope', msg: '' }), 1);
   assert.equal(gateOf({ check: 'stability', msg: '' }), 1);
   assert.equal(gateOf({ check: 'detail', msg: 'below the benchmark' }), 3);
+  assert.equal(gateOf({ check: 'density', msg: '' }), 3);
   assert.equal(gateOf({ check: 'sweep', msg: '' }), 4);
 });
 

@@ -1,0 +1,73 @@
+{
+ "candidates": {
+  "cage": "/home/brian/Documents/arffornia/wt-assets-blocks/concepts/hand-blocks/boards/v2_cage.jpg",
+  "exo": "/home/brian/Documents/arffornia/wt-assets-blocks/concepts/hand-blocks/boards/v2_exo.jpg",
+  "silhouette": "/home/brian/Documents/arffornia/wt-assets-blocks/concepts/hand-blocks/boards/v2_silhouette.jpg",
+  "trappe": "/home/brian/Documents/arffornia/wt-assets-blocks/concepts/hand-blocks/boards/v2_trappe.jpg"
+ },
+ "jobs": {
+  "0c4a274b": {
+   "A": "trappe",
+   "B": "exo",
+   "pair": "exo|trappe"
+  },
+  "1c3bebf0": {
+   "A": "exo",
+   "B": "cage",
+   "pair": "cage|exo"
+  },
+  "36a2e6be": {
+   "A": "cage",
+   "B": "trappe",
+   "pair": "cage|trappe"
+  },
+  "4ebc4662": {
+   "A": "exo",
+   "B": "trappe",
+   "pair": "exo|trappe"
+  },
+  "69fd0cd0": {
+   "A": "exo",
+   "B": "silhouette",
+   "pair": "exo|silhouette"
+  },
+  "704912ea": {
+   "A": "trappe",
+   "B": "cage",
+   "pair": "cage|trappe"
+  },
+  "a0ccce46": {
+   "A": "silhouette",
+   "B": "trappe",
+   "pair": "silhouette|trappe"
+  },
+  "a8dd806a": {
+   "A": "cage",
+   "B": "silhouette",
+   "pair": "cage|silhouette"
+  },
+  "bb407e45": {
+   "A": "cage",
+   "B": "exo",
+   "pair": "cage|exo"
+  },
+  "c24f33df": {
+   "A": "trappe",
+   "B": "silhouette",
+   "pair": "silhouette|trappe"
+  },
+  "fa1060c2": {
+   "A": "silhouette",
+   "B": "cage",
+   "pair": "cage|silhouette"
+  },
+  "fd71fe60": {
+   "A": "silhouette",
+   "B": "exo",
+   "pair": "exo|silhouette"
+  }
+ },
+ "mode": "tournament",
+ "reference": "/home/brian/Documents/arffornia/wt-assets-blocks/concepts/hand-blocks/refs/reference.png",
+ "seed": 3420481458
+}
