@@ -51,7 +51,7 @@ function level(b, i, l) {
   // fins of the first stage stand straight out, as they do in flight
   if (L.gridfins && i) for (const a of [45, 135, 225, 315]) { const y = P(L.gridfins(t, i)), q = { origin: [0, y, 0], rotation: [0, a, 0] }; b.box(`${n}gf${a}`, [-11, y, R + 3], [11, y + 5, R + 22], pick({ up: fin('sst'), down: fin('sst'), all: flat('crb', 3) }), q); b.box(`${n}gfr${a}`, [-4, y - 2, R - 1], [4, y + 7, R + 4], flat('crb', 2), { ...q, hide: ['north'] }); }
   if (L.flaps) { wing(b, n + 'nf', L.nose[i][0] - 6, 34, 18, [0, 0], [52, 24]); const y = i > 1 ? 404 + t : i ? 200 + t : 10; wing(b, n + 'af', y, 35, 22, [0, 0], [84, 40]); }
-  if (L.pods && i === 1) for (const s of [-1, 1]) { const q = [s * 54, 0]; cyl(b, `${n}pod${s}`, q, P(10), P(130), 14, L.booster.skin, { sides: 8, cap: 'down' }); nose(b, `${n}podn${s}`, q, P(130), P(182), 14, L.booster.skin, 1.1, -s * 8); }
+  if (L.pods && i === 1) for (const s of [-1, 1]) { const q = [s * 51, 0]; cone(b, `${n}podb${s}`, q, P(-2), P(10), 9, 5, flat('gun', 1), { sides: 8, hide: ['up'] }); cyl(b, `${n}pod${s}`, q, P(10), P(130), 14, L.booster.skin, { sides: 8, cap: 'down' }); nose(b, `${n}podn${s}`, q, P(130), P(182), 14, L.booster.skin, 1.1, -s * 8); }
 }
 // a flap cut in 3 px columns: its lower and upper edges run straight from the root to the tip
 function wing(b, n, y, x0, w, low, high) { const N = Math.round(w / 3); for (const s of [-1, 1]) for (let k = 0; k < N; k++) { const u = k / (N - 1), a = low[0] + (low[1] - low[0]) * u, c = high[0] + (high[1] - high[0]) * u; b.box(`${n}${s}${k}`, [s * (x0 + k * 3), P(y + a), -8], [s * (x0 + k * 3 + 3), P(y + c), -4], pick({ north: shield, all: flat('crb', 2) }), { hide: k ? [s > 0 ? 'west' : 'east'] : [s > 0 ? 'west' : 'east'] }); } }
