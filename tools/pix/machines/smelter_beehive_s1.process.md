@@ -25,3 +25,41 @@ Arffornia_Mods (#234, #235) matches the model: the item input is the top middle 
 whose rim stands on the top face so a vanilla hopper set there pours into it; a firebox sits in the hatch, the
 output port low in the middle of the east side, and there is no energy port. One middle-layer brick may be a fluid
 output port for wood tar; the model shows no part for it.
+
+## Second finish (`smelter_beehive_s2`, 2026-12-23, waits for the owner)
+
+Same kiln, same steps, same ports. The owner asked for finer and less uniform textures, a base that is less square, the
+hand-placed blocks found again on the machine, the Firebox block's fire, and more smoke. This replaces the
+2026-12-09 wish for few flat colour areas. The first finish stays until he approves this one.
+
+| Step | Part in the model | Animation |
+|---|---|---|
+| Load | the Item Input Port's own blue mouth is the hopper (`port_in#*`), ore heap | none |
+| Fire | the Firebox block in the middle of the front (`firebox#*`), coal on its grate; the same fire behind the bars of two stoke holes, west and north | three flame drawings from the block's texture, glowing coal |
+| Melt and pour | the melt sits above the fire; tap over the output side (`tap#*`), mould on top of the output port (`mould#*`) | two pours per loop, the mould fills and sets |
+| Output | the Item Output Port with its chute (`port_out#*`) | the ingot slides down the chute |
+| Byproduct | slag notch, spout and pot, right of the fire | dark drip |
+| Exhaust | chimney at the back with a cleaning door | smoke, `meta.fx` |
+
+The east stoke hole and the glowing joint round the drum are gone: neither had a source the player could see.
+
+## Third finish (`smelter_beehive_s3`, 2026-12-23, waits for the owner)
+
+The owner's points M3 to M5: it hardly read as brick, the ingot grew from nothing and slid at a constant speed, and the
+top input was far too imposing. Every shared part now comes from the kit (`docs/KIT.md`). The first finish stays in the
+game until he approves this one.
+
+| Step | Part in the model | Animation (6 s loop, one ingot) |
+|---|---|---|
+| Load | the Item Input Port sunk in the crown, its rim under 3 px above the brick; ore in its mouth | none |
+| Fire | the Firebox in the middle of the front; the kit's coals and flames in it; the same fire behind two stoke holes, west and north | flame drawings, flicker |
+| Pour | tap in the wall above the output side, mould on rails on an iron bench over the output port | 0.3 to 1.7 s: the metal runs and rises in the mould |
+| Unmould | open hood beside the mould | the mould rolls under it (2.2 to 2.95 s), a puff of steam, the ingot drops through the mould's floor into the port, the mould comes back empty |
+| Output | the kit's item exit with its curtain, just below the hood | pushed from 3.3 s, through the curtain, faster and faster down the chute, taken at 5.85 s |
+| Byproduct | slag notch and pot, right of the fire | hot slag trickles while the fire burns (`glow` bone, the budget has no bone left for a drip) |
+| Exhaust | brick flue from the dome to the kit's chimney, which stands on the floor | smoke |
+
+The kiln's lower wall and crown go round three port blocks: `brick()` with `openings`. The ingot comes out hot and cools on
+the chute (`item.hot`).
+
+Export it with `node tools/pix/geckolib.mjs smelter_beehive_s3 --name smelter --prune`.
