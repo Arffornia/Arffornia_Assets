@@ -11,13 +11,13 @@ at once (owner, 2026-12-16). The animation follows a steel gear: ingot in, finis
 | Power in | the firebox is the boiler of a single-cylinder steam engine on its shoulder: the piston rod ends in a Scotch yoke (a brass fork) on the crank pin of a disk on the pinion shaft; the 6-tooth pinion drives the 12-tooth gear on the camshaft (2:1) | line-shaft workshop; Scotch-yoke steam engines | brick firebox (fuel port west), chimney, steam pipe, brass cylinder on a bracket, yoke `piston`, crank disk and pinion `drive`, gear on `line_shaft` | piston and yoke pump, crank disk, pinion and camshaft turn, exhaust puffs from the cylinder's straight exhaust pipe |
 | Drive | one camshaft along the back, in bearing pedestals at the two bay frames and at the east end, carries two bevel pairs (to the cranks), a timber wiper log (hammer), a grooved disk (press), a face cam (pusher) and a lobe cam (tank lever) | Brown and Sharpe automatics; tilt-hammer tappet shafts | `line_shaft` | turns once per beam step |
 | Transfer | two parallel cranks, each turned by a bevel pair off the camshaft, carry an orange walking beam on crank pins: the beam rises between the back rail and the front seats, lifts every part, carries it 16 px east, sets it down and returns below them (circular translation, radius 8) | walking-beam transfer (reheating furnaces, transfer presses) | `crank_a`, `crank_b`, `beam`; the back rail on the rail wall, the stop faces on the front apron (load and hearth saddles, the anvil, the press bolster, the bath rail), the beam in the slot between them | one circle per step |
-| 0 Load | an ingot drops from the hopper throat onto the load rails | gravity feed | hopper box in front of the roof edge, its rim standing above the deck, throat, port in (top west) | a bright cold ingot appears in the throat and falls |
+| 0 Load | an ingot drops from the hopper throat onto the load rails | gravity feed | the item input port of the kit (top west) over a closed throat | a bright cold ingot appears in the throat and falls |
 | 1 Heat | the part waits in a brick hearth whose back opens onto the firebox flue | rivet hearth | low brick hearth crown, its stack straight up through a flashed opening in the roof, glowing back wall, glowing fire doors on the firebox | the part comes out cherry red (`item_slot_1` stand-in: crimson with yellow-white scale, never the orange livery) |
 | 2 Hammer | the latch lets the timber helve fall on the part (blow 1); wiper 1 lifts it by the iron cleat under its belly and slips off (blow 2); wiper 2 lifts it back onto the latch | belly-helve tilt hammer | helve on its pin in two brackets on the back columns, iron head, cleat, anvil face on the lower body | two blows, part flattens to 0.8 then 0.65 of its height and lengthens |
 | 3 Press | the grooved disk pulls the yoke and ram down onto the flattened part on the bolster; under the ram it becomes the gear | grooved-cam press | iron press head under the roof, orange crown above the roof line, orange crosshead guided by its yoke against a guide block in the bay (nothing runs up through the head), bolster face on the lower body | ram down, hold, up, every step (idle on an empty step) |
 | 4 Bath | a lever off the east cam lifts the tar tank out of its pit around the gear (the rails pass through slots in its walls), then lowers it | Stockholm tar dipping | tank, lever on its post, pit, tar-stained bath rail | tank up until the tar covers the gear, hold, down, every step; the gear comes out with a dark tar coat and drips |
-| Out | the face cam swings the pusher arm, which pushes the gear off the front rail; it tips upright over the edge and drops into the out slot behind the port plate | kicker arm | `pusher`, out slot between the bath rail and the port plate, with cheeks and a lip; port out (low, south east) | arm sweeps every step, gear tips upright over the edge, drops full size into the slot and shrinks only below the lip |
-| Byproduct | smoke from the firebox chimney; the hearth fumes leave by their own stack | | two straight brick stacks through flashed roof openings | smoke from both mouths |
+| Out | the face cam swings the pusher arm, which pushes the gear off the front rail; it tips upright over the edge and drops onto the tray of the open exit | kicker arm | `pusher`, orange mouth with a tray, a back and two cheeks (low, south east) | arm sweeps every step, gear tips upright over the edge, drops at full size onto the tray, waits 1 s and goes |
+| Byproduct | smoke from the firebox chimney; the hearth fumes leave by their own stack | | two brick chimneys of the kit through the roof | smoke from both mouths |
 
 Timing: the machine repeats every 5 s = two camshaft turns (A and B); the `working` clip is 10 s, two repeats, because the two input locators take turns. Each turn the beam carries every part one stop
 east during its first half and returns under the rails during its second half. Parts sit on every other stop,
@@ -43,7 +43,7 @@ export; `item_out` has none.
 | `item_slot_0` | input stack | one whole trip in 10 s: appears at full size inside the closed throat under the input port, falls on the load rails, hearth, hammer (two blows), vanishes inside the closed press die |
 | `item_slot_1` | input stack | the same trip, 5 s later |
 | `item_slot_2` | result stack | every 5 s: appears inside the closed press die, bath, pushed off the rail, tips upright, drops onto the tray of the open exit, waits 1 s in view, goes |
-| `item_out` | output slot contents | static, over the tray of the exit, just in front of the working part |
+| `item_out` | output slot contents | static, on the tray of the exit, where the working part comes to rest: do not draw it while `item_slot_2` is below the rail |
 
 The renderer draws `item_slot_0..2` only while a recipe runs, at about 8 px across (the stand-ins' size), and
 `item_out` whenever the output slot holds items. It draws nothing for an empty slot. Scale tracks are part of the
@@ -128,8 +128,9 @@ Owner, 2026-12-23: "plutôt fan", change only the ports (K2), the black brick (K
 - **From the kit** (`docs/KIT.md`): item input, firebox at the drive cell, fluid input, all brick, floor, both chimneys, steam and
   tar pipes. The firebox is a whole block, so the gears and the engine moved 8.5 px east, clear of its cell.
 - **Fluid port cut to 7 px** (`depth`): the camshaft runs through the back of its cell. Its cams are smaller for the same reason.
-- **Exit made by hand**, the one rule of the kit still red (`kit-ports`). The kit's exit needs about 10 px (rim at 6, curtain at
+- **Exit made by hand**, so `kit-ports` is red. The kit's exit needs about 10 px (rim at 6, curtain at
   7.7, then the item); the tar tank, which has to enclose the rails, leaves 3. The part drops into an open orange mouth instead.
 - **Nothing grows in view**: the part appears in a closed throat, changes inside a die that closes round it, and leaves by the
   exit. This took a 10 s clip and no new bone (14, the limit of the size class).
+- **`kit-pipes` is red for both chimneys**: their smoke comes from the fire, and the fire does not move (see the last point).
 - The fire does not flicker: three more moving bones would pass that limit. In the game it burns at rest too, as the fire door of v8 did.

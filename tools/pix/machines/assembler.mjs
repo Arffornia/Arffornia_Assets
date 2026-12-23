@@ -127,11 +127,11 @@ const carried = (k, deg) => { const u = ((deg % 360) + 360) % 360; if (u >= 180)
 const fall = (deg) => { const u = Math.min(1, Math.max(0, (deg - T.drop[1]) / (T.drop[2] - T.drop[1]))); return u * u; };
 const THROAT = [27.6, 31.98], START_Y = 29.6;
 // each locator: p = [x, y, z] of its bottom centre, s = scale, r = pitch (deg). A part is always drawn at its full size:
-// it appears inside the hopper throat, becomes the finished part inside the closed press die, and leaves below the out lip
+// it appears inside the hopper throat, becomes the finished part inside the closed press die, and goes from the tray of the exit
 const HID = [0.02, 0.02, 0.02];
 // the hammer flattens the bar: what it loses in height it gains in length
 const spread = (q) => 1 + (1 - q) * 1.1;
-const PUSH_Z = 5.1, SWAP = 692, LOOP = 1440, HOT = [560, SWAP + 720];
+const PUSH_Z = 5.1, SWAP = 700, LOOP = 1440, HOT = [560, SWAP + 720];
 // an input part lives two loops of the machine (four beam steps): hopper, hearth, hammer, press
 function inputAt(deg) {
   if (deg < T.drop[0]) return { p: [XS[0], START_Y, LZ], s: HID };
@@ -149,8 +149,7 @@ function resultAt(deg) {
   if (deg < T.push[0]) return { p: [XS[4], RT, LZ], s: [1, 1, 1] };
   if (deg < T.push[1]) return { p: [XS[4], RT, LZ + PUSH_Z * seg(deg, T.push[0], T.push[1])], s: [1, 1, 1] };
   const chute = (deg) => {
-    // tips upright over the front rail edge, drops full size into the slot behind the port plate, and shrinks only
-    // once it is below the plate's top edge
+    // tips upright over the front rail edge, then drops at full size onto the tray of the exit
     const u = Math.min(1, Math.max(0, (deg - T.gone[0]) / (T.gone[1] - T.gone[0]))), tip = Math.min(1, u / 0.4), fall = Math.max(0, (u - 0.4) / 0.6);
     const a = rad(90 * ease(tip)), back = RAIL_Z[1][1] - (LZ + PUSH_Z);
     const y = RT + back * Math.sin(a) - SLOT.drop * fall * fall, z = RAIL_Z[1][1] - back * Math.cos(a) + (SLOT.z - RAIL_Z[1][1]) * tip;
@@ -271,10 +270,6 @@ export function build(b, { mat: plainMat }) {
     down(d) { d.fill((x, y) => ['ir', y % 4 === 0 || x % 16 === 0 ? 0 : 1]); },
   });
   const M = {
-    deck: mat('slate', {
-      top(d) { d.fill((x, y) => { const cx = x % 8, cy = (y + ((x >> 3) & 1) * 4) % 8; return cx === 7 || cy === 7 ? ['slate', 0] : hsh(x >> 1, y >> 1, 7) < 0.12 ? ['slate', 3] : null; }); d.rings(0, 0, d.w, d.h, [['slate', 0], ['cu', 2]]); },
-      side(d) { d.fill((x, y) => ['slate', y === 0 ? 4 : x % 6 === 5 ? 0 : 1]); for (let x = 9; x < d.w; x += 16) d.rect(x, 0, 3, 2, 'cu', 3); },
-    }),
     // embers on the back wall and under the crown of the hearth: bright at the bottom, sooty at the top
     embers: plainMat('soot', { all(d) { d.fill((x, y) => { const f = (d.h - y) / d.h, top = 0.45 + 0.5 * hsh(x, 0, 3); return f > top ? ['soot', hsh(x, y, 3) < 0.3 ? 2 : 1] : f > top - 0.2 ? ['ember', 2] : f > top - 0.45 ? ['ember', 3] : ['hot', hsh(x, y, 4) < 0.7 ? 2 : 3]; }); } }, { clean: true }),
     iron: mat('ir', {
@@ -330,16 +325,6 @@ export function build(b, { mat: plainMat }) {
       },
       side(d) { d.fill((x, y) => ['tar', y === 0 ? 3 : 1]); },
     }, { clean: true }),
-    cuPipe: mat('cu', { all(d) { d.fill((x, y) => ['cu', y === 0 || x === 0 ? 4 : y === d.h - 1 ? 1 : 2]); for (let x = 5; x < d.w; x += 8) d.vline(x, 0, d.h, 'cu', 0); } }),
-    port: (face) => mat('ir', {
-      [face](d) { d.rings(0, 0, d.w, d.h, [['cu', 3], ['ir', 1]]); d.rect(2, 2, d.w - 4, d.h - 4, 'soot', 1); d.hline(2, 2, d.w - 4, 'soot', 0); },
-      side(d) { d.fill((x, y) => ['cu', y === 0 ? 4 : y === d.h - 1 ? 1 : 2]); },
-    }),
-    panel: mat('ir', { south(d) { d.rings(0, 0, d.w, d.h, [['ir', 1], ['ir', 3]]); d.rect(2, 1, d.w - 4, d.h - 2, 'sig', 2); d.rect(d.w / 2 - 2, 1, 4, 2, 'cu', 4); d.px(3, 1, 'cu', 4); d.px(d.w - 4, 1, 'cu', 4); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 1]); } }),
-    hopper: plainMat('ir', {
-      side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : 2]); d.rings(0, 0, d.w, d.h, [['ir', 1], ['ir', 3]]); if (d.w > 6 && d.h > 6) { paintFace(d.sub(2, 2, d.w - 4, d.h - 4), false); d.hline(2, d.h - 3, d.w - 4, 'ir', 1); } },
-      up(d) { d.rect(0, 0, d.w, d.h, 'soot', 1); for (let y = 2; y < d.h - 1; y += 3) d.fill((x, yy) => (yy === y && x > 0 && x < d.w - 1 ? ['bar', hsh(x >> 2, y, 1) < 0.5 ? 4 : 3] : yy === y + 1 && x > 0 && x < d.w - 1 ? ['bar', 1] : null)); d.rings(0, 0, d.w, d.h, [['ir', 3]]); },
-    }, { clean: true }),    ram: mat('bar', { all(d) { d.rings(0, 0, d.w, d.h, [['bar', 1], ['bar', 4]]); d.rect(2, 2, d.w - 4, d.h - 4, 'bar', 3); for (let y = 3; y < d.h - 2; y += 4) d.hline(2, y, d.w - 4, 'bar', 2); }, down(d) { d.fill((x, y) => ['bar', (x + y) % 2 ? 4 : 3]); } }),
     shelf: mat('ir', { top(d) { d.fill((x, y) => ['bar', (x + y) % 4 === 0 ? 2 : 3]); d.rings(0, 0, d.w, d.h, [['ir', 1]]); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
     // review stand-ins only (dropped from the GeckoLib export): a blister-steel bar and the finished steel gear
     ingot: mat('bar', { all(d) { d.fill((x, y) => ['bar', y === 0 ? 4 : hsh(x, y, 8) < 0.3 ? 3 : 4]); d.rings(0, 0, d.w, d.h, [['bar', 2]]); }, top(d) { d.fill((x, y) => ['bar', hsh(x, y, 5) < 0.15 ? 3 : 4]); d.hline(0, 0, d.w, 'cu', 4); d.rings(0, 0, d.w, d.h, [['bar', 2]]); } }, { clean: true }),
@@ -360,8 +345,6 @@ export function build(b, { mat: plainMat }) {
       side(d) { d.fill((x, y) => { const h = hsh(x, 0, 6 + d.seed); return y < 1 + ((h * 4) | 0) && h < 0.6 ? ['tar', 1] : ['ir', y === 0 ? 4 : (x >> 2) % 2 ? 2 : 3]; }); },
       down(d) { d.fill((x, y) => ['ir', (x + y) % 4 === 0 ? 0 : 1]); },
     }),
-    fireDoor: mat('ir', { south(d) { d.rings(0, 0, d.w, d.h, [['ir', 1], ['ir', 3]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? (x % 2 ? ['ir', 1] : ['hot', y > d.h / 2 ? 4 : hsh(x, y, 3) < 0.5 ? 3 : 2]) : null)); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
-    fireDoorW: mat('ir', { west(d) { d.rings(0, 0, d.w, d.h, [['cu', 3], ['ir', 1]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? (x % 2 ? ['ir', 1] : ['hot', y > d.h / 2 ? 4 : 3]) : null)); }, side(d) { d.fill((x, y) => ['cu', y === 0 ? 4 : 2]); } }),
     // casing: orange panels in iron frames, one panel per block (16 texels), each with its own service detail
     apron: mat('ir', {
       south(d) {
@@ -396,10 +379,6 @@ export function build(b, { mat: plainMat }) {
       up(d) { d.fill((x, y) => ['ir', (x + y) % 5 === 0 ? 3 : 2]); },
       down(d) { d.fill((x, y) => ['ir', y % 4 === 0 ? 0 : 1]); },
     }),
-    stackCap: mat('ir', {
-      side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 1 : (x >> 1) % 3 === 0 ? 2 : 3]); },
-      up(d) { d.fill((x, y) => (x === 0 || y === 0 ? ['ir', 4] : x === d.w - 1 || y === d.h - 1 ? ['ir', 2] : ['soot', (x + y) % 3 === 0 ? 1 : 0])); },
-    }),
     // the raised roof: louvred sides (slat, shadow, slat) under an orange trim
     lantern: mat('ir', {
       side(d) { d.fill((x, y) => (y === 0 ? ['sig', 3] : (y % 2) ? ['ir', x % 8 === 0 ? 1 : 3] : ['soot', 1])); },
@@ -411,10 +390,6 @@ export function build(b, { mat: plainMat }) {
     panelBrand: mat('ir', { south(d) { d.rings(0, 0, d.w, d.h, [['ir', 3], ['ir', 1]]); d.hexMark(((d.w - 9) / 2) | 0, ((d.h - 8) / 2) | 0); }, side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
     panelPress: paint({ south(d) { paintFace(d); for (const y of [(d.h / 3) | 0, ((2 * d.h) / 3) | 0]) { d.hline(1, y, d.w - 2, 'sig', 4); d.hline(1, y + 1, d.w - 2, 'sig', 1); } } }),
     // the tar feed box: riveted hoops round an iron box, the fluid port on its back
-    feed: mat('ir', {
-      side(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x >> 2) % 2 ? 2 : 3]); for (let y = 3; y < d.h - 1; y += 5) { d.hline(0, y, d.w, 'ir', 4); d.hline(0, y + 1, d.w, 'ir', 0); } d.fill((x, y) => (y < 3 && hsh(x, 0, 6) < 0.4 ? ['tar', 2] : null)); },
-      top(d) { d.fill((x, y) => ['ir', x === 0 || y === 0 ? 4 : 2]); d.rect(2, 1, 3, 2, 'tar', 1); },
-    }),
     pressHead: mat('ir', {
       all(d) { d.rings(0, 0, d.w, d.h, [['ir', 0], ['ir', 3]]); d.fill((x, y) => (x > 1 && y > 1 && x < d.w - 2 && y < d.h - 2 ? ['ir', (x + y) % 6 === 0 ? 3 : 1] : null)); if (d.w > 6) { d.rivets(2, 2, d.w - 4, 'ir', { step: 3 }); d.rivets(2, d.h - 3, d.w - 4, 'ir', { step: 3 }); } },
       south(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : y === d.h - 1 ? 0 : (x * 3 + y) % 7 === 0 ? 3 : 2]); d.rivets(1, 1, d.w - 2, 'ir', { step: 2 }); d.rivets(1, d.h - 3, d.w - 2, 'ir', { step: 2 }); for (const x of [3, d.w - 4]) d.vline(x, 1, d.h - 2, 'ir', 0); },
@@ -442,7 +417,7 @@ export function build(b, { mat: plainMat }) {
   // owner (2026-12-19): stacks go straight up through the roof, never elbowed round it
   const stack = (name, box, o) => {
     const at = [(box.x[0] + box.x[1]) / 2, (box.z[0] + box.z[1]) / 2];
-    chimney(b, name, { at, y1: STACK_TOP, w: 6, top: 'crown', foot: false, bands: 0, cause: 'drive', ...o });
+    chimney(b, name, { at, y1: STACK_TOP, w: 6, top: 'crown', foot: false, bands: 0, cause: 'fuel', ...o });
   };
   stack('chimney', CHIM, { y0: 32, from: 'firebox_band', seed: 4 });
   brick(b, 'hearth_neck', { from: [-25, 22, -3.4], to: [-21, 28, -0.4], hide: [], seed: 5 });
@@ -470,7 +445,7 @@ export function build(b, { mat: plainMat }) {
   b.box('engine_cap', [ENG.x - 2.6, ENG.cyl[1], SZ - 3], [ENG.x + 2.6, ENG.cyl[1] + 1, SZ + 3], M.band);
   // through the open bay, so the steam leaves from a visible pipe rather than a gap in the roof
   pipe(b, 'exhaust', { path: [[ENG.x, ENG.cyl[1] + 1, SZ], [ENG.x, EXHAUST_TOP, SZ]], r: 1.1, carries: 'steam', from: 'engine_cap', to: 'air', cause: 'piston' });
-  pipe(b, 'steam_pipe', { path: [[-28.4, 32, SZ], [-28.4, 35.8, SZ], [ENG.x - 2.2, 35.8, SZ]], r: 1.1, carries: 'steam', from: 'firebox_band', to: 'engine_cyl', cause: 'drive' });
+  pipe(b, 'steam_pipe', { path: [[-28.4, 32, SZ], [-28.4, 35.8, SZ], [ENG.x - 2.2, 35.8, SZ]], r: 1.1, carries: 'steam', from: 'firebox_band', to: 'engine_cyl', cause: 'fuel' });
 
   // ---------------------------------------------------------------- camshaft along the back: big gear, bevels, wipers, press disk, cams
   b.box('shaft_post_3', [36.4, DECK, SZ - 1.6], [37.9, CY + 2.2, SZ + 1.6], M.iron);
@@ -720,8 +695,8 @@ export function build(b, { mat: plainMat }) {
       b.box('preview_item_slot_2_tar#9', [P2[0] - 1.1, RT + 1.8, LZ - 1.1], [P2[0] + 1.1, RT + 2.2, LZ + 1.1], M.gear);
     });
   }));
-  // in the out slot, on the lip above the port plate: the output stack stands there in view, drawn upright facing south
-  b.group('item_out', [XS[4], 15.6, SLOT.z + 1], () => {});
+  // the output stack stands on the tray of the exit, upright, facing south, where the working part comes to rest
+  b.group('item_out', [XS[4], 4, SLOT.z + 1], () => {});
 
   // ---------------------------------------------------------------- the working loop
   const D = range(720 + 1).map((q) => q);
