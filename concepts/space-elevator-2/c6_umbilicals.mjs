@@ -25,7 +25,7 @@ export function umbilicals(b) {
       b.box(`hs_head${s}`, [x - 8, y - 8, f + L - 9], [x + 8, y + 8, f + L - 3], plate('gun', { s: 40 })); b.box(`hs_face${s}`, [x - 7, y - 7, f + L - 3], [x + 7, y + 7, f + L], flange(r), { hide: ['north'] });
       // the latches that spring open just before the arm swings away
       b.group(`mv_qd_${n}`, [x, y, f + L - 7], () => { for (const q of [-1, 1]) b.box(`hs_latch${s}${q}`, [x + q * 8, y - 3, f + L - 8], [x + q * 10.6, y + 3, f + L + 0.5], plate('sig')); });
-      b.box(`lit_um${s}`, [x - 2, y + 8, f + L - 8], [x + 2, y + 9, f + L - 4], lamp(s > 0 ? 'lampT' : 'lampO'), { hide: ['down'] });
+      b.box(`lit_um${s}`, [x - 4, y + 8, f + L - 8.4], [x + 4, y + 10.4, f + L - 3.6], lamp(s > 0 ? 'lampT' : 'lampO'), { hide: ['down'] });
       if (s > 0) b.group('mv_rime', [x, y, f + 11], () => { for (const [i, z0, z1] of [[0, 12, 23], [1, 43, L - 9.5]]) { const zm = f + (z0 + z1) / 2; b.prism(`hs_rime${i}a`, [x, y, zm], 5.4, z1 - z0, 'z', coat, 8); b.prism(`hs_rime${i}b`, [x, y, zm + 1.5], 6.2, 3.4, 'z', coat, 8); for (const q of [-2.4, 2.4]) b.box(`hs_ice${i}${q}`, [x + q - 0.2, y - 12, f + z0 + 0.5], [x + q + 0.2, y - 4.4, f + z1 - 0.5], rime, { hide: ['up', 'down', 'north', 'south'] }); } });
     }, [0, -s * HOSE_A, 0]); }
   void black; void lamp;

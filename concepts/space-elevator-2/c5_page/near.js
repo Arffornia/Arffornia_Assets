@@ -22,6 +22,6 @@ export const NEAR = [
   ['Les propulseurs', 'Ils donnent la force du départ, puis reviennent se poser dans les bras.', 2, 3, 56, { 2: [13.4, 37.6, 9], 3: [13.4, 41.6, 9] }, { 2: [5.4, 36, 0], 3: [5.4, 40, 0] }],
   ['La coque', 'Tes couleurs, tes écussons et les marques de tes vols sont peints ici.', 0, 3, 56, { 0: [8, 39.6, 13], 1: [8, 42.4, 13], 2: [8, 46.5, 13], 3: [8, 50.6, 13] }, { 0: [0, 38.6, 0], 1: [0, 41.4, 0], 2: [0, 45.5, 0], 3: [0, 49.6, 0] }],
   ['Les bras qui attrapent', 'Ils se referment sur le propulseur qui revient, puis sur la fusée.', 2, 3, 56, { 2: [-10, 47.6, -1], 3: [-10, 51.7, -1] }, { 2: [-1, 41, -5], 3: [-1, 45, -5] }],
-  ['La grue', 'Elle prend chaque palette, la tourne dans le bon sens et la pose dans la soute.', 0, 3, 56, { 0: [10, 66, 1], 1: [10, 69, 1], 2: [10, 73, 1], 3: [10, 77, 1] }, { 0: [0, 62, -7], 1: [0, 65, -7], 2: [0, 69, -7], 3: [0, 73, -7] }],
+  ['La grue', 'Elle prend chaque palette, la tourne dans le bon sens et la pose dans la soute.', 0, 3, 60, { 0: [10, 55.2, 1], 1: [10, 63.1, 1], 2: [10, 71, 1], 3: [10, 78.9, 1] }, { 0: [0, 51.6, -7], 1: [0, 59.5, -7], 2: [0, 67.4, -7], 3: [0, 75.3, -7] }],
 ];
 export const stopsAt = (level) => NEAR.filter(([, , a, z]) => level >= a && level <= z).map(([name, line, , , fov, eye, target]) => ({ name, line, fov, eye: Array.isArray(eye) ? eye : eye[level], target: Array.isArray(target) ? target : target[level] }));

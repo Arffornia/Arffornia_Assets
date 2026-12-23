@@ -87,7 +87,7 @@ The production lint does not look into this folder and C5 would not pass it (ove
 
 ## Concept 6: the same rocket, every module rebuilt for close range
 
-Same grid, pivots, bones, clips and cycle as C5. Only the shapes and textures of the rocket and its pad changed; the ground stays C5.
+Same grid, pivots, bones, clips and cycle as C5. The two halves, rocket and ground, are one model since the third version.
 
 | File | Role |
 |---|---|
@@ -96,9 +96,27 @@ Same grid, pivots, bones, clips and cycle as C5. Only the shapes and textures of
 | `c6_model.mjs`, `c6_motion.mjs` | puts them together; C5 motion plus the small moving parts |
 | `c6_count.mjs`, `c6_views.mjs` | faces per module and level; close pictures per module |
 
-`c5_build`, `c5_seen` and `c5_clear` work on C6 by default, on C5 with `ROCKET=c5`.
+| `c6_ground`, `c6_ground_spec`, `c6_ground_motion`, `c6_floor`, `c6_lamp`, `c6_pipes`, `c6_pipe_kit`, `c6_tank`, `c6_winch`, `c6_power`, `c6_fence`, `c6_goods` | the ground: quays around the tower, slab that grows with the level, installations left and right |
+| `c6_heads.mjs` | the four tops of the ship: capsule, cabin, chequered needle, command dome |
+| `c6_bones.mjs`, `c6_groups.mjs`, `models/c6_groups.json` | the bones of the two draws; the list is measured, not guessed |
+| `c5_page/near.js` | the stops of "Regarder de près" |
 
-Bones new to the game all start with `mv_`, plus `soot_pit1` and `soot_pit2`. The model works without them, at rest:
-`mv_load mv_water mv_pump` (legs), `mv_lift`, `mv_fan mv_lock` (crane), `mv_ram_* mv_rod_*` (elbows of the arms), `mv_qd_* mv_rime` (hoses),
-`mv_lid mv_dlatch` (ship), `mv_hot2_* mv_hot1_*` (bells: orange, then dull red; hide both when cold).
-`mv_l0` shows at levels 1 and 2, `mv_l2` from 3, `mv_l3 mv_l3f mv_l3bl mv_l3br` at 4 only: an exporter that bakes one level melts or drops them.
+After a change of shape: build with `--full --page <tmp.html>`, `c5_seen.mjs <tmp.html>`, build again, then `c5_clear.mjs` and `c6_groups.mjs --write`.
+Render with Vulkan (`--use-angle=vulkan`): gl-egl drops meshes at random. C5 alone no longer builds from this folder, its stands moved; the history keeps it.
+
+## What the game export needs
+
+A draw holds 127 matrices, so the model is two draws. `models/c6_groups.json` gives each moving bone with its parent, its levels and its rest rotation.
+
+| Draw | Bones | At level 1, 2, 3, 4 |
+|---|---|---|
+| core: ship, boosters, deck, tower, crane, arms | 92 | 48, 50, 90, 90 |
+| ground: quays, goods, barriers, winch, tanks, gauges | 60 | 26, 31, 54, 60 |
+
+- No bone of one draw hangs from a bone of the other.
+- `levelOnly` lists the groups that wait for a level and then never move: melt them into the fixed mesh of that level, or drop them.
+- `turnedBy` names fixed parents with a rest yaw (stands, barriers, port gearbox): fold that yaw into the rest matrix of the moving child.
+- `sheave` turns about its own slanted axle and needs the three angles of `sheaveTurn`, in z-y-x order. `psi` turns about x.
+- On its way up a side pallet turns back by `-STAND_YAW`, so all four enter the hold straight.
+- Lamps: 16 classes of the current export plus `go` (lights of the launch post) and `warn` (barrier beacons), 18 in all. `cd` and `tl` stay the two countdowns. The longest prefix wins, the rest is `other`.
+- `badge*` and `mark*` are chosen once per flight count and never move.
