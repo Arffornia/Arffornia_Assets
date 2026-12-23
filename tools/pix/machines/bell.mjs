@@ -4,9 +4,9 @@
 // Process sheet: bell.process.md.
 import { hsh, M, oct, pulse, ramp, ring } from '../../../concepts/vessel-press/lib.mjs';
 import { V } from '../../../concepts/vessel-press/lib_v2.mjs';
-import { brick, chimney, dark, exhaust, exhaustTracks, exitTracks, fireTracks, floor, gauge, gaugeTracks, HIDDEN, itemExit, keysOf, metal, pipe, plated, port, rivets } from '../kit.mjs';
+import { brick, chimney, dark, exhaust, exhaustTracks, exitTracks, fireTracks, floor, gauge, gaugeTracks, HIDDEN, itemExit, keysOf, metal, pipe, plated, port, rivets, valve } from '../kit.mjs';
 
-const L = 8, UP = 10, RX = 20.6, PY = 19, FZ = 19.6, BOIL = [-18.6, 16.4];
+const L = 8, UP = 10, RX = 20.6, PY = 19, THROW = 9.4, FZ = 19.6, BOIL = [-18.6, 16.4];
 const DOWN = [6.15, 7.4];
 const OUT = { face: 'south', cell: [2, 0], closing: 'curtain', item: { size: [6, 2.2, 4.2], metal: ['iv', 4.5] } };
 const SPENT = { at: [20.5, -14], y0: 16, y1: 31.6, r: 1.7, face: 'east', carries: 'steam', from: 'spent_run', cause: 'bell', when: [[DOWN[0] + 0.1, DOWN[1]]] };
@@ -15,18 +15,18 @@ const DIAL = { at: [BOIL[0] - 1, 20.6, BOIL[1] + 4.5], face: 'south' };
 export const meta = {
   title: 'Settling vat', footprint: [3, 3], height: 3, tier: 1, density: true, hero: { yaw: 28, pitch: 24 },
   joints: {
-    bell: { type: 'prismatic', axis: 'y' }, weight: { type: 'revolute', axis: 'z' }, steam_valve: { type: 'revolute', axis: 'y' },
-    bolts_front: { type: 'prismatic', axis: 'z' },
+    bell: { type: 'prismatic', axis: 'y' }, weight: { type: 'revolute', axis: 'z' },
+    bolt: { type: 'prismatic', axis: 'x' },
     bath: { type: 'free', why: 'the level of the brine' }, pour: { type: 'free', why: 'liquor running from the tap' },
   },
   contacts: [
-    { a: 'rod*', b: 'ram_cyl*', why: 'the piston rod slides in its cylinder' }, { a: 'bolt_*', b: 'lug*', why: 'the bolt slides through its lug' },
-    { a: 'salt#*', b: 'liquor#*', why: 'salt lies in the brine' }, { a: 'stream', b: '*', why: 'liquor runs from the tap into the trough' }, { a: 'valve_wheel#3', b: 'valve_body', why: 'the stem turns in the body' }, { a: 'safety_lever#1', b: 'safety_post', why: 'the lever turns on its post' },
+    { a: 'rod*', b: 'ram_cyl*', why: 'the piston rod slides in its cylinder' }, { a: 'bolt#*', b: 'lug*', why: 'the bolt slides through its two lugs' }, { a: 'bolt#*', b: 'eye', why: 'the bolt goes through the eye of the bell' },
+    { a: 'salt#*', b: 'liquor#*', why: 'salt lies in the brine' }, { a: 'stream', b: '*', why: 'liquor runs from the tap into the trough' }, { a: 'safety_lever#1', b: 'safety_post', why: 'the lever turns on its post' },
   ],
   lint: { allow: [
     { a: 'strap', b: 'chimney_*', check: 'overlap', why: 'an iron strap round the brickwork' },
-    { a: 'rod*', b: 'ram_cyl*', check: 'overlap', why: 'the piston rod slides in its cylinder' }, { a: 'bolt_*', b: 'lug*', check: 'overlap', why: 'the bolt slides through its lug' },
-    { a: 'salt#*', b: 'liquor#*', check: 'overlap', why: 'salt lies in the brine' }, { a: 'valve_body', b: 'main#*', check: 'overlap', why: 'the pipe runs through the valve' }, { a: 'boiler_hoop*', b: 'boiler#*', check: 'overlap', why: 'a brass hoop round the drum' },
+    { a: 'rod*', b: 'ram_cyl*', check: 'overlap', why: 'the piston rod slides in its cylinder' }, { a: 'bolt#*', b: 'lug*', check: 'overlap', why: 'the bolt slides through its two lugs' }, { a: 'bolt#*', b: 'eye', check: 'overlap', why: 'the bolt goes through the eye of the bell' },
+    { a: 'salt#*', b: 'liquor#*', check: 'overlap', why: 'salt lies in the brine' }, { a: 'boiler_hoop*', b: 'boiler#*', check: 'overlap', why: 'a brass hoop round the drum' },
   ] },
 };
 
@@ -52,7 +52,6 @@ export function build(b) {
   brick(b, 'foot', { palette: 'red', from: [-23.4, 3, 9], to: [-8.4, 15, 21.6], seed: 5 });
   b.box('foot_top', [-23.8, 15, 8.4], [-8.02, 16, 22.2], frame);
   chimney(b, 'chimney', { at: [-17.9, -17.9], y0: 3, y1: 47.8, w: 7, top: 'crown', palette: 'red', from: 'hearth', cause: 'fire', door: 'north', seed: 4 });
-  // the kit's crown has no underside: this strap closes it
   b.box('strap', [-22.6, 38.8, -22.6], [-13.2, 40.2, -13.2], frame);
 
   // the vat
@@ -77,17 +76,17 @@ export function build(b) {
       b.box(`rod_${n}`, [s * 21 - 1.6, 17.45, -1.6], [s * 21 + 1.6, 34.4, 1.6], steel); b.box(`shoe_${n}`, [s * 21 - 2.8, 33.4, -3.2], [s * 21 + 2.8, 34.6, 3.2], frame);
       b.box(`cross#${s > 0 ? 4 : 3}`, [s * 13.5 - 1.4, 34.1, -3.2], [s * 13.5 + 1.4, 37.8, 3.2], frame);
     }
+    b.box('eye', [-1.9, 27.4, 17.7], [1.9, 32.8, 20.3], metal('gm', 4.6, rivets(4)));
     // the safety valve: a copper neck out of the bell, a cap on it, and a lever with a weight that holds the cap down
     b.box('safety_neck', [-5.4, 34.6, 6.8], [-1, 35.8, 11.2], metal('cu', 3.5)); b.box('safety_seat', [-5.8, 35.4, 6.4], [-0.6, 36.2, 11.6], brass); b.box('safety_hole', [-4.6, 36.2, 7.6], [-1.8, 36.24, 10.4], dark);
     b.box('safety_post', [-9.4, 34.6, 7], [-6.8, 36.9, 11], frame);
     b.group('weight', [-8, 37, 9], () => { b.box('safety_cap', [-5, 36.25, 7.2], [-1.4, 36.9, 10.8], brass); b.box('safety_lever#1', [-9.2, 36.4, 7.6], [6, 37.9, 10.4], steel); b.box('safety_lever#2', [2.4, 35.1, 7.2], [5.8, 37.8, 10.8], metal('or', 3)); });
   });
-  // a double bolt slides over the rim of the bell and holds it down under pressure
-  {
-    const bx = (name, x0, x1, y0, y1, [z0, z1], mat) => b.box(name, [x0, y0, z0], [x1, y1, z1], mat);
-    for (const [i, x] of [-4.5, 4.5].entries()) bx(`lug${i}`, x - 2, x + 2, 23.4, 32.6, [18.1, 19.9], metal('gm', 4.2, rivets(5)));
-    b.group('bolts_front', [0, 30.6, 19], () => { for (const [i, x] of [-4.5, 4.5].entries()) bx(`bolt_front#${i + 1}`, x - 1.2, x + 1.2, 29.72, 31.6, [16.6, 20.6], brass); bx('bolt_front#3', -6.2, 6.2, 29.9, 31.4, [19.95, 21.2], steel); bx('bolt_front#4', -2.2, 2.2, 29.4, 31.9, [19.9, 21.4], metal('rd', 3.5)); });
-  }
+  // a bolt holds the bell down under pressure: it runs through two lugs of the rim and the eye of the bell between them
+  for (const [i, x] of [-4.6, 4.6].entries()) b.box(`lug${i}`, [x - 1.5, 24.8, 18.1], [x + 1.5, 32.6, 20.4], metal('gm', 4.2, rivets(5)));
+  b.group('bolt', [0, 30.6, 19.2], () => {
+    b.box('bolt#1', [-7.2, 29.7, 18.4], [7, 31.6, 20.1], brass); b.box('bolt#2', [7, 28.9, 17.9], [8.8, 32.4, 20.7], metal('rd', 3.5)); b.box('bolt#3', [7.3, 29.9, 20.7], [8.5, 31.4, 22.6], steel);
+  });
 
   // the boiler, on its foot
   oct(b, 'boiler', [BOIL[0], 21.7, BOIL[1]], 4.5, 11.4, 'y', copper); for (const y of [16.75, 26]) oct(b, `boiler_hoop${y > 20 ? 2 : 1}`, [BOIL[0], y, BOIL[1]], 5, 1.4, 'y', brass);
@@ -95,13 +94,12 @@ export function build(b) {
   gauge(b, 'dial', DIAL);
 
   // steam in: one level from the boiler to each ram; steam out: the right ram's lid, the left one's draught in the chimney
-  pipe(b, 'main', { path: [[BOIL[0] + 4.5, PY, BOIL[1]], [-10.9, PY, BOIL[1]], [-10.9, PY, FZ], [RX, PY, FZ], [RX, PY, 3]], r: 1.3, carries: 'steam', from: 'boiler', to: 'ram_cyl_e', cause: 'fire' });
+  pipe(b, 'main', { path: [[BOIL[0] + 4.5, PY, BOIL[1]], [-10.9, PY, BOIL[1]], [-10.9, PY, FZ], [RX, PY, FZ], [RX, PY, 3]], r: 1.3, carries: 'steam', from: 'boiler', to: 'ram_cyl_e', cause: 'fire', clear: [[0, PY, FZ]] });
   pipe(b, 'branch', { path: [[-RX, PY, 11.95], [-RX, PY, 3]], r: 1.3, carries: 'steam', from: 'boiler', to: 'ram_cyl_w', cause: 'fire' });
   exhaust(b, 'spent', SPENT);
   pipe(b, 'spent_run', { path: [[RX, 21, -3], [RX, 21, -12.6]], r: 1.4, carries: 'steam', from: 'ram_cyl_e', to: 'spent', cause: 'bell' });
   pipe(b, 'draught', { path: [[-RX, 21, -3], [-RX, 21, -14]], r: 1.4, carries: 'steam', from: 'ram_cyl_w', to: 'chimney', cause: 'bell' });
-  const vx = 0; b.box('valve_body', [vx - 2.3, PY - 2.3, FZ - 2.3], [vx + 2.3, PY + 2.3, FZ + 2.3], brass);
-  b.group('steam_valve', [vx, 22.4, FZ], () => { b.box('valve_wheel#3', [vx - 0.7, 21, FZ - 0.7], [vx + 0.7, 23.3, FZ + 0.7], steel); b.box('valve_wheel#1', [vx - 2.4, 22, FZ - 0.8], [vx + 2.4, 23.2, FZ + 0.8], metal('rd', 3.5)); b.box('valve_wheel#2', [vx - 0.8, 22.01, FZ - 2.4], [vx + 0.8, 23.19, FZ + 2.4], metal('rd', 3.5)); });
+  valve(b, 'stop', { at: [0, PY, FZ], face: 'up', pipe: 'main', r: 1.3, wheel: 2.5 });
 
   // the tap reaches over the steam main and pours, in plain view, into the trough on the exit: the liquor sets inside and
   // comes out below as a cake
@@ -118,13 +116,13 @@ export function build(b) {
 }
 
 function clips(b) {
-  const lift = (t) => [0, UP * pulse(t, 3.4, 4.7, ...DOWN), 0], slide = (t) => [0, 0, 2.5 * pulse(t, 2.95, 3.3, 7.5, 7.85)];
+  const lift = (t) => [0, UP * pulse(t, 3.4, 4.7, ...DOWN), 0], slide = (t) => [THROW * pulse(t, 2.8, 3.35, 7.42, 7.95), 0, 0];
   const boil = (t) => pulse(t, 4.5, 6, 7.42, 7.98), rattle = (t) => (t > 0.3 && t < 2.8 ? 3 + 2.5 * Math.abs(Math.sin((t - 0.3) * Math.PI * 1.6)) : 0) * pulse(t, 0.3, 0.5, 2.6, 2.8);
   const level = (t) => 0.62 + 0.2 * ramp(t, 0, 3.2) - 0.42 * ramp(t, 3.4, 4.7) + 0.22 * ramp(t, 4.9, 8), run = (t) => { const k = pulse(t, 1.4, 1.6, 2.8, 3); return k < 0.03 ? HIDDEN : [k, 1, k]; };
   const T = (fn, len = L) => keysOf(fn, 0, len), hold = (v, len) => [[0, v], [len, v]];
   b.anim('working', L, {
-    ...fireTracks('fire', L), bell: { position: T(lift) }, weight: { rotation: T((t) => [0, 0, rattle(t)]) }, steam_valve: { rotation: T((t) => [0, 180 * pulse(t, 3, 3.5, 5.7, 6.05), 0]) },
-    bolts_front: { position: T(slide) },
+    ...fireTracks('fire', L), bell: { position: T(lift) }, weight: { rotation: T((t) => [0, 0, rattle(t)]) }, stop_wheel: { rotation: T((t) => [0, 180 * pulse(t, 3, 3.5, 5.7, 6.05), 0]) },
+    bolt: { position: T(slide) },
     bath: { scale: T((t) => [1, 1 - 0.45 * boil(t), 1]) },  pour: { scale: T(run) },
     ...exhaustTracks(b, 'spent', SPENT, L), ...exitTracks(b, 'out', OUT, { L, t0: 3.7, gone: 7.6 }), ...gaugeTracks(b, 'dial', DIAL, L, level),
   });
