@@ -90,10 +90,10 @@ function stands(o, L, share, taken = 0) {
 }
 // what the level adds or moves: rocket segments, tower bays, installations beside the quay, and the staked plot of the next one
 export function levelPose(o, L) {
-  const i = L.i; o.sg_top = { p: [0, L.top, 0] }; o.sg_inter = { p: [0, i === 1 ? -65 : i === 3 ? 65 : 0, 0], ...show(i > 0) }; o.sg_cap = show(i === 0); o.sg_pods = show(i === 1); o.sg_long = { p: [0, i === 3 ? 65 : 0, 0], ...show(i > 1) }; o.sg_extra = show(i === 3); o.nm_long = show(i > 1); o.nm_short = show(i < 2);
+  const i = L.i; o.sg_top = { p: [0, L.top, 0] }; const up = Math.max(0, L.top); o.sg_inter = { p: [0, up, 0], ...show(i > 0) }; o.sg_cap = show(i === 0); o.sg_pods = show(i === 1); o.sg_long = { p: [0, up, 0], ...show(i > 0) }; o.sg_extra = show(i === 3); o.nm_long = show(i > 0); o.nm_short = show(i === 0);
   o.bell1 = show(L.bells === 1); o.bell3 = show(L.bells === 3); o.bst = show(L.boosters);
-  for (const k of ['l', 'r']) { if (!L.boosters) o[`booster_${k}`] = show(false); o[`bt_${k}`] = { p: [0, i === 3 ? 65 : 0, 0] }; o[`bx_${k}`] = show(i === 3); }
-  o.tw_top = { p: [0, L.tow, 0] }; for (let b = 6; b < 9; b++) o[`bay${b}`] = show(b < 6 + i); o.arms = show(L.boosters);
+  for (const k of ['l', 'r']) { if (!L.boosters) o[`booster_${k}`] = show(false); o[`bt_${k}`] = { p: [0, up, 0] }; o[`bx_${k}`] = show(i === 3); }
+  o.tw_top = { p: [0, L.tow, 0] }; for (let b = 6; b < 10; b++) o[`bay${b}`] = show(b < [6, 7, 8, 10][i]); o.arms = show(L.boosters);
   ['winch', 'fuel', 'power'].forEach((n, k) => { o[`in_${n}`] = show(i > k); o[`plot_${n}`] = show(i === k); }); o.yard3 = show(i > 1); o.yard4 = show(i > 2);
 }
 function rest(o, L, c = { dy: 0, l: 0, r: 0 }) {

@@ -19,9 +19,9 @@ export const NEAR = [
   ['L\'ascenseur', 'La cabine monte dans la tour pendant que la grue charge.', 0, 3, 66, [6.4, E, -19], [0.4, 6, -9.4]],
   ['La table de lancement', 'Quatre pinces tiennent la fusée jusqu\'à ce que les moteurs poussent assez.', 0, 3, 50, [9.6, 24.4, 9.6], [2.6, 19.4, 1.6]],
   ['Les bras de remplissage', 'Ils remplissent la fusée, puis lâchent d\'un coup juste avant le départ.', 0, 3, 56, [7.6, 28.6, -7.4], [1.2, 27, -4.4]],
-  ['Les propulseurs', 'Ils donnent la force du départ, puis reviennent se poser dans les bras.', 2, 3, 56, { 2: [13.4, 37.6, 9], 3: [13.4, 41.6, 9] }, { 2: [5.4, 36, 0], 3: [5.4, 40, 0] }],
-  ['La coque', 'Tes couleurs, tes écussons et les marques de tes vols sont peints ici.', 0, 3, 56, { 0: [8, 39.6, 13], 1: [8, 42.4, 13], 2: [8, 46.5, 13], 3: [8, 50.6, 13] }, { 0: [0, 38.6, 0], 1: [0, 41.4, 0], 2: [0, 45.5, 0], 3: [0, 49.6, 0] }],
-  ['Les bras qui attrapent', 'Ils se referment sur le propulseur qui revient, puis sur la fusée.', 2, 3, 56, { 2: [-10, 47.6, -1], 3: [-10, 51.7, -1] }, { 2: [-1, 41, -5], 3: [-1, 45, -5] }],
-  ['La grue', 'Elle prend chaque palette, la tourne dans le bon sens et la pose dans la soute.', 0, 3, 60, { 0: [10, 55.2, 1], 1: [10, 63.1, 1], 2: [10, 71, 1], 3: [10, 78.9, 1] }, { 0: [0, 51.6, -7], 1: [0, 59.5, -7], 2: [0, 67.4, -7], 3: [0, 75.3, -7] }],
+  ['Les propulseurs', 'Ils donnent la force du départ, puis reviennent se poser dans les bras.', 2, 3, 56, { 2: [13.4, 37.6, 9], 3: [14.6, 45.6, 11] }, { 2: [5.4, 36, 0], 3: [5.4, 44, 0] }],
+  ['La coque', 'Tes couleurs, tes écussons et les marques de tes vols sont peints ici.', 0, 3, 56, { 0: [8, 39.6, 13], 1: [8, 46.5, 13], 2: [8, 46.5, 13], 3: [8, 54.6, 13] }, { 0: [0, 38.6, 0], 1: [0, 45.5, 0], 2: [0, 45.5, 0], 3: [0, 53.6, 0] }],
+  ['Les bras qui attrapent', 'Ils se referment sur le propulseur qui revient, puis sur la fusée.', 2, 3, 56, { 2: [-10, 47.6, -1], 3: [-10, 55.7, -1] }, { 2: [-1, 41, -5], 3: [-1, 49, -5] }],
+  ['La grue', 'Elle prend chaque palette, la tourne dans le bon sens et la pose dans la soute.', 0, 3, 60, { 0: [10, 55.2, 1], 1: [10, 63.1, 1], 2: [10, 71, 1], 3: [10, 86.8, 1] }, { 0: [0, 51.6, -7], 1: [0, 59.5, -7], 2: [0, 67.4, -7], 3: [0, 83.3, -7] }],
 ];
 export const stopsAt = (level) => NEAR.filter(([, , a, z]) => level >= a && level <= z).map(([name, line, , , fov, eye, target]) => ({ name, line, fov, eye: Array.isArray(eye) ? eye : eye[level], target: Array.isArray(target) ? target : target[level] }));

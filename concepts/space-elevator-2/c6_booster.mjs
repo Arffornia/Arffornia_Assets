@@ -2,7 +2,7 @@
 import { X, mk, mkc, beam, plate, armour, tube, chrome, steel, lamp, cyl, cone, onto, range, sideOf, pick, inside } from './c6_kit.mjs';
 import { PAD, BX, RB, FROST } from './c5_spec.mjs';
 import { boosterEngine } from './c6_engines.mjs';
-import { panel, band, arch, plumb, lattice, quilt, frost, tiles } from './c6_skins.mjs';
+import { panel, band, arch, plumb, lattice, quilt, foam, frost, tiles } from './c6_skins.mjs';
 
 const E = { sides: 8 }, UD = ['up', 'down'];
 // barrels 44 px high, a weld bead between them; the first two carry the black and white quarters that show the roll from the ground
@@ -23,7 +23,7 @@ export function booster(b, s) {
     cyl(b, `b_tank${k}`, o, PAD + 41, PAD + 217, RB - 3, barrel(PAD + 41), { ...E, cap: 'none' }); cyl(b, `b_hoop${k}`, o, PAD + 127, PAD + 131, RB + 0.6, steel('alu'), E);
     // corner straps on the outer faces: they stay clear of the frost
     for (const i of [1, 3, 5, 7]) onto(b, `b_rib${k}${i}`, o, 22.5 + i * 45, RB - 3, 4, 5, PAD + 41, PAD + 217, beam('hul', { s: 44, solid: 1 }), { hide: ['north', ...UD] });
-    b.group(`bx_${k}`, [x, PAD + 217, 0], () => { cyl(b, `b_tankx${k}`, o, PAD + 217, PAD + 282, RB - 3, barrel(PAD + 217), { ...E, cap: 'none' }); cyl(b, `b_hoopx${k}`, o, PAD + 216, PAD + 220, RB + 1.2, band('acc'), E); for (const i of [1, 3, 5, 7]) onto(b, `b_ribx${k}${i}`, o, 22.5 + i * 45, RB - 3, 4, 5, PAD + 217, PAD + 282, beam('hul', { s: 33, solid: 1 }), { hide: ['north', ...UD] }); });
+    b.group(`bx_${k}`, [x, PAD + 217, 0], () => { cyl(b, `b_tankx${k}`, o, PAD + 217, PAD + 347, RB - 3, barrel(PAD + 217), { ...E, cap: 'none' }); cyl(b, `b_hoopx${k}`, o, PAD + 216, PAD + 220, RB + 1.2, band('acc'), E); for (const i of [1, 3, 5, 7]) onto(b, `b_ribx${k}${i}`, o, 22.5 + i * 45, RB - 3, 4, 5, PAD + 217, PAD + 347, beam('hul', { s: 33, solid: 1 }), { hide: ['north', ...UD] }); });
     b.group(`bt_${k}`, [x, PAD + 217, 0], () => {
       // the collar the claw closes on: black armour between two lips
       cyl(b, `b_collar${k}`, o, PAD + 222, PAD + 246, RB + 1, grip, { ...E, cap: 'none' }); cyl(b, `b_lip${k}`, o, PAD + 246, PAD + 251, RB + 4.5, band('bnd'), E); cyl(b, `b_lip2${k}`, o, PAD + 217, PAD + 222, RB + 3.4, band('bnd'), E);
@@ -40,7 +40,8 @@ export function booster(b, s) {
     b.box(`b_link${k}62`, [x - s * 24, PAD + 62, -5], [x - s * 41, PAD + 70, 5], plate('gun'), { hide: ['east', 'west'] }); b.box(`b_pad${k}62`, [x - s * 36, PAD + 59, -8], [x - s * 41, PAD + 73, 8], plate('sig', { worn: 1 }), {}); void inn;
     // last level: swept tail fins and two gilded belts
     b.group(`mv_l3b${k}`, [x, PAD, 0], () => { for (const a of [0, s * 90, 180]) { const w = { origin: [x, PAD, 0], rotation: [0, a, 0] }; b.box(`l3_tail${k}${a}`, [x - 2.5, PAD + 34, 26], [x + 2.5, PAD + 104, 37], tiles, { ...w, hide: ['north'] }); b.box(`l3_tailb${k}${a}`, [x - 3, PAD + 34, 37], [x + 3, PAD + 82, 47], band('acc', 2), { ...w, hide: ['north'] }); }
-      for (const y of [110, 206]) cyl(b, `l3_belt${k}${y}`, o, PAD + y, PAD + y + 9, RB + 1.4, band('foil', 1), E); });
+      { const a = s * 62 * Math.PI / 180, q = [x + Math.sin(a) * 37.5, Math.cos(a) * 37.5]; cone(b, `l3_ofoot${k}`, q, PAD + 108, PAD + 120, 6, 10.5, plate('gun'), { ...E, hide: ['up'] }); cyl(b, `l3_otank${k}`, q, PAD + 120, PAD + 292, 10, foam, { ...E, cap: 'none' }); for (const y of [122, 203, 284]) cyl(b, `l3_oring${k}${y}`, q, PAD + y, PAD + y + 7, 11.2, band('bnd'), E); cone(b, `l3_onose${k}`, q, PAD + 291, PAD + 320, 10.4, 2.4, band('acc', 2), { ...E, hide: UD }); }
+      for (const y of [110, 206, 300]) cyl(b, `l3_belt${k}${y}`, o, PAD + y, PAD + y + 9, RB + 1.4, band('foil', 1), E); });
     b.box(`decal_emblem_b${k}`, [x - 6.4, PAD + 174, RB - 4], [x + 6.4, PAD + 187, RB + 1.4], X.blank, { hide: ['north'] });
     b.group(`soot_${k}`, [x, PAD, 0], () => cyl(b, `soot_b${k}`, o, PAD + 42, PAD + 104, RB - 2.65, X.sootLow, { ...E, cap: 'none' })); b.group(`soot2_${k}`, [x, PAD, 0], () => cyl(b, `soot_t${k}`, o, PAD + 132, PAD + 216, RB - 2.65, X.sootHigh, { ...E, cap: 'none' }));
     b.group(`frost_${k}`, [x, FROST.boost[0], 0], () => cyl(b, `frost_b${k}`, o, FROST.boost[0], FROST.boost[0] + FROST.boost[1], RB - 2.3, frost, { ...E, cap: 'none' }));

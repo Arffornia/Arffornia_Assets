@@ -29,6 +29,8 @@ export const VIEWS = {
   fences: [['a', rest, [60, [18.8, 1.8, -5.4], [13.4, 1.2, -3]]], ['b', { ...rest, level: 0 }, [56, [-17.4, 1.62, 1.6], [-13.5, 1, -1]]], ['terrain', { ...rest, level: 2 }, [64, [-31.6, 1.62, 15.6], [-34, 1.4, 9.4]]], ['terrain2', { ...rest, level: 1 }, [64, [27.4, 1.62, 15.6], [25, 1.4, 9.4]]]],
   post: [['a', rest, [60, [1.4, 1.62, 13.4], [0, 2.9, 9.2]]], ['b', rest, [46, [-2, 1.62, 11.6], [0, 1.4, 9.4]]], ['nuit', { ...rest, ...night }, [60, [1.4, 1.62, 13.4], [0, 2.9, 9.2]]]],
   whole: [...[0, 1, 2, 3].map((l) => [`face${l}`, { ...rest, level: l, fill: 0.5, load: 0 }, [56, [0, 13, 74], [0, 25, 0]]]), ...[0, 1, 2, 3].map((l) => [`niveau${l}`, { ...rest, level: l, fill: 0.5, load: 0, flights: [2, 5, 8, 20][l], stages: l + 1 }, [36, [34, 34, 58], [0, 35 + l * 2, 0]]])],
+  // the same eye for the four levels, from the arrival path and far enough back to see the whole tower
+  growth: [0, 1, 2, 3].map((l) => [`${l}`, { ...rest, level: l, flights: [2, 5, 8, 20][l], stages: l + 1 }, [54, [0, 6, 104], [0, 43, 0]]]),
 };
 // follow cameras: [bone, fov, eye and target relative to the bone]
 const FOLLOW = { hook: ['hook', 38, [3.5, 1.2, 4.5], [0, -0.8, 0]], booster: ['booster_r', 42, [7, 17.5, 7], [0, 14, 0]], ship: ['ship', 48, [15, 17, 2], [0, 5, -17]], bells: ['ship', 40, [4.5, -4.5, 6.5], [0, 0.2, 0]], bellsUp: ['ship', 42, [2.4, -5.5, 3.6], [0, 0, 0]], bbell: ['booster_r', 40, [3.6, -3.2, 4.6], [0, 0.4, 0]] };
