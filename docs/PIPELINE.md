@@ -69,7 +69,7 @@ gate decides. **Human**: Brian decides.
 | 4 | **Pick**: one image per machine and mark, plus notes on what to change in the brief | Human | `review.py` page (rows = marks, so the tier evolution reads left to right) | `concepts/picks/<round>.json` | Brian. Loop to 0 until he likes a set |
 | 5 | **Turnaround** of the picked image: front, side and top at the same scale | AI-assisted | `--view sheet`, or an image-edit workflow added to the lab later; optional image-to-3D (TRELLIS.2 / Hunyuan3D 2.1) as a proportion mesh, reference only (P5) | `concepts/<machine>/<mark>/sheet.png`, optional `ref.obj` | human check: same machine in every view |
 | 6 | **Translation sheet**: the part list (each mechanism to cubes / n-gon compounds / texture), joints with axes and limits, ports on block cells, footprint, budget class, and what is painted rather than modelled | AI-assisted | agent draft, from the sheet and the rules below | `concepts/<machine>/<mark>/translation.md` | Brian approves |
-| 7 | **Blockout**: primary shapes first, at 16 px/block (32 for the older mocks), the concept and sheet as Blockbench reference images, the optional mesh as an underlay | AI-assisted | the kit (`tools/da/kit.mjs`) for generated models; Blockbench + MCP plugin to edit in the app | `.bbmodel` | lint after every pass |
+| 7 | **Blockout**: primary shapes first, at 16 px/block for the machines of `tools/pix` (32 for the older ones), the concept and sheet as Blockbench reference images, the optional mesh as an underlay | AI-assisted | the kit (`tools/da/kit.mjs`) for generated models; Blockbench + MCP plugin to edit in the app | `.bbmodel` | lint after every pass |
 | 8 | **Lint**: plausibility, grid, ports, sweeps, **cantilevers, belts, gears, joint kinematics** | Automated | `npm run lint` (CI gate) | `out/lint/<id>.{md,json,png}` | errors block the PR |
 | 9 | **Texture**: project the concept onto the blockout faces as a base, quantise to the DA ramps, then paint by hand (bolts, seams, grime) and the glowmask | AI-assisted + human | projection script (to build, experimental) + Blockbench paint | texture + `_glowmask.png` | texel check (lint) |
 | 10 | **Animation**: `working` / `idle` loops and `packaged` → `deploy` for multiblocks, with joints declared | AI-assisted | Blockbench animator or the kit; the lint's `kinematics` + `sweep` | animations in the `.bbmodel` | lint (no interpenetration, limits, seams, deploy ends at rest) |
@@ -111,7 +111,7 @@ These rules keep the look of the concept without the "rotated vanilla blocks" fa
    - an 8- or 12-gon compound (`name#n`) only where the part turns or is the hero of the
      silhouette (flywheel, crucible, column);
    - otherwise a square section with a painted bevel.
-5. **Texel density** is 16 px/block for the machines of `tools/pix`, 32 for the older mocks (D5). Use one hue-shifted ramp per material (dark
+5. **Texel density** is 16 px/block for the machines of `tools/pix`, like the blocks beside them (`docs/TEXTURE-DENSITY.md`), and 32 px/block for the older ones (D5). Use one hue-shifted ramp per material (dark
    structure, painted panel, bare steel, accent), shaded from the top left as the style guide asks.
 6. **Mechanisms must be real:**
    - every hinge on a pin;

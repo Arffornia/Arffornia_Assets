@@ -182,6 +182,13 @@ Use `tools/pix/detail.mjs` for brick, iron and decks, `cutBox` for masses that a
 `tools/pix/blockpart.mjs` to put the hand-placed ports and Firebox on the assembled machine with their own texels.
 Too much detail fails as well: the first draft of the Smelter's second finish was noise at 13% lone texels.
 
+## Start from the kit (Brian, 2026-12-23)
+
+`docs/KIT.md` is the list of shared parts: ports, brick, floor, chimney, pipes and exhaust, item exit, gauge, lamp, frame, panel.
+Never redraw one of them on a machine. Copy `tools/pix/machines/kit_corner.mjs` as a start. As soon as a model uses one
+part of the kit, the lint refuses what kept coming back: a port that is not the player's block, a brick with two colours, a part through another, a product that grows from
+nothing or falls at a constant speed, a pipe with no purpose, a floor of your own. A part is missing or wrong? Change the kit.
+
 ## Mechanics must be proven, not eyeballed
 
 Brian's rule (Nov 2026): every mechanism follows real-world physics, and a deterministic check proves it.
