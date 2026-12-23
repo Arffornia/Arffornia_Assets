@@ -1,4 +1,4 @@
-# Assembler (tier 1, spec 028, direction C3 walking beam), version 4: process sheet
+# Assembler (tier 1, spec 028, direction C3 walking beam), version 9: process sheet
 
 A small 1800s parts shop laid out as one line: five stops, 16 px (one block) apart, left (west) to right (east)
 along the front. One camshaft along the back turns once per beam step; every tool hangs off it.
@@ -19,7 +19,7 @@ at once (owner, 2026-12-16). The animation follows a steel gear: ingot in, finis
 | Out | the face cam swings the pusher arm, which pushes the gear off the front rail; it tips upright over the edge and drops into the out slot behind the port plate | kicker arm | `pusher`, out slot between the bath rail and the port plate, with cheeks and a lip; port out (low, south east) | arm sweeps every step, gear tips upright over the edge, drops full size into the slot and shrinks only below the lip |
 | Byproduct | smoke from the firebox chimney; the hearth fumes leave by their own stack | | two straight brick stacks through flashed roof openings | smoke from both mouths |
 
-Timing: one working loop = 5 s = two camshaft turns (A and B). Each turn the beam carries every part one stop
+Timing: the machine repeats every 5 s = two camshaft turns (A and B); the `working` clip is 10 s, two repeats, because the two input locators take turns. Each turn the beam carries every part one stop
 east during its first half and returns under the rails during its second half. Parts sit on every other stop,
 so a turn moves two parts and the tools on the other stops work while the beam is down:
 - turn 1 (0-2.5 s): beam carries hearth -> hammer and press -> bath; the hopper drops the next ingot; the hammer
@@ -40,10 +40,10 @@ export; `item_out` has none.
 
 | Bone | Recipe stage it shows | Path in `working` |
 |---|---|---|
-| `item_slot_0` | input stack | appears in the hopper throat, drops on the load rails, carried to the hearth; shrinks out at the hearth as `item_slot_1` grows in |
-| `item_slot_1` | input stack, being worked (scaled flat by the hammer) | hearth -> hammer (two blows) -> press; shrinks out under the ram as `item_slot_2` grows in |
-| `item_slot_2` | result stack | press -> bath (dipped) -> pushed off the rail, tips upright and drops into the out slot, shrinking below the lip |
-| `item_out` | output slot contents | static, standing in the out slot on the lip above the port plate (drawn upright, facing south) |
+| `item_slot_0` | input stack | one whole trip in 10 s: appears at full size inside the closed throat under the input port, falls on the load rails, hearth, hammer (two blows), vanishes inside the closed press die |
+| `item_slot_1` | input stack | the same trip, 5 s later |
+| `item_slot_2` | result stack | every 5 s: appears inside the closed press die, bath, pushed off the rail, tips upright, drops onto the tray of the open exit, waits 1 s in view, goes |
+| `item_out` | output slot contents | static, over the tray of the exit, just in front of the working part |
 
 The renderer draws `item_slot_0..2` only while a recipe runs, at about 8 px across (the stand-ins' size), and
 `item_out` whenever the output slot holds items. It draws nothing for an empty slot. Scale tracks are part of the
@@ -122,3 +122,14 @@ From the owner's review of v4 (2026-12-18): likes it, one more pass (option A). 
   clusters); a forged iron hammer head with bright edges and an orange band; glossy tar (reflected streak, lit rim).
 - Footprint, ports, item locators and station order unchanged; one clip waiver removed (bay walls), none added.
 
+## Version 9 loop notes
+
+Owner, 2026-12-23: "plutôt fan", change only the ports (K2), the black brick (K4) and the chimney top (K5).
+- **From the kit** (`docs/KIT.md`): item input, firebox at the drive cell, fluid input, all brick, floor, both chimneys, steam and
+  tar pipes. The firebox is a whole block, so the gears and the engine moved 8.5 px east, clear of its cell.
+- **Fluid port cut to 7 px** (`depth`): the camshaft runs through the back of its cell. Its cams are smaller for the same reason.
+- **Exit made by hand**, the one rule of the kit still red (`kit-ports`). The kit's exit needs about 10 px (rim at 6, curtain at
+  7.7, then the item); the tar tank, which has to enclose the rails, leaves 3. The part drops into an open orange mouth instead.
+- **Nothing grows in view**: the part appears in a closed throat, changes inside a die that closes round it, and leaves by the
+  exit. This took a 10 s clip and no new bone (14, the limit of the size class).
+- The fire does not flicker: three more moving bones would pass that limit. In the game it burns at rest too, as the fire door of v8 did.
