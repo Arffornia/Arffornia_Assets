@@ -188,10 +188,15 @@ test('an exhaust that names a clip the machine does not have is refused', () => 
   assert.match(check(json, 'pipes').join(), /spent .* clip blocked/);
 });
 const cut = (more = () => {}) => small((b) => { port(b, 'tar', { kind: 'fluid_in', face: 'north', cell: [0, 0], depth: 7 }); more(b); });
+test('a cut port of a kind the kit does not know is a finding, not a crash', () => {
+  const json = cut(); json.arffornia.kit[0].o.kind = 'nope';
+
+  assert.match(check(json, 'copy').join(), /the kit refuses port/);
+});
 test('a cut port whose depth was made too small by hand is refused', () => {
   const json = cut(); json.arffornia.kit[0].o.depth = 4;
 
-  assert.match(check(json, 'copy').join(), /the kit refuses port tar: depth 4 is not between 7 and 16/);
+  assert.match(check(json, 'copy').join(), /the kit refuses port tar: depth 4 is neither 16, the whole block, nor between 7 and 10.6/);
 });
 test('a cut port that lost the plate behind it is refused', () => {
   const json = cut(); json.elements = json.elements.filter((e) => e.name !== 'port_tar#0');
