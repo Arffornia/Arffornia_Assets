@@ -7,6 +7,7 @@
   "detachHz": 20,
   "portMinPx": 6,
   "portCentreTolPx": 1,
+  "portBlockInsetPx": 1.1,
   "texelsPerBlock": 32,
   "texelErr": 0.25,
   "texelWarn": 0.1,

@@ -21,10 +21,11 @@ const STEPS = [[14.5, 5.5, 20, 24, false], [12.5, 4.5, 24, 28, true], [10, 3.6, 
 export const meta = {
   title: 'Smelter (stepped kiln, second finish)', note: 'Ore to ingots in a coal-fired brick kiln. Tier 0.', footprint: [3, 3], height: 3, tier: 0,
   density: true,
-  ports: [{ id: 'out', kind: 'item', face: 'east', cell: [1, 0], block: 'item_output_port' }],
+  ports: [{ id: 'out', kind: 'item', face: 'east', cell: [1, 0], block: 'item_output_port' },
+    { id: 'in', kind: 'item', face: 'up', cell: [1, 1], block: 'item_input_port' }, { id: 'firebox', kind: 'fuel', face: 'south', cell: [1, 0], block: 'firebox' }],
   process: [
     { name: 'ore mouth', parts: ['port_in#*', 'ore#*'] },
-    { name: 'firebox', parts: ['firebox#*', 'fire_back'] },
+    { name: 'firebox', parts: ['port_firebox#*', 'fire_back'] },
     { name: 'stoke holes', parts: ['stoke_*'] },
     { name: 'tap and mould', parts: ['tap#*', 'mould#*'] },
     { name: 'output port', parts: ['port_out#*', 'port_out'] },
@@ -85,12 +86,12 @@ export function build(b) {
     const over = face === 'south' ? near(Math.abs(u), 10) * near(Math.abs(y - 20), 7) : face === 'west' || face === 'north' ? near(Math.abs(u), 7) * near(Math.abs(y - 17), 6) : 0;
     return Math.min(0.8, crown * 0.8 + over * 0.75 + (y < 5 ? 0.2 : 0));
   };
-  const wall = (y1, seed, soldier) => (from, to) => paintAt(from, to, (g) => {
+  const wall = (y1, seed, soldier) => (from, to, n) => paintAt(from, to, (g) => {
     const [x, y, z] = g.p, across = g.face === 'south' || g.face === 'north' ? x : z;
     if (g.face === 'up') { const flat = Math.abs(x) > Math.abs(z) ? z : x, k = Math.floor(flat + 64); return k % 4 === 3 ? ['mortar', 1] : [hsh(k >> 2, 1, seed) < 0.08 ? 'clay' : hsh(k >> 2, 1, seed) > 0.9 ? 'burnt' : 'redbrick', hsh(k >> 2, 2, seed) < 0.35 ? 2 : 3]; }
     const v = Math.floor(y1 - y);
     if (soldier && v === 0) return ['mortar', hsh(g.x, 3, seed) < 0.3 ? 3 : 2];
-    return brick(g.x + (g.face.length * 3), v, seed + g.face.charCodeAt(0), { soldier, soot: soot(g.face, across, y) });
+    return brick(g.x + (g.face.length * 3), v, seed + g.face.charCodeAt(0) + n * 13, { soldier, soot: soot(g.face, across, y) });
   });
   cutBox(b, 'base', 3.01, 20, R, C, wall(20, 21, false));
   STEPS.forEach(([r, c, y0, y1, soldier], i) => cutBox(b, `dome_${i + 1}`, y0, y1, r, c, wall(y1, 31 + i * 7, soldier)));
@@ -135,7 +136,7 @@ export function build(b) {
   [[-2.6, 45.4, -2.2, 2.4, 20], [2.4, 45.2, 1.6, 2.6, 50], [-1.8, 45, 2.8, 2, 70], [2.6, 44.9, -3, 1.9, 10], [0.2, 46, -0.2, 1.9, 35], [-4, 44.8, 0.6, 1.5, 60]].forEach(([x, y, z, s, a], i) => box(`ore#${i + 2}`, [x - s, y - s * 0.8, z - s], [x + s, y + s * 0.8, z + s], oreFn, { origin: [x, y, z], rotation: [0, a, 0] }));
 
   // ---------------------------------------------------------------- front: the Firebox block, its flames drawn frame by frame
-  blockPart(b, 'firebox', 'firebox', 'south', [0, 8, 16], { keep: (el, i) => i > 0 && i !== 5, clip: [[-8, 0, 15.6], [8, 16, 24]] });
+  blockPart(b, 'port_firebox', 'firebox', 'south', [0, 8, 16], { keep: (el, i) => i > 0 && i !== 5, clip: [[-8, 0, 15.6], [8, 16, 24]] });
   const cold = (g) => { const h = hsh(g.x >> 1, g.y >> 1, g.seed); return g.y >= g.h - 2 ? ['soot', h < 0.4 ? 4 : 3] : ['soot', h < 0.25 ? 2 : (g.x + (g.y >> 2) * 3) % 6 === 5 ? 0 : 1]; };
   // the Firebox block's own flame texture: 12 x 9 texels per frame, frames 64 px apart
   // the tongues are stretched upwards, since the coals and the grate bars hide the lowest rows

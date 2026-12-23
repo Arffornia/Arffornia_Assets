@@ -3,6 +3,7 @@
 import { checkCantilevers, checkBelts, checkKinematics } from './mechanics.mjs';
 import { PX, TOL, skeleton, poseAt, obbs, aabb, sat, contains, volume, faces, coplanarOverlap, hull, insideDistance, stemOf } from './geom.mjs';
 import { density } from '../pix/density.mjs';
+import { hasBlock } from '../pix/blockpart.mjs';
 
 const pct = (v) => `${Math.round(v * 100)}%`;
 
@@ -203,8 +204,10 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     if (!collar) { add('ports', 'error', `port ${p.id} (${p.kind || 'item'}, ${p.face} [${cell}]) has no collar element named port_${p.id}.`); continue; }
     // the player's own port block stands in the wall (blockpart.mjs): the whole block is measured, not one collar
     const b = aabb(collar); for (const o of whole) { const q = aabb(o); b.min = b.min.map((v, i) => Math.min(v, q.min[i])); b.max = b.max.map((v, i) => Math.max(v, q.max[i])); }
-    const flush = s > 0 ? b.max[k] : b.min[k];
-    if (Math.abs(flush - plane) > TOL * 5) add('ports', 'error', `port ${p.id}: collar is ${px(Math.abs(flush - plane))} px from the ${p.face} boundary; a neighbour's belt or pipe will not meet it.`, [collar.name]);
+    if (p.block && !hasBlock(p.block)) { add('ports', 'error', `port ${p.id}: no hand-placed block is called ${p.block}.`); continue; }
+    const flush = s > 0 ? b.max[k] : b.min[k], inset = (plane - flush) * s;
+    // a real block's front may lie a little behind its cell, and a lip that would leave the footprint is pulled in
+    if (inset < -TOL * 5 || inset > (p.block ? rules.portBlockInsetPx * PX : TOL * 5)) add('ports', 'error', `port ${p.id}: collar is ${px(Math.abs(flush - plane))} px from the ${p.face} boundary; a neighbour's belt or pipe will not meet it.`, [collar.name]);
     const off = inPlane.map((ax) => (b.min[ax] + b.max[ax]) / 2 - centre[ax]);
     if (Math.max(...off.map(Math.abs)) > rules.portCentreTolPx * PX) add('ports', 'error', `port ${p.id}: collar centre is off the block cell centre by (${off.map(px).join(', ')}) px.`, [collar.name]);
     const size = inPlane.map((ax) => (b.max[ax] - b.min[ax]) / PX);
@@ -253,6 +256,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   }
 
   // 8b. texture density, for models that declare it (docs/TEXTURE-DENSITY.md)
+  if (!meta.density && meta.kind === 'machine') add('density', 'warn', 'arffornia.density is not set: the texture is not checked against docs/TEXTURE-DENSITY.md. Every new machine declares `density: true`.');
   if (meta.density) {
     const d = density(json), top = rules.density;
     if (d.flat > top.flat) add('density', 'error', `${pct(d.flat)} of the texels lie in one-colour patches of more than 20 (max ${pct(top.flat)}): too smooth. Flattest: ${d.flattest.join(', ')}.`);

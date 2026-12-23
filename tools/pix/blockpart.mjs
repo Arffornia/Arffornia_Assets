@@ -8,6 +8,7 @@ const PACK = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../.
 const cache = new Map();
 const once = (key, make) => { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); };
 export const blockTexture = (name) => once(`t:${name}`, () => readPng(fs.readFileSync(path.join(PACK, 'textures/block', `${name}.png`))));
+export const hasBlock = (name) => fs.existsSync(path.join(PACK, 'models/block', `${name}.json`));
 const blockModel = (name) => once(`m:${name}`, () => JSON.parse(fs.readFileSync(path.join(PACK, 'models/block', `${name}.json`), 'utf8')));
 
 // Block space (0..16, front towards -z) to model space around the block centre. `inv` is the way back.

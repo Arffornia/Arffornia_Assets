@@ -18,10 +18,11 @@ replaces the 2026-12-09 direction for the Smelter ("few large flat colour areas"
 | 5 | **Every material has a unit** (brick, plate, plank) and each unit has its own tone. One in ten differs clearly. | reviewer |
 | 6 | **Wear follows use**: soot over the fire and at the crown, rust and soot on the floor in front of the openings. | reviewer |
 | 7 | **No wall is a plain square.** A mass wider than a block has cut corners, a step, a post or a band. | lint `relief`, reviewer |
-| 8 | **The player's blocks are found again.** Each port or firebox placed by hand is on the assembled machine, in its own cell, with its own shape and texels. | lint `ports` with `block`, reviewer |
+| 8 | **The player's blocks are found again.** Each port or firebox placed by hand is on the assembled machine, in its own cell, with its own shape and texels. | lint `ports` with `block`: it exists, stands in its cell and its front is at the boundary. Shape and texels: reviewer |
 | 9 | **Every energy has a visible, linked source**: fire, shaft, cable or pipe, followed by eye from the port to the part it drives. | reviewer |
 
-Rules 1 to 3 are errors for a model whose `meta` says `density: true`. Every new machine declares it.
+Rules 1 to 3 are errors for a model whose `meta` says `density: true`. Every new machine declares it: the lint warns when
+a machine does not, and the older ones keep that warning until they are repainted. They gate from phase P3.
 
 ## Where the numbers come from
 
@@ -35,9 +36,10 @@ Rules 1 to 3 are errors for a model whose `meta` says `density: true`. Every new
 | Bell vessel, version 2 | liked | 0.38 | 0.65 | 0.05 |
 | Great wheel press, version 2 | liked | 0.39 | 0.61 | 0.05 |
 | Assembler | accepted | 0.28 | 0.64 | 0.11 |
-| Smelter, second finish | to be judged | 0.24 | 0.54 | 0.09 |
+| Smelter, second finish | to be judged | 0.24 | 0.55 | 0.08 |
 
-The limits sit between the liked and the disliked models. Six models are a small sample: when the owner's verdict and
+`flat` and `repeat` sit between the liked and the disliked models. `lone` does not separate them: it is a ceiling just
+above the grainiest accepted model, against noise added to pass the other two. Six models are a small sample: when the owner's verdict and
 the numbers disagree, his verdict is right and the limit moves. The bare share does not separate them (great wheel
 0.59, first Smelter 0.57), so it stays a hint. The numbers cannot see ugliness: they only stop a smooth, a wallpapered
 or a noisy model from reaching a reviewer.
@@ -45,9 +47,11 @@ or a noisy model from reaching a reviewer.
 ## How to meet it
 
 - `tools/pix/detail.mjs`: `brick` (bond with a tone per brick, chips, soot), `iron` (seams, rivets, rust), `deck`
-  (plates of unequal length, treads), `cutBox` (a mass with cut corners). They paint from the place on the machine, not
-  on the cube, so a course runs on over the cubes of a wall.
+  (plates of unequal length, treads), `cutBox` (a mass with cut corners). Give `brick` the height on the machine, so the courses
+  line up over the cubes of a wall, and a seed per cube (`cutBox` passes its number), so no two sides are copies.
 - `tools/pix/blockpart.mjs`: `blockPart(b, name, block, face, centre)` puts a hand-placed block on the machine with its
   own texels. Declare it as `ports: [{ ..., block: '<block model>' }]`: the lint then measures the whole block, not one collar.
+  The front may lie up to 1.1 px behind the boundary: some blocks are recessed, and a lip that would leave the
+  footprint (the Output Port's chute) is pulled in by that much. Declare the input port and the firebox too.
 - A flame is drawn frame by frame: three thin faces that take turns, joints with `light: true, drawing: true`.
 - Look at it at 16, 5 and 1.5 blocks. Far away the shape reads, close up each unit differs.

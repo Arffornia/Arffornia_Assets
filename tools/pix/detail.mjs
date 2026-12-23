@@ -1,6 +1,6 @@
 // The detail coat of heavy-industry machines (docs/TEXTURE-DENSITY.md): masonry, sheet iron and decking whose marks
-// are placed (seams, rivets, chips, rust, soot) and never repeat. Texels are painted from their place on the machine,
-// not on the cube, so a course of bricks or a plate runs on over the cubes that make up a wall.
+// are placed (seams, rivets, chips, rust, soot) and never repeat. `paintAt` gives each texel its place on
+// the machine, so the courses of a wall line up over its cubes; the seed must differ per cube, or two sides are copies.
 import { hex } from '../da/kit.mjs';
 import { addRamp, GLOW, hsh, RAMPS } from './pix.mjs';
 import { facePoint } from './blockpart.mjs';
@@ -81,7 +81,7 @@ export function deck(p, seed, { ramp = 'sheet', wear = () => 0, row = 8 } = {}) 
 // A square mass with cut corners as one compound: two crossed boxes and four corner faces, hidden faces left out.
 // mat(from, to) makes the material of each cube; r = half width, c = size of the cut.
 export function cutBox(b, name, y0, y1, r, c, mat) {
-  const s = c / Math.SQRT2, k = r - c, add = (n, f, t, o) => b.box(`${name}#${n}`, f, t, mat(f, t), o);
+  const s = c / Math.SQRT2, k = r - c, add = (n, f, t, o) => b.box(`${name}#${n}`, f, t, mat(f, t, n), o);
   add(1, [-k, y0, -r], [k, y1, r], { hide: ['east', 'west', 'down'] });
   add(2, [-r, y0, -k], [r, y1 - 0.01, k], { hide: ['north', 'south', 'down'] });
   CORNERS.forEach(([sx, sz, a], i) => add(3 + i, [sx * k - s, y0, sz * k - s], [sx * k + s, y1 - 0.02, sz * k + s], { origin: [sx * k, y0, sz * k], rotation: [0, a, 0], hide: ['north', 'east', 'west', 'down'] }));

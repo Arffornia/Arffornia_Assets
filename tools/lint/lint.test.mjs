@@ -269,4 +269,23 @@ test('ports: a hand-placed block used as port is measured as a whole', () => {
   const mk = (block) => model([cube('body', [-24, 0, -24], [18, 16, 24]), ...parts], { meta: { footprint: [3, 3], height: 3, ports: [{ id: 'out', kind: 'item', face: 'east', cell: [1, 0], ...(block ? { block } : {}) }] } });
   assert.ok(!checks(lintModel(mk('item_output_port'), rules)).includes('ports'));
   assert.ok(checks(lintModel(mk(), rules)).includes('ports'));
+  assert.ok(checks(lintModel(mk('no_such_block'), rules)).includes('ports'));
+});
+
+test('ports: a hand-placed block may be recessed by a pixel, not sunk nor out of the footprint', () => {
+  const at = (x) => checks(lintModel(model([cube('body', [-24, 0, -24], [16, 16, 24]), cube('port_out#1', [16, 0, -8], [x, 16, 8])],
+    { meta: { footprint: [3, 3], height: 3, ports: [{ id: 'out', kind: 'item', face: 'east', cell: [1, 0], block: 'item_output_port' }] } }), rules));
+
+  assert.ok(!at(23).includes('ports'));
+  assert.ok(at(22).includes('ports'));
+  assert.ok(at(24.5).includes('ports'));
+});
+
+test('density: the lint fails a smooth machine that declares it and warns about one that does not', () => {
+  const smooth = png(512, 512, new Uint8Array(512 * 512 * 4).fill(90)).toString('base64');
+  const run = (meta) => { const m = model([base()], { meta: { kind: 'machine', ...meta } }); m.textures[0].source = `data:image/png;base64,${smooth}`; return lintModel(m, rules).findings.filter((f) => f.check === 'density').map((f) => f.level); };
+
+  assert.ok(run({ density: true }).includes('error'));
+  assert.deepEqual(run({}), ['warn']);
+  assert.deepEqual(run({ kind: 'scenery' }), []);
 });
