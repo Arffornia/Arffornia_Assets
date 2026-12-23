@@ -234,7 +234,7 @@ const tongue = (k0, k1) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let 
   const edge = x === 0 || x === c.w - 1, k = c.face === 'up' ? k1 : c.face === 'down' ? k0 : k1 + ((k0 - k1) * (y + 0.5)) / c.h + (edge && c.w > 2 ? 0.8 : 0), col = hexRgb(FLAME[Math.max(0, Math.min(4, Math.round(k)))]);
   c.put(x, y, col); c.glow(x, y, col);
 } } });
-const coals = { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const h = hsh(x, y, c.seed), hot = h > (c.face === 'up' ? 0.45 : 0.7), col = hot ? hexRgb(FLAME[h > 0.85 ? 2 : 3]).map((v) => v * 0.85) : rgb(`gm:${h < 0.2 ? 0 : 0.6}`); c.put(x, y, col); } } };
+const coals = { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const h = hsh(x, y, c.seed), hot = h > (c.face === 'up' ? 0.3 : 0.5), col = hot ? hexRgb(FLAME[h > 0.85 ? 2 : 3]).map((v) => v * 0.85) : rgb(`gm:${h < 0.2 ? 0 : 0.6}`); c.put(x, y, col); } } };
 // [bone, x, z, width, height] of each tongue; z looks out of the mouth, 0.9 is just behind the bars
 const TONGUES = [[0, -3.6, 0, 2.8, 5], [0, 3.2, -2.6, 3, 6.4], [1, -0.4, -0.4, 3.4, 7.2], [1, -3, -3, 2.8, 6.6], [2, 3.5, 0.1, 2.6, 5.6]];
 function fire(b, name, face, at) {
@@ -243,8 +243,8 @@ function fire(b, name, face, at) {
   f.box(`${name}_coals`, [-5.8, -3, -4.9], [5.8, FOOT, 1.4], coals, { hide: ['down', 'east', 'west', 'north'] });
   [0, 1, 2].forEach((i) => f.group(`${name}_fire${i}`, [0, FOOT, -1.4], () => TONGUES.filter(([q]) => q === i).forEach(([, x, z, w, h], n) => {
     const r = w / 2, t = r * 0.52, id = (k) => `${name}_flame${i}#${n * 2 + k}`;
-    f.box(id(1), [x - r, FOOT + 0.02, z - r * 0.8], [x + r, FOOT + h * 0.56, z + r * 0.8], tongue(0, 2.2), { hide: ['down'] });
-    f.box(id(2), [x - t + 0.3, FOOT + h * 0.56, z - t * 0.8], [x + t + 0.3, FOOT + h, z + t * 0.8], tongue(2, 4), { hide: ['down'] });
+    f.box(id(1), [x - r, FOOT - 0.4, z - r * 0.8], [x + r, FOOT + h * 0.56, z + r * 0.8], tongue(0, 2.2), { hide: ['down'] });
+    f.box(id(2), [x - t + 0.3, FOOT + h * 0.56, z - t * 0.8], [x + t + 0.3, FOOT + h, z + t * 0.8], tongue(1.8, 3.4), { hide: ['down'] });
   })));
   declare(b, 'joints', Object.fromEntries([0, 1, 2].map((i) => [`${name}_fire${i}`, { type: 'free', light: true, drawing: true, why: 'tongues of flame' }])));
   allow(b, { a: `${name}_flame*`, check: 'thin', why: 'fire, not a driving part' });
@@ -283,7 +283,7 @@ export function fireTracks(name, L, lit = () => true) {
 // it out through the curtain; it tips over the edge, speeds up on the chute and waits on the stop at its foot.
 // o: face, cell, closing 'curtain' | 'flap', item { size: [across, height, along], metal: [ramp, level], hot: true if it comes
 // out glowing and cools on the chute }. `shallow: true` is the exit of a machine that needs the cell: see shallowExit.
-const HEAT = { warm: ['#7c2614', '#a8341a', '#c4481f'], hot: ['#f08a24', '#ffc850', '#fff2c4'] }; // [edge, next, middle]
+const HEAT = { warm: ['#3c1a16', '#7c2614', '#c4481f'], hot: ['#8a2410', '#ffb83c', '#fff2c4'] }; // [edge, next, middle]
 const EDGE = [1, 0.648], SHELF = 5.8, STRIP = 3.1; // edge of the shelf, on the line of the chute: [y, z] from the block's centre
 export const itemExit = define('itemExit', (b, name, o) => {
   if (o.shallow) return shallowExit(b, name, o);
