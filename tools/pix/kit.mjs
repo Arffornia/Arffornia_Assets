@@ -138,6 +138,7 @@ const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 // a mass of brick. o: from, to, cut (size of the cut corners), palette, seed, hide (world faces)
 export const brick = define('brick', (b, name, o) => {
   if (o.cut && Math.min(o.cut * Math.SQRT2, o.to[0] - o.from[0] - 2 * o.cut, o.to[2] - o.from[2] - 2 * o.cut) < 3) throw new Error(`${name}: cut ${o.cut} leaves a side under 3 px, too short for a brick to turn the corner`);
+  if (!o.cut && Math.min(o.to[0] - o.from[0], o.to[2] - o.from[2]) < 3 - 1e-6) throw new Error(`${name}: a wall under 3 px is too thin for a brick to turn its corners`);
   const { from: [x0, y0, z0], to: [x1, y1, z1], cut = 0 } = o, hide = o.hide || ['down'], wall = { ...o, name };
   push(b, 'masonry', wall);
   const put = (n, from, to, more = {}) => { const el = { from, to, ...more }; b.box(`${name}#${n}`, from, to, { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, hexRgb(brickAt(wall, ...texelWorld(c, x, y, el)).colour)); } }, { ...more, hide: [...hide, ...(more.hide || [])] }); };
@@ -220,6 +221,7 @@ const EDGE = [1, 0.648], SHELF = 5.8, STRIP = 3.1; // edge of the shelf, on the 
 export const itemExit = define('itemExit', (b, name, o) => {
   const p = declarePort(b, name, { ...o, kind: 'item_out' }), stem = `port_${name}`, f = framed(b, o.face, p.at), [w, h, l] = itemOf(o).size;
   if (w > 8 || h > 2.4 || l > 4.4) throw new Error(`${name}: an item of ${[w, h, l].join(' x ')} does not go through the mouth (8 x 2.4 x 4.4)`);
+  if (w < 2 || h < 0.5 || l < 2) throw new Error(`${name}: an item of ${[w, h, l].join(' x ')} is too small, it would come loose on the edge (at least 2 x 0.5 x 2)`);
   blockPart(b, stem, p.block, o.face, p.at, { keep: (el, i) => i !== 0 && i !== 9, clip: p.clip });
   const inside = metal('gm', 1), shelf = metal('st', 3);
   f.box(`${name}_tunnel#1`, [-6, -6, -6.3], [6, EDGE[0] - 0.8, EDGE[1] - 0.8], inside);
@@ -251,7 +253,7 @@ const itemOf = (o) => ({ size: [5.6, 2.2, 4.4], metal: ['st', 4], ...o.item });
 // Tracks of an exit for one item. t0: the item is pushed; it is there, hidden, `ready` seconds before, and is taken away
 // at `gone`. Merge the result into the machine's clip. o is the option object the exit was made with.
 export function exitTracks(b, name, o, { L, t0, gone = Math.min(L - 0.2, t0 + 3), ready = 0.6, g = 90 }) {
-  const f = framed(b, o.face, [0, 0, 0]), [, h, l] = itemOf(o).size, travel = SHELF - 1 - l / 2 + EDGE[1], PUSH = 1.1, v = 5.4, S = Math.SQRT1_2, end = 9.15 - 0.55 - l / 2;
+  const f = framed(b, o.face, [0, 0, 0]), [, h, l] = itemOf(o).size, travel = SHELF - 1 - l / 2 + EDGE[1], PUSH = 1.1, BACK = PUSH + 1.05, v = 5.4, S = Math.SQRT1_2, end = 9.15 - 0.55 - l / 2;
   const T1 = t0 + PUSH, sOf = (t) => (t <= t0 ? -travel : t <= T1 ? -travel + travel * smooth((t - t0) / PUSH) ** 1 : Math.min(end, (t - T1) * v * 0.35 + fallen(t - T1, g * S)));
   const tilt = (s) => 45 * smooth(s / 1.4), at = (t) => {
     const s = sOf(t), a = (tilt(s) * Math.PI) / 180, c = [EDGE[0] - Math.max(0, s) * Math.sin(a), EDGE[1] + s * Math.cos(a)];
@@ -260,6 +262,7 @@ export function exitTracks(b, name, o, { L, t0, gone = Math.min(L - 0.2, t0 + 3)
   const slide = Math.ceil(((end / (0.5 * g * S)) ** 0.5 + 0.05) * RATE) / RATE, T2 = Math.min(L, T1 + slide), hid = [Math.max(0, t0 - ready), gone];
   const pos = [[0, f.dir([0, 0, 0])], ...keysOf((t) => f.dir(at(t).d), t0, T2), [gone, f.dir(at(T2).d)], [Math.min(L, gone + 0.0125), f.dir([0, 0, 0])]], rot = [[0, [0, 0, 0]], ...keysOf((t) => f.dir([at(t).a, 0, 0]), t0, T2), [gone, f.dir([45, 0, 0])], [Math.min(L, gone + 0.0125), [0, 0, 0]]];
   if (gone < T2 || gone >= L) throw new Error(`${name}: the item is still on its way at ${T2.toFixed(2)} s, so t0 must be earlier or the clip longer (gone ${gone.toFixed(2)}, clip ${L} s)`);
+  if (L < t0 + BACK - 1e-6) throw new Error(`${name}: the pusher is back at ${(t0 + BACK).toFixed(2)} s, after the end of the clip (${L} s), so t0 must be earlier or the clip longer`);
   const step = (list) => { const out = [[0, list[0][1]]]; for (const [t, val] of list.slice(1)) out.push([t - 0.0125, out.at(-1)[1]], [t, val]); out.push([L, out.at(-1)[1]]); return out; };
   // a strip lies on the item while the item is under it: the angle that lifts its foot above the item's top
   const lift = (t) => {
@@ -449,8 +452,11 @@ export const chimney = define('chimney', (b, name, o) => {
   const base = o.foot === false ? y0 : y0 + 6;
   if (base > y0) { brick(b, `${name}_foot`, { ...sq(1.5, y0, base - 0.8), palette, seed: seed + 1 }); box('sill', sq(2, base - 0.8, base + 0.4), metal('gm', 3.5, rivets(4))); }
   brick(b, `${name}_body`, { ...sq(0, base + (base > y0 ? 0.4 : 0), yb), palette, seed });
-  const strap = metal('gm', 3.5, rivets(4)), tall = yb - base, bands = o.bands ?? Math.max(0, Math.round(tall / 16) - 0);
-  for (let i = 1; i <= bands; i++) { const y = base + (tall * i) / (bands + 1); box(`band${i}`, sq(0.5, y - 0.8, y + 0.8), strap); }
+  const strap = metal('gm', 3.5, rivets(4)), tall = yb - base, DOOR = 8; let bands = o.bands ?? Math.max(0, Math.round(tall / 16) - 0), low = base;
+  if (o.door && tall < DOOR + 0.5) throw new Error(`${name}: ${tall.toFixed(1)} px of brickwork is too short for a door (at least ${DOOR + 0.5})`);
+  // a band has the depth of the door: when the first one would cross it, all of them share the wall above the door
+  if (o.door && bands && tall / (bands + 1) - 0.8 <= DOOR) { low = base + DOOR; bands = Math.max(0, Math.min(bands, Math.floor((yb - low) / 2.4) - 1)); }
+  for (let i = 1; i <= bands; i++) { const y = low + ((yb - low) * i) / (bands + 1); box(`band${i}`, sq(0.5, y - 0.8, y + 0.8), strap); }
   if (bands) allow(b, { a: `${name}_band*`, b: `${name}_body#*`, check: 'overlap', why: 'an iron band round the brickwork' });
   if (o.door) { const f = framed(b, o.door, [x, base + 5, z]), D = w / 2; f.box(`${name}_door#1`, [-2.6, -3, D - 0.4], [2.6, 3, D + 0.5], metal('gm', 4, (s, q) => { if (q !== 'up' && q !== 'down') s.shr(1, 2, s.w - 2, 1, -2).shr(1, 4, s.w - 2, 1, -2); })); f.box(`${name}_door#2`, [1.2, -0.8, D + 0.5], [2, 0.8, D + 1.3], metal('br', 5)); for (const y of [-2, 2]) f.box(`${name}_door#${y > 0 ? 4 : 3}`, [-3.4, y - 0.5, D - 0.3], [-2, y + 0.5, D + 0.9], metal('st', 4)); }
   const soot = metal('gm', 0.6), t = w / 2 - 2;

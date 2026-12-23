@@ -24,13 +24,13 @@ ports, joints, waivers and effects to `b.meta`. **Do not declare them a second t
 | Part | Options | Notes |
 |---|---|---|
 | `port` | `kind`: `item_in`, `energy_in`, `fluid_in`, `fluid_out`, `kinetic_in`, `firebox`; `face`; `cell` | The very block the player places, a whole block of 16 px. Leave its cell empty. `kinetic_in` turns the bone `<name>_gear` about the axis of its face; `firebox` burns with `fireTracks(name, L, lit?)`. Only `item_in` is meant for `face: 'up'`. |
-| `itemExit` | `face`, `cell`, `closing`: `curtain` or `flap`, `item`: `{ size: [across, height, along], metal: [ramp, level] }` | The Item Output Port with a real mouth. Needs the cell behind its front free. Largest item: 8 x 2.4 x 4.4. |
-| `exitTracks` | same options, then `{ L, t0, gone, ready, g }` | The item is there at full size, hidden, `ready` s before `t0`; pushed from `t0`; it speeds up on the chute; taken away at `gone`. Start the mould or press so that it ends just before `t0 - ready`. |
-| `brick` | `from`, `to`, `cut` (cut corners, every side stays 3 px or longer), `palette`: `orange`, `red`, `fire`; `seed`, `hide` | One flat colour per brick, on every face and round the corners. Heights in multiples of 3 end on a joint. |
+| `itemExit` | `face`, `cell`, `closing`: `curtain` or `flap`, `item`: `{ size: [across, height, along], metal: [ramp, level] }` | The Item Output Port with a real mouth. Needs the cell behind its front free. Largest item: 8 x 2.4 x 4.4, smallest: 2 x 0.5 x 2; the kit refuses any other. |
+| `exitTracks` | same options, then `{ L, t0, gone, ready, g }` | The item is there at full size, hidden, `ready` s before `t0`; pushed from `t0`; it speeds up on the chute; taken away at `gone`. Start the mould or press so that it ends just before `t0 - ready`. The clip lasts until the pusher is back: `L` is at least `t0 + 2.15`. |
+| `brick` | `from`, `to`, `cut` (cut corners, every side stays 3 px or longer), `palette`: `orange`, `red`, `fire`; `seed`, `hide` | One flat colour per brick, on every face and round the corners. A wall is 3 px thick or more, or a brick could not turn its corners. Heights in multiples of 3 end on a joint. |
 | `floor` | `variant`: `slabs`, `deck`, `brick`; `holes`: cells of the ports; `grates`: cells with an open grating (`deck`); `palette`, `seed` | Covers the footprint, 3 px high: the machine starts at y = 3. |
-| `chimney` | `at` [x, z], `y0`, `y1`, `w` (8), `top`: `crown`, `cowl`, `pot`; `palette`, `door` (a face), `bands`, `foot`, `from`, `cause`, `when` if the fire goes out | Real flue, smoke included. `from` is the part it stands on or touches, `cause` the fire. |
+| `chimney` | `at` [x, z], `y0`, `y1`, `w` (8), `top`: `crown`, `cowl`, `pot`; `palette`, `door` (a face), `bands`, `foot`, `from`, `cause`, `when` if the fire goes out | Real flue, smoke included. `from` is the part it stands on or touches, `cause` the fire. A door needs 8.5 px of brickwork between the foot and the head; the bands stay above it, as many as fit. |
 | `pipe` | `path`: points at right angles, `r` (1.5), `carries`: `steam`, `water`, `smoke`; `from`, `to`, `cause` | Copper and brass carry steam, blue carries water, dark iron carries smoke. `from` and `to` name the parts it touches. |
-| `exhaust`, `exhaustTracks` | `at` [x, z], `y0`, `y1`, `r`, `face`, `carries`, `from`, `cause`, `when`: `[[t0, t1], ...]` | Open end with a lid that the pressure lifts. `cause` is the bone that moves just before each puff. |
+| `exhaust`, `exhaustTracks` | `at` [x, z], `y0`, `y1`, `r`, `face`, `carries`, `from`, `cause`, `when`: `[[t0, t1], ...]`, `clip` (`'working'`): the clip, or list of clips, where it lets go | Open end with a lid that the pressure lifts. `cause` is the bone that moves just before each puff. The steam comes out in `clip` only, and `when` is in its time: put `exhaustTracks` in the same clip. A clip the machine does not have is an error. |
 | `valve` | `at` (centre of the pipe), `pipe` (its name), `face`, `r` | The bone `<name>_wheel` turns if the clip opens it. |
 | `gauge`, `gaugeTracks` | `at` (centre of its back), `face`; then `value(t)` from 0 to 1 | |
 | `lamp`, `lampTracks` | `at`, `face`, `colour`: `amber`, `red`, `white`; then `[[t0, t1], ...]` when lit | |
@@ -51,7 +51,7 @@ They bind a model as soon as it uses one part of the kit. Code `tools/lint/kit.m
 | `kit-ports` | Every port is made by `port` or `itemExit`. | K2 |
 | `kit-brick` | One brick, one colour on all its faces. No brickwork painted by hand. | K3, K4 |
 | `kit-floor` | A machine of two blocks or more stands on `floor`. | K1 |
-| `kit-pipes` | Every pipe or vent says what it carries, `from`, `to` and `cause`; it touches both ends; an open end lets something out, and its cause moves in the second before, or all the time when `when` is not given. | M1 |
+| `kit-pipes` | Every pipe or vent, by its name (`pipe`, `vent`, `steam_main`, `water_feed`...), says what it carries, `from`, `to` and `cause`; it touches both ends; an open end lets something out, and its cause moves in the second before, or all the time when `when` is not given. | M1 |
 | `kit-through` | No part goes more than 1 px into another in any clip, checked at 80 Hz and in between. A wanted contact is declared: `meta.contacts: [{ a, b, why }]`. A waiver for the pose at rest does not count. | M2 |
 | `kit-item` | The product never grows or shrinks in view, appears where nobody sees it, and speeds up when it falls. `carried: [[t0, t1]]` on its joint when the machine lowers it. | M4 |
 
