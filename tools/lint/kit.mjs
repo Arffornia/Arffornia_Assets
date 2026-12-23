@@ -21,7 +21,8 @@ function texels(json) {
 }
 const drawn = (el) => Object.entries(el.faces || {}).filter(([, f]) => f && f.texture !== null && f.texture !== undefined && f.uv);
 
-// onWaived(waiver) is told of each entry of meta.lint.allow that silenced something here
+// onWaived(entry) is told of each entry of meta.lint.allow and meta.contacts that silenced something here, or that a part of
+// the kit wrote itself: its author cannot remove it
 export function lintKit(json, rules, only, onWaived = () => {}) {
   const meta = json.arffornia || {}, out = [], read = texels(json), parts = meta.kit || [];
   const add = (check, msg, names = [], extra = {}) => { if (!only || only.includes(check)) out.push({ check: `kit-${check}`, level: 'error', msg, parts: names, ...extra }); };
@@ -31,17 +32,20 @@ export function lintKit(json, rules, only, onWaived = () => {}) {
 }
 
 // A part that says it comes from the kit is the part the kit makes: built again from its options, same cubes, same texels.
-function checkCopies({ json, meta, add, read, parts, made }) {
+function checkCopies({ json, meta, add, read, parts, made, onWaived }) {
   if (!parts.length || !read) return;
   const { kit, ports, joints, lint, fx, masonry, pipes, contacts, sources, fires, ...own } = meta, b = new Model(json.name, own);
   for (const p of parts) { if (!PARTS[p.part]) { add('copy', `${p.name}: the kit has no part called ${p.part}.`); continue; } b.kitDepth = 1; try { PARTS[p.part](b, p.name, p.o); } catch (e) { add('copy', `the kit refuses ${p.part} ${e.message}.`, [p.name]); } }
+  for (const c of b.meta.contacts || []) { const own = (meta.contacts || []).find((q) => q.a === c.a && q.b === c.b && q.why === c.why); if (own) onWaived(own); }
   const fresh = b.build().bbmodel, readFresh = texels(fresh), mine = new Map(json.elements.map((e) => [e.name, e])), same = (a, c) => (a || []).length === (c || []).length && (a || []).every((v, i) => Math.abs(v - c[i]) < 1e-3), wrong = new Map();
   for (const e of fresh.elements) {
     made.add(e.name); const m = mine.get(e.name), owner = parts.find((p) => e.name === p.name || e.name.startsWith(`${p.name}_`) || e.name.startsWith(`${p.name}#`) || e.name.startsWith(`port_${p.name}`))?.name || e.name;
-    let why = !m ? 'is missing' : !same(m.from, e.from) || !same(m.to, e.to) || !same(m.rotation, e.rotation) ? 'was moved or resized' : null;
+    let why = !m ? 'is missing' : !same(m.from, e.from) || !same(m.to, e.to) || !same(m.rotation, e.rotation) || !same(m.origin, e.origin) ? 'was moved or resized' : null;
     if (!why) for (const [face, f] of drawn(e)) { const g = m.faces[face]; if (!g?.uv || g.texture === null) { why = `lost its ${face} face`; break; } const A = readFresh(f), B = read(g); let bad = A.w !== B.w || A.h !== B.h; for (let y = 0; y < A.h && !bad; y++) for (let x = 0; x < A.w && !bad; x++) bad = A.get(x, y) !== B.get(x, y); if (bad) { why = `was repainted on its ${face} face`; break; } }
     if (why && !wrong.has(owner)) wrong.set(owner, `${e.name} ${why}`);
   }
+  const stems = new Set([...made].map(stemOf).concat(parts.flatMap((p) => [p.name, `port_${p.name}`]))), known = new Set();
+  for (const e of json.elements) { if (stems.has(stemOf(e.name)) && (!made.has(e.name) || known.has(e.name))) add('copy', `${e.name} is not a cube the kit makes, but has the name of one. Give it a name of its own.`, [e.name]); known.add(e.name); }
   for (const [owner, why] of wrong) add('copy', `${owner} says it comes from the kit, but ${why}. Change its options, or the kit itself.`, [owner]);
 }
 
