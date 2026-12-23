@@ -29,6 +29,21 @@ test('a part of the kit moved by hand is refused', () => {
 
   assert.match(check(json, 'copy').join(), /ore says it comes from the kit, but port_ore#22 was moved/);
 });
+test('a turned part of the kit whose pivot was moved is refused', () => {
+  const json = example(), turned = json.elements.find((e) => e.name.startsWith('port_') && e.rotation?.some(Boolean)) || json.elements.find((e) => e.name.startsWith('chimney') && e.rotation?.some(Boolean)); turned.origin[0] += 2;
+
+  assert.match(check(json, 'copy').join(), new RegExp(`but ${turned.name} was moved`));
+});
+test('a cube added by hand under the name of a kit part is refused', () => {
+  const extra = (name) => { const json = example(), e = structuredClone(json.elements.find((q) => q.name === 'port_ore#22')); e.name = name; e.uuid = `extra-${name}`; e.from = [-2, 40, -2]; e.to = [2, 44, 2]; json.elements.unshift(e); json.outliner.push(e.uuid); return check(json, 'copy').join(); };
+
+  for (const name of ['port_ore#99', 'port_ore#22', 'port_ore']) assert.match(extra(name), /port_ore.* is not a cube the kit makes/, name);
+});
+test('a part of the machine whose name only starts like a kit part is accepted', () => {
+  const json = small((b) => { port(b, 'ore', { kind: 'energy_in', face: 'south', cell: [0, 0] }); b.box('ore_shelf', [-8, 0, -8], [8, 3, -6], metal()); });
+
+  assert.deepEqual(check(json, 'copy'), []);
+});
 test('a brick with a second colour is refused', () => {
   const json = example(), tex = json.textures[0], img = readPng(Buffer.from(tex.source.slice(22), 'base64')), [x, y] = json.elements.find((e) => e.name === 'hearth#1').faces.south?.uv || [], data = new Uint8Array(img.data);
   data.set([9, 9, 9, 255], (y * img.w + x) * 4); tex.source = `data:image/png;base64,${png(img.w, img.h, data).toString('base64')}`;
@@ -227,4 +242,16 @@ test('smoke that goes on long after the fire went out is refused, smoke that sto
   const lit = fireTracks('fire', 4, (t) => t < 1.5);
 
   assert.match(check(smoking(lit, [[0.5, 3.5]]), 'pipes').join(), /stack smokes at .* fire has not burned/); assert.deepEqual(check(smoking(lit, [[0.5, 2]]), 'pipes'), []);
+});
+const contactNotes = (contacts, build = () => {}) => lintModel(small((b) => { b.meta.contacts = contacts; port(b, 'ore', { kind: 'energy_in', face: 'south', cell: [0, 0] }); build(b); }), rules, { id: 'small' }).findings.filter((f) => f.check === 'meta' && /^contact/.test(f.msg)).map((f) => `${f.level} ${f.msg}`);
+test('a declared contact that matches nothing is reported', () => {
+  assert.deepEqual(contactNotes([{ a: 'arm', b: 'rod', why: 'a test' }]), ['warn contact arm / rod matches nothing: remove it.']);
+});
+test('a declared contact that lets a part through is not reported', () => {
+  const swing = (b) => { b.box('bar', [-1, 0, -13], [1, 20, -11], metal()); b.group('arm', [-10, 10, -10], () => b.box('arm', [-12, 9, -8], [12, 12, -5], metal())); b.anim('working', 1, { arm: { position: [[0, [0, 0, 0]], [0.5, [0, 0, -5]], [1, [0, 0, 0]]] } }); };
+
+  assert.deepEqual(contactNotes([{ a: 'arm', b: 'bar', why: 'a test' }], swing), []);
+});
+test('a contact that a part of the kit declares itself is never reported', () => {
+  assert.deepEqual(contactNotes([], (b) => itemExit(b, 'out', { face: 'north', cell: [1, 0] })), []);
 });

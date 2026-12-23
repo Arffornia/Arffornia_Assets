@@ -59,8 +59,11 @@ They bind a model as soon as it uses one part of the kit. Code `tools/lint/kit.m
 
 400 cubes and 48 bones for the model a machine shows in the world, whatever its size: the limits of spec 032, which
 `make perf-models` checks in Arffornia_Mods (`tools/perf/budgets.json`). `budget` in the lint reads the same two numbers
-(`tools/lint/rules.json`) and counts what the export keeps, so not the `preview_*` groups. Structures bigger than 5 x 5
-blocks have the limit of the Space Elevator: 1,500 cubes, 80 bones.
+(`tools/lint/rules.json`) and counts what the export keeps: not the `preview_*` groups, but the `body` bone it makes for cubes outside any group.
+
+One exception, by name: `space_elevator`, 1,500 cubes and 80 bones (`budgetExceptions`). Another big structure does not get
+it for its size. The coming rocket is not covered here either: 152 bones in two groups, drawn by its own renderer, with its
+own budget in `ops/fusee-budget.md`.
 
 Until 2026-12-23 the lint counted moving bones only, 6 to 14 with the size of the machine. That number came with the first
 version of the lint (5928f1d) without a measurement, and one fire, one exit and one gauge of the kit already take 7. What the

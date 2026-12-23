@@ -38,6 +38,7 @@
     { "name": "small (up to 2x2)", "maxArea": 4, "tris": 3000, "elements": 400, "bones": 48, "texturePx": 1048576 },
     { "name": "medium (up to 3x3)", "maxArea": 9, "tris": 6000, "elements": 400, "bones": 48, "texturePx": 4194304 },
     { "name": "large (up to 5x5)", "maxArea": 25, "tris": 10000, "elements": 400, "bones": 48, "texturePx": 4194304 },
-    { "name": "huge (bigger)", "maxArea": 1000000000.0, "tris": 16000, "elements": 1500, "bones": 80, "texturePx": 16777216 }
-  ]
+    { "name": "huge (bigger)", "maxArea": 1000000000.0, "tris": 16000, "elements": 400, "bones": 48, "texturePx": 16777216 }
+  ],
+  "budgetExceptions": { "space_elevator": { "elements": 1500, "bones": 80 } }
 }
