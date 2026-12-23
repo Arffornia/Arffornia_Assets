@@ -1,5 +1,5 @@
 // What links the installations to the tower: two lines from the depot that cross the walkway on a portal, the reserve's line, and the rope from the winch's derrick.
-import { hazard, M, bar, box, disc, mesh, metal, only, paint, planks, range, roll, skin, stone } from './c6_ground_kit.mjs';
+import { hsh, M, bar, box, disc, mesh, metal, only, paint, planks, range, roll, skin, stone } from './c6_ground_kit.mjs';
 import { ROPE } from './c6_ground_spec.mjs';
 import { arrow3, flange, path, rod, saddle, valve } from './c6_pipe_kit.mjs';
 import { PIPE } from './c6_tank.mjs';
@@ -10,13 +10,13 @@ const face = disc((d, a, R) => (d > R - 1.3 ? ['brass', 4] : d > R - 3 && Math.a
 const lag = skin((s, c) => { const v = s.h > s.w, L = Math.max(s.w, s.h), T = Math.min(s.w, s.h); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const l = v ? y : x, a = v ? x : y, k = (l + a) % 8, q = l % 24; s.px(x, y, q < 2 ? 'brass' : 'canvas', q === 0 ? 5 : q === 1 ? 3 : (k === 0 ? 3.7 : k === 1 ? 5 : 4.5) + (a === 0 ? 0.6 : a === T - 1 ? -1 : 0) - (s.r(l >> 5) < 0.2 && l % 32 < 14 ? 0.7 : 0)); } void L; void c; });
 const lagged = (b, n, p, q, r = 4.3) => { rod(b, n, p, q, r, lag, { hide: ['east', 'west'] }); };
 const web = mesh(['#......#', '.#....#.', '..#..#..', '...##...', '...##...', '..#..#..', '.#....#.', '#......#'], { '#': ['steel', 4.6] });
-const gate = hazard('orange', 6);
+const gate = skin((s, c) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const b1 = x < 16 || x > s.w - 17, o = ((x + y) % 12) < 6; if (b1 && s.side) s.px(x, y, o ? 'orange' : 'iron', o ? 4 : 1.4); else s.px(x, y, 'pine', 4 + (y === 0 ? 1.4 : y === s.h - 1 ? -1.6 : 0)); if (hsh(x >> 1, y, c.seed) < 0.05) s.px(x, y, 'steel', 4.6); if (!b1 && x % 11 === 4 && y === 2) s.px(x, y, 'steel', 6).px(x, y + 1, 'iron', 1); } });
 
 export function fuelLines(b) {
   const OX = [[370, 12, 107], [370, 12, 34], [348, 12, 34], [348, 56, 34], [276, 56, 34], [276, 10, 34], [276, 10, -262], [20, 10, -262], [20, 29, -262], [20, 29, -166]], FU = [[430, 12, 107], [430, 12, 20], [348, 12, 20], [348, 56, 20], [262, 56, 20], [262, 10, 20], [262, 10, -248], [-20, 10, -248], [-20, 29, -248], [-20, 29, -166]];
   path(b, 'pi_ox', OX, 3, PIPE.ox); path(b, 'pi_fu', FU, 3, PIPE.fuel);
   // the portal: two trestles you walk between, a beam with a height mark, a lamp under it
-  for (const x of [342, 284]) { for (const z of [9, 45]) { box(b, `pt_f${x}${z}`, [x - 5, 0, z - 5], [x + 5, 5, z + 5], stone('stone', 4.8)); box(b, `pt_p${x}${z}`, [x - 2.4, 5, z - 2.4], [x + 2.4, 50, z + 2.4], paint('cream', { mean: 20 })); box(b, `pt_h${x}${z}`, [x - 2.8, 5, z - 2.8], [x + 2.8, 16, z + 2.8], M.hazard, { hide: ['down'] }); } box(b, `pt_w${x}`, [x - 0.1, 18, 11], [x + 0.1, 49, 43], web, only('east', 'west')); }
+  for (const x of [342, 284]) { for (const z of [9, 45]) { box(b, `pt_f${x}${z}`, [x - 5, 0, z - 5], [x + 5, 5, z + 5], stone('stone', 4.8)); box(b, `pt_p${x}${z}`, [x - 2.4, 5, z - 2.4], [x + 2.4, 50, z + 2.4], paint('pine', { mean: 20 })); box(b, `pt_h${x}${z}`, [x - 2.8, 5, z - 2.8], [x + 2.8, 16, z + 2.8], M.hazard, { hide: ['down'] }); } box(b, `pt_w${x}`, [x - 0.1, 18, 11], [x + 0.1, 49, 43], web, only('east', 'west')); }
   for (const z of [9, 45]) box(b, `pt_b${z}`, [278, 48, z - 2.2], [348, 53, z + 2.2], gate); for (const x of [284, 313, 342]) box(b, `pt_c${x}`, [x - 1.8, 49, 11], [x + 1.8, 52.6, 43], M.ironL, { hide: ['north', 'south'] }); box(b, 'lit_yard_pt', [308, 46.4, 24], [318, 48.4, 30], M.warm, { hide: ['up'] }); box(b, 'pt_l', [306, 48.4, 22], [320, 49.6, 32], M.iron);
   for (const [i, z, x] of [[0, 34, 322], [1, 20, 306]]) flange(b, `pt_j${i}`, [x, 56, z], 0); arrow3(b, 'pt_ox', [298, 56, 34], 0, 3, 'teal', -1, 1);
   // along the walkway: wrapped cold line on the outside, valves and the gauge at hand height

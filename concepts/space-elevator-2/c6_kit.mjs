@@ -45,7 +45,7 @@ const turn = (d) => { const v = d.h >= d.w; return { L: v ? d.h : d.w, n: v ? d.
 export const beam = (ramp, o = {}) => mk((d) => {
   const t = turn(d), { L, n } = t, s = o.s || 32;
   if (n < 5 || L < n * 1.4) { t.r(0, 0, L, n, ramp, 2); t.r(0, 0, L, 1, ramp, 4); t.r(0, n - 1, L, 1, ramp, 1); if (L < n * 1.4 && n > 7) { d.relief(2, 2, d.w - 4, d.h - 4, ramp, 2, false); d.bolt(Math.floor(d.w / 2) - 1, Math.floor(d.h / 2) - 1); } else for (let u = s - 1; u < L - 2; u += s) { t.r(u, 0, 1, n, ramp, 1); t.r(u + 1, 0, 1, n, ramp, 4); } return; }
-  const f = n >= 12 ? 3 : n >= 8 ? 2 : 1, m = n - 2 * f; t.r(0, 0, L, f, ramp, 3); t.r(0, 0, L, 1, ramp, 4); t.r(0, n - f, L, f, ramp, 2); t.r(0, n - 1, L, 1, ramp, 1); t.r(0, f, L, m, ramp, 2); t.r(0, f, L, 1, ramp, 0); t.r(0, f + m - 1, L, 1, ramp, 3);
+  const f = n >= 12 ? 3 : n >= 8 ? 2 : 1, m = n - 2 * f; t.r(0, 0, L, f, ramp, 3); t.r(0, 0, L, 1, ramp, 4); t.r(0, n - f, L, f, ramp, 2); t.r(0, n - 1, L, 1, ramp, 1); if (ramp === 'sig' || ramp === 'pnt') for (let u = 3; u < L - 3; u++) { const q = (u * 11 + n) % 53; if (q < 5) t.p(u, 0, ramp === 'sig' ? 'alu' : 'gun', ramp === 'sig' ? 4 : 3); if (q === 21 || q === 32) t.p(u, n - 1, ramp === 'sig' ? 'alu' : 'brk', 2); } t.r(0, f, L, m, ramp, 2); t.r(0, f, L, 1, ramp, 0); t.r(0, f + m - 1, L, 1, ramp, 3);
   const q = Math.max(1, Math.round((L - 4) / s)), step = L / q, hw = m >= 8 ? m - 6 : m >= 5 ? m - 3 : Math.max(1, m - 2);
   for (let i = 0; i < q; i++) { const a = Math.round(i * step), e = Math.round((i + 1) * step), mid = Math.round((a + e) / 2), hl = Math.min(12, Math.round((e - a) * 0.36)), b0 = f + Math.floor((m - hw) / 2);
     // lightening slot: straight edges, shade under its top edge, light on its lower one
@@ -71,7 +71,8 @@ export const plate = (ramp, o = {}) => mk((d) => {
     if (Math.min(w, h) >= 11) { d.hl(x0 + 2, y0 + 2, w - 4, ramp, k - 1); d.vl(x0 + 2, y0 + 2, h - 4, ramp, k - 1); d.hl(x0 + 2, y1 - 3, w - 4, ramp, k + 1); d.vl(x1 - 3, y0 + 2, h - 4, ramp, k + 1); if (Math.min(w, h) >= 16) for (const [bx, by] of [[x0 + 4, y0 + 4], [x1 - 6, y0 + 4], [x0 + 4, y1 - 6], [x1 - 6, y1 - 6]]) d.bolt(bx, by, o.bolt); const c = Math.min(w, h) >= 16 ? 7 : 4; FEAT[f[i % f.length]](d, x0 + c, y0 + Math.min(c, 5), w - 2 * c, h - 2 * Math.min(c, 5), ramp); }
     else if (w >= 5 && h >= 5) for (let bx = x0 + 3; bx < x1 - 4; bx += 12) d.bolt(bx, y0 + (h >> 1) - 1, o.bolt);
     // paint knocked off the outer corner, always the lower right and the upper left
-    if (o.worn && Math.min(w, h) >= 9) { d.art(x1 - 5, y1 - 4, ['....s', '...ss', '..sSs', '.ssSS'], { s: ['stl', 3], S: ['stl', 2] }); d.art(x0, y0, ['Sss.', 'ss..', 's...'], { s: ['stl', 3], S: ['stl', 4] }); } i++; }
+    if ((o.worn ?? ramp === 'sig') && Math.min(w, h) >= 7) { for (let x = x0 + 3; x < x1 - 4; x++) { const q = (x * 7 + w * 3 + h) % 31; if (q < 5 || q === 19) { d.p(x, y0, 'alu', 4); if (q > 0 && q < 4) { d.p(x, y0 + 1, 'alu', 3); d.t(x, y0 + 2, 1, 1, -1); } } } for (let y = y0 + 4; y < y1 - 2; y++) { const q = (y * 5 + h * 3 + w) % 29; if (q < 3) d.p(x1 - 1, y, 'alu', 2); if (q === 1) d.p(x1 - 2, y, 'alu', 3); } }
+    if ((o.worn ?? ramp === 'sig') && Math.min(w, h) >= 9) { d.art(x1 - 5, y1 - 4, ['....s', '...ss', '..sSs', '.ssSS'], { s: ['stl', 3], S: ['stl', 2] }); d.art(x0, y0, ['Sss.', 'ss..', 's...'], { s: ['stl', 3], S: ['stl', 4] }); } i++; }
 });
 // black rubber and black armour stay black on every face: a woven grain, two shades that never leave black
 export const black = mk((d) => { d.fill((x, y) => ['blk', ((x >> 1) + (y >> 1)) % 2 ? 2 : 1]); if (Math.min(d.w, d.h) > 5) { d.hl(0, 0, d.w, 'blk', 4); d.vl(0, 0, d.h, 'blk', 3); d.hl(0, d.h - 1, d.w, 'blk', 0); d.vl(d.w - 1, 0, d.h, 'blk', 0); } });
@@ -95,7 +96,7 @@ export const conc = mk((d) => { const L = d.side ? 8 : 24; d.fill((x, y) => ['co
 // flat steel with a milled finish, for pins and brackets
 export const steel = (ramp = 'stl') => mk((d) => { const t = turn(d); t.r(0, 0, t.L, t.n, ramp, 2); t.r(0, 0, t.L, 1, ramp, 4); if (t.n > 2) t.r(0, t.n - 1, t.L, 1, ramp, 1); if (t.n > 4) t.r(0, 1 + Math.floor(t.n / 4), t.L, 1, ramp, 3); if (t.n > 5 && t.L > 5) { t.r(0, 0, 1, t.n, ramp, 3); t.r(t.L - 1, 0, 1, t.n, ramp, 1); } if (t.n > 6 && t.L < 20) d.bolt((d.w >> 1) - 1, (d.h >> 1) - 1, 'chr'); });
 // lamps and little screens
-export const lamp = (r) => mk((d) => { d.fill((x, y) => [r, x === 0 || y === 0 || x === d.w - 1 || y === d.h - 1 ? 1 : 3]); if (d.w > 5 && d.h > 5) d.r(2, 2, d.w - 4, d.h - 4, r, 4); });
+export const lamp = (r) => mk((d) => { d.fill((x, y) => [r, x === 0 || y === 0 || x === d.w - 1 || y === d.h - 1 ? 1 : 3]); if (d.w > 5 && d.h > 5) d.r(2, 2, d.w - 4, d.h - 4, r, 4); if (d.w > 9 && d.h > 6) { for (let x = 4; x < d.w - 3; x += 5) d.vl(x, 0, d.h, 'gun', 2); if (d.h > 11) for (let y = 4; y < d.h - 3; y += 6) d.hl(0, y, d.w, 'gun', 3); } });
 export const glassy = (o = {}) => mk((d) => { d.fill((x, y) => { const q = (x + y) % 22; return ['gls', q < 5 ? 3 : q === 6 ? 3 : y > d.h * 0.6 ? 1 : 2]; }); for (const [a, b, w, h] of [[0, 0, d.w, 2], [0, d.h - 2, d.w, 2], [0, 0, 2, d.h], [d.w - 2, 0, 2, d.h]]) d.r(a, b, w, h, o.frame || 'gun', 2); d.hl(0, 0, d.w, o.frame || 'gun', 4); });
 export { D };
 export const pick = (o) => ({ paint(c) { (o[c.face] || o[c.face === 'up' || c.face === 'down' ? 'flat' : 'side'] || o.all).paint(c); } });

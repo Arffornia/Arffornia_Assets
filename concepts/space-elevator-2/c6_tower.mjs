@@ -11,6 +11,9 @@ const crate = mk((d) => { d.fill((x, y) => ['oxy', y % 5 === 4 ? 0 : y % 5 === 0
 const DIG = ['010110010010111', '110001010100111', '110001010001110', '101101111001001', '111100110001110', '011100111101111', '111001010010010', '111101111101111', '111101111001110'];
 // number of the bay, stencilled; read from the ground it says how high things are
 const number = (j) => mk((d) => { d.relief(0, 0, d.w, d.h, 'sig', 2); if (!d.side || d.w < 11) return; if (j > 8) { ['010110010010111', '111101101101111'].forEach((g, n) => [...g].forEach((c, i) => { if (c === '1') d.r((d.w >> 1) - 4 + n * 5 + (i % 3), (d.h >> 1) - 5 + Math.floor(i / 3) * 2, 1, 2, 'pnt', 4); })); return; } const x0 = (d.w >> 1) - 3, z0 = (d.h >> 1) - 5; [...DIG[j]].forEach((c, i) => { if (c === '1') d.r(x0 + (i % 3) * 2, z0 + Math.floor(i / 3) * 2, 2, 2, 'pnt', 4); }); });
+const patch = mk((d) => { d.fill((x, y) => ['alu', (x * 3 + y * 7) % 13 < 3 ? 3 : 2]); d.hl(0, 0, d.w, 'alu', 4); d.hl(0, d.h - 1, d.w, 'gun', 1); d.vl(d.w - 1, 0, d.h, 'gun', 2); if (d.w > 5) for (let y = 2; y < d.h - 2; y += 5) { d.p(1, y, 'stl', 4); d.p(d.w - 2, y, 'stl', 4); d.p(d.w - 2, y + 1, 'brk', 3); d.p(1, y + 1, 'brk', 3); } });
+// hose hung in loops on a hook
+const hoseCoil = mk((d) => { if (d.w < 6) return void d.fill((x, y) => ['cop', y % 3 === 0 ? 3 : 1]); d.fill((x, y) => { const q = Math.abs(x - d.w / 2 + 0.5), h = y < 4 ? 4 - y : y > d.h - 5 ? y - d.h + 5 : 0, e = d.w / 2 - h; return q > e ? null : q > e - 4 ? ['cop', (y + Math.round(q)) % 4 === 0 ? 4 : Math.floor(q) % 2 ? 1 : 3] : y < 7 || y > d.h - 7 ? ['cop', y % 2 ? 3 : 1] : null; }); });
 const canvasSeat = mk((d) => d.fill((x, y) => ['acc', (x >> 1) % 2 ? 3 : 2]));
 
 export function tower(b) {
@@ -21,6 +24,8 @@ export function tower(b) {
   const bay = (j) => { const y = y0 + j * BAY, up = y + BAY;
     for (const s of [-1, 1]) { b.box(`tw_girt${s}${j}`, [s * (GM - 1), up - 9, GZ - 25], [s * (GM - 9), up, GZ + 25], girt, { hide: NS }); for (const q of [-1, 1]) bar(b, `tw_x${s}${j}${q}`, [s * (GM - 5) + q * 1.3, y + 1, GZ - q * 24], [s * (GM - 5) + q * 1.3, up - 10, GZ + q * 24], 4, 5, brace, { hide: [...UD, s > 0 ? 'west' : 'east'] });
       b.box(`tw_hub${s}${j}`, [s * (GM - 1), y + BAY / 2 - 12, GZ - 7], [s * (GM - 9), y + BAY / 2 + 2, GZ + 7], number(j), { hide: [...UD, ...NS] }); }
+    // what the years added, never the same from bay to bay: a riveted patch, a junction box with its cable, a coil of hose, a stencil band
+    { const s = j % 2 ? 1 : -1, z = GZ + (j % 4 < 2 ? 1 : -1) * (GM - 5.5), X = s * GM, w = (n, y0, y1, d, h, m) => b.box(`tw_${n}${j}`, [Math.min(X, X + s * d), y + y0, z - h], [Math.max(X, X + s * d), y + y1, z + h], m, { hide: [s > 0 ? 'west' : 'east'] }); w('patch', 22 + (j * 17) % 40, 42 + (j * 17) % 40, 1, 6.4, patch); if (j % 3 === 1) { w('jbox', 84, 100, 5, 5, plate('pnt', { s: 40, f: 'g' })); w('jwire', 6, 84, 1.8, 1.2, black); } if (j % 3 === 2) { w('band', 70, 80, 0.8, 6, hazard); w('light', 92, 97, 3, 3, plate('gun')); b.box(`lit_red_tw${j}`, [Math.min(X + s * 3, X + s * 5), y + 92.5, z - 2], [Math.max(X + s * 3, X + s * 5), y + 96.5, z + 2], lamp('lampR'), { hide: [s > 0 ? 'west' : 'east'] }); } if (j % 3 === 0) { w('hook', 88, 92, 5, 1.4, steel('chr')); w('coil', 66, 90, 3.4, 5.6, hoseCoil); } }
     b.box(`tw_girtn${j}`, [-25, up - 9, GZ - GM + 1], [25, up, GZ - GM + 8], girt, { hide: ['east', 'west'] }); if (j < 5) b.box(`tw_girts${j}`, [-25, up - 9, f - 9], [25, up, f - 3], girt, { hide: ['east', 'west'] });
   };
   // gallery: open grating, toe board, rail; the shaft stays open for the counterweight and the lift
