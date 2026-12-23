@@ -1,7 +1,7 @@
 // "Regarder de près": one stop per module, seen by a player who walks up to it. [name, what it does, first level, last level, fov, eye, target], in blocks.
 const E = 1.62;
 export const NEAR = [
-  ['Le lampadaire', 'Il éclaire le quai et compte pour toi : une lentille par pile livrée, et le bras se lève.', 0, 3, 62, [12.6, E, 20.6], [11, 3.3, 17]],
+  ['Le lampadaire', 'Il éclaire le quai et compte pour toi : une lentille par pile livrée, et le bras se lève.', 0, 3, 62, [8.6, E, 21.6], [11.5, 3.5, 17]],
   ['Le quai', 'Ta ligne livre par le port, la balance pèse, l\'écran montre ce qui manque.', 0, 3, 66, [-8.4, E, 20], [-6.9, 1.9, 14.4]],
   ['Les marchandises', 'Chaque pile sort sous son rideau et attend la grue sur les rouleaux.', 0, 3, 56, [5.2, E, 18.2], [7, 0.8, 15]],
   ['Le poste de tir', 'Quand tout est livré, la barre se replie : baisse le levier rouge et la fusée part.', 0, 3, 60, [1.4, E, 13.4], [0, 2.9, 9.2]],
@@ -13,7 +13,7 @@ export const NEAR = [
   ['Les vannes', 'L\'aiguille monte quand la fusée fait le plein.', 2, 3, 60, [20.2, E, -4.6], [17, 0.9, -6.4]],
   ['La centrale', 'Elle se charge anneau par anneau et donne tout au moment du départ.', 3, 3, 68, [-36.2, E, 16.4], [-34, 3.4, 8.4]],
   ['La réserve', 'Le grand réservoir garde de quoi lancer plusieurs fusées de suite.', 3, 3, 74, [35.6, E, 17], [33, 5.4, 9]],
-  ['Les pieds', 'Quatre jambes portent la fusée, et une barre lumineuse montre le poids.', 0, 3, 66, [14, E, 13.4], [7, 4.6, 6]],
+  ['Les pieds', 'Quatre jambes portent la fusée, et une barre lumineuse montre le poids.', 0, 3, 72, [3.8, E, 11.4], [8.2, 4.6, 6.4]],
   ['La pompe', 'Elle noie la fosse sous l\'eau au départ pour calmer le bruit et le feu.', 0, 3, 66, [3.4, E, 7.4], [0, 3, 1]],
   ['Les réservoirs de la tour', 'Ils se couvrent de givre à mesure que le plein se fait.', 0, 3, 68, [12.4, E, -16.4], [5.4, 5, -12]],
   ['L\'ascenseur', 'La cabine monte dans la tour pendant que la grue charge.', 0, 3, 66, [6.4, E, -19], [0.4, 6, -9.4]],
