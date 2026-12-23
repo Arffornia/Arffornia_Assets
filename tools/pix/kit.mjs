@@ -39,6 +39,22 @@ export const dark = { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x
 // rivets along the long side of every face wide enough
 export const rivets = (step = 4) => (s) => { const tall = s.h > s.w, L = tall ? s.h : s.w, T = tall ? s.w : s.h; if (T < 2 || L < 6) return; for (let a = 2; a < L - 1; a += step) tall ? bolt(s, T >> 1, a) : bolt(s, a, (T - 1) >> 1); };
 
+// sheet iron on a wide face: plates of unequal length, each with its own tone, a seam, bolts at its ends and now and then
+// a drip under a bolt. Use it on any metal face of 20 texels or more: plain metal repeats itself there
+export const plated = (mean = 9) => (s, face, c) => {
+  if (face === 'down' || Math.min(s.w, s.h) < 3) return rivets(6)(s);
+  const tall = s.h > s.w * 1.4, L = tall ? s.h : s.w, T = tall ? s.w : s.h, set = (a, b, k) => (tall ? s.sh(b, a, k) : s.sh(a, b, k)), head = (a, b) => (tall ? bolt(s, b, a) : bolt(s, a, b));
+  const rows = !tall && T > 14 ? 2 : 1, H = Math.floor(T / rows);
+  for (let q = 0; q < rows; q++) for (let a = 0, n = 0; a < L; n++) {
+    const h = (k) => hsh(n, q, (c?.seed || 0) + face.length * 5 + k); let len = Math.round(mean * (0.65 + h(1) * 0.8)); if (L - a - len < 4) len = L - a;
+    const tone = (h(2) - 0.5) * 0.9, b0 = q * H, b1 = q === rows - 1 ? T : b0 + H;
+    for (let i = a; i < a + len; i++) for (let b = b0; b < b1; b++) set(i, b, tone + (i === a && a ? 0.6 : i === a + len - 1 && a + len < L ? -1.4 : 0) + (q && b === b0 ? -1.3 : 0));
+    const edge = T > 5 ? [b0 + 1, b1 - 3] : [b0 + ((b1 - b0 - 1) >> 1)]; for (const b of edge) { if (len > 4) head(a + 1, b); if (len > 7) head(a + len - 3, b); }
+    if (!tall && T > 6 && h(3) < 0.5 && len > 6) for (let k = 0; k < 2 + Math.floor(h(4) * 3); k++) s.sh(a + 1, b0 + 3 + k, -0.8);
+    a += len;
+  }
+};
+
 // ------------------------------------------------------------------ frame: a part drawn facing south, turned to its face
 const TURNS = { south: ([x, y, z]) => [x, y, z], east: ([x, y, z]) => [z, y, -x], north: ([x, y, z]) => [-x, y, -z], west: ([x, y, z]) => [-z, y, x] };
 const AXES = 'xyz';
@@ -124,6 +140,11 @@ export const brick = define('brick', (b, name, o) => {
   const { from: [x0, y0, z0], to: [x1, y1, z1], cut = 0 } = o, hide = o.hide || ['down'], wall = { ...o, name };
   push(b, 'masonry', wall);
   const put = (n, from, to, more = {}) => { const el = { from, to, ...more }; b.box(`${name}#${n}`, from, to, { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, hexRgb(brickAt(wall, ...texelWorld(c, x, y, el)).colour)); } }, { ...more, hide: [...hide, ...(more.hide || [])] }); };
+  if (o.hollow) { // a flue: four walls round a real hole, sooty inside
+    const t = o.hollow, w = (n, from, to, f) => { const el = { from, to }; b.box(`${name}#${n}`, from, to, { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, c.face === f ? rgb(`gm:${y < 2 ? 0.8 : 0}`) : hexRgb(brickAt(wall, ...texelWorld(c, x, y, el)).colour)); } }, { hide: [...hide, ...(n > 2 ? ['north', 'south'] : [])] }); };
+    w(1, [x0, y0, z1 - t], [x1, y1, z1], 'north'); w(2, [x0, y0, z0], [x1, y1, z0 + t], 'south'); w(3, [x0, y0, z0 + t], [x0 + t, y1, z1 - t], 'east'); w(4, [x1 - t, y0, z0 + t], [x1, y1, z1 - t], 'west');
+    return;
+  }
   if (!cut) return put(1, o.from, o.to);
   const s = cut / Math.SQRT2;
   put(1, [x0 + cut, y0, z0], [x1 - cut, y1, z1], { hide: ['east', 'west'] });
@@ -145,13 +166,14 @@ export function cellCentre(b, face, [i, j], pull = 0) {
 function declarePort(b, name, o) {
   const p = PORTS[o.kind]; if (!p) throw new Error(`${name}: no port called ${o.kind}, use ${Object.keys(PORTS).join(', ')}`);
   push(b, 'ports', { id: name, kind: p.kind, face: o.face, cell: o.cell, block: p.block, kit: o.kind });
-  return { ...p, at: cellCentre(b, o.face, o.cell, p.pull) };
+  const c = cellCentre(b, o.face, o.cell);
+  return { ...p, at: cellCentre(b, o.face, o.cell, p.pull), clip: [c.map((v) => v - 8), c.map((v) => v + 8)] };
 }
 // o: kind (a key of PORTS), face, cell. The kinetic port has its gear on the bone `<name>_gear`, which turns about the
 // port's axis; the firebox burns while `<name>_fire` has its full size.
 export const port = define('port', (b, name, o) => {
   const p = declarePort(b, name, o), stem = `port_${name}`;
-  blockPart(b, stem, p.block, o.face, p.at, o.kind === 'firebox' ? { keep: (el, i) => i !== 5 } : {});
+  blockPart(b, stem, p.block, o.face, p.at, { clip: p.clip, ...(o.kind === 'firebox' ? { keep: (el, i) => i !== 5 } : {}) });
   if (o.kind === 'item_in' || o.kind === 'fluid_out') allow(b, { a: `${stem}#*`, check: 'floating', why: 'a cube of the hand-placed block, drawn as in the block' });
   if (o.kind === 'kinetic_in') {
     const f = framed(b, o.face, p.at), axis = f.axis('z');
@@ -193,16 +215,16 @@ export function fireTracks(name, L, lit = () => true) {
 // The Item Output Port with a real mouth. The product is made inside, behind a curtain, at its full size; a pusher slides
 // it out through the curtain; it tips over the edge, speeds up on the chute and waits on the stop at its foot.
 // o: face, cell, closing 'curtain' | 'flap', item { size: [across, height, along], metal: [ramp, level], hot }.
-const EDGE = [1, 0.648], SHELF = 6.6, STRIP = 3.1; // edge of the shelf, on the line of the chute: [y, z] from the block's centre
+const EDGE = [1, 0.648], SHELF = 5.8, STRIP = 3.1; // edge of the shelf, on the line of the chute: [y, z] from the block's centre
 export const itemExit = define('itemExit', (b, name, o) => {
   const p = declarePort(b, name, { ...o, kind: 'item_out' }), stem = `port_${name}`, f = framed(b, o.face, p.at), [w, h, l] = itemOf(o).size;
-  blockPart(b, stem, p.block, o.face, p.at, { keep: (el, i) => i !== 0 && i !== 9 });
+  blockPart(b, stem, p.block, o.face, p.at, { keep: (el, i) => i !== 0 && i !== 9, clip: p.clip });
   const inside = metal('gm', 1), shelf = metal('st', 3);
-  f.box(`${name}_tunnel#1`, [-6, -6, -7], [6, EDGE[0] - 0.8, EDGE[1] - 0.8], inside);
+  f.box(`${name}_tunnel#1`, [-6, -6, -6.3], [6, EDGE[0] - 0.8, EDGE[1] - 0.8], inside);
   f.box(`${name}_tunnel#2`, [-4.6, EDGE[0] - 0.8, -SHELF], [4.6, EDGE[0], EDGE[1]], shelf);
-  f.box(`${name}_tunnel#3`, [-6, 4.6, -7], [6, 6, -0.5], inside);
-  for (const s of [-1, 1]) f.box(`${name}_tunnel#${s > 0 ? 5 : 4}`, [s * 4.6, EDGE[0] - 0.8, -7], [s * 6, 4.6, -0.5], inside);
-  f.box(`${name}_tunnel#6`, [-6, -6, -7.6], [6, 6, -7], dark);
+  f.box(`${name}_tunnel#3`, [-6, 4.6, -6.3], [6, 6, -0.5], inside);
+  for (const s of [-1, 1]) f.box(`${name}_tunnel#${s > 0 ? 5 : 4}`, [s * 4.6, EDGE[0] - 0.8, -6.3], [s * 6, 4.6, -0.5], inside);
+  f.box(`${name}_tunnel#6`, [-6, -6, -6.9], [6, 6, -6.3], dark);
   f.group(`${name}_pusher`, [0, 2, -SHELF], () => { f.box(`${name}_pusher#1`, [-3.4, EDGE[0], -SHELF - 0.3], [3.4, 4.2, -SHELF + 1], metal('st', 4, rivets(3))); });
   const n = o.closing === 'flap' ? 1 : 4, W = 9, hinge = [4.4, 0.3], bone = `${name}_${o.closing === 'flap' ? 'flap' : 'curtain'}`;
   f.group(bone, [0, ...hinge], () => { for (let i = 0; i < n; i++) {
@@ -251,3 +273,217 @@ export function exitTracks(b, name, o, { L, t0, gone = Math.min(L, t0 + 3), read
     [`${name}_${o.closing === 'flap' ? 'flap' : 'curtain'}`]: { rotation: [[0, [0, 0, 0]], ...keysOf(swing, t0, settle), [Math.min(L, settle + 0.1), [0, 0, 0]], [L, [0, 0, 0]]] },
   };
 }
+
+// ------------------------------------------------------------------ floor (K1)
+// Covers the footprint, 3 px high, except the `holes` (cells where a port stands). The kerb follows every free edge.
+// o: variant 'slabs' (stone slabs in an iron kerb), 'deck' (steel beams, sunk tread plates, open gratings over a pit) or
+// 'brick' (a brick kerb round fired tiles); holes [[i, j], ...]; grates [[i, j], ...] cells with a grating; palette, seed.
+export const FLOOR = 3;
+// a cut stone: one flat tone, a lit edge, and at most one chip or crack. No strokes: they read as wood
+const stone = (level, seed) => ({ paint(c) {
+  const s = new Face(c.w, c.h, `stone:${level + (c.face === 'up' ? 0.3 : 0)}`), r = (k) => hsh(seed, k, 9);
+  s.shr(0, 0, s.w, 1, 0.7); if (c.face === 'up') s.shr(0, 1, 1, s.h - 1, 0.4).shr(0, s.h - 1, s.w, 1, -0.6).shr(s.w - 1, 1, 1, s.h - 2, -0.6);
+  if (c.face === 'up' && s.w > 4 && s.h > 4) {
+    if (r(1) < 0.5) { const x = r(2) < 0.5 ? 0 : s.w - 2, y = r(3) < 0.5 ? 0 : s.h - 2; s.shr(x, y, 2, 2, -0.9); }
+    if (r(4) < 0.35) { let x = 2 + Math.floor(r(5) * (s.w - 4)); for (let y = 0; y < Math.min(s.h - 1, 5); y++) { s.sh(x, y, -1.1); if (y % 2) { x += r(6) < 0.5 ? 1 : -1; s.sh(x, y, -1.1); } } }
+    if (r(7) < 0.6) s.shr(2 + Math.floor(r(8) * (s.w - 6)), 2 + Math.floor(r(9) * (s.h - 4)), 3, 1, r(8) < 0.5 ? 0.4 : -0.4);
+  }
+  for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, rgb(s.at(x, y)));
+} });
+export const floor = define('floor', (b, name, o = {}) => {
+  const [w, d] = b.meta.footprint, holes = new Set((o.holes || []).map(String)), grates = new Set((o.grates || []).map(String)), seed = o.seed || 1, has = (i, j) => i >= 0 && j >= 0 && i < w && j < d && !holes.has(`${i},${j}`);
+  const X = (i) => (i - w / 2) * 16, Z = (j) => (j - d / 2) * 16, E = 0.02; let n = 0;
+  const put = (from, to, mat, more) => b.box(`${name}#${++n}`, from, to, mat, more), K = { slabs: 2.4, deck: 2, brick: 5 }[o.variant || 'slabs'];
+  if (!K) throw new Error(`${name}: no floor called ${o.variant}`);
+  // runs of free edge, [side, line, start, end]
+  const runs = [];
+  for (const [side, di, dj] of [['north', 0, -1], ['south', 0, 1], ['west', -1, 0], ['east', 1, 0]]) {
+    const across = side === 'north' || side === 'south', [A, B] = across ? [d, w] : [w, d];
+    for (let q = 0; q < A; q++) for (let t = 0, from = null; t <= B; t++) { const [i, j] = across ? [t, q] : [q, t], free = t < B && has(i, j) && !has(i + di, j + dj); if (free && from === null) from = t; if (!free && from !== null) { runs.push({ side, across, q, from, to: t }); from = null; } }
+  }
+  const kerb = (r) => {
+    const line = r.across ? Z(r.q + (r.side === 'south' ? 1 : 0)) : X(r.q + (r.side === 'east' ? 1 : 0)), into = r.side === 'south' || r.side === 'east' ? -1 : 1, at = r.across ? X : Z;
+    // the runs along x own the corners; a run along z stops at the kerb it meets
+    const meets = (t, step) => { const inside = has(r.q, step < 0 ? t : t - 1) && !has(r.q, step < 0 ? t - 1 : t); return !r.across && inside; };
+    const a = at(r.from) + (meets(r.from, -1) ? K : 0), z = at(r.to) - (meets(r.to, 1) ? K : 0);
+    return (u0, u1, v0, v1, y0, y1) => { const [p, q] = [line + into * v0, line + into * v1]; return r.across ? [[Math.max(a, a + u0), y0, Math.min(p, q)], [Math.min(z, a + u1), y1, Math.max(p, q)]] : [[Math.min(p, q), y0, Math.max(a, a + u0)], [Math.max(p, q), y1, Math.min(z, a + u1)]]; };
+  };
+  runs.forEach((r, ri) => {
+    const at = kerb(r), L = (r.to - r.from) * 16;
+    if (o.variant === 'brick') { const [f, t] = at(0, L, 0, K, 0, FLOOR); brick(b, `${name}_kerb${ri}`, { from: f, to: t, palette: o.palette || 'red', seed: seed + ri }); return; }
+    if (o.variant === 'deck') { // a steel beam seen from the side: two flanges, a web set back, stiffeners
+      put(...at(0, L, 0, K, 0, 0.8), metal('gm', 3.5)); put(...at(0, L, 0, K, 2.2, FLOOR), metal('gm', 4, rivets(4))); put(...at(0, L, 1, K - E, 0.8, 2.2), metal('gm', 1.5));
+      for (let u = 7.4; u < L - 4; u += 8) put(...at(u, u + 1.2, 0.25, 1, 0.8, 2.2), metal('gm', 4));
+      return;
+    }
+    put(...at(0, L, 0, K, 0, FLOOR), metal('gm', 3.5, (s, face) => { if (face === 'up' || face === 'down') return rivets(8)(s); for (let x = 7; x < s.w - 1; x += 8) s.shr(x, 0, 1, s.h, -1.5).shr(x + 1, 0, 1, s.h, 0.5); }));
+  });
+  const corner = (i, j, x, z) => { if (!has(i, j)) return; const c = 4, X0 = X(i) + (x ? 16 - c : 0), Z0 = Z(j) + (z ? 16 - c : 0), g = o.variant === 'brick' ? 0 : E; put([X0 + (x ? 0 : g), 0, Z0 + (z ? 0 : g)].map((v, k) => (k === 1 ? 0 : v)), [X0 + c - (x ? g : 0), FLOOR + 0.5, Z0 + c - (z ? g : 0)], metal('st', 3.5, (s, f) => { if (f === 'up') bolt(s, 1, 1).rect(2, 2, 1, 1, 'st:2'); })); };
+  if (o.variant !== 'brick') { corner(0, 0, 0, 0); corner(w - 1, 0, 1, 0); corner(0, d - 1, 0, 1); corner(w - 1, d - 1, 1, 1); }
+  for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) {
+    if (!has(i, j)) continue;
+    const x0 = X(i) + (has(i - 1, j) ? 0 : K), x1 = X(i + 1) - (has(i + 1, j) ? 0 : K), z0 = Z(j) + (has(i, j - 1) ? 0 : K), z1 = Z(j + 1) - (has(i, j + 1) ? 0 : K), r = (k) => hsh(i * 7 + k, j * 13 + 1, seed);
+    if (o.variant === 'deck') {
+      const grate = grates.has(`${i},${j}`);
+      put([x0, 0, z0], [x1, grate ? 0.6 : 1.4, z1], metal('gm', 0.5), { hide: ['down'] });
+      if (grate) { // bars over a real pit
+        const count = Math.round((z1 - z0) / 2.6), step = (z1 - z0) / count;
+        for (let q = 0; q < count; q++) put([x0, 1.4, z0 + q * step + 0.5], [x1, FLOOR - E, z0 + q * step + 1.9], metal('st', 3), { hide: ['down'] });
+        for (const u of [0.28, 0.72]) put([x0 + (x1 - x0) * u - 0.7, 0.6, z0], [x0 + (x1 - x0) * u + 0.7, 2.2, z1], metal('gm', 2.5), { hide: ['down'] });
+        continue;
+      }
+      const cut = r(2) < 0.5, m = cut ? (x0 + x1) / 2 + (r(3) < 0.5 ? -2 : 2) : null, tread = (alt) => metal('st', 2 + (alt ? 0.6 : 0), (s, f) => { if (f !== 'up') return; for (let y = 2; y < s.h - 2; y++) for (let x = 2; x < s.w - 2; x++) if (y % 3 === 0 && (x + (y % 2) * 2) % 4 < 2) s.sh(x, y, 1.2); for (const [x, y] of [[1, 1], [s.w - 2, 1], [1, s.h - 2], [s.w - 2, s.h - 2]]) bolt(s, x, y); });
+      for (const [a, z, alt] of cut ? [[x0, m, 0], [m, x1, 1]] : [[x0, x1, r(4) < 0.4]]) put([a + 0.35, 1.4, z0 + 0.35], [z - 0.35, FLOOR - 0.35 - (alt ? 0 : 0.25), z1 - 0.35], tread(alt), { hide: ['down'] });
+      put([x0, 1.4, (z0 + z1) / 2 - 0.9], [x1, FLOOR - E, (z0 + z1) / 2 + 0.9], metal('gm', 3.5, rivets(5)), { hide: ['down'] });
+      continue;
+    }
+    put([x0, 0, z0], [x1, 1.6, z1], metal('gm', 0.8), { hide: ['down'] });
+    if (o.variant === 'brick') {
+      const nx = Math.max(1, Math.round((x1 - x0) / 5.4)), nz = Math.max(1, Math.round((z1 - z0) / 5.4)), sx = (x1 - x0) / nx, sz = (z1 - z0) / nz;
+      for (let p = 0; p < nx; p++) for (let q = 0; q < nz; q++) { const h = hsh(p + i * 9, q + j * 9, seed + 4); put([x0 + p * sx + 0.3, 1.6, z0 + q * sz + 0.3], [x0 + (p + 1) * sx - 0.3, FLOOR - (h < 0.3 ? 0.5 : h < 0.65 ? 0.25 : 0.02), z0 + (q + 1) * sz - 0.3], metal(h > 0.85 ? 'cu' : 'stone', h > 0.85 ? 2 : 0.8 + h * 1.6), { hide: ['down'] }); }
+      continue;
+    }
+    // slabs of three sizes, each at its own height, with an open joint
+    const lying = r(5) < 0.5, along = (u0, u1, v0, v1) => { const T = (u, a, z) => a + (z - a) * u; return lying ? [T(u0, x0, x1), T(v0, z0, z1), T(u1, x0, x1), T(v1, z0, z1)] : [T(v0, x0, x1), T(u0, z0, z1), T(v1, x0, x1), T(u1, z0, z1)]; }, a = r(6) < 0.5 ? 0.38 : 0.62;
+    [along(0, 1, 0, 0.5), along(0, a, 0.5, 1), along(a, 1, 0.5, 1)].forEach(([p, q, t, v], k) => { const h = r(10 + k); put([p + 0.3, 1.6, q + 0.3], [t - 0.3, FLOOR - (h < 0.25 ? 0.5 : h < 0.5 ? 0.25 : 0), v - 0.3], stone(1.1 + h * 1.4, seed + i * 31 + j * 17 + k), { hide: ['down'] }); });
+  }
+});
+
+// ------------------------------------------------------------------ pipes and what flows in them (M1)
+// Every pipe says what it carries, where it comes from and where it goes: `carries`, `from`, `to` ('air' for an open end),
+// `cause` (the bone or port whose work makes it flow). Copper with brass flanges carries steam, dark iron carries smoke or
+// spent steam, blue enamel carries water or brine.
+const carry = (b, name, o) => push(b, 'pipes', { name, carries: o.carries, from: o.from, to: o.to, cause: o.cause, ...(o.when ? { when: o.when } : {}) });
+const PIPE = { steam: ['cu', 3, 'br', 3.5], smoke: ['gm', 3, 'st', 3], water: ['bl', 3, 'st', 4] };
+const run = (put, p, q, r, skin, lit = 0) => { // a round pipe as three crossed boxes
+  const k = [0, 1, 2].findIndex((i) => Math.abs(p[i] - q[i]) > 1e-6), [u, v] = [0, 1, 2].filter((i) => i !== k);
+  [[1, 0.46], [0.46, 1], [0.8, 0.8]].forEach(([a, c], n) => { const e = n * 0.01, f = [...p], t = [...q], lo = Math.min(p[k], q[k]) + e, hi = Math.max(p[k], q[k]) - e; f[k] = lo; t[k] = hi; f[u] -= r * a; t[u] = p[u] + r * a; f[v] -= r * c; t[v] = p[v] + r * c; put(f, t, metal(skin[0], skin[1] + lit), { hide: [['west', 'east'], ['down', 'up'], ['north', 'south']][k] }); });
+};
+const ring = (put, c, axis, r, thick, mat) => { const k = AXES.indexOf(axis), f = c.map((v, i) => v - (i === k ? thick / 2 : r)), t = c.map((v, i) => v + (i === k ? thick / 2 : r)); put(f, t, mat); };
+// o: path [[x, y, z], ...] with right angles, r (half width, 1.5), carries, from, to, cause. Flanges at both ends and every 12 px
+export const pipe = define('pipe', (b, name, o) => {
+  const { path, r = 1.5 } = o, skin = PIPE[o.carries] || PIPE.steam, flange = metal(skin[2], skin[3], (s) => { if (s.w > 3 && s.h > 3) for (const [x, y] of [[0, 0], [s.w - 1, 0], [0, s.h - 1], [s.w - 1, s.h - 1]]) s.sh(x, y, 1.5); }); let n = 0;
+  const put = (f, t, mat, more) => b.box(`${name}#${++n}`, f, t, mat, more);
+  path.slice(1).forEach((q, i) => {
+    const p = path[i], k = [0, 1, 2].findIndex((a) => Math.abs(p[a] - q[a]) > 1e-6), s = Math.sign(q[k] - p[k]), L = Math.abs(q[k] - p[k]), at = (d) => p.map((v, a) => (a === k ? v + s * d : v)), first = i === 0, last = i === path.length - 2;
+    run(put, at(0), at(L), r - i * 0.02, skin); // a hair thinner each time: no face shared at a bend
+    const marks = [...(first ? [0.6] : []), ...(last ? [L - 0.6] : [])]; for (let d = 12; d < L - 6; d += 12) marks.push(d);
+    for (const d of marks) ring(put, at(d), AXES[k], r + 0.9, 1.2, flange);
+    if (!last) { ring(put, q, AXES[k], r + 0.55, (r + 0.55) * 2, metal(skin[0], skin[1] + 0.5)); }
+  });
+  carry(b, name, o);
+});
+// An open end that lets steam out: a foot bolted on what it empties, a pipe and a lid that the pressure lifts, so its
+// use reads even when nothing comes out. o: at [x, z], y0, y1, r, carries, from, cause, when [[t0, t1], ...] of `clip`
+export const exhaust = define('exhaust', (b, name, o) => {
+  const { at: [x, z], y0, y1, r = 1.8 } = o, skin = PIPE[o.carries === 'steam' ? 'steam' : 'smoke'], f = framed(b, o.face || 'south', [x, 0, z]), R = r + 1; let n = 0;
+  const put = (a, t, mat, more) => f.box(`${name}#${++n}`, a, t, mat, more), bolts = (s, face) => { if (face === 'up') for (const [q, y] of [[0, 0], [s.w - 1, 0], [0, s.h - 1], [s.w - 1, s.h - 1]]) s.px(q, y, 'st:5'); };
+  put([-R - 0.7, y0, -R - 0.7], [R + 0.7, y0 + 1.2, R + 0.7], metal('gm', 3.5, bolts)); put([-R + 0.1, y0 + 1.2, -R + 0.1], [R - 0.1, y0 + 2.4, R - 0.1], metal(skin[2], skin[3]));
+  run(put, [0, y0 + 2.4, 0], [0, y1 - 2.4, 0], r, skin);
+  for (let y = y0 + 9; y < y1 - 6; y += 8) ring(put, [0, y, 0], 'y', r + 0.6, 1, metal(skin[2], skin[3]));
+  // a real mouth: four lips round a hole
+  put([-r, y1 - 2.4, -r], [r, y1 - 1.8, r], dark);
+  for (const [a, t] of [[[-R, y1 - 2.4, R - 1.1], [R, y1, R]], [[-R, y1 - 2.4, -R], [R, y1, -R + 1.1]], [[-R, y1 - 2.4, -R + 1.1], [-R + 1.1, y1, R - 1.1]], [[R - 1.1, y1 - 2.4, -R + 1.1], [R, y1, R - 1.1]]]) put(a, t, metal(skin[2], skin[3]));
+  put([-1, y1 - 1.2, -R - 1], [1, y1 + 0.6, -R], metal('st', 4));
+  f.group(`${name}_lid`, [0, y1 + 0.5, -R - 0.4], () => { f.box(`${name}_lid#1`, [-R - 0.3, y1, -R - 0.4], [R + 0.3, y1 + 1, R + 0.5], metal('st', 4, bolts)); f.box(`${name}_lid#2`, [-0.9, y1 + 1, -0.9], [0.9, y1 + 2, 0.9], metal('br', 4)); f.box(`${name}_lid#3`, [-0.8, y1 + 0.1, -R - 2.6], [0.8, y1 + 1.7, -R - 1], metal('gm', 4)); });
+  declare(b, 'joints', { [`${name}_lid`]: { type: 'revolute', axis: f.axis('x') } });
+  allow(b, { a: `${name}_lid*`, check: 'thin', why: 'a lid that steam lifts, not a driving part' });
+  carry(b, name, { carries: 'steam', to: 'air', ...o });
+  const clips = [o.clip || 'working'].flat();
+  push(b, 'fx', { id: `${name}_steam`, kind: 'steam', at: f.to([0, y1 + 1, 0.8]), anims: clips, when: o.when, rise: 22, spread: 1.6, life: 0.9, count: 9, size: 0.95 });
+});
+export const exhaustTracks = (b, name, o, L) => {
+  const f = framed(b, o.face || 'south', [0, 0, 0]), open = (t) => { let k = 0; for (const [a, z] of o.when) k = Math.max(k, clamp01((t - a + 0.1) / 0.15) * (1 - smooth((t - z - 0.2) / 0.35))); return k * (52 + 5 * Math.sin(t * 38)); };
+  return { [`${name}_lid`]: { rotation: keysOf((t) => f.dir([-open(t), 0, 0]), 0, L) } };
+};
+// A stop valve with a hand wheel, on a pipe that runs along x or z of the part. o: at (centre of the pipe), pipe (its name),
+// face (the wheel's side), r. Animate `<name>_wheel` only if it opens in the clip, and then waive its `thin` warning
+export const valve = define('valve', (b, name, o) => {
+  const f = framed(b, o.face, o.at), r = o.r || 1.5, B = r + 1.3, W = r + 2.4, z = B + 1.8;
+  f.box(`${name}#1`, [-B, -B, -B], [B, B, B], metal('br', 3, rivets(3))); for (const s of [-1, 1]) f.box(`${name}#${s > 0 ? 3 : 2}`, [s * B, -r - 0.9, -r - 0.9], [s * (B + 1.2), r + 0.9, r + 0.9], metal('br', 4));
+  f.box(`${name}#4`, [-1.6, -1.6, B], [1.6, 1.6, B + 1], metal('gm', 3));
+  f.group(`${name}_wheel`, [0, 0, z], () => {
+    f.box(`${name}_wheel#1`, [-1, -1, B + 0.6], [1, 1, z + 1.4], metal('st', 5));
+    const red = metal('rd', 3.5); [[-W, W - 1.5, W, W], [-W, -W, W, -W + 1.5], [-W, -W + 1.5, -W + 1.5, W - 1.5], [W - 1.5, -W + 1.5, W, W - 1.5]].forEach(([a, c, d, e], i) => f.box(`${name}_wheel#${2 + i}`, [a + (i < 2 ? 1 : 0), c, z - 0.5], [d - (i < 2 ? 1 : 0), e, z + 1], red));
+    f.box(`${name}_wheel#6`, [-W + 1.5, -0.6, z - 0.2], [W - 1.5, 0.6, z + 0.7], red); f.box(`${name}_wheel#7`, [-0.6, -W + 1.5, z - 0.19], [0.6, W - 1.5, z + 0.69], red);
+  });
+  declare(b, 'joints', { [`${name}_wheel`]: { type: 'revolute', axis: f.axis('z') } });
+  allow(b, { a: `${name}#*`, b: `${o.pipe}#*`, check: 'overlap', why: 'the pipe runs through the valve' });
+  push(b, 'contacts', { a: `${name}_wheel#1`, b: `${name}#*`, why: 'the stem turns in the body' });
+});
+// A round dial with a needle. o: at (centre of its back, on a wall), face
+export const gauge = define('gauge', (b, name, o) => {
+  const f = framed(b, o.face, o.at);
+  f.box(`${name}#1`, [-4, -2.5, 0], [4, 2.5, 2.2], metal('br', 3.5)); f.box(`${name}#2`, [-2.5, -4, 0.01], [2.5, 4, 2.19], metal('br', 3.5)); f.box(`${name}#3`, [-3.4, -3.4, 0.02], [3.4, 3.4, 2.18], metal('br', 4));
+  f.box(`${name}#4`, [-3, -3, 2.1], [3, 3, 2.5], { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const u = x - (c.w - 1) / 2, v = (c.h - 1) / 2 - y, q = Math.hypot(u, v); c.put(x, y, rgb(u > 2 && v > -1.5 ? 'rd:3.5' : v < -2 ? 'iv:3.5' : 'iv:5.5')); } } });
+  f.group(`${name}_needle`, [0, -0.6, 2.6], () => { f.box(`${name}_needle#1`, [-0.4, -1.2, 2.5], [0.4, 2.3, 2.9], metal('dk', 2)); f.box(`${name}_needle#2`, [-0.8, -1.4, 2.51], [0.8, 0.2, 3.1], metal('br', 5)); });
+  declare(b, 'joints', { [`${name}_needle`]: { type: 'revolute', axis: f.axis('z') } });
+  allow(b, { a: `${name}_needle#*`, check: 'thin', why: 'a needle' });
+});
+// needle of a gauge: value(t) from 0 (empty) to 1 (red)
+export const gaugeTracks = (b, name, o, L, value) => ({ [`${name}_needle`]: { rotation: keysOf((t) => framed(b, o.face, [0, 0, 0]).dir([0, 0, 110 - 200 * clamp01(value(t))]), 0, L) } });
+// A caged work lamp, lit while `<name>_light` has its full size. o: at (centre of its back), face, colour 'amber' | 'red' | 'white'
+const LIGHT = { amber: ['#c9701c', '#f7b04a', '#ffe9ae'], red: ['#8a1f1f', '#e2503a', '#ffb08e'], white: ['#9fb0b8', '#dfeaea', '#ffffff'] };
+export const lamp = define('lamp', (b, name, o) => {
+  const f = framed(b, o.face, o.at), L = LIGHT[o.colour || 'amber'];
+  f.box(`${name}#1`, [-2.8, -3.2, 0], [2.8, 3.2, 1], metal('gm', 4, rivets(4))); f.box(`${name}#2`, [-2, -2.2, 1], [2, 2.2, 1.6], metal('st', 3));
+  f.box(`${name}#3`, [-1.4, -1.7, 1.6], [1.4, 1.7, 4], { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, hexRgb(L[0]).map((v) => v * (y ? 0.62 : 0.8))); } });
+  f.box(`${name}#4`, [-2.2, 1.7, 1.6], [2.2, 2.5, 4.9], metal('st', 4)); f.box(`${name}#5`, [-2.2, -2.5, 1.6], [2.2, -1.7, 4.9], metal('st', 3));
+  f.box(`${name}#6`, [-0.45, -1.7, 4.1], [0.45, 1.7, 4.9], metal('st', 4));
+  f.group(`${name}_light`, [0, 0, 2.8], () => f.box(`${name}_glass`, [-1.46, -1.7, 1.62], [1.46, 1.7, 4.06], { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const col = hexRgb(L[y === 0 ? 1 : (x + y) % 3 ? 1 : 2]); c.put(x, y, col); c.glow(x, y, col); } } }, { hide: ['up', 'down', 'north'] }));
+  declare(b, 'joints', { [`${name}_light`]: { type: 'free', light: true, drawing: true, why: 'the light of the lamp, on or off' } });
+});
+// lit [[t0, t1], ...]
+export const lampTracks = (name, L, lit) => { const on = (t) => lit.some(([a, z]) => t >= a && t < z), keys = [[0, on(0) ? SHOWN : HIDDEN]]; for (const t of [...new Set(lit.flat())].filter((q) => q > 0 && q < L).sort((p, q) => p - q)) keys.push([t - 0.0125, keys.at(-1)[1]], [t, on(t) ? SHOWN : HIDDEN]); keys.push([L, keys.at(-1)[1]]); return { [`${name}_light`]: { scale: keys } }; };
+
+// ------------------------------------------------------------------ chimney (K5)
+// o: at [x, z], y0, y1 (top of the head), w (8), palette, top 'crown' | 'cowl' | 'pot', door (face of the cleaning door),
+// from (what it empties), cause (the fire: a port or a bone), foot (default true: a wider base course)
+export const chimney = define('chimney', (b, name, o) => {
+  const { at: [x, z], y0, y1, w = 8, palette = 'orange', top = 'crown' } = o, sq = (g, a, c) => ({ from: [x - w / 2 - g, a, z - w / 2 - g], to: [x + w / 2 + g, c, z + w / 2 + g] }), H = { crown: 7.8, cowl: 9.4, pot: 8 }[top], yb = y1 - H, seed = o.seed || 1;
+  if (!H) throw new Error(`${name}: no chimney top called ${top}`);
+  const box = (id, { from, to }, mat, more) => b.box(`${name}_${id}`, from, to, mat, more), ringOf = (id, g, t, a, c, mat, inner = mat) => { const { from: [X0, , Z0], to: [X1, , Z1] } = sq(g, a, c); let n = 0; const p = (f, q, side) => b.box(`${name}_${id}#${++n}`, f, q, { paint: (k) => (k.face === side ? inner : mat).paint(k) }); p([X0, a, Z1 - t], [X1, c, Z1], 'north'); p([X0, a, Z0], [X1, c, Z0 + t], 'south'); p([X0, a, Z0 + t], [X0 + t, c, Z1 - t], 'east'); p([X1 - t, a, Z0 + t], [X1, c, Z1 - t], 'west'); };
+  const base = o.foot === false ? y0 : y0 + 6;
+  if (base > y0) { brick(b, `${name}_foot`, { ...sq(1.5, y0, base - 0.8), palette, seed: seed + 1 }); box('sill', sq(2, base - 0.8, base + 0.4), metal('gm', 3.5, rivets(4))); }
+  brick(b, `${name}_body`, { ...sq(0, base + (base > y0 ? 0.4 : 0), yb), palette, seed });
+  const strap = metal('gm', 3.5, rivets(4)), tall = yb - base, bands = o.bands ?? Math.max(0, Math.round(tall / 16) - 0);
+  for (let i = 1; i <= bands; i++) { const y = base + (tall * i) / (bands + 1); box(`band${i}`, sq(0.5, y - 0.8, y + 0.8), strap); }
+  if (bands) allow(b, { a: `${name}_band*`, b: `${name}_body#*`, check: 'overlap', why: 'an iron band round the brickwork' });
+  if (o.door) { const f = framed(b, o.door, [x, base + 5, z]), D = w / 2; f.box(`${name}_door#1`, [-2.6, -3, D - 0.4], [2.6, 3, D + 0.5], metal('gm', 4, (s, q) => { if (q !== 'up' && q !== 'down') s.shr(1, 2, s.w - 2, 1, -2).shr(1, 4, s.w - 2, 1, -2); })); f.box(`${name}_door#2`, [1.2, -0.8, D + 0.5], [2, 0.8, D + 1.3], metal('br', 5)); for (const y of [-2, 2]) f.box(`${name}_door#${y > 0 ? 4 : 3}`, [-3.4, y - 0.5, D - 0.3], [-2, y + 0.5, D + 0.9], metal('st', 4)); }
+  const soot = metal('gm', 0.6), t = w / 2 - 2;
+  let mouth = y1;
+  if (top === 'crown') { // the brick steps out twice, then a stone ring
+    brick(b, `${name}_step1`, { ...sq(1, yb, yb + 3), palette, seed: seed + 2 });
+    brick(b, `${name}_step2`, { ...sq(2, yb + 3, yb + 6), palette, seed: seed + 3, hollow: t + 2, hide: [] });
+    ringOf('rim', 2.6, t + 1.3, yb + 6, y1, metal('stone', 2.4), soot);
+  } else if (top === 'cowl') { // an iron collar, four legs and a lid: rain stays out, smoke leaves on the sides
+    box('collar#1', sq(0.9, yb, yb + 1.4), metal('gm', 4, rivets(3))); ringOf('collar_top', 0.5, 1.4, yb + 1.4, yb + 3, metal('st', 3), soot); box('hole', sq(-0.9, yb + 1.4, yb + 1.7), dark);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(`${name}_leg${sx}${sz}`, [x + sx * (w / 2 - 0.3) - 0.8, yb + 3, z + sz * (w / 2 - 0.3) - 0.8], [x + sx * (w / 2 - 0.3) + 0.8, yb + 6, z + sz * (w / 2 - 0.3) + 0.8], metal('gm', 4));
+    box('lid#1', sq(1.8, yb + 6, yb + 7.2), metal('gm', 4, rivets(4))); box('lid#2', sq(-0.6, yb + 7.2, yb + 8.4), metal('gm', 4.5)); box('lid#3', sq(-w / 2 + 1, yb + 8.4, y1), metal('br', 4)); mouth = yb + 4.5;
+  } else { // a fired pot on a stone slab, round and hollow
+    box('slab', sq(1.6, yb, yb + 1.8), metal('stone', 3)); let n = 0;
+    const tube = (r, th, a, c, mat) => { const half = r * Math.tan(Math.PI / 8); for (let i = 0; i < 8; i++) { const ang = i * 45; b.box(`${name}_pot#${++n}`, [x - half, a + (i % 2) * 0.01, z + r - th], [x + half, c - (i % 2) * 0.01, z + r], { paint: (k) => (k.face === 'north' ? soot : mat).paint(k) }, { hide: ['east', 'west', 'down'], ...(ang ? { origin: [x, a, z], rotation: [0, ang, 0] } : {}) }); } };
+    const R = w / 2 - 0.4; b.box(`${name}_pot_hole`, [x - R * 0.7, yb + 1.8, z - R * 0.7], [x + R * 0.7, yb + 2.2, z + R * 0.7], dark); tube(R, 1.1, yb + 1.8, y1 - 1.4, metal('cu', 3)); tube(R + 0.7, 1.6, y1 - 1.6, y1, metal('cu', 4));
+  }
+  carry(b, name, { carries: 'smoke', from: o.from, to: 'air', cause: o.cause });
+  push(b, 'fx', { id: `${name}_smoke`, kind: 'smoke', at: [x, mouth, z], anims: ['working'], rise: 46, spread: top === 'cowl' ? w * 0.9 : 3, drift: 8, size: 1.6, count: 13, life: 3.4 });
+});
+
+// ------------------------------------------------------------------ frames and panels
+// An iron portal: two posts and a beam, with feet, gussets and rivets. o: from, to (outer box, flat along x or z), post (3)
+export const portal = define('portal', (b, name, o) => {
+  const { from: [x0, y0, z0], to: [x1, y1, z1], post = 3 } = o, alongX = x1 - x0 > z1 - z0, [a0, a1, c0, c1] = alongX ? [x0, x1, z0, z1] : [z0, z1, x0, x1], P = (a, y, c) => (alongX ? [a, y, c] : [c, y, a]), iron = metal('gm', 3.5, (s, f) => { if (f === 'up' || f === 'down' || s.h < 8) return; for (const y of [2, s.h - 3]) bolt(s, s.w >> 1, y); s.shr(0, s.h >> 1, s.w, 1, -1.5).shr(0, (s.h >> 1) + 1, s.w, 1, 0.5); }); let n = 0;
+  const put = (f, t, mat) => b.box(`${name}#${++n}`, f.map((v, i) => Math.min(v, t[i])), t.map((v, i) => Math.max(v, f[i])), mat);
+  for (const [a, s] of [[a0, 1], [a1, -1]]) {
+    put(P(a, y0 + 1.6, c0), P(a + s * post, y1 - post, c1), iron); put(P(a, y0, c0 - 0.01), P(a + s * (post + 1.4), y0 + 1.6, c1 + 0.01), metal('gm', 4, rivets(3)));
+    put(P(a + s * post, y1 - post - 2.6, c0 + 0.4), P(a + s * (post + 1.4), y1 - post, c1 - 0.4), metal('gm', 4)); put(P(a + s * (post + 1.4), y1 - post - 1.3, c0 + 0.41), P(a + s * (post + 2.8), y1 - post, c1 - 0.41), metal('gm', 4));
+  }
+  put(P(a0 - 0.01, y1 - post, c0 - 0.4), P(a1 + 0.01, y1, c1 + 0.4), metal('gm', 4, plated(8)));
+});
+// A raised enamel panel with a riveted edge. o: from, to, face (its front), ramp 'or' | 'bl' | 'gm', mark (the Arffornia hexagon)
+export const panel = define('panel', (b, name, o) => {
+  const k = { east: 0, west: 0, up: 1, down: 1, north: 2, south: 2 }[o.face], out = o.face === 'east' || o.face === 'south' || o.face === 'up', f = [...o.from], t = [...o.to], mid = out ? t[k] - 0.8 : f[k] + 0.8, ef = [...f], et = [...t];
+  if (out) t[k] = mid; else f[k] = mid; [0, 1, 2].filter((i) => i !== k).forEach((i) => { ef[i] += 1.2; et[i] -= 1.2; }); if (out) ef[k] = mid; else et[k] = mid;
+  b.box(`${name}#1`, f, t, metal('gm', 3.5, (s, face) => { if (face === o.face) for (const [x, y] of [[0, 0], [s.w - 1, 0], [0, s.h - 1], [s.w - 1, s.h - 1]]) s.px(x, y, 'st:5'); }));
+  b.box(`${name}#2`, ef, et, metal(o.ramp || 'or', 3, (s, face) => { if (face === o.face && s.w > 7 && s.h > 5) { s.shr(1, s.h - 3, s.w - 2, 1, -1); s.shr(1, s.h - 2, s.w - 2, 1, 0.5); } }));
+});

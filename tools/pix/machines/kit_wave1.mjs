@@ -1,7 +1,7 @@
 // The first parts of the kit on one stand: every port, the three bricks, both exits. Not a machine.
 import { brick, exitTracks, fireTracks, itemExit, port } from '../kit.mjs';
 
-export const meta = { title: 'Kit: ports, brick, item exit', footprint: [8, 3], height: 3, tier: 0, density: true };
+export const meta = { title: 'Kit: ports, brick, item exit', footprint: [8, 3], height: 3, tier: 0, density: true, kind: 'scenery' };
 const CURTAIN = { face: 'south', cell: [1, 0], closing: 'curtain' }, FLAP = { face: 'south', cell: [2, 0], closing: 'flap' };
 export function build(b) {
   port(b, 'in', { kind: 'item_in', face: 'south', cell: [0, 0] });

@@ -3,6 +3,7 @@
 import { checkCantilevers, checkBelts, checkKinematics } from './mechanics.mjs';
 import { PX, TOL, skeleton, poseAt, obbs, aabb, sat, contains, volume, faces, coplanarOverlap, hull, insideDistance, stemOf } from './geom.mjs';
 import { density } from '../pix/density.mjs';
+import { lintKit } from './kit.mjs';
 import { hasBlock } from '../pix/blockpart.mjs';
 
 const pct = (v) => `${Math.round(v * 100)}%`;
@@ -265,6 +266,9 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     if (d.repeat > top.repeat) add('density', 'error', `wide faces repeat themselves at ${pct(d.repeat)} (max ${pct(top.repeat)}): a wallpaper. Vary the tone, size or wear of each brick or plate.`);
     if (d.lone > top.lone) add('density', 'error', `${pct(d.lone)} of the texels stand alone (max ${pct(top.lone)}): noise. Group marks by two texels or more.`);
   }
+
+  // 8c. the shared kit (docs/KIT.md): its rules bind a model as soon as it uses one part
+  if (meta.kit) findings.push(...lintKit(json, rules));
 
   // 9. budget
   const facesDrawn = sk.elements.reduce((s, x) => s + Object.values(x.el.faces || {}).filter((f) => f && f.texture !== null && f.texture !== undefined).length, 0);
