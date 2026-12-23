@@ -84,3 +84,40 @@ The production lint does not look into this folder and C5 would not pass it (ove
 | `c5_seen.mjs`, `c5_seen.json` | faces a player can see; the rest is dropped. After a change of shape: build with `--full --page <tmp.html>`, run `c5_seen.mjs <tmp.html>`, build again |
 | `c5_clear.mjs` | every moving part against all others over the loading and the flights, at the four levels; fails past 2.5 px |
 | `c5_shots.mjs`, `c5_live.mjs` | pictures of any moment; a visitor's clicks with frames per second |
+
+## Concept 6: the same rocket, every module rebuilt for close range
+
+Same grid, pivots, bones, clips and cycle as C5. The two halves, rocket and ground, are one model since the third version.
+
+| File | Role |
+|---|---|
+| `c6_kit.mjs`, `c6_skins.mjs` | materials: beams, plates, tubes, chrome; hull, tiles, frost, bands |
+| `c6_legs`, `c6_deck`, `c6_tower`, `c6_crane`, `c6_arms`, `c6_umbilicals`, `c6_ship`, `c6_booster`, `c6_engines` | one module each |
+| `c6_model.mjs`, `c6_motion.mjs` | puts them together; C5 motion plus the small moving parts |
+| `c6_count.mjs`, `c6_views.mjs` | faces per module and level; close pictures per module |
+
+| `c6_ground`, `c6_ground_spec`, `c6_ground_motion`, `c6_floor`, `c6_lamp`, `c6_pipes`, `c6_pipe_kit`, `c6_tank`, `c6_winch`, `c6_power`, `c6_fence`, `c6_goods` | the ground: quays around the tower, slab that grows with the level, installations left and right |
+| `c6_heads.mjs` | the four tops of the ship: capsule, cabin, chequered needle, command dome |
+| `c6_flicker.mjs` | finds two drawn faces in one plane, which flicker |
+| `c6_bones.mjs`, `c6_groups.mjs`, `models/c6_groups.json` | the bones of the two draws; the list is measured, not guessed |
+| `c5_page/near.js` | the stops of "Regarder de près" |
+
+After a change of shape: build with `--full --page <tmp.html>`, `c5_seen.mjs <tmp.html>`, build again, then `c5_clear.mjs` and `c6_groups.mjs --write`.
+Render with Vulkan (`--use-angle=vulkan`): gl-egl drops meshes at random. C5 alone no longer builds from this folder, its stands moved; the history keeps it.
+
+## What the game export needs
+
+A draw holds 127 matrices, so the model is two draws. `models/c6_groups.json` gives each moving bone with its parent, its levels and its rest rotation.
+
+| Draw | Bones | At level 1, 2, 3, 4 |
+|---|---|---|
+| core: ship, boosters, deck, tower, crane, arms | 92 | 48, 50, 90, 90 |
+| ground: quays, goods, barriers, winch, tanks, gauges | 60 | 26, 31, 54, 60 |
+
+- No bone of one draw hangs from a bone of the other.
+- `levelOnly` lists the groups that wait for a level and then never move: melt them into the fixed mesh of that level, or drop them.
+- `turnedBy` names fixed parents with a rest yaw (stands, barriers, port gearbox): fold that yaw into the rest matrix of the moving child.
+- `sheave` turns about its own slanted axle and needs the three angles of `sheaveTurn`, in z-y-x order. `psi` turns about x.
+- On its way up a side pallet turns back by `-STAND_YAW`, so all four enter the hold straight.
+- Lamps: 16 classes of the current export plus `go` (lights of the launch post) and `warn` (barrier beacons), 18 in all. `cd` and `tl` stay the two countdowns. The longest prefix wins, the rest is `other`.
+- `badge*` and `mark*` are chosen once per flight count and never move.

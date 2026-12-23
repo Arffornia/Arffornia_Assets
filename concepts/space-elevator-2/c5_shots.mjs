@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 const [page, out, spec] = process.argv.slice(2), shots = JSON.parse(fs.existsSync(spec) ? fs.readFileSync(spec, 'utf8') : spec); fs.mkdirSync(out, { recursive: true });
-const br = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-angle=gl-egl', '--enable-gpu', '--ignore-gpu-blocklist', '--force-color-profile=srgb'] });
+const br = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-angle=vulkan', '--enable-gpu', '--ignore-gpu-blocklist', '--force-color-profile=srgb'] });
 const pg = await br.newPage({ viewport: { width: 1280, height: 900 } }), bad = []; pg.on('pageerror', (e) => bad.push(e.message)); pg.on('console', (m) => { if (/error|warn/i.test(m.type())) bad.push(m.text().slice(0, 600)); }); pg.on('request', (q) => { if (/^https?:/.test(q.url())) bad.push('request ' + q.url()); });
 await pg.addInitScript(() => { window.SHOT = true; }); await pg.goto('file://' + path.resolve(page)); await pg.waitForFunction(() => window.FUSEE?.ready, null, { timeout: 30000 }).catch(async (e) => { console.log(bad.slice(0, 5), await pg.evaluate(() => document.querySelector('#err')?.textContent)); throw e; });
 await pg.addStyleTag({ content: 'footer,#panel,#cam,#hud{display:none!important}body.hudshot #hud{display:grid!important;transition:none!important}body.hudshot #cam:not([hidden]){display:flex!important}' });

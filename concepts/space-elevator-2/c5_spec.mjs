@@ -5,15 +5,16 @@ export const HX = 38, HZ = -88, LINK = 70, DOCK = [Math.atan2(BX - HX, -HZ), Mat
 export const GRIP = PAD + 234, CRADLE = PAD + 345, CTOP = GRIP + 135, TOWER = 1040, BOOM_Y = 1112, BOOM = 416, HOLD_Y = PAD + 244;
 // the cradle: two jaws of two phalanges that close round the ship under its ledge
 export const JAW = [14, -62], KNUCKLE = [54, -15];
-export const HOSE_A = 24, HOSE_Y = PAD + 96, FROST = { ship: [PAD + 56, 191], boost: [PAD + 42, 241], tank: [24, 128] };
+export const HOSE_A = 24, HOSE_Y = PAD + 96, FROST = { ship: [PAD + 56, 256], boost: [PAD + 42, 306], tank: [24, 128] };
 export const BELLS = [[0, 24], [-21, -12], [21, -12]];
 // four stands squared to the block grid; the crane turns to each and its hook swivels back
-export const STANDS = [[-208, 192], [-80, 240], [80, 240], [208, 192]], DECK_Y = 6, UNIT = 19, PARK_Z = 200, INSIDE = -24;
+// a side pallet stands turned by STAND_YAW: the hook turns it straight on the way to the hold
+export const STANDS = [[-112, 240], [-240, 96], [240, 96], [112, 240]], STAND_YAW = [0, -90, 90, 0], DECK_Y = 6, UNIT = 19, PARK_Z = 200, INSIDE = -24;
 export const STAND_A = STANDS.map(([x, z]) => (Math.atan2(x, z - GZ) * 180) / Math.PI), STAND_R = STANDS.map(([x, z]) => Math.hypot(x, z - GZ)), TROLLEY_Z = GZ + 400;
-// The site grows by level. top: shift of the hold and nose; tow: shift of the tower head; lift: how far above the pad the tower catches; frost: share of the shells in use
+// The site grows by level. top: shift of the hold and nose, and of the booster collar, since one carriage holds both; tow: shift of the tower head; lift: how far above the pad the tower catches; frost: share of the shells in use
 export const LEVELS = [
-  { id: 'start', name: 'Départ', top: -110, tow: -2 * BAY, lift: 180, boosters: false, bells: 1, stands: [1, 2], ship: 63 / 191, boost: 0, power: 0.5 },
-  { id: 'stage2', name: 'Étape 2', top: -65, tow: -BAY, lift: 256, boosters: false, bells: 3, stands: [1, 2], ship: 63 / 191, boost: 0, power: 0.72 },
-  { id: 'middle', name: 'Milieu', top: 0, tow: 0, lift: 320, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 126 / 191, boost: 176 / 241, power: 1 },
-  { id: 'end', name: 'Fin', top: 65, tow: BAY, lift: 384, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 1, boost: 1, power: 1.35 },
+  { id: 'start', name: 'Départ', top: -110, tow: -2 * BAY, lift: 180, boosters: false, bells: 1, stands: [0, 3], ship: 63 / 256, boost: 0, power: 0.5 },
+  { id: 'stage2', name: 'Étape 2', top: 0, tow: -BAY, lift: 192, boosters: false, bells: 3, stands: [0, 3], ship: 126 / 256, boost: 0, power: 0.72 },
+  { id: 'middle', name: 'Milieu', top: 0, tow: 0, lift: 320, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 126 / 256, boost: 176 / 306, power: 1 },
+  { id: 'end', name: 'Fin', top: 130, tow: 2 * BAY, lift: 432, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 1, boost: 1, power: 1.35 },
 ].map((l, i) => ({ ...l, i }));

@@ -58,7 +58,7 @@ export function launchFx(grade, cap = CAPS.high, level = 2) {
       jet(150, Ts + 2, Ts + 4, PAD - 40, 26, 3.5, 1.1, 3.6, KIND.trail); jet(80, Ts + 0.4, Ts + 1.6, PAD + 320, -10, 1, 0.4, 1.6, KIND.steam); jet(60, Ts + 4, Ts + 6, PAD + 320, 10, 1, 0.4, 1.6, KIND.steam);
       // each puff is born with the speed of the booster plus the push of the jet, so the booster never falls into its own smoke
       jet(1000, t1, Ck - 3, PAD - 130, 20, 1.5, 0.5, 1.9, KIND.trail, 0.6, 0.3); jet(300, Ck - 3, Ck, PAD - 110, 24, 1.3, 0.45, 1.2, KIND.trail, 0.6, 0.6); jet(220, t1, Ck, PAD - 60, 30, 0.35, 0.9, 0.3, KIND.fire, 0.5, 0.3);
-      const hy = (GRIP + (level === 3 ? 65 : 0) + L.lift) / 16, hx = (s * BX + home[0]) / 16, hz = home[2] / 16;
+      const hy = (GRIP + L.top + L.lift) / 16, hx = (s * BX + home[0]) / 16, hz = home[2] / 16;
       for (let i = 0; i < N(90); i++) { const a = r() * 6.283; add([hx + Math.sin(a) * 1.9, hy + 0.2, hz + Math.cos(a) * 1.9], Ck - 0.04 + r() * 0.12, [Math.sin(a) * R(2, 9), R(1, 7), Math.cos(a) * R(2, 9)], R(0.4, 1.1), 0.14, 0.05, 0.4, 19, KIND.spark, 0); }
       // engines off: a last breath under each bell, gone in three seconds
       for (let i = 0; i < N(50); i++) { const t = Ck + r() * 1.8, tr = pose(t)[b], p = place(b, tr, [s * BX, PAD - 10, 0]); add([p[0] + R(-1, 1), p[1], p[2] + R(-1, 1)], t, [R(-0.6, 0.6), R(-1.5, 0), R(-0.6, 0.6)], R(0.7, 1.2), 0.18, R(0.35, 0.8), 0.5, 5, KIND.steam); } }
@@ -75,7 +75,7 @@ export function launchFx(grade, cap = CAPS.high, level = 2) {
 // cold breath of the resting rocket, looped; misc.x is compared with the vent rate, so more of it shows as the tanks fill
 export function idleFx(q = 1, level = 2) {
   const r = random(5), B = bank(), R = (a, b) => a + (b - a) * r(), add = (p, v, life, s0, s1, drag, grav, floor = 0) => B.add(p, r() * 8, v, life, s0, s1, drag, grav, KIND.steam, floor, 0.3, r);
-  const n = (k) => Math.round(k * q), L = LEVELS[level], neck = (PAD + 194 + (level === 3 ? 65 : level === 1 ? -65 : -75)) / 16 + (level > 1 ? (level === 2 ? 75 / 16 : 0) : 0), shoulder = (PAD + (level === 3 ? 270 : 208)) / 16;
+  const n = (k) => Math.round(k * q), L = LEVELS[level], neck = (PAD + 194 + Math.max(-75, L.top)) / 16, shoulder = (PAD + 206 + Math.max(0, L.top)) / 16;
   for (const s of [-1, 1]) {
     for (let i = 0; i < n(170); i++) add([(s * RS * 0.76) / 16, neck, (RS * 0.72) / 16], [s * R(1.6, 4), R(-0.6, 0.6), R(1, 3)], R(1.6, 3.2), 0.14, R(0.45, 1), 1.2, 2.2);
     for (let i = 0; i < (L.boosters ? n(130) : 0); i++) add([(s * (BX + RB)) / 16, shoulder, 0.2], [s * R(1.6, 3.8), R(-0.5, 0.5), R(-1, 1.6)], R(1.4, 3), 0.12, R(0.4, 0.95), 1.2, 2.4);
