@@ -16,7 +16,7 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.1
 const world = buildWorld(scene), json = data('c5'), A = json.arffornia.anchors, sound = makeSound(); let at, model, old, fxs = {}, idle, flames, halos = {}, spots, pts, hot, starList = [];
 
 const VIEWS = { // name: fov, eye, target
-  peint: [44, [30, 35, 44], [5, 33, 0]], large: [37, [74, 30, 104], [0, 41, 0]], sol: [76, [8.5, 1.62, 27], [0, 27, 0]], balcon: [70, [22, 47, 26], [0, 38, -3]], loin: [34, [-46, 14, 172], [0, 44, 0]], dos: [48, [-46, 56, -60], [0, 40, 0]], quai: [58, [-7.5, 3.2, 21], [2, 9, 4]],
+  peint: [44, [30, 35, 44], [5, 33, 0]], large: [37, [74, 30, 104], [0, 41, 0]], sol: [76, [8.5, 1.62, 27], [0, 27, 0]], balcon: [70, [22, 47, 26], [0, 38, -3]], loin: [34, [-14, 9, 178], [0, 45, 0]], dos: [48, [-46, 56, -60], [0, 40, 0]], quai: [58, [-7.5, 3.2, 21], [2, 9, 4]],
 };
 function view(k) { S.view = k; S.film = false; const [f, e, t] = VIEWS[k], tall = camera.aspect < 0.9 ? 1.5 : 1; camera.fov = f; camera.position.set(...e.map((v, i) => t[i] + (v - t[i]) * (k === 'sol' || k === 'quai' ? 1 : tall))); controls.target.set(...t); camera.updateProjectionMatrix(); controls.enabled = true; controls.update(); ui(); }
 

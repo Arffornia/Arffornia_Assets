@@ -76,7 +76,7 @@ export function idlePose(fill, time = 0) {
   o.pallet = show(busy && grab); o.cart_load = show(!busy ? f < 0.5 : u < 0.31 || (u > 0.88 && i < TRIPS - 1));
   o.cart = { p: [0, 0, busy ? 0 : 0] };
   for (let k = 0; k < 12; k++) { const r = Math.floor(k / 3), inn = r < i || f >= 0.9999 ? 1 : r === i ? ramp(u, 0.86, 0.97) : 0; o[`load${k}`] = { p: [0, 0, (1 - inn) * 50], s: r < i || f >= 0.9999 || (r === i && u >= 0.86) ? [1, 1, 1] : HIDE }; }
-  const open = 1 - ramp(f, 0.975, 0.999); o.door_r = { r: [0, 112 * open, 0] }; o.door_l = { r: [0, -112 * open, 0] };
+  const open = 1 - ramp(f, 0.988, 0.999); o.door_r = { r: [0, 112 * open, 0] }; o.door_l = { r: [0, -112 * open, 0] };
   rest(o); o.lever = { r: [-28, 0, 0] };
   return { bones: o, sig: { frost: f, cd: f >= 0.999 ? 10 : 0, ready: f >= 0.999 ? 1 : 0, vent: f, flames: [], heat: 0, flood: 0, siren: 0, holdLight: open, armLight: 0, blink: 0, arrive: 0 } };
 }

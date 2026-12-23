@@ -40,7 +40,7 @@ export function launchFx(grade, q = 1) {
   // trail: equal steps of height, so it stays dense while the rocket speeds up
   const top = F + (g ? 9 : 7.2); let last = null, acc = 0; const step = (g ? 0.036 : 0.06) / q;
   for (let t = F; t < top; t += 0.01) {
-    const o = pose(t), three = g && t < Ts, p = place('ship', o.ship, [0, PAD - 70, 0]); if (last) { acc += Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]); } last = p; const hi = (p[1] - 20) / 250, dens = step * (1 + hi * 3.2) * (t < Ts ? 1 : 1.8);
+    const o = pose(t), three = g && t < Ts, p = place('ship', o.ship, [0, PAD - 70 - 200 * Math.min(1, Math.max(0, o.ship.p[1] - 500) / 1500), 0]); if (last) { acc += Math.hypot(p[0] - last[0], p[1] - last[1], p[2] - last[2]); } last = p; const hi = (p[1] - 20) / 250, dens = step * (1 + hi * 3.2) * (t < Ts ? 1 : 1.8);
     while (acc > dens) { acc -= dens; const x = three ? [0, BX, -BX][Math.floor(r() * 3)] / 16 : 0, w = 0.8 + hi * 2; add([p[0] + x + R(-w, w), p[1] - R(0, 1.5), p[2] + R(-w, w)], t + R(0, 0.05), [R(-2, 2), R(-9, -2) * (1 - Math.min(1, hi)), R(-2, 2)], R(4, 7.5) + 15 * Math.min(1, hi) * r(), R(0.5, 1) * (1 + hi), R(1.1, 2.3) * (1 + hi * 1.5), 0.9, -0.03, KIND.trail, 0, 0); }
   }
   if (g) {

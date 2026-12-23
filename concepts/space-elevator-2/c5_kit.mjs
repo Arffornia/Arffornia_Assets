@@ -110,7 +110,7 @@ export function pack(model) {
     if (el._hide.has(face)) { el.faces[face] = { uv: [0, 0, 0, 0], texture: null }; continue; }
     const w = Math.max(1, Math.round(el.to[i] - el.from[i])), h = Math.max(1, Math.round(el.to[j] - el.from[j])), px = new Uint8Array(w * h * 4), own = /^decal_/.test(el.name);
     const put = (x, y, c, a = 255) => { if (x < 0 || y < 0 || x >= w || y >= h) return; const o = (y * w + x) * 4; for (const k of [0, 1, 2]) px[o + k] = Math.max(0, Math.min(255, Math.round(c[k]))); px[o + 3] = a; };
-    const ctx = { w, h, face, side: j === 1, y0: el.from[1], y1: el.to[1], name: el.name, seed: own ? 1 : model.seedOf(el.name) % 3, put, get: (x, y) => { const o = (y * w + x) * 4; return [px[o], px[o + 1], px[o + 2]]; }, glow() {}, text() {} };
+    const ctx = { w, h, face, side: j === 1, y0: el.from[1], y1: el.to[1], name: el.name, seed: own ? 1 : model.seedOf(el.name) % 2, put, get: (x, y) => { const o = (y * w + x) * 4; return [px[o], px[o + 1], px[o + 2]]; }, glow() {}, text() {} };
     el._mat.paint(ctx); if (el._decal) el._decal(ctx);
     let any = false; for (let k = 3; k < px.length; k += 4) if (px[k]) { any = true; break; }
     if (!any) { el.faces[face] = { uv: [0, 0, 0, 0], texture: null }; continue; }
@@ -121,6 +121,7 @@ export function pack(model) {
   const all = [...isl.values()].sort((p, q) => q.h - p.h || q.w - p.w), area = all.reduce((s, q) => s + (q.w + 2) * (q.h + 2), 0);
   // skyline packing: place each face at the lowest free spot
   const fit = (W) => { const sky = new Int32Array(W); let H = 0; for (const q of all) { const w = q.w + 2, h = q.h + 2; if (w > W) return Infinity; let best = Infinity, bx = 0; for (let x = 0; x + w <= W; x++) { let m = 0; for (let k = 0; k < w; k++) { if (sky[x + k] > m) m = sky[x + k]; if (m >= best) break; } if (m < best) { best = m; bx = x; } } q.x = bx + 1; q.y = best + 1; sky.fill(best + h, bx, bx + w); H = Math.max(H, best + h); } return H; };
+  if (process.env.ISLANDS) { const n = {}; for (const q of all) { const k = q.users[0][0].name.replace(/[-#\d].*/, ''); (n[k] ||= [0, 0])[0]++; n[k][1] += (q.w + 2) * (q.h + 2); } console.log(Object.entries(n).sort((a, c) => c[1][1] - a[1][1]).slice(0, 16).map(([k, v]) => k + ' ' + v).join(' | ')); }
   let W = 512, H; for (;;) { H = fit(W); if (H <= W) break; if (H <= 2 * W && W >= 1024) break; W *= 2; }
   let TH = 64; while (TH < H) TH *= 2;
   const tex = new Uint8Array(W * TH * 4);
