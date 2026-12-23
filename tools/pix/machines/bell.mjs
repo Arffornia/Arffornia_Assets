@@ -37,7 +37,7 @@ const smooth = (ramp, top, step) => metal(ramp, top, (s, face) => { for (let y =
 const sheet = smooth('cu', 3.6, 4), hoop = smooth('gm', 3.6, 6), enamel = smooth('or', 3.6);
 
 export function build(b) {
-  floor(b, 'floor', { variant: 'slabs', holes: [[0, 1], [2, 1], [1, 2], [2, 2]] });
+  floor(b, 'floor', { variant: 'slabs', tone: 'dark', holes: [[0, 1], [2, 1], [1, 2], [2, 2]] });
   port(b, 'in', { kind: 'item_in', face: 'west', cell: [1, 0] });
   port(b, 'brine', { kind: 'fluid_in', face: 'east', cell: [1, 0] });
   port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] });
