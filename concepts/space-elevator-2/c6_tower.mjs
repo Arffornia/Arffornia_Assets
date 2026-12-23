@@ -6,7 +6,7 @@ const f = GZ + GM, y0 = 26, S = BAY / 3, white = beam('pnt', { s: S }), orange =
 // climbing rail: a polished head between two rows of rack teeth
 const track = mk((d) => { const v = d.w <= 9; d.fill((x, y) => { const n = d.w; if (!v) return ['gun', 2]; if (n > 6) { if (x < 2 || x > n - 3) return y % 6 < 3 ? ['gun', x < 2 ? 4 : 3] : ['blk', 1]; return ['chr', x === 2 ? 2 : x === 3 ? 4 : x === n - 3 ? 1 : 3]; } return y % 6 < 3 ? ['gun', 3] : ['gun', 1]; }); });
 const rack = mk((d) => d.fill((x, y) => (d.w > 3 ? null : (y % 4 < 2 ? ['alu', x === 0 ? 4 : 3] : ['gun', x === 0 ? 2 : 1]))));
-const cage = mk((d) => d.fill((x, y) => (!d.side ? ['gun', 2] : x < 2 || x > d.w - 3 || y < 2 || y > d.h - 3 ? ['sig', x === 0 || y === 0 ? 4 : 2] : y > d.h - 12 && y < d.h - 8 ? ['sig', y === d.h - 11 ? 4 : 2] : (x + y) % 5 === 0 || (x - y + 500) % 5 === 0 ? ['gun', 3] : null)));
+const cage = mk((d) => d.fill((x, y) => (!d.side ? ['gun', 2] : x < 2 || x > d.w - 3 || y < 2 || y > d.h - 3 ? ['sig', x === 0 || y === 0 ? 4 : 2] : y > d.h - 12 && y < d.h - 8 ? ['sig', y === d.h - 11 ? 4 : 2] : x % 5 === 1 ? ['gun', 4] : x % 5 === 2 ? ['gun', 2] : null)));
 const crate = mk((d) => { d.fill((x, y) => ['oxy', y % 5 === 4 ? 0 : y % 5 === 0 ? 3 : 2]); d.hl(0, 0, d.w, 'oxy', 4); d.vl(2, 0, d.h, 'pnt', 3); d.vl(d.w - 3, 0, d.h, 'pnt', 3); });
 const DIG = ['010110010010111', '110001010100111', '110001010001110', '101101111001001', '111100110001110', '011100111101111', '111001010010010', '111101111101111', '111101111001110'];
 // number of the bay, stencilled; read from the ground it says how high things are

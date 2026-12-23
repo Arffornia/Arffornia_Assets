@@ -1,5 +1,5 @@
 // Engine bells: brazed tubes under hoops, a deep throat, two steering rods each. Two shells of heat, orange then dull red, fade off one after the other.
-import { mk, plate, tube, chrome, cyl, cone } from './c6_kit.mjs';
+import { mk, plate, tube, chrome, cyl, cone, inside } from './c6_kit.mjs';
 import { PAD, BELLS, BX } from './c5_spec.mjs';
 
 // tubes side by side; the metal is bare at the throat, copper in the middle, blued and straw coloured where it has been hot
@@ -14,7 +14,7 @@ function bell(b, id, [x, z], r) {
   const o = [x, z], e = { sides: 8 };
   {
     b.box(`eng_pump${id}`, [x - r * 0.42, PAD + 2, z - r * 0.42], [x + r * 0.42, PAD + 11.5, z + r * 0.42], plate('gun', { f: 'b' }), { hide: ['up', 'down'] });
-    cone(b, `eng_up${id}`, o, PAD - 5, PAD + 6, r * 0.8, r * 0.46, wall(0.55, 1), { ...e, hide: ['up', 'down'], t: 2 }); cone(b, `eng_low${id}`, o, PAD - 14, PAD - 5, r, r * 0.8, wall(0, 0.55), { ...e, hide: ['up', 'down'], t: 2 }); cyl(b, `eng_lip${id}`, o, PAD - 15, PAD - 12.5, r + 0.5, lip, { ...e, cap: 'none' }); cyl(b, `eng_throat${id}`, o, PAD - 14.6, PAD - 13.6, r, throat, { ...e, cap: 'down' }); for (const c of b.elements.slice(-4)) for (const f of ['north', 'south']) c._hide.add(f);
+    cone(b, `eng_up${id}`, o, PAD - 5, PAD + 6, r * 0.8, r * 0.46, wall(0.55, 1), { ...e, hide: ['up', 'down'], t: 2 }); cone(b, `eng_low${id}`, o, PAD - 14, PAD - 5, r, r * 0.8, wall(0, 0.55), { ...e, hide: ['up', 'down'], t: 2 }); cyl(b, `eng_lip${id}`, o, PAD - 15, PAD - 12.5, r + 0.5, lip, { ...e, cap: 'none' }); cyl(b, `eng_throat${id}`, o, PAD - 7, PAD - 6, r * 0.8, throat, { ...e, cap: 'down' }); for (const c of b.elements.slice(-4)) for (const f of ['north', 'south']) c._hide.add(f); inside(b, new RegExp(`^eng_low${id}#`));
     // turbine exhaust curls down one flank, two polished rods steer the bell
     b.box(`eng_pipe${id}`, [x + r * 0.72, PAD - 6, z - 2.5], [x + r * 0.72 + 4.5, PAD + 11.5, z + 2.5], tube('brs', { s: 12 }), { hide: ['up'] });
     for (const s of [-1, 1]) b.box(`eng_rod${id}${s}`, [x - 1.5 - r * 0.5 + (s > 0 ? r * 0.55 : 0), PAD - 4, z + s * r * 0.78], [x + 1.5 - r * 0.5 + (s > 0 ? r * 0.55 : 0), PAD + 11.5, z + s * (r * 0.78 + 3)], chrome, { hide: ['up', 'down'] });

@@ -1,5 +1,5 @@
 // The ship: a milled tank, an open bay of cold bottles, the hold with its two doors, the cabin. Each of the four levels adds its own equipment (mv_l0 to mv_l3).
-import { X, mk, mkc, beam, plate, tube, chrome, chequer, grating, steel, hazard, lamp, cyl, cone, onto, range, sideOf, pick } from './c6_kit.mjs';
+import { X, mk, mkc, beam, plate, tube, chrome, chequer, grating, steel, hazard, lamp, cyl, cone, onto, range, sideOf, pick, inside } from './c6_kit.mjs';
 import { PAD, RS, FROST, HOSE_Y } from './c5_spec.mjs';
 import { unit } from './c5_model.mjs';
 import { shipEngines } from './c6_engines.mjs';
@@ -20,7 +20,7 @@ export function ship(b) {
   const o = [0, 0], at = (a, r) => [Math.sin(a * RAD) * r, Math.cos(a * RAD) * r], q8 = { sides: 8 };
   b.group('ship', [0, PAD, 0], () => {
     shipEngines(b);
-    cone(b, 'skirt', o, PAD + 4, PAD + 45, 46, 45, arch, { hide: UD }); cyl(b, 'engine_bay', o, PAD + 14, PAD + 44, 32, plumb, { cap: 'down' }); cyl(b, 'lit_bay', o, PAD + 41, PAD + 43, 41, lamp('lampO'), { cap: 'down' }); for (const c of b.elements.slice(-6)) { c._hide.add('north'); c._hide.add('south'); }
+    cone(b, 'skirt', o, PAD + 4, PAD + 45, 46, 45, arch, { hide: [...UD, ...EW] }); inside(b, /^skirt#/); cyl(b, 'engine_bay', o, PAD + 14, PAD + 44, 32, plumb, { cap: 'down' }); cyl(b, 'lit_bay', o, PAD + 41, PAD + 43, 41, lamp('lampO'), { cap: 'down' }); for (const c of b.elements.slice(-6)) { c._hide.add('north'); c._hide.add('south'); }
     cyl(b, 'skirt_band', o, PAD + 44, PAD + 54, 46.5, band('bnd', 1), { cap: 'both' });
     // the tank is a stack of rings: the first always, the second from the middle of the game, the third at the end
     const back = tiles, ring = (n, y0, y1) => { cyl(b, `tank${n}`, o, PAD + y0, PAD + y1, RS - 4, isogrid, { back, cap: 'none' }); for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((i) => i % 2 === 0 || i === 11 || i === 1)) onto(b, `rib${n}${i}`, o, 15 + i * 30, RS - 5, 6.4, 5, PAD + y0, PAD + y1, beam('hul', { s: 32, solid: 1 }), { hide: ['north', ...UD] }); };
@@ -29,7 +29,7 @@ export function ship(b) {
     b.group('sg_extra', [0, PAD + 119, 0], () => { ring('x', 119, 184); race('x', 119, 184); cyl(b, 'hoop_x', o, PAD + 118.5, PAD + 123.5, RS + 1.2, band('acc')); });
     b.group('sg_long', [0, PAD + 119, 0], () => { ring('b', 119, 184); race('b', 119, 183); cyl(b, 'hoop_b', o, PAD + 118, PAD + 123, RS + 1.4, band('hul')); });
     // stage 2 straps two foam covered drop tanks to the small rocket, before there are real boosters
-    b.group('sg_pods', [0, PAD, 0], () => { for (const s of [-1, 1]) { const q = [s * 58, 0], k = s > 0 ? 'r' : 'l'; cone(b, `pod_cone${k}`, q, PAD + 6, PAD + 16, 10, 12.5, plate('gun'), { ...q8, hide: ['up'] }); cyl(b, `pod_tank${k}`, q, PAD + 16, PAD + 104, 12, foam, { ...q8, cap: 'none' }); for (const y of [16, 60]) cyl(b, `pod_band${k}${y}`, q, PAD + y, PAD + y + 6, 13, band('bnd'), q8); cone(b, `pod_nose${k}`, q, PAD + 104, PAD + 122, 12, 4, band('acc', 2), { ...q8, hide: UD }); cyl(b, `pod_tip${k}`, q, PAD + 120, PAD + 123, 4.4, steel('alu'), { ...q8, cap: 'up' }); b.box(`pod_pipe${k}`, [s * 58 - 2, PAD + 10, 12], [s * 58 + 2, PAD + 98, 16], tube('alu', { s: 22 }), { hide: ['north', 'down'] }); for (const y of [30, 84]) b.box(`pod_link${k}${y}`, [s * 38, PAD + y, -4], [s * 48, PAD + y + 6, 4], steel('chr'), { hide: EW }); } });
+    b.group('sg_pods', [0, PAD, 0], () => { for (const s of [-1, 1]) { const q = [s * 63, 0], k = s > 0 ? 'r' : 'l'; cone(b, `pod_cone${k}`, q, PAD + 4, PAD + 16, 12, 17, plate('gun'), { ...q8, hide: ['up'] }); cyl(b, `pod_tank${k}`, q, PAD + 16, PAD + 106, 16.5, foam, { ...q8, cap: 'none' }); for (const y of [16, 60]) cyl(b, `pod_band${k}${y}`, q, PAD + y, PAD + y + 6, 17.5, band('bnd'), q8); cone(b, `pod_nose${k}`, q, PAD + 106, PAD + 128, 16.5, 5, band('acc', 2), { ...q8, hide: UD }); cyl(b, `pod_tip${k}`, q, PAD + 126, PAD + 130, 5.4, steel('alu'), { ...q8, cap: 'up' }); b.box(`pod_pipe${k}`, [s * 63 - 2.5, PAD + 10, 15.5], [s * 63 + 2.5, PAD + 98, 20.5], tube('alu', { s: 22 }), { hide: ['north', 'down'] }); for (const y of [30, 84]) b.box(`pod_link${k}${y}`, [s * 38, PAD + y, -4], [s * 48, PAD + y + 6, 4], steel('chr'), { hide: EW }); } });
     b.group('sg_cap', [0, PAD + 119, 0], () => cyl(b, 'cap_ring', o, PAD + 119, PAD + 124, RS + 1.4, band('acc')));
     b.group('sg_inter', [0, PAD + 184, 0], () => {
       cyl(b, 'tank_top', o, PAD + 184, PAD + 189, RS + 1.4, band('hul')); cyl(b, 'inter', o, PAD + 189, PAD + 222, RS - 2, lattice, { cap: 'none' }); cyl(b, 'inter_core', o, PAD + 189, PAD + 222, 20, quilt('foil'), { ...q8, cap: 'none' }); cyl(b, 'lit_core', o, PAD + 204, PAD + 206, 20.6, lamp('lampT'), { ...q8, cap: 'none' });
@@ -46,7 +46,9 @@ export function ship(b) {
     b.group('soot_ship', [0, PAD, 0], () => cyl(b, 'soot_s', o, PAD + 55, PAD + 98, RS - 3.65, X.sootLow, { cap: 'none' }));
     b.group('frost_ship', [0, FROST.ship[0], 0], () => cyl(b, 'frost_s', o, FROST.ship[0], FROST.ship[0] + FROST.ship[1], RS - 3.3, frost, { cap: 'none' }));
     // last level: swept fins on the four shoulders of the foot
-    b.group('mv_l3f', [0, PAD, 0], () => { for (const a of [45, 135, 225, 315]) b.box(`l3_fin${a}`, [-2.6, PAD + 22, 65], [2.6, PAD + 66, 76], band('acc', 2), { origin: [0, PAD, 0], rotation: [0, a, 0], hide: ['north'] }); });
+    b.group('mv_l3f', [0, PAD, 0], () => {
+      // two more tanks on the front shoulders, above the fins
+      for (const s of [-1, 1]) { const q = [s * 41, 41], k = s > 0 ? 'r' : 'l'; cone(b, `l3_foot${k}`, q, PAD + 80, PAD + 92, 7, 12, plate('gun'), { ...q8, hide: ['up'] }); cyl(b, `l3_tank${k}`, q, PAD + 92, PAD + 214, 11.5, foam, { ...q8, cap: 'none' }); for (const y of [94, 150, 206]) cyl(b, `l3_ring${k}${y}`, q, PAD + y, PAD + y + 7, 12.6, band('bnd'), q8); cone(b, `l3_nose${k}`, q, PAD + 213, PAD + 238, 12, 3, band('acc', 2), { ...q8, hide: UD }); } for (const a of [45, 135, 225, 315]) b.box(`l3_fin${a}`, [-2.6, PAD + 22, 65], [2.6, PAD + 66, 76], band('acc', 2), { origin: [0, PAD, 0], rotation: [0, a, 0], hide: ['north'] }); });
   });
 }
 

@@ -10,7 +10,7 @@ const roller = pick({ east: mk((d) => { d.fill(() => ['blk', 2]); d.relief(2, 2,
 // rubber pad moulded in blocks, black on every side
 const pad = mk((d) => d.fill((x, y) => { const a = x % 5, b2 = y % 5; return ['blk', a === 4 || b2 === 4 ? 0 : a === 0 || b2 === 0 ? 4 : 2]; }));
 // segment of a jaw: a plate cut out in the middle, chevrons point at what it holds
-const jaw = mk((d) => { if (!d.side) { d.fill(() => ['pnt', 3]); d.hl(0, 0, d.w, 'pnt', 4); d.hl(0, d.h - 1, d.w, 'pnt', 1); if (d.w > 14 && d.h > 7) { d.r(5, 3, d.w - 10, d.h - 6, 'blk', 1); d.hl(5, d.h - 3, d.w - 10, 'pnt', 4); } return; } d.fill(() => ['pnt', 2]); d.hl(0, 0, d.w, 'pnt', 4); d.hl(0, d.h - 1, d.w, 'pnt', 0); if (d.w > 14) for (const x of [3, d.w - 5]) d.bolt(x, (d.h >> 1) - 1); });
+const jaw = mk((d) => { if (!d.side) { d.fill(() => ['pnt', 3]); d.hl(0, 0, d.w, 'pnt', 4); d.hl(0, d.h - 1, d.w, 'pnt', 1); if (d.w > 14 && d.h > 7) { const h = d.h - 6; d.r(5, 3, d.w - 10, h, 'gun', 2); d.hl(5, 3, d.w - 10, 'gun', 0); d.r(5, 3 + (h >> 1) - 1, d.w - 10, 2, 'chr', 3); d.hl(5, 4 + (h >> 1), d.w - 10, 'chr', 1); for (let x = 8; x < d.w - 7; x += 7) { d.r(x, 3, 2, h, 'pnt', 2); d.vl(x, 3, h, 'pnt', 4); } d.hl(5, d.h - 3, d.w - 10, 'pnt', 4); } return; } d.fill(() => ['pnt', 2]); d.hl(0, 0, d.w, 'pnt', 4); d.hl(0, d.h - 1, d.w, 'pnt', 0); if (d.w > 14) for (const x of [3, d.w - 5]) d.bolt(x, (d.h >> 1) - 1); });
 const tip = mk((d) => { if (!d.side) { d.fill((x, y) => ((x + y) % 12 < 6 ? ['sig', 3] : ['blk', 2])); d.hl(0, 0, d.w, 'sig', 4); return; } d.fill((x, y) => ((x + y) % 12 < 6 ? ['sig', y === 0 ? 4 : 2] : ['blk', 2])); });
 
 export function arms(b) {
@@ -47,7 +47,7 @@ export function arms(b) {
               b.box(`arm_head${k}`, [x - 13, GRIP - 23, at(D - 54)], [x + 13, GRIP + 19, at(D - 45)], plate('gun', { s: 44, f: 'x' })); b.box(`lit_arm${k}`, [x - 4, GRIP + 19, at(D - 52)], [x + 4, GRIP + 21, at(D - 46)], lamp('lampT'), { hide: ['down'] }); b.box(`arm_neck${k}`, [x - 10, GRIP - 10, at(D - 45)], [x + 10, GRIP + 12, at(D - 41)], steel('chr'), { hide: ['north', 'south'] });
               const grip = (n, a, r0, r1, w, h, m, hide = []) => b.box(n, [x - w, GRIP + 1 - h, at(D) + r0], [x + w, GRIP + 1 + h, at(D) + r1], m, { origin: [x, GRIP, at(D)], rotation: [0, a, 0], hide });
               // two palms outside, one finger on each side that slides out of its palm round the collar
-              for (const q of [-1, 1]) { grip(`palm${k}${q}`, q * 152, 36.5, 41, 15, 10, plate('sig', { s: 40, f: 'v', worn: 1 })); if (q > 0) grip(`palm_p${k}`, 180, 31, 41, 4, 6, pad, ['north']); b.group(`claw_${k}${q > 0 ? 'a' : 'b'}`, [x, GRIP, at(D)], () => { grip(`claw_s${k}${q}`, q * 100, 31.5, 36, 14, 8, armour); grip(`claw_e${k}${q}`, q * 100 - q * 21, 31, 37, 3, 9, hazard); grip(`claw_p${k}${q}`, q * 100, 30.3, 31.5, 9, 5, pad, ['south']); }); }
+              for (const q of [-1, 1]) { grip(`palm${k}${q}`, q * 152, 36.5, 41, 15, 10, plate('sig', { s: 40, f: 'v', worn: 1 })); if (q > 0) grip(`palm_p${k}`, 180, 31, 41, 4, 6, pad, ['north']); b.group(`claw_${k}${q > 0 ? 'a' : 'b'}`, [x, GRIP, at(D)], () => { grip(`claw_s${k}${q}`, q * 100, 31.5, 36, 14, 8, plate('pnt', { s: 40, worn: 1 })); grip(`claw_e${k}${q}`, q * 100 - q * 21, 31, 37, 3, 9, hazard); grip(`claw_p${k}${q}`, q * 100, 30.3, 31.5, 9, 5, pad, ['south']); }); }
             });
           }, [0, s * (ARM_REST.fore - ARM_REST.up), 0]);
         }, [0, s * ARM_REST.up, 0]); }

@@ -11,7 +11,8 @@ const lining = mk((d) => { d.fill((x, y) => { const r = Math.floor(y / 5), s = (
 const glass = mk((d) => { d.fill((x, y) => ['cop', (x >> 1) % 2 ? 1 : 0]); d.hl(0, 0, d.w, 'gun', 1); d.hl(1, 1, 5, 'cop', 3); });
 const bulb = mk((d) => { d.fill((x, y) => ['lampO', (x >> 1) % 2 ? 3 : 2]); d.r(3, 3, d.w - 6, d.h - 6, 'lampO', 4); });
 const nozzle = mk((d) => { d.relief(0, 0, d.w, d.h, 'brs', 2); if (d.w > 5 && d.h > 4) d.r(2, d.h - 3, d.w - 4, 2, 'blk', 1); });
-const scorched = (deep) => mk((d) => d.fill((x, y) => { const a = d.w > d.h ? y : x, l = d.w > d.h ? x : y, L = Math.max(d.w, d.h), t = Math.abs(a - Math.min(d.w, d.h) / 2) + [0, 5, 2, 7, 3, 6][(l >> 3) % 6], e = l / L; if (t > (deep ? 34 : 22) * (0.55 + e * 0.8)) return null; if (t > (deep ? 26 : 15) && (a >> 1) % 3 === 0) return null; return ['chrd', deep ? (l % 5 === 0 ? 2 : 1) : l % 5 === 0 ? 3 : 2, 255]; }));
+// soot thins out from the middle in four clean steps, following the courses of the bricks
+const scorched = (deep) => mk((d) => d.fill((x, y) => { const wide = d.w > d.h, a = wide ? y : x, l = wide ? x : y, c = Math.min(d.w, d.h) / 2, t = Math.abs(Math.floor(a / 8) * 8 + 4 - c) / c + Math.abs(Math.floor(l / 8) * 8 + 4 - Math.max(d.w, d.h) * 0.35) / Math.max(d.w, d.h), lim = deep ? 0.95 : 0.7; if (t > lim) return null; const e = lim - t; if (e < 0.18 && (x + y) % 4) return null; if (e < 0.36 && (x + y) % 2) return null; return ['brk', l % 8 === 0 ? 0 : 1]; }));
 const duck = (e) => mk((d) => { d.fill((x, y) => ['foil', y === 0 ? 4 : y > d.h - 2 ? 2 : 3]); if (e && d.side && d.w > 3) { d.p(1, 1, 'blk', 1); d.p(d.w - 2, 1, 'blk', 1); } });
 
 export function deck(b) {
@@ -51,7 +52,7 @@ export function deck(b) {
   // two valves that open for the flood
   for (const s of [-1, 1]) b.group(`tr_valve${s}`, [s * 27, top - 8.5, 77], () => b.box(`tr_wheel${s}`, [s * 27 - 7, top - 15.5, 76.4], [s * 27 + 7, top - 1.5, 77.6], handwheel, { hide: ['up', 'down', 'east', 'west'] }));
   // raking props between the trunk and the pit
-  for (const s of [-1, 1]) { for (const z of [-44, 0, 44]) { bar(b, `prop${s}${z}`, [s * 48, 216, z * 0.75], [s * 112, y0 - 6, z], 11, 11, beam('pnt', { s: 40 }), { hide: ['up', 'down'] }); b.box(`prop_h${s}${z}`, [s * 101, y0 - 12, z - 8], [s * 121, y0 - 6, z + 8], orange, { hide: ['up'] }); } for (const x of [-30, 30]) bar(b, `propz${s}${x}`, [x, 222, s * 50], [x, y0 - 8, s * 66], 9, 9, beam('pnt', { s: 24 }), { hide: ['up', 'down'] }); }
+  for (const s of [-1, 1]) { for (const z of [-44, 0, 44]) { bar(b, `prop${s}${z}`, [s * 48, 216, z * 0.75], [s * 112, y0 - 6, z], 11, 11, beam('pnt', { s: 40 }), { hide: ['up', 'down'] }); b.box(`prop_h${s}${z}`, [s * 101, y0 - 12, z - 8], [s * 121, y0 - 6, z + 8], orange, { hide: ['up'] }); b.box(`prop_f${s}${z}`, [s * 38, 211, z * 0.75 - 8], [s * 56, 224, z * 0.75 + 8], orange); } b.box(`propz_f${s}`, [-38, 216, s * 44], [38, 229, s * 57], orange); for (const x of [-30, 30]) bar(b, `propz${s}${x}`, [x, 222, s * 50], [x, y0 - 8, s * 66], 9, 9, beam('pnt', { s: 24 }), { hide: ['up', 'down'] }); }
   // seen only from close: a bath duck sits on the water main
   b.box('duck_body', [24, top + 5, 80], [30, top + 9, 85], duck(0), { hide: ['down'] }); b.box('duck_head', [25.5, top + 9, 82], [29.5, top + 13, 86], duck(1), { hide: ['down'] }); b.box('duck_beak', [26.5, top + 10, 86], [28.5, top + 11, 87.6], plate('sig'), {});
 }

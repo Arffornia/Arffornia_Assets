@@ -1,5 +1,5 @@
 // The two boosters: painted barrels with a roll pattern, the collar the claw closes on, a cold gas bay behind an open lattice, four grid fins on real hinges.
-import { X, mk, mkc, beam, plate, armour, tube, chrome, steel, lamp, cyl, cone, onto, range, sideOf, pick } from './c6_kit.mjs';
+import { X, mk, mkc, beam, plate, armour, tube, chrome, steel, lamp, cyl, cone, onto, range, sideOf, pick, inside } from './c6_kit.mjs';
 import { PAD, BX, RB, FROST } from './c5_spec.mjs';
 import { boosterEngine } from './c6_engines.mjs';
 import { panel, band, arch, plumb, lattice, quilt, frost, tiles } from './c6_skins.mjs';
@@ -9,21 +9,25 @@ const E = { sides: 8 }, UD = ['up', 'down'];
 const barrel = (y0) => mkc((d, c) => { const i = sideOf(c, 8) % 4; d.fill((x, y) => { const h = Math.round(c.y1 - y) - y0, row = Math.floor(h / 44), v = 43 - (((h % 44) + 44) % 44), dark = y0 < PAD + 100 && row >= 2 && row < 4 && (i + row) % 2 === 0, r = dark ? 'gun' : 'hul', k = 2; if (v === 0) return [r, 4]; if (v === 43) return [r, 0]; if (v === 1 || v === 42) return ['alu', x % 3 === 0 ? 4 : 2]; if (x === 0) return [r, 3]; if (x === d.w - 1) return [r, 1]; if (v === 5 && x % 4 === 2) return [r, 4]; if (v === 6 && x % 4 === 2) return [r, 1]; return [r, k]; });
   for (let row = 0; row < 4; row++) { const y = Math.round(c.y1 - y0) - (row + 1) * 44; if ((i + row * 3) % 5 === 1) { d.relief(5, y + 14, 11, 13, 'hul', 3); d.r(12, y + 19, 2, 4, 'gun', 1); d.r(4, y + 16, 1, 3, 'gun', 2); d.r(4, y + 22, 1, 3, 'gun', 2); } if ((i + row * 3) % 7 === 3) for (const [a, w] of [[0, 9], [2, 6], [4, 8]]) d.hl(6, y + 24 + a, w, 'tnk', 1); } });
 // a grid fin is all blades: deep cells, a lit edge on each
-const fin = mk((d) => { if (Math.min(d.w, d.h) < 6) { d.fill((x, y) => ['alu', (d.w > d.h ? x : y) % 5 === 0 ? 4 : 2]); return; } d.fill((x, y) => { if (x < 2 || y < 2 || x > d.w - 3 || y > d.h - 3) return ['alu', x === 0 || y === 0 ? 4 : x === d.w - 1 || y === d.h - 1 ? 1 : 3]; const a = (x + y) % 7, b2 = (x - y + 700) % 7; return a === 0 ? ['alu', 4] : b2 === 0 ? ['alu', 2] : a === 1 && b2 !== 1 ? ['gun', 1] : null; }); });
+const fin = mk((d) => { if (Math.min(d.w, d.h) < 6) { d.fill((x, y) => ['alu', (d.w > d.h ? x : y) % 5 === 0 ? 4 : 2]); return; } d.fill((x, y) => { if (x < 2 || y < 2 || x > d.w - 3 || y > d.h - 3) return ['alu', x === 0 || y === 0 ? 4 : x === d.w - 1 || y === d.h - 1 ? 1 : 3]; const u = (x - 2) % 5, v = (y - 2) % 5; return u === 4 ? ['alu', 2] : v === 4 ? ['alu', 4] : v === 0 ? ['gun', 1] : null; }); });
 
+// the track the claw closes on: two rails, a ribbed steel groove between them
+const grip = mk((d) => { d.fill((x, y) => (d.side ? (y < 5 || y > d.h - 6 ? ['gun', y === 0 || y === d.h - 5 ? 4 : y === 4 || y === d.h - 1 ? 0 : 2] : ['alu', x % 4 === 0 ? 4 : x % 4 === 3 ? 0 : 2]) : ['gun', 2])); if (d.side) { d.hl(0, 5, d.w, 'gun', 0); for (let x = 4; x < d.w - 3; x += 8) for (const y of [2, d.h - 3]) d.p(x, y, 'chr', 4); } });
+// open bay: corner posts and two hoops
+const posts = mk((d) => d.fill((x, y) => { if (!d.side) return null; if (y < 3 || y > d.h - 4) return ['alu', y === 0 || y === d.h - 3 ? 4 : y === 2 || y === d.h - 1 ? 1 : 2]; return x < 3 || x > d.w - 4 ? ['alu', x === 0 || x === d.w - 3 ? 4 : x === 2 || x === d.w - 1 ? 1 : 2] : null; }));
 export function booster(b, s) {
   const k = s > 0 ? 'r' : 'l', o = [s * BX, 0], x = s * BX, inn = s > 0 ? 'east' : 'west';
   b.group(`booster_${k}`, [x, PAD, 0], () => {
     boosterEngine(b, s);
-    cone(b, `b_skirt${k}`, o, PAD + 2, PAD + 31, 31, 27, arch, { ...E, hide: UD }); cyl(b, `b_base${k}`, o, PAD + 12, PAD + 32, 17, plumb, { ...E, cap: 'down' }); cyl(b, `b_band${k}`, o, PAD + 30, PAD + 41, 28, band('bnd', 1), { ...E, cap: 'down' });
+    cone(b, `b_skirt${k}`, o, PAD + 2, PAD + 31, 31, 27, arch, { ...E, hide: [...UD, 'east', 'west'] }); inside(b, /^b_skirt/); cyl(b, `b_base${k}`, o, PAD + 12, PAD + 32, 17, plumb, { ...E, cap: 'down' }); cyl(b, `b_band${k}`, o, PAD + 30, PAD + 41, 28, band('bnd', 1), E);
     cyl(b, `b_tank${k}`, o, PAD + 41, PAD + 217, RB - 3, barrel(PAD + 41), { ...E, cap: 'none' }); cyl(b, `b_hoop${k}`, o, PAD + 127, PAD + 131, RB + 0.6, steel('alu'), E);
     // corner straps on the outer faces: they stay clear of the frost
     for (const i of [1, 3, 5, 7]) onto(b, `b_rib${k}${i}`, o, 22.5 + i * 45, RB - 3, 4, 5, PAD + 41, PAD + 217, beam('hul', { s: 44, solid: 1 }), { hide: ['north', ...UD] });
     b.group(`bx_${k}`, [x, PAD + 217, 0], () => { cyl(b, `b_tankx${k}`, o, PAD + 217, PAD + 282, RB - 3, barrel(PAD + 217), { ...E, cap: 'none' }); cyl(b, `b_hoopx${k}`, o, PAD + 216, PAD + 220, RB + 1.2, band('acc'), E); for (const i of [1, 3, 5, 7]) onto(b, `b_ribx${k}${i}`, o, 22.5 + i * 45, RB - 3, 4, 5, PAD + 217, PAD + 282, beam('hul', { s: 33, solid: 1 }), { hide: ['north', ...UD] }); });
     b.group(`bt_${k}`, [x, PAD + 217, 0], () => {
       // the collar the claw closes on: black armour between two lips
-      cyl(b, `b_collar${k}`, o, PAD + 222, PAD + 246, RB + 2, armour, { ...E, cap: 'none' }); cyl(b, `b_lip${k}`, o, PAD + 246, PAD + 251, RB + 4.5, band('bnd'), E); cyl(b, `b_lip2${k}`, o, PAD + 217, PAD + 222, RB + 3.4, band('bnd'), E);
-      cyl(b, `b_inter${k}`, o, PAD + 251, PAD + 284, RB - 1, lattice, { ...E, cap: 'none' }); cyl(b, `b_core${k}`, o, PAD + 251, PAD + 284, 13, quilt('foil'), { ...E, cap: 'none' }); cyl(b, `lit_core${k}`, o, PAD + 266, PAD + 268, 13.6, lamp('lampT'), { ...E, cap: 'none' }); cyl(b, `b_accent${k}`, o, PAD + 284, PAD + 293, RB + 1, band('acc', 1), E);
+      cyl(b, `b_collar${k}`, o, PAD + 222, PAD + 246, RB + 1, grip, { ...E, cap: 'none' }); cyl(b, `b_lip${k}`, o, PAD + 246, PAD + 251, RB + 4.5, band('bnd'), E); cyl(b, `b_lip2${k}`, o, PAD + 217, PAD + 222, RB + 3.4, band('bnd'), E);
+      cyl(b, `b_inter${k}`, o, PAD + 251, PAD + 284, RB - 1, posts, { ...E, cap: 'none' }); cyl(b, `b_core${k}`, o, PAD + 251, PAD + 284, 15, plate('gun', { s: 40 }), { ...E, cap: 'none' }); cyl(b, `lit_core${k}`, o, PAD + 266, PAD + 268, 15.5, lamp('lampT'), { ...E, cap: 'none' }); cyl(b, `b_accent${k}`, o, PAD + 284, PAD + 293, RB + 1, band('acc', 1), E);
       cone(b, `b_nose_a${k}`, o, PAD + 293, PAD + 309, RB, 20, panel({ course: 16, few: 1 }), { ...E, hide: UD }); cone(b, `b_nose_b${k}`, o, PAD + 309, PAD + 321, 20, 10, band('bnd', 2), { ...E, hide: UD }); cyl(b, `b_tip${k}`, o, PAD + 320, PAD + 324, 7.6, steel('alu'), { sides: 8, cap: 'up' }); b.box(`lit_red_b${k}`, [x - 1.5, PAD + 324, -1.5], [x + 1.5, PAD + 326, 1.5], lamp('lampR'), { hide: ['down'] });
       // cold gas thrusters that turn it over: a block with two mouths, front and back
       for (const q of [-1, 1]) b.box(`b_rcs${k}${q}`, [x - 5, PAD + 296, q * 21], [x + 5, PAD + 305, q * 27], mk((d) => { d.relief(0, 0, d.w, d.h, 'gun', 2); if (d.w > 8 && d.side) for (const u of [2, d.w - 5]) { d.r(u, 3, 3, 3, 'blk', 0); d.hl(u, 6, 3, 'chr', 3); } }), { hide: ['down', q > 0 ? 'north' : 'south'] });
