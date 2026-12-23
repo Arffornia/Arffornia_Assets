@@ -34,10 +34,19 @@ void main(){ vec2 c = floor(vUv * 6.); float r = h(c + floor(vSeed) + floor(vN.x
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
-export function puffs(data, loop = 0) {
-  const n = data.misc.length / 4, g = new THREE.InstancedBufferGeometry(), b = new THREE.BoxGeometry(1, 1, 1); g.index = b.index; for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, b.attributes[k]);
-  for (const k of ['birth', 'vel', 'size', 'misc']) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(data[k]), 4)); g.instanceCount = n;
-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...env, uLoop: { value: loop }, ...(loop ? { uTime: env.uClock } : {}) } })); m.frustumCulled = false; m.userData.count = n; return m;
+const cube = new THREE.BoxGeometry(1, 1, 1);
+function puffMesh(data, from, to, loop) {
+  const g = new THREE.InstancedBufferGeometry(); g.index = cube.index; for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, cube.attributes[k]);
+  for (const k of ['birth', 'vel', 'size', 'misc']) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(data[k].slice(from * 4, to * 4)), 4)); g.instanceCount = to - from;
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...env, uLoop: { value: loop }, ...(loop ? { uTime: env.uClock } : {}) } })); m.frustumCulled = false; m.userData.count = to - from; return m;
+}
+export const puffs = (data, loop = 0) => puffMesh(data, 0, data.misc.length / 4, loop);
+// a launch in slices of two seconds of births (the data is sorted): only the slices with a puff alive are drawn
+export function show(data) {
+  const n = data.misc.length / 4, root = new THREE.Group(), born = (i) => data.birth[i * 4 + 3]; let from = 0;
+  while (from < n) { let to = from, end = 0; const t0 = born(from); while (to < n && (born(to) < t0 + 2 || to - from < 60)) { end = Math.max(end, born(to) + data.vel[to * 4 + 3]); to++; } const m = puffMesh(data, from, to, 0); m.userData.t = [t0, end]; root.add(m); from = to; }
+  root.userData.at = (t) => { for (const m of root.children) m.visible = t >= m.userData.t[0] && t <= m.userData.t[1]; };
+  root.userData.alive = (t) => { let k = 0; for (let i = 0; i < n && born(i) <= t; i++) if (t < born(i) + data.vel[i * 4 + 3]) k++; return k; }; return root;
 }
 // ------------------------------------------------------------------ flames: a soft orange sheath and a hot core with shock diamonds
 const tube = new THREE.CylinderGeometry(1, 1, 1, 14, 40, true); tube.translate(0, -0.5, 0);

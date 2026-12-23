@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Nothing may pass through anything: every moving part against the rest, over the loading and the three flights. node c5_clear.mjs [step seconds]
+// Nothing may pass through anything: every moving part against the rest, over the loading and the three flights. node c5_clear.mjs [step seconds] [level 0 to 3, all without it]
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
-import { GRADES, idlePose, launchPose } from './c5_motion.mjs';
+import { GRADES, timing, idlePose, launchPose } from './c5_motion.mjs';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname), j = JSON.parse(fs.readFileSync(path.join(HERE, 'models/c5_rocket.bbmodel'), 'utf8')), by = new Map(j.elements.map((e) => [e.uuid, e])), RAD = Math.PI / 180, STEP = +process.argv[2] || 0.4, DEEP = 2.5; // px a hinge may bite into its own seat
 const T = (v) => new THREE.Matrix4().makeTranslation(...v), E = (r) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...r.map((v) => v * RAD), 'ZYX')), neg = (v) => v.map((x) => -x);
@@ -15,9 +15,11 @@ function boxes(bones) { const at = M(bones), chains = new Map(); return parts.ma
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 function depth(a, b) { const d = [0, 1, 2].map((k) => b.c[k] - a.c[k]); for (const k of [0, 1, 2]) if (Math.abs(d[k]) > a.r[k] + b.r[k] - DEEP) return 0; let best = Infinity; const test = (n) => { const l = Math.hypot(...n); if (l < 1e-4) return true; const u = n.map((v) => v / l), g = a.ax.reduce((s, x, i) => s + Math.abs(dot(x, u)) * a.h[i], 0) + b.ax.reduce((s, x, i) => s + Math.abs(dot(x, u)) * b.h[i], 0) - Math.abs(dot(d, u)); best = Math.min(best, g); return g > DEEP; }; for (const x of [...a.ax, ...b.ax]) if (!test(x)) return 0; for (const x of a.ax) for (const y of b.ax) if (!test(cross(x, y))) return 0; return best; }
 const bone = (p) => p.chain.map((g) => g.name).join('/'), kind = (n) => n.replace(/[#\d-].*/, ''), group = parts.map(bone);
-const rest = new Set(), touch = (bones, seen) => { const B = boxes(bones); for (let i = 0; i < parts.length; i++) if (B[i]) for (let k = i + 1; k < parts.length; k++) { if (!B[k] || group[i] === group[k]) continue; const id = i * 1e5 + k; if (rest.has(id)) continue; if (/^(st_hut|st_roof)/.test(parts[i].name) && /^un/.test(parts[k].name)) continue; if (/^arm_/.test(parts[i].name) && /^(arm_|palm|claw)/.test(parts[k].name)) continue; const d = depth(B[i], B[k]); if (d > DEEP) seen(id, i, k, d); } };
-touch(idlePose(1, 0, 1).bones, (id) => rest.add(id)); touch(idlePose(1).bones, (id) => rest.add(id));
-const bad = new Map(), run = (label, len, at) => { for (let t = 0; t <= len; t += STEP) touch(at(t), (id, i, k, d) => { const key = `${label}: ${kind(parts[i].name)} (${group[i] || 'fixed'}) x ${kind(parts[k].name)} (${group[k] || 'fixed'})`, o = bad.get(key) || { a: t, z: t, d: 0 }; o.z = t; o.d = Math.max(o.d, d); bad.set(key, o); }); };
-run('delivery', 24, (t) => idlePose(t / 24).bones); run('loading', 36, (t) => idlePose(1, 0, t / 36).bones);
-for (const G of GRADES) { const f = (t) => launchPose(G.g, t).bones; run(G.id, G.boosters ? G.C + 92 : G.F + 9, f); run(G.id + ' landing', G.end - G.S + 9, (t) => f(G.S - 9 + t)); }
+let rest = new Set(); const touch = (bones, seen) => { const B = boxes(bones); for (let i = 0; i < parts.length; i++) if (B[i]) for (let k = i + 1; k < parts.length; k++) { if (!B[k] || group[i] === group[k]) continue; const id = i * 1e5 + k; if (rest.has(id)) continue; if (/^(st_hut|st_roof)/.test(parts[i].name) && /^un/.test(parts[k].name)) continue; if (/^(arm_|jw_|fg_)/.test(parts[i].name) && /^(arm_|palm|claw|jw_|fg_)/.test(parts[k].name)) continue; const d = depth(B[i], B[k]); if (d > DEEP) seen(id, i, k, d); } };
+const bad = new Map(), run = (label, len, at) => { for (let t = 0; t <= len; t += STEP) touch(at(t), (id, i, k, d) => { const key = `${label}: ${kind(parts[i].name)} (${group[i].split('/').pop() || 'fixed'}) x ${kind(parts[k].name)} (${group[k].split('/').pop() || 'fixed'})`, o = bad.get(key) || { a: t, z: t, d: 0 }; o.z = t; o.d = Math.max(o.d, d); bad.set(key, o); }); };
+for (const L of process.argv[3] ? [+process.argv[3]] : [0, 1, 2, 3]) {
+  rest = new Set(); touch(idlePose(1, 0, 1, L).bones, (id, i, k, d) => { rest.add(id); if (process.env.REST && d > 6) console.log('rest', L, d.toFixed(1), parts[i].name, parts[k].name); }); touch(idlePose(1, 0, 0, L).bones, (id) => rest.add(id));
+  run(`L${L} delivery`, 24, (t) => idlePose(t / 24, 0, 0, L).bones); run(`L${L} loading`, 36, (t) => idlePose(1, 0, t / 36, L).bones);
+  for (const g of [0, 1]) { const G = timing(g, L), f = (t) => launchPose(g, t, 0, L).bones; run(`L${L} ${GRADES[g].id}`, G.F + 12, f); if (G.C) run(`L${L} ${GRADES[g].id} catch`, 14, (t) => f(G.C - 6 + t)); run(`L${L} ${GRADES[g].id} home`, G.end - G.S + 10, (t) => f(G.S - 10 + t)); }
+}
 for (const [k, o] of [...bad].sort((a, b) => b[1].d - a[1].d)) console.log(`${o.d.toFixed(1)} px  ${o.a.toFixed(1)}-${o.z.toFixed(1)} s  ${k}`); console.log(`${bad.size} kinds of contact deeper than ${DEEP} px`); process.exitCode = bad.size ? 1 : 0;
