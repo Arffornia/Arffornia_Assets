@@ -1,0 +1,13 @@
+  ok  elevator-r8-A3-over-A1: judge owner_pick (orders ['A', 'B'])
+  ok  elevator-r8-A3-over-A2: judge owner_pick (orders ['B', 'A'])
+  ok  elevator-r8-A3-over-A4: judge owner_pick (orders ['B', 'A'])
+  ok  elevator-r8-A3-over-A5: judge owner_pick (orders ['A', 'B'])
+  ok  elevator-r8-A3-over-r6-A1: judge owner_pick (orders ['B', 'A'])
+  ok  elevator-r8-A3-over-r6-B1: judge owner_pick (orders ['A', 'B'])
+  ok  ingame-welcome-A-over-B: judge owner_pick (orders ['B', 'A'])
+  MISS launcher-caption-D-over-A: judge other (orders ['A', 'B'])
+  MISS launcher-caption-D-over-B: judge other (orders ['A', 'B'])
+  ok  launcher-caption-D-over-C: judge owner_pick (orders ['B', 'A'])
+
+agreement 8/10 = 80% (95% CI 49%-94%); on decided pairs 0.8; flips 0
+judge: trusted

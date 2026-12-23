@@ -1,0 +1,114 @@
+{
+ "candidates": {
+  "P1": "out/vessel-press/p1_lying/judge.jpg",
+  "P2": "out/vessel-press/p2_twin/judge.jpg",
+  "P3": "out/vessel-press/p3_flywheel/judge.jpg",
+  "P4": "out/vessel-press/p4_accumulator/judge.jpg",
+  "P5": "out/vessel-press/p5_turret/judge.jpg"
+ },
+ "jobs": {
+  "06363c43": {
+   "A": "P1",
+   "B": "P4",
+   "pair": "P1|P4"
+  },
+  "1282f414": {
+   "A": "P3",
+   "B": "P4",
+   "pair": "P3|P4"
+  },
+  "12cc5348": {
+   "A": "P3",
+   "B": "P1",
+   "pair": "P1|P3"
+  },
+  "23371aff": {
+   "A": "P4",
+   "B": "P2",
+   "pair": "P2|P4"
+  },
+  "2f5c1d79": {
+   "A": "P4",
+   "B": "P3",
+   "pair": "P3|P4"
+  },
+  "31350c1b": {
+   "A": "P5",
+   "B": "P4",
+   "pair": "P4|P5"
+  },
+  "328dc0e1": {
+   "A": "P1",
+   "B": "P2",
+   "pair": "P1|P2"
+  },
+  "5bad0dc9": {
+   "A": "P2",
+   "B": "P5",
+   "pair": "P2|P5"
+  },
+  "5c92e537": {
+   "A": "P1",
+   "B": "P3",
+   "pair": "P1|P3"
+  },
+  "74b262e7": {
+   "A": "P4",
+   "B": "P5",
+   "pair": "P4|P5"
+  },
+  "8300b0b8": {
+   "A": "P2",
+   "B": "P3",
+   "pair": "P2|P3"
+  },
+  "83d5a073": {
+   "A": "P2",
+   "B": "P4",
+   "pair": "P2|P4"
+  },
+  "8887d2d2": {
+   "A": "P1",
+   "B": "P5",
+   "pair": "P1|P5"
+  },
+  "92ed0fdc": {
+   "A": "P5",
+   "B": "P2",
+   "pair": "P2|P5"
+  },
+  "976ac4da": {
+   "A": "P5",
+   "B": "P3",
+   "pair": "P3|P5"
+  },
+  "bcc36799": {
+   "A": "P2",
+   "B": "P1",
+   "pair": "P1|P2"
+  },
+  "c4b9a567": {
+   "A": "P3",
+   "B": "P5",
+   "pair": "P3|P5"
+  },
+  "c5f73412": {
+   "A": "P5",
+   "B": "P1",
+   "pair": "P1|P5"
+  },
+  "e8e31a19": {
+   "A": "P4",
+   "B": "P1",
+   "pair": "P1|P4"
+  },
+  "ed208e71": {
+   "A": "P3",
+   "B": "P2",
+   "pair": "P2|P3"
+  }
+ },
+ "mode": "tournament",
+ "reference": "out/vessel-press/ref/assembler_judge.jpg",
+ "seed": 2215693777
+}
