@@ -54,7 +54,7 @@ function checkPorts({ meta, add, parts }) {
 // nothing else stands in, or moves through, the part that is drawn.
 function checkCutPorts({ json, meta, add, read, parts, sk }) {
   for (const { name, o } of parts.filter((p) => p.part === 'port' && p.o.depth !== undefined && p.o.depth !== 16)) {
-    const { ports, kit, ...own } = meta, b = new Model('whole', { ...own, lint: {}, joints: {} }); port(b, name, { ...o, depth: 16 });
+    const { ports, kit, ...own } = meta, b = new Model('whole', { ...own, lint: {}, joints: {} }); try { port(b, name, { ...o, depth: 16 }); } catch { continue; } // refused: checkCopies says why
     const whole = b.build().bbmodel, readWhole = texels(whole), [lo, hi] = portBox({ meta }, o.face, o.cell, o.depth), k = NORMAL[o.face].findIndex((v) => v), s = NORMAL[o.face][k], [u, v] = [0, 1, 2].filter((i) => i !== k), front = s > 0 ? hi[k] : lo[k];
     const mine = json.elements.filter((e) => e.name.startsWith(`port_${name}#`)), over = (e, p) => p[u] > e.from[u] && p[u] < e.to[u] && p[v] > e.from[v] && p[v] < e.to[v];
     const seen = (list, get, p) => {

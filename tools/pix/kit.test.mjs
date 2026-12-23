@@ -100,11 +100,15 @@ for (const face of ['north', 'south', 'east', 'west']) for (const kind of ['flui
 
   assert.deepEqual(found.map((f) => f.msg), []);
 });
-for (const depth of [0, 3, 6.9, 17, NaN]) test(`a port cut to ${depth} px is refused`, () => {
-  assert.throws(() => port(model(), 'p', { kind: 'fluid_in', face: 'south', cell: [1, 0], depth }), /is not between 7 and 16/);
+for (const depth of [0, 3, 6.9, 10.7, 12, 15.9, 17, NaN]) test(`a port cut to ${depth} px is refused`, () => {
+  assert.throws(() => port(model(), 'p', { kind: 'fluid_in', face: 'south', cell: [1, 0], depth }), /is neither 16, the whole block, nor between 7 and 10.6/);
 });
 for (const kind of ['item_in', 'item_out', 'fluid_out', 'kinetic_in', 'firebox']) test(`a ${kind} port is only drawn whole`, () => {
   assert.throws(() => port(model(), 'p', { kind, face: 'south', cell: [1, 0], depth: 8 }), /only drawn whole/);
+});
+for (const kind of ['fluid_in', 'energy_in']) test(`${kind} builds at the deepest cut it accepts`, () => {
+  const b = model(); port(b, 'p', { kind, face: 'south', cell: [1, 0], depth: 10.6 });
+  assert.doesNotThrow(() => b.build());
 });
 test('a depth of 16 draws the same port as no depth', () => {
   const draw = (o) => { const b = model(); port(b, 'p', { kind: 'fluid_in', face: 'south', cell: [1, 0], ...o }); const { bbmodel, texPng } = b.build(); return [JSON.stringify(bbmodel.elements), texPng.toString('base64')]; };

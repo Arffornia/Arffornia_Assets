@@ -34,12 +34,13 @@ const OFF = {
 };
 export { ON as facePoint, OFF as faceUv };
 
+const BACK = 0.6; // px, thickness of the plate that closes a cut block
 // Why the block cannot be cut to its front `depth` px, or null. The rim has to keep 1 px, and a slanted cube would stick
 // out of the cut.
 export function cannotCut(block, depth) {
-  const { elements } = blockModel(block), rim = Math.max(...elements.slice(1, 5).map((e) => e.from[2])), min = rim + 1;
+  const { elements } = blockModel(block), rim = Math.max(...elements.slice(1, 5).map((e) => e.from[2])), min = rim + 1, max = Math.max(...elements.filter((e) => e.faces.north).map((e) => e.from[2])) + BACK;
   if (elements.some((e) => e.rotation)) return `${block} has slanted cubes, so it is only drawn whole`;
-  return Number.isFinite(depth) && depth >= min && depth <= 16 ? null : `depth ${depth} is not between ${min} and 16: the rim of ${block} starts ${rim} px behind its front`;
+  return Number.isFinite(depth) && depth >= min && depth <= max ? null : `depth ${depth} is neither 16, the whole block, nor between ${min} and ${max}: the rim of ${block} starts ${rim} px behind its front and nothing closes it further back than ${max} px`;
 }
 // The pixel seen from the front at block point (x, y), past everything that starts before `from`
 function pixelBehind(block, x, y, from) {
@@ -51,7 +52,7 @@ function pixelBehind(block, x, y, from) {
 }
 // Closes the opening of a block cut at `depth`: a plate that shows, pixel for pixel, what stands behind the cut
 export function cutPlate(b, name, block, face, c, depth, back) {
-  const T = TURN[face], thick = 0.6, p = T.fwd([-6, -6, depth - thick - 8]).map((v, k) => v + c[k]), q = T.fwd([6, 6, depth - 8]).map((v, k) => v + c[k]), lo = p.map((v, k) => Math.min(v, q[k])), hi = p.map((v, k) => Math.max(v, q[k]));
+  const T = TURN[face], thick = BACK, p = T.fwd([-6, -6, depth - thick - 8]).map((v, k) => v + c[k]), q = T.fwd([6, 6, depth - 8]).map((v, k) => v + c[k]), lo = p.map((v, k) => Math.min(v, q[k])), hi = p.map((v, k) => Math.max(v, q[k]));
   b.box(name, lo, hi, { paint(g) {
     if (g.face !== face) { back.paint(g); return; }
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const l = T.inv(ON[g.face]((x + 0.5) / g.w, (y + 0.5) / g.h, lo, hi).map((v, k) => v - c[k])).map((v) => v + 8); g.put(x, y, pixelBehind(block, l[0], l[1], depth - thick)); }
