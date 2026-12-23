@@ -175,6 +175,13 @@ A machine module exports `meta`, an optional `look`, and `build(b, { mat })`. Se
   than a fill and a frame. Every face 8 px or more gets a material story (plates and seams, bolts, wear,
   stains, scorch, paint chips, grain on wood) and the bare share should land near 0.40, not just under 0.55.
 
+## Texture density and the player's blocks (Brian, 2026-12-23)
+
+`docs/TEXTURE-DENSITY.md` is the specification for every machine, new ones declare `density: true` in `meta`.
+Use `tools/pix/detail.mjs` for brick, iron and decks, `cutBox` for masses that are not plain squares, and
+`tools/pix/blockpart.mjs` to put the hand-placed ports and Firebox on the assembled machine with their own texels.
+Too much detail fails as well: the first draft of the Smelter's second finish was noise at 13% lone texels.
+
 ## Mechanics must be proven, not eyeballed
 
 Brian's rule (Nov 2026): every mechanism follows real-world physics, and a deterministic check proves it.

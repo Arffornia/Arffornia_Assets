@@ -25,3 +25,20 @@ Arffornia_Mods (#234, #235) matches the model: the item input is the top middle 
 whose rim stands on the top face so a vanilla hopper set there pours into it; a firebox sits in the hatch, the
 output port low in the middle of the east side, and there is no energy port. One middle-layer brick may be a fluid
 output port for wood tar; the model shows no part for it.
+
+## Second finish (`smelter_beehive_s2`, 2026-12-23, waits for the owner)
+
+Same kiln, same steps, same ports. The owner asked for finer and less uniform textures, a base that is less square, the
+hand-placed blocks found again on the machine, the Firebox block's fire, and more smoke. This replaces the
+2026-12-09 wish for few flat colour areas. The first finish stays until he approves this one.
+
+| Step | Part in the model | Animation |
+|---|---|---|
+| Load | the Item Input Port's own blue mouth is the hopper (`port_in#*`), ore heap | none |
+| Fire | the Firebox block in the middle of the front (`firebox#*`), coal on its grate; the same fire behind the bars of two stoke holes, west and north | three flame drawings from the block's texture, glowing coal |
+| Melt and pour | the melt sits above the fire; tap over the output side (`tap#*`), mould on top of the output port (`mould#*`) | two pours per loop, the mould fills and sets |
+| Output | the Item Output Port with its chute (`port_out#*`) | the ingot slides down the chute |
+| Byproduct | slag notch, spout and pot, right of the fire | dark drip |
+| Exhaust | chimney at the back with a cleaning door | smoke, `meta.fx` |
+
+The east stoke hole and the glowing joint round the drum are gone: neither had a source the player could see.
