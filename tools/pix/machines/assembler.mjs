@@ -326,17 +326,7 @@ export function build(b, { mat: plainMat }) {
     // wet tar: near black with a sharp reflected streak and a lit meniscus along the walls
     tar: plainMat('tar', {
       up(d) {
-        const c = d.w * 0.42, c2 = d.w * 0.8;
-        d.fill((x, y) => {
-          const u = x + y * 0.5, e = Math.abs(u - c), e2 = Math.abs(u - c2);
-          if (e < 0.8) return ['gloss', 4];
-          if (e < 2) return ['gloss', 3];
-          if (e2 < 0.6 && y > 1 && y < d.h - 2) return ['gloss', 3];
-          if (x === 0 || y === 0) return ['tar', 3];
-          if (e < 3.5) return ['gloss', 2];
-          return ['tar', hsh(x >> 1, y >> 1, 2) < 0.12 ? 2 : 1];
-        });
-        for (const [x, y] of [[2, d.h - 3], [d.w - 4, 2], [(d.w / 2) | 0, d.h - 2]]) d.px(x, y, 'gloss', 4);
+        d.fill((x, y) => { const h = hsh(x >> 1, y >> 1, 7); return h > 0.93 ? ['gloss', 3] : h > 0.82 ? ['gloss', 2] : ['tar', h < 0.3 ? 2 : 1]; });
       },
       side(d) { d.fill((x, y) => ['tar', y === 0 ? 3 : 1]); },
     }, { clean: true }),
@@ -363,7 +353,7 @@ export function build(b, { mat: plainMat }) {
       top(d) { d.fill((x, y) => ['ir', x === 0 || y === 0 || x === d.w - 1 || y === d.h - 1 ? 1 : 2]); d.rect(1, 1, 2, 2, 'brass', 4); },
     }),
     flywheel: mat('sig', { side(d) { d.radial((r, a) => (r < 0.8 ? ['cu', 4] : r > d.w / 2 - 0.9 ? ['ir', (a | 0) % 45 < 22 ? 1 : 2] : near(a, 90, 0) < 14 ? ['sig', 3] : ['soot', 1])); }, top(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
-    tarGear: plainMat('tar', { all(d) { d.fill((x, y) => (y === 0 ? ['gloss', 3] : ['tar', hsh(x, y, 11) < 0.2 ? 3 : 1])); }, top(d) { d.radial((r, a) => (r < 1.2 ? ['cu', 3] : near(a, 90, 30) < 12 && r > 1.6 ? ['gloss', r > 2.6 ? 4 : 3] : ['tar', (r | 0) % 2 ? 2 : 1])); } }, { clean: true }),
+    tarGear: plainMat('tar', { all(d) { d.fill((x, y) => (y === 0 ? ['gloss', 3] : ['tar', hsh(x, y, 11) < 0.2 ? 3 : 1])); }, top(d) { d.radial((r, a) => (r < 1.2 ? ['tar', 1] : near(a, 90, 30) < 12 && r > 1.6 ? ['gloss', r > 2.6 ? 4 : 3] : ['tar', (r | 0) % 2 ? 2 : 1])); } }, { clean: true }),
     link: mat('brass', { all(d) { d.fill((x, y) => ['brass', y === 0 || x === 0 ? 4 : y === d.h - 1 ? 1 : (x + y) % 5 === 0 ? 3 : 2]); if (d.w > 4) d.rivets(1, 1, d.w - 2, 'ir', { step: 3 }); } }),
     tarSaddle: mat('ir', {
       top(d) { d.fill((x, y) => { const h = hsh(x, y, 13); return h < 0.45 ? ['tar', h < 0.12 ? 3 : 1] : ['bar', x % 3 === 0 ? 3 : 4]; }); },
@@ -723,9 +713,11 @@ export function build(b, { mat: plainMat }) {
   }));
   b.group('item_slot_2', P2, () => b.group('preview_item_slot_2', P2, () => {
     b.prism('preview_item_slot_2', [P2[0], RT + 1, LZ], 2.7, 2, 'y', M.gear, 8);
+    b.box('preview_item_slot_2#20', [P2[0] - 1, RT + 1.9, LZ - 1], [P2[0] + 1, RT + 2.1, LZ + 1], M.gear);
     teeth(b, 'preview_item_slot_2', [P2[0], RT + 1, LZ], 'y', 3.8, 4, 1.6, 1.5, M.gear, { start: 5, phase: 22.5 });
     b.group('preview_item_slot_2_tar', [P2[0], RT + 2, LZ], () => {
       b.prism('preview_item_slot_2_tar', [P2[0], RT + 1.9, LZ], 2.5, 0.3, 'y', M.tarGear, 8);
+      b.box('preview_item_slot_2_tar#9', [P2[0] - 1.1, RT + 1.8, LZ - 1.1], [P2[0] + 1.1, RT + 2.2, LZ + 1.1], M.gear);
     });
   }));
   // in the out slot, on the lip above the port plate: the output stack stands there in view, drawn upright facing south
