@@ -51,7 +51,7 @@ const BEV = { R1: 2.2, R2: 2.2 }; BEV.dx = BEV.R2 + 0.4; BEV.dz = BEV.R1 + 0.4;
 // the steam engine on the firebox: a Scotch-yoke single cylinder (like the press) on a crank disk of the pinion shaft
 const ENG = { x: -14.3, er: 1.8, cyl: [33, 39.5] };
 // the out slot: the gear tips off the front rail edge upright and drops between the rail and the port plate
-const SLOT = { z: 13.2, drop: 9.6, gone: 660 };
+const SLOT = { z: 13.2, drop: 10.1, gone: 660 };
 
 // timeline in crank degrees over the two-turn loop: turn B (0-360) then turn A (360-720); the beam carries every
 // part one stop during 0-180 of each turn and they rest during 180-360
@@ -276,7 +276,7 @@ export function build(b, { mat: plainMat }) {
       side(d) { d.fill((x, y) => ['slate', y === 0 ? 4 : x % 6 === 5 ? 0 : 1]); for (let x = 9; x < d.w; x += 16) d.rect(x, 0, 3, 2, 'cu', 3); },
     }),
     // embers on the back wall and under the crown of the hearth: bright at the bottom, sooty at the top
-    embers: plainMat('soot', { all(d) { d.fill((x, y) => { const t = 1 - y / Math.max(1, d.h - 1), h = hsh(x >> 1, y >> 1, 3); return t < 0.25 ? ['hot', h < 0.5 ? 3 : 4] : t < 0.5 ? ['ember', h < 0.45 ? 3 : 2] : t < 0.75 ? ['ember', h < 0.5 ? 1 : 2] : ['soot', h < 0.3 ? 3 : 2]; }); } }, { clean: true }),
+    embers: plainMat('soot', { all(d) { d.fill((x, y) => { const f = (d.h - y) / d.h, top = 0.45 + 0.5 * hsh(x, 0, 3); return f > top ? ['soot', hsh(x, y, 3) < 0.3 ? 2 : 1] : f > top - 0.2 ? ['ember', 2] : f > top - 0.45 ? ['ember', 3] : ['hot', hsh(x, y, 4) < 0.7 ? 2 : 3]; }); } }, { clean: true }),
     iron: mat('ir', {
       all(d) {
         if (d.w <= 3 || d.h <= 3) { narrow(d, 'ir'); return; }
@@ -363,7 +363,7 @@ export function build(b, { mat: plainMat }) {
       top(d) { d.fill((x, y) => ['ir', x === 0 || y === 0 || x === d.w - 1 || y === d.h - 1 ? 1 : 2]); d.rect(1, 1, 2, 2, 'brass', 4); },
     }),
     flywheel: mat('sig', { side(d) { d.radial((r, a) => (r < 0.8 ? ['cu', 4] : r > d.w / 2 - 0.9 ? ['ir', (a | 0) % 45 < 22 ? 1 : 2] : near(a, 90, 0) < 14 ? ['sig', 3] : ['soot', 1])); }, top(d) { d.fill((x, y) => ['ir', y === 0 ? 4 : 2]); } }),
-    tarGear: plainMat('tar', { all(d) { d.fill((x, y) => (y === 0 ? ['gloss', 3] : ['tar', hsh(x, y, 11) < 0.2 ? 3 : 1])); }, top(d) { d.radial((r, a) => (r < 1.2 ? ['tar', 0] : near(a, 90, 30) < 12 && r > 1.6 ? ['gloss', r > 2.6 ? 4 : 3] : ['tar', (r | 0) % 2 ? 2 : 1])); } }, { clean: true }),
+    tarGear: plainMat('tar', { all(d) { d.fill((x, y) => (y === 0 ? ['gloss', 3] : ['tar', hsh(x, y, 11) < 0.2 ? 3 : 1])); }, top(d) { d.radial((r, a) => (r < 1.2 ? ['cu', 3] : near(a, 90, 30) < 12 && r > 1.6 ? ['gloss', r > 2.6 ? 4 : 3] : ['tar', (r | 0) % 2 ? 2 : 1])); } }, { clean: true }),
     link: mat('brass', { all(d) { d.fill((x, y) => ['brass', y === 0 || x === 0 ? 4 : y === d.h - 1 ? 1 : (x + y) % 5 === 0 ? 3 : 2]); if (d.w > 4) d.rivets(1, 1, d.w - 2, 'ir', { step: 3 }); } }),
     tarSaddle: mat('ir', {
       top(d) { d.fill((x, y) => { const h = hsh(x, y, 13); return h < 0.45 ? ['tar', h < 0.12 ? 3 : 1] : ['bar', x % 3 === 0 ? 3 : 4]; }); },
@@ -611,8 +611,8 @@ export function build(b, { mat: plainMat }) {
   for (const [i, x] of [[X[0], XS[4] - 4.9], [XS[4] + 4.9, X[1]]].entries()) b.box(`out_cheek#${i + 1}`, [x[0], DECK, 13.95], [x[1], 15.2, 15.2], metal('gm', 2.5));
   b.box('out_back', [XS[4] - 4.9, 3.95, 12.95], [XS[4] + 4.9, 13, 13.2], metal('gm', 1));
   b.box('out_tray', [XS[4] - 5, DECK, 13.1], [XS[4] + 5, 3.95, 15.2], metal('st', 3, rivets(3)));
-  out(1, [X[0], DECK, 15.2], [X[0] + 1.4, 13, 16]); out(2, [X[1] - 1.4, DECK, 15.2], [X[1], 13, 16]);
-  out(3, [X[0] + 1.4, DECK, 15.2], [X[1] - 1.4, 4.6, 16]); out(4, [X[0] + 1.4, 11.6, 15.2], [X[1] - 1.4, 13, 16]);
+  out(1, [X[0], DECK, 15.2], [X[0] + 1.4, 14.6, 16]); out(2, [X[1] - 1.4, DECK, 15.2], [X[1], 14.6, 16]);
+  out(3, [X[0] + 1.4, DECK, 15.2], [X[1] - 1.4, 4.6, 16]); out(4, [X[0] + 1.4, 13.2, 15.2], [X[1] - 1.4, 14.6, 16]);
 
   // ---------------------------------------------------------------- the casing: closed lower body, open frames, one stepped roof
   // The line runs along the top of the lower body; the walking beam rises out of the slot between the rail wall and
@@ -648,7 +648,8 @@ export function build(b, { mat: plainMat }) {
   {
     const add = parts('frame_back');
     // the last one stands on the fluid port
-    BCOL.forEach((xs, k) => column(add, xs, BZ, GY[0], k === 3 ? 16 : DECK));
+    BCOL.forEach((xs, k) => column(add, xs, BZ, GY[0], k === 3 ? 17.4 : DECK));
+    add([24.2, 16, -15.9], [39.9, 17.4, -9.1], M.girder);
     add([-20, GY[0], BZ[0]], [40, GY[1], BZ[1]], M.girder);
     BCOL.forEach(([x0, x1], k) => {
       // braces only across bays wide enough for two of them
@@ -721,12 +722,10 @@ export function build(b, { mat: plainMat }) {
     b.group(`preview_item_slot_${i}_hot`, PI[i], () => at(PI[i])(() => b.box(`preview_item_slot_${i}_hot#1`, [-ITEM.w / 2 - 0.06, 0.02, -ITEM.d / 2 - 0.06], [ITEM.w / 2 + 0.06, ITEM.h + 0.06, ITEM.d / 2 + 0.06], M.hotIngot)));
   }));
   b.group('item_slot_2', P2, () => b.group('preview_item_slot_2', P2, () => {
-    b.prism('preview_item_slot_2', [P2[0], RT + 1, LZ], 3, 2, 'y', M.gear, 8);
-    teeth(b, 'preview_item_slot_2', [P2[0], RT + 1, LZ], 'y', 3.9, 4, 1.6, 1.4, M.gear, { start: 5, phase: 22.5 });
+    b.prism('preview_item_slot_2', [P2[0], RT + 1, LZ], 2.7, 2, 'y', M.gear, 8);
+    teeth(b, 'preview_item_slot_2', [P2[0], RT + 1, LZ], 'y', 3.8, 4, 1.6, 1.5, M.gear, { start: 5, phase: 22.5 });
     b.group('preview_item_slot_2_tar', [P2[0], RT + 2, LZ], () => {
-      b.prism('preview_item_slot_2_tar', [P2[0], RT + 1.9, LZ], 3.6, 0.3, 'y', M.tarGear, 8);
-      b.box('preview_item_slot_2_tar#5', [P2[0] + 3.5, RT + 0.3, LZ - 0.6], [P2[0] + 4.1, RT + 2.3, LZ + 0.6], M.tarGear);
-      b.box('preview_item_slot_2_tar#6', [P2[0] - 4.0, RT + 0.8, LZ + 1.0], [P2[0] - 3.4, RT + 2.3, LZ + 1.8], M.tarGear);
+      b.prism('preview_item_slot_2_tar', [P2[0], RT + 1.9, LZ], 2.5, 0.3, 'y', M.tarGear, 8);
     });
   }));
   // in the out slot, on the lip above the port plate: the output stack stands there in view, drawn upright facing south
