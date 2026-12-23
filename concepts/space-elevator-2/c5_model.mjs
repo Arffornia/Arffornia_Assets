@@ -25,6 +25,8 @@ function ship(b) {
     ring('a', 54, 119); race('a', 56, 118); for (const a of [-52, 52]) onto(b, `race_cap${a}`, o, a, RS - 5, 11.5, 10, PAD + 76, PAD + 88, X.accentS);
     b.group('sg_extra', [0, PAD + 119, 0], () => { ring('x', 119, 184); race('x', 119, 184); cyl(b, 'hoop_x', o, PAD + 118.5, PAD + 123.5, RS + 1.2, X.steel); });
     b.group('sg_long', [0, PAD + 119, 0], () => { ring('b', 119, 184); race('b', 119, 183); cyl(b, 'hoop_b', o, PAD + 118, PAD + 123, RS + 1.4, X.steel); });
+    // stage 2 straps two drop tanks to the small rocket, before there are real boosters
+    b.group('sg_pods', [0, PAD, 0], () => { for (const s of [-1, 1]) { const q = [s * 58, 0], e = { sides: 8 }, k = s > 0 ? 'r' : 'l'; cone(b, `pod_cone${k}`, q, PAD + 6, PAD + 16, 10, 12.5, X.bellHot, e); cyl(b, `pod_tank${k}`, q, PAD + 16, PAD + 104, 12, X.tank, { ...e, cap: 'none' }); for (const y of [16, 58, 98]) cyl(b, `pod_band${k}${y}`, q, PAD + y, PAD + y + 7, 13, X.band, e); cone(b, `pod_nose${k}`, q, PAD + 104, PAD + 122, 12, 4, X.accentS, e); for (const y of [30, 84]) b.box(`pod_link${k}${y}`, [s * 38, PAD + y, -4], [s * 48, PAD + y + 6, 4], X.steel); } });
     b.group('sg_cap', [0, PAD + 119, 0], () => cyl(b, 'cap_ring', o, PAD + 119, PAD + 124, RS + 1.4, X.steel));
     b.group('sg_inter', [0, PAD + 184, 0], () => {
       cyl(b, 'tank_top', o, PAD + 184, PAD + 189, RS + 1.4, X.steel); cyl(b, 'inter', o, PAD + 189, PAD + 222, RS - 2, X.lattice, { cap: 'none' }); cyl(b, 'inter_core', o, PAD + 189, PAD + 222, 22, X.foil, { sides: 8, cap: 'none' }); cyl(b, 'lit_core', o, PAD + 203, PAD + 206, 23, X.lampT, { sides: 8, cap: 'none' });
@@ -81,7 +83,7 @@ function booster(b, s) {
     // the collar the claw closes on, right under the grid fins
     cyl(b, `b_collar${k}`, o, PAD + 222, PAD + 246, RB + 2, X.armour, E); cyl(b, `b_lip${k}`, o, PAD + 246, PAD + 251, RB + 4.5, X.bandS, E); cyl(b, `b_lip2${k}`, o, PAD + 217, PAD + 222, RB + 3.4, X.bandS, E);
     cyl(b, `b_inter${k}`, o, PAD + 251, PAD + 284, RB - 1, X.lattice, { ...E, cap: 'none' }); cyl(b, `b_core${k}`, o, PAD + 251, PAD + 284, 14, X.foil, { ...E, cap: 'none' }); cyl(b, `lit_core${k}`, o, PAD + 266, PAD + 269, 15, X.lampT, { ...E, cap: 'none' }); cyl(b, `b_accent${k}`, o, PAD + 284, PAD + 293, RB + 1, X.accent, E);
-    cone(b, `b_nose_a${k}`, o, PAD + 293, PAD + 316, RB, 19, X.hullFine, E); cone(b, `b_nose_b${k}`, o, PAD + 316, PAD + 333, 19, 8.5, X.band, E); cyl(b, `b_tip${k}`, o, PAD + 332, PAD + 340, 6, X.steel, { sides: 8 });
+    cone(b, `b_nose_a${k}`, o, PAD + 293, PAD + 316, RB, 19, X.hullFine, E); cone(b, `b_nose_b${k}`, o, PAD + 316, PAD + 333, 19, 8.5, X.band, E); cyl(b, `b_tip${k}`, o, PAD + 332, PAD + 336, 6, X.steel, { sides: 8 });
     for (const i of range(4)) { const a = 45 + i * 90; b.group(`gf_yaw_${k}${i}`, [x, PAD + 256, 0], () => { b.box(`gf_root${k}${i}`, [x - 7, PAD + 252, 23], [x + 7, PAD + 260, 30], X.steel); b.group(`gridfin_${k}${i}`, [x, PAD + 256, 29], () => b.box(`gf${k}${i}`, [x - 12, PAD + 256, 27.5], [x + 12, PAD + 285, 31.5], X.grid)); }, [0, a, 0]); }
     b.box(`b_link${k}262`, [x - s * 24, PAD + 262, -5], [x - s * 41, PAD + 270, 5], X.steel); b.box(`b_pad${k}262`, [x - s * 36, PAD + 259, -8], [x - s * 41, PAD + 273, 8], X.bandS);
     });
@@ -167,7 +169,7 @@ function tower(b, T) {
         // both links are drawn along +z and folded to their docked angles by the bones
         b.group(`arm_${k}`, [x, GRIP, HZ], () => {
           for (const y of [-20, 13]) b.box(`arm_ch${k}${y}`, [x - 6, GRIP + y, at(6)], [x + 6, GRIP + y + 9, at(LINK - 7)], T.white); b.box(`arm_hub${k}`, [x - 9, GRIP - 23, at(-7)], [x + 9, GRIP + 25, at(9)], T.orange);
-          b.box(`arm_web${k}`, [x - 3.5, GRIP - 11, at(8)], [x + 3.5, GRIP + 13, at(LINK - 8)], X.web); b.box(`arm_ram${k}`, [x + s * 6, GRIP - 3, at(4)], [x + s * 12, GRIP + 3, at(34)], T.plate); b.box(`arm_rod${k}`, [x + s * 7.5, GRIP - 1.5, at(34)], [x + s * 10.5, GRIP + 1.5, at(LINK - 8)], X.steel);
+          b.box(`arm_web${k}`, [x - 3.5, GRIP - 11, at(8)], [x + 3.5, GRIP + 13, at(LINK - 8)], X.web); b.box(`arm_ram${k}`, [x + s * 6, GRIP - 3, at(13)], [x + s * 12, GRIP + 3, at(38)], T.plate); b.box(`arm_rod${k}`, [x + s * 7.5, GRIP - 1.5, at(38)], [x + s * 10.5, GRIP + 1.5, at(LINK - 8)], X.steel);
           for (const y of [-21, 13.5]) b.box(`arm_fork${k}${y}`, [x - 8, GRIP + y, at(LINK - 9)], [x + 8, GRIP + y + 8, at(LINK + 8)], T.orange); b.box(`arm_pin${k}`, [x - 4, GRIP - 24, at(LINK - 4)], [x + 4, GRIP + 25, at(LINK + 4)], X.steel);
           b.group(`fore_${k}`, [x, GRIP, at(LINK)], () => {
             b.box(`arm_f_hub${k}`, [x - 7, GRIP - 12, at(LINK - 7)], [x + 7, GRIP + 13, at(LINK + 9)], T.white); b.box(`arm_f_beam${k}`, [x - 5, GRIP - 9, at(LINK + 9)], [x + 5, GRIP + 11, at(D - 54)], T.white); b.box(`arm_f_cap${k}`, [x - 6, GRIP + 11, at(LINK + 2)], [x + 6, GRIP + 13.5, at(D - 54)], T.orange);
@@ -216,7 +218,7 @@ function farm(b, T) {
 
 function lamps(b, T) {
   // two floodlight masts in front, aimed at the rocket; four more on the galleries
-  for (const s of [-1, 1]) { const x = s * 144, z = 182; b.box(`lm_foot${s}`, [x - 9, -1, z - 9], [x + 9, 7, z + 9], X.conc); b.box(`lm_pole${s}`, [x - 3.5, 7, z - 3.5], [x + 3.5, 142, z + 3.5], T.white); b.box(`lm_boot${s}`, [x - 6, 7, z - 6], [x + 6, 22, z + 6], T.orange); b.box(`lm_bar${s}`, [x - 17, 134, z - 3], [x + 17, 140, z + 3], X.steel); flood(b, T, `m${s > 0 ? 'r' : 'l'}`, x, 149, z, s * -141.6, -68); flood(b, T, `g${s > 0 ? 'r' : 'l'}`, s * (GM + 32), 712, GZ + GM + 2, s * -14, 24); }
+  for (const s of [-1, 1]) { const x = s * 144, z = 182; b.box(`lm_foot${s}`, [x - 9, -1, z - 9], [x + 9, 7, z + 9], X.conc); b.box(`lm_pole${s}`, [x - 3.5, 7, z - 3.5], [x + 3.5, 142, z + 3.5], T.white); b.box(`lm_boot${s}`, [x - 6, 7, z - 6], [x + 6, 22, z + 6], T.orange); b.box(`lm_bar${s}`, [x - 17, 134, z - 3], [x + 17, 140, z + 3], X.steel); flood(b, T, `m${s > 0 ? 'r' : 'l'}`, x, 149, z, s * -141.6, -68); flood(b, T, `g${s > 0 ? 'r' : 'l'}`, s * (GM + 38), 712, GZ + 22, s * -14, 24); }
 }
 
 // one delivered unit, 17 px: bars, crates, drums or coils
