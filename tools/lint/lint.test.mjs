@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { lintModel } from './checks.mjs';
+import { density } from '../pix/density.mjs';
+import { png } from '../da/kit.mjs';
 
 const rules = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'rules.json'), 'utf8'));
 let uid = 0;
@@ -239,4 +241,51 @@ test('relief: the run is measured edge to edge, so a bare 50 px face is over the
   const r = lintModel(model([base(), cube('wall', [-16, 4, -2], [16, 54, 2])], { meta: { footprint: [2, 2], height: 5 } }), rules);
 
   assert.match(r.findings.find((f) => f.check === 'relief').msg, /runs 50 px/);
+});
+
+test('kinematics: flame drawings may swap from one frame to the next, other lights may not', () => {
+  const flame = cube('flame', [-2, 10, -2], [2, 18, 2]);
+  const mk = (drawing) => model([base(), flame], { outliner: [base().uuid, bone('flame', [0, 10, 0], [flame])],
+    meta: { joints: { flame: { type: 'free', light: true, why: 'a flame', ...(drawing ? { drawing: true } : {}) } } },
+    animations: [{ name: 'working', length: 1, loop: 'loop', animators: rotKeys('flame', [[0, [1, 1, 1]], [0.5, [1, 1, 1]], [0.51, [0.02, 0.02, 0.02]], [1, [0.02, 0.02, 0.02]]], 'linear', 'scale') }] });
+  const jumps = (m) => lintModel(m, rules).findings.filter((f) => f.check === 'kinematics' && /jumps/.test(f.msg));
+  assert.deepEqual(jumps(mk(true)), []);
+  assert.ok(jumps(mk(false)).length);
+});
+
+test('density: smooth, wallpapered and noisy faces fail, a varied bond passes', () => {
+  const paint = (fn) => { const px = new Uint8Array(32 * 32 * 4); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) px.set([...fn(x, y), 255], (y * 32 + x) * 4); return px; };
+  const mk = (fn) => ({ elements: [{ name: 'wall', faces: { south: { uv: [0, 0, 32, 32], texture: 0 } } }], resolution: { width: 32, height: 32 },
+    textures: [{ width: 32, height: 32, source: `data:image/png;base64,${png(32, 32, paint(fn)).toString('base64')}` }] });
+  const g = (v) => [v, v, v], brickTone = (x, y, tone) => { const row = y >> 2, u = x + (row & 1 ? 4 : 0); return u % 8 === 7 || y % 4 === 3 ? g(20) : g(tone(u >> 3, row) + (y % 4 === 0 ? 30 : 0)); };
+  const smooth = density(mk(() => g(90))), wallpaper = density(mk((x, y) => brickTone(x, y, () => 90))), noise = density(mk((x, y) => g((x * 37 + y * 91) % 251))), varied = density(mk((x, y) => brickTone(x, y, (c, r) => 60 + ((c * 5 + r * 7) % 6) * 12)));
+  const top = rules.density;
+  assert.ok(smooth.flat > top.flat); assert.ok(wallpaper.repeat > top.repeat); assert.ok(noise.lone > top.lone);
+  assert.ok(varied.flat <= top.flat && varied.repeat <= top.repeat && varied.lone <= top.lone, JSON.stringify(varied));
+});
+
+test('ports: a hand-placed block used as port is measured as a whole', () => {
+  const parts = [cube('port_out#1', [18, 0, -8], [24, 2, 8]), cube('port_out#2', [18, 2, -8], [24, 16, 8])];
+  const mk = (block) => model([cube('body', [-24, 0, -24], [18, 16, 24]), ...parts], { meta: { footprint: [3, 3], height: 3, ports: [{ id: 'out', kind: 'item', face: 'east', cell: [1, 0], ...(block ? { block } : {}) }] } });
+  assert.ok(!checks(lintModel(mk('item_output_port'), rules)).includes('ports'));
+  assert.ok(checks(lintModel(mk(), rules)).includes('ports'));
+  assert.ok(checks(lintModel(mk('no_such_block'), rules)).includes('ports'));
+});
+
+test('ports: a hand-placed block may be recessed by a pixel, not sunk nor out of the footprint', () => {
+  const at = (x) => checks(lintModel(model([cube('body', [-24, 0, -24], [16, 16, 24]), cube('port_out#1', [16, 0, -8], [x, 16, 8])],
+    { meta: { footprint: [3, 3], height: 3, ports: [{ id: 'out', kind: 'item', face: 'east', cell: [1, 0], block: 'item_output_port' }] } }), rules));
+
+  assert.ok(!at(23).includes('ports'));
+  assert.ok(at(22).includes('ports'));
+  assert.ok(at(24.5).includes('ports'));
+});
+
+test('density: the lint fails a smooth machine that declares it and warns about one that does not', () => {
+  const smooth = png(512, 512, new Uint8Array(512 * 512 * 4).fill(90)).toString('base64');
+  const run = (meta) => { const m = model([base()], { meta: { kind: 'machine', ...meta } }); m.textures[0].source = `data:image/png;base64,${smooth}`; return lintModel(m, rules).findings.filter((f) => f.check === 'density').map((f) => f.level); };
+
+  assert.ok(run({ density: true }).includes('error'));
+  assert.deepEqual(run({}), ['warn']);
+  assert.deepEqual(run({ kind: 'scenery' }), []);
 });

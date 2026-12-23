@@ -411,7 +411,9 @@ export function checkKinematics(ctx) {
       // a work piece that respawns (joint free + respawn: true) may teleport, but only while hidden (scaled to 5% or less)
       const boneOfEl = (i) => { let n = sk.elements[i].obj.parent; while (n) { if (joints[n.name]) return n.name; n = n.parent; } return null; };
       const respawn = new Set(sk.elements.map((_, i) => i).filter((i) => { const bn = boneOfEl(i); return bn && joints[bn].type === 'free' && joints[bn].respawn; }));
-      const keepOut = (A) => A.map((cs, i) => (respawn.has(i) ? cs.map(() => new THREE.Vector3()) : cs));
+      // a flame drawn frame by frame (joint light + drawing: true) swaps its drawings the way a texture changes frame
+      const drawn = new Set(sk.elements.map((_, i) => i).filter((i) => { const j = joints[boneOfEl(i)]; return j && j.light && j.drawing; }));
+      const keepOut = (A) => A.map((cs, i) => (respawn.has(i) || drawn.has(i) ? cs.map(() => new THREE.Vector3()) : cs));
       let prev = snap(0); let jump = null;
       for (let s = 1; s <= k; s++) {
         const t = (s / k) * L; const cur = snap(t);
@@ -424,7 +426,7 @@ export function checkKinematics(ctx) {
       if (jump) add('kinematics', 'error', `${an.name}: ${sk.elements[jump.who].name} jumps ${px(jump.m)} px in one 1/${rules.sweepHz} s step at ${fmtT(jump.t)}; real parts accelerate (no step keys, no teleport).`, [sk.elements[jump.who].name], { anim: an.name, t: jump.t });
       if (an.loop === 'loop' || an.loop === true) {
         // the seam: the pose just before the end against the pose at 0, minus one step of normal motion
-        const a0 = snap(0), a1 = snap(L / k), aEnd = snap(L - 1e-6);
+        const still = (A) => A.map((cs, i) => (drawn.has(i) ? cs.map(() => new THREE.Vector3()) : cs)), a0 = still(snap(0)), a1 = still(snap(L / k)), aEnd = still(snap(L - 1e-6));
         const step = moved(a0, a1).m; const seam = moved(aEnd, a0);
         if (seam.m > Math.max(rules.loopSeamPx * PX, 3 * step)) add('kinematics', 'error', `${an.name}: the loop does not close; ${sk.elements[seam.who].name} jumps ${px(seam.m)} px when it restarts.`, [sk.elements[seam.who].name], { anim: an.name });
       }
