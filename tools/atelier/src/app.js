@@ -11,12 +11,13 @@ let catalogue, frameHandler = null, keyHandler = null, visit = 0, changedPicker 
 const slug = (id) => id.replaceAll('_', '-');
 const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const family = (model) => catalogue.families.find((f) => f.id === model.family);
-const statusName = (model) => catalogue.statuses.find((s) => s.id === model.status)?.name;
+const statusOf = (model, version) => version.status || model.status;
+const statusName = (id) => catalogue.statuses.find((s) => s.id === id)?.name;
 const latest = (model) => model.versions[model.versions.length - 1];
 const label = (version) => version.label || version.id;
 const date = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 const blocks = ([w, tall, d]) => `${w} × ${d} blocs au sol, ${tall} de haut`;
-const statusTag = (model) => h('span', { class: `status ${model.status}` }, statusName(model));
+const statusTag = (model, version) => h('span', { class: `status ${statusOf(model, version)}` }, statusName(statusOf(model, version)));
 const link = (model, version) => `#${slug(model.id)}${version && version !== latest(model) ? `@${version.id}` : ''}`;
 const compareLink = (a, b) => `#comparer/${a}/${b}`;
 const reference = (model, version) => `${slug(model.id)}@${version.id}`;
@@ -44,11 +45,13 @@ function gallery() {
     }));
   const search = h('input', { type: 'search', placeholder: 'Chercher une machine', 'aria-label': 'Chercher une machine', value: filters.text, oninput: () => { filters.text = search.value; show(); } });
 
+  // The newest version that has the chosen status, so that "Dans le jeu" never shows a proposal.
+  const shownVersion = (model) => model.versions.findLast((v) => !filters.status || statusOf(model, v) === filters.status);
   function card(model) {
-    const file = latest(model).file;
-    const element = h('a', { class: `card ${model.status}`, href: link(model) },
+    const version = shownVersion(model), { file } = version;
+    const element = h('a', { class: `card ${statusOf(model, version)}`, href: link(model, version) },
       thumbnail(file),
-      h('div', { class: 'caption' }, h('h3', {}, model.name), statusTag(model),
+      h('div', { class: 'caption' }, h('h3', {}, model.name), statusTag(model, version),
         h('p', { class: 'kin' }, family(model).name, model.versions.length > 1 ? `, ${model.versions.length} versions` : ''),
         h('p', { class: 'does' }, model.does)));
     animateOnHover(element, file);
@@ -56,8 +59,8 @@ function gallery() {
   }
   function show() {
     const words = plain(filters.text).split(/\s+/).filter(Boolean);
-    const found = catalogue.models.filter((m) => (!filters.family || m.family === filters.family) && (!filters.status || m.status === filters.status)
-      && words.every((word) => plain([m.name, m.does, family(m).name, statusName(m)].join(' ')).includes(word)));
+    const found = catalogue.models.filter((m) => (!filters.family || m.family === filters.family) && shownVersion(m)
+      && words.every((word) => plain([m.name, m.does, family(m).name, ...m.versions.map((v) => statusName(statusOf(m, v)))].join(' ')).includes(word)));
     results.replaceChildren(...catalogue.families.map((f) => {
       const members = found.filter((m) => m.family === f.id);
       if (!members.length) return '';
@@ -70,7 +73,7 @@ function gallery() {
   show();
   page.replaceChildren(h('div', { class: 'gallery' },
     h('div', { class: 'filters' }, h('label', { class: 'search' }, icon('search'), search), chips('family', catalogue.families),
-      chips('status', catalogue.statuses.filter((s) => catalogue.models.some((m) => m.status === s.id)))), results));
+      chips('status', catalogue.statuses.filter((s) => catalogue.models.some((m) => m.versions.some((v) => statusOf(m, v) === s.id))))), results));
 }
 
 // --- 3D panes, shared by the sheet and the comparison -----------------------------------------------------------------
@@ -158,7 +161,7 @@ function sheet({ model, version }) {
   const view = pane(0);
   let asset = null, camera = 'trois';
   const size = h('dd', {}, '…'), parts = h('dd', {}, '…');
-  const moments = version.moments || [];
+  const moments = version.moments || [], decision = version.decision || model.decision;
   const steps = model.steps.map((step, i) => h('li', {}, moments.length ? h('button', { onclick: () => player.seek(moments[i]) }, step.text) : h('p', {}, step.text)));
   const player = createPlayer({
     clipNames: catalogue.clips, marks: moments,
@@ -176,12 +179,12 @@ function sheet({ model, version }) {
   page.replaceChildren(h('div', { class: 'sheet' },
     h('div', { class: 'viewer' }, view.element, h('div', { class: 'dock' }, player.element, tools([view], reframe))),
     h('article', { class: 'details' },
-      h('div', { class: 'title' }, h('p', { class: 'kin' }, family(model).name), h('h1', {}, model.name), statusTag(model)),
+      h('div', { class: 'title' }, h('p', { class: 'kin' }, family(model).name), h('h1', {}, model.name), statusTag(model, version)),
       h('p', { class: 'lead' }, model.does),
       h('section', {}, h('h2', {}, 'Comment ça marche'), h('ol', { class: 'steps' }, steps)),
       h('section', {}, h('h2', {}, 'Détails'), h('dl', {}, h('div', {}, h('dt', {}, 'Taille'), size),
         model.facts.map(([name, value]) => h('div', {}, h('dt', {}, name), h('dd', {}, value))), h('div', {}, h('dt', {}, 'Construction'), parts))),
-      h('section', {}, h('h2', {}, 'Décision'), h('p', { class: 'verdict' }, model.decision.text), h('p', {}, model.decision.reason), h('p', { class: 'date' }, date(model.decision.date))),
+      h('section', {}, h('h2', {}, 'Décision'), h('p', { class: 'verdict' }, decision.text), h('p', {}, decision.reason), h('p', { class: 'date' }, date(decision.date))),
       h('section', {}, h('h2', {}, model.versions.length > 1 ? 'Versions' : 'Version'), h('ul', { class: 'versions' }, model.versions.map((v) => h('li', {},
         h('a', { href: `#${reference(model, v)}`, 'aria-current': v === version ? 'true' : null }, h('strong', {}, label(v)), h('span', {}, v.text, v.date ? h('small', {}, date(v.date)) : null)))))),
       h('a', { class: 'primary', href: compareLink(first, second) }, model.versions.length > 1 ? 'Comparer les deux versions' : 'Comparer avec une autre machine'),
@@ -189,7 +192,7 @@ function sheet({ model, version }) {
 
   run([view], player, () => [asset]);
   view.load(version.file, () => token === visit).then((loaded) => {
-    if (!loaded) return;
+    if (!loaded) { size.textContent = parts.textContent = 'Inconnue'; return; }
     asset = loaded;
     size.textContent = blocks(asset.size);
     parts.textContent = `${asset.partCount} pièces`;
@@ -228,7 +231,7 @@ function comparison(left, right) {
   const pickers = panes.map((_, i) => picker(i));
   const sizes = [h('span', {}, '…'), h('span', {}, '…')];
   page.replaceChildren(h('div', { class: 'compare' },
-    h('div', { class: 'duo' }, panes.map((p, i) => h('section', {}, h('header', {}, pickers[i], h('div', {}, statusTag(chosen[i].model), sizes[i], h('a', { href: `#${reference(chosen[i].model, chosen[i].version)}` }, 'Voir la fiche'))), p.element))),
+    h('div', { class: 'duo' }, panes.map((p, i) => h('section', {}, h('header', {}, pickers[i], h('div', {}, statusTag(chosen[i].model, chosen[i].version), sizes[i], h('a', { href: `#${reference(chosen[i].model, chosen[i].version)}` }, 'Voir la fiche'))), p.element))),
     h('div', { class: 'dock' }, player.element, tools(panes, reframe))));
   for (const p of panes) p.element.addEventListener('reframe', () => reframe());
   if (changedPicker !== null) pickers[changedPicker].focus({ preventScroll: true });

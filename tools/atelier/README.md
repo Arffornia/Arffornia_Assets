@@ -19,6 +19,7 @@ On NixOS, `CHROME_PATH=$(which google-chrome-stable) npm run atelier:check`.
 1. Put the Blockbench JSON in `models/`.
 2. Add one entry in `catalogue.json`, or one version in an existing entry. `moments` is optional: the second of the
    `working` animation where each step happens, which links the steps to the timeline.
+   A version may carry its own `status` and `decision`, for a proposal next to the version in the game.
 3. `npm run atelier`. On the self-hosted site, editing `site/catalogue.json` and `site/models/` is enough.
 
 A version listed before its file exists is left out of the build with a warning. Pictures are drawn from the models in

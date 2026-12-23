@@ -68,6 +68,11 @@ async function walk(name, options) {
   expect(await frame.locator('.card').count() === catalogue.models.length, `${name}: one card per machine`);
   await frame.getByRole('button', { name: 'Choisie' }).click();
   expect(await frame.locator('.card').count() === catalogue.models.filter((m) => m.status === 'choisie').length, `${name}: status filter`);
+  const smelter = frame.locator('.card', { hasText: 'La Fonderie' });
+  for (const [status, hash] of [['Dans le jeu', '#smelter-beehive-s1@v1'], ['Proposée', '#smelter-beehive-s1']]) {
+    await frame.getByRole('button', { name: status }).click();
+    expect(await smelter.getAttribute('href') === hash && await smelter.locator('.status').textContent() === status, `${name}: the filter ${status} shows that version`);
+  }
   await frame.getByRole('button', { name: 'Tous', exact: true }).click();
   await frame.getByRole('searchbox').fill('ecartee tourelle');
   expect(await frame.locator('.card').count() === 1, `${name}: search`);
@@ -133,6 +138,13 @@ async function walk(name, options) {
   await page.waitForTimeout(500);
   await shot('compare-versions');
 
+  await goto(frame, '#comparer/smelter-beehive-s1@v1/smelter-beehive-s1@v2');
+  await frame.waitForFunction(() => document.querySelector('.duo select')?.value === 'smelter-beehive-s1@v1');
+  await ready(frame, 2);
+  expect((await frame.locator('.duo .status').allTextContents()).join() === 'Dans le jeu,Proposée', `${name}: the comparison says which Smelter is in the game`);
+  await page.waitForTimeout(1500);
+  await shot('compare-smelter');
+
   await goto(frame, '#comparer/p3-flywheel/v1-bell');
   await frame.waitForFunction(() => document.querySelector('.duo select')?.value.startsWith('p3-flywheel'));
   await ready(frame, 2);
@@ -194,6 +206,7 @@ async function brokenModels() {
 
   await goto(frame, '#p1-lying');
   await frame.waitForSelector('.pane[data-state=error]');
+  expect((await frame.locator('.details dd').allTextContents()).filter((text) => text === 'Inconnue').length === 2, 'broken: size and construction are given as unknown');
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await frame.getByRole('button', { name: 'Image suivante' }).click();

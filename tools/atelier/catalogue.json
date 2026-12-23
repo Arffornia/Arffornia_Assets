@@ -8,6 +8,7 @@
     { "id": "choisie", "name": "Choisie" },
     { "id": "acceptee", "name": "Acceptée" },
     { "id": "jeu", "name": "Dans le jeu" },
+    { "id": "proposee", "name": "Proposée" },
     { "id": "ecartee", "name": "Écartée" }
   ],
   "clips": {
@@ -165,7 +166,14 @@
       ],
       "facts": [["Énergie", "Un foyer à combustible. Avec Create, un port d'entrée cinétique (32 tr/min ou plus) peut le remplacer. Pas d'électricité."], ["Vitesse", "Celle d'un four du jeu de base."]],
       "decision": { "date": "2026-12-09", "text": "Une dernière passe ciblée, puis intégration dans le jeu.", "reason": "L'arrêt et la marche doivent se distinguer par la couleur et par des flammes visibles de chaque côté." },
-      "versions": [{ "id": "v1", "label": "En jeu", "file": "smelter_beehive_s1.json", "text": "Le modèle en jeu." }]
+      "versions": [
+        { "id": "v1", "label": "En jeu", "file": "smelter_beehive_s1.json", "text": "Le modèle que les joueurs voient aujourd'hui." },
+        {
+          "id": "v2", "label": "Proposée", "status": "proposee", "file": "smelter_beehive_s2.json", "date": "2026-12-23",
+          "text": "Des briques variées, un vrai foyer et des coins coupés. Les blocs d'entrée et de sortie posés par le joueur restent visibles.",
+          "decision": { "date": "2026-12-23", "text": "Proposée, pas encore dans le jeu.", "reason": "Un juge indépendant lui donne 6,8 sur 10, contre 3 sur 10 pour la version en jeu." }
+        }
+      ]
     },
     {
       "id": "assembler", "name": "L'Assembleuse", "family": "premieres", "status": "acceptee",

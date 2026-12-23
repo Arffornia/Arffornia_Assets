@@ -11,6 +11,7 @@ test('every machine uses a known family and status and has at least one model fi
   for (const model of catalogue.models) {
     assert.ok(catalogue.families.some((f) => f.id === model.family), `${model.id}: family`);
     assert.ok(catalogue.statuses.some((s) => s.id === model.status), `${model.id}: status`);
+    for (const { id, status } of model.versions) assert.ok(!status || catalogue.statuses.some((s) => s.id === status), `${model.id} ${id}: status`);
     assert.ok(model.versions.some((v) => existsSync(path(v.file))), `${model.id}: file`);
   }
 });
