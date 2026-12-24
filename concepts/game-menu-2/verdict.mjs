@@ -1,4 +1,2 @@
-export const ROUND = `<p>Un testeur indépendant a regardé les images deux fois, sans voir le travail. Il a mis <b>6,5 sur 10</b>, puis <b>7 sur 10</b> après corrections, avec la mention « pas encore prêt ».</p>
-<p>Au second passage, il juge réunis : les petites scènes sur leurs plaques, les hexagones plus grands et plus écartés, le titre plus haut, les décors qui changent, la chaleur et la profondeur. La phrase jaune était « en partie » réussie. Il n’a confirmé aucun objet qui flotte ou qui sort de la grille.</p>
-<p><b>Corrigé après son second passage, sans nouvelle note :</b> la cheminée de Solo coupée en haut, la phrase jaune trop loin du A, trop pâle sur les fenêtres et posée sur l’aile du moulin, les textes de gauche sur fond clair, les lanternes derrière le titre, un bras robot qui touchait un poteau, une tache claire dans la scène Quitter.</p>
-<p><b>Reste :</b> des ombres en dents de scie sur les terrasses du moulin, l’icône du diaporama sans explication, une plaque claire derrière le toit de la grande machine, et JOUER toujours orange quand une autre tuile est choisie.</p>`;
+// What the page says about the game itself; filled once the menu runs in the mod.
+export const GAME = '', ROUND = '';
