@@ -21,7 +21,7 @@ export function timing(grade, level = 2) {
 const OFF = { r: 0, l: 0.45 }, SIDE = { r: 1, l: -1 }, WARM = 11, SHIP_WARM = 10; // the engines burn this long before the catch
 // Boosters, seconds after separation: one slow flip, the boost-back burn, then upright again. Same order as a real Falcon Heavy, about twelve times shorter:
 // separation 2:27, flip 2:31, boost-back 2:42 to 3:47, landing burn 7:30, touchdown 7:47 (https://www.spacex.com/launches/nrol97)
-export const FLIP = [1.5, 5.3], BOOST = [5.5, 8.5], UPRIGHT = [8.6, 14.6], DIVERT = [0.8, 7.8], PUSHED = [0, 1], PUSH = 9, LOW = 170;
+export const FLIP = [1.5, 5.3], BOOST = [5.5, 8.5], UPRIGHT = [8.6, 14.6], DIVERT = [1.8, 8.8], PUSHED = [0, 1], PUSH = 9, LOW = 170;
 const CLAMP = (BX - RS - RB) / 3, FREE = -18; // px a clamp slides back, px a hand slides back once it has let go
 
 const climb = (g, u) => (u <= 0 ? 0 : g ? 3 * u * u + 0.9 * u ** 3 : 3.8 * u * u + 1.5 * u ** 3) * B;
