@@ -20,7 +20,13 @@ const { T } = await pg.evaluate((o) => window.LINE.init(o), { size, ss, theme: o
 const fps = Number(opt('fps', 20)), n = Math.round(T * fps);
 const times = opt('times') ? opt('times').split(',').map(Number) : Array.from({ length: n }, (_, i) => ((i / n) * T + Number(opt('from', 0))) % T);
 const draw = async (t) => Buffer.from(await pg.evaluate((a) => window.LINE.frame(a), t), 'base64');
-for (const [i, t] of times.entries()) fs.writeFileSync(path.join(out, `f${String(i).padStart(4, '0')}.png`), await draw(t));
-// the first picture is the poster, and a busy graphics card once drew it without the room
-if (!(await draw(times[0])).equals(fs.readFileSync(path.join(out, 'f0000.png')))) { console.error('the first picture is not the one drawn again at the end: render again'); process.exitCode = 1; }
+// a busy graphics card sometimes leaves an arm, a crate or the room out of one picture: keep a picture once it comes out the same twice in a row
+let redrawn = 0;
+const settled = async (t) => {
+  let last = await draw(t);
+  for (let i = 0; i < 6; i++) { const next = await draw(t); if (next.equals(last)) return next; last = next; redrawn++; }
+  throw new Error(`the picture at ${t} s never came out the same twice`);
+};
+for (const [i, t] of times.entries()) fs.writeFileSync(path.join(out, `f${String(i).padStart(4, '0')}.png`), await settled(t));
+if (redrawn) console.log(`${redrawn} pictures drawn again`);
 await browser.close(); server.close(); console.log(`${times.length} frames in ${out}`);
