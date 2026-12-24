@@ -15,7 +15,7 @@ const hatch = mk((d) => { d.relief(0, 0, d.w, d.h, 'pnt', 3); if (d.w < 9 || !d.
 const grip = mk((d) => { d.fill((x, y) => (d.side ? (y < 5 || y > d.h - 6 ? ['irn', y === 0 || y === d.h - 5 ? 4 : y === 4 || y === d.h - 1 ? 0 : 2] : ['stm', x % 4 === 0 ? 4 : x % 4 === 3 ? 0 : 2]) : ['irn', 2])); if (d.side) { d.hl(0, 5, d.w, 'irn', 0); for (let x = 4; x < d.w - 3; x += 8) for (const y of [2, d.h - 3]) d.p(x, y, 'stm', 4); } });
 const jets = mk((d) => { d.relief(0, 0, d.w, d.h, 'irn', 2); if (d.w > 8 && d.side) for (const u of [2, d.w - 5]) { d.r(u, 3, 3, 3, 'blk', 0); d.hl(u, 6, 3, 'brx', 4); } });
 // a grid fin: a deep steel frame round see-through cells, a spine on the outer face, two ears on a pin and the ram that opens it
-const W = 17, HI = 52, Y = PAD + 252;
+const W = 17, HI = 54, Y = PAD + 252;
 function gridFin(b, k, i, x) {
   const n = `${k}${i}`, B = (id, x0, x1, y0, y1, z0, z1, m, hide = []) => b.box(`gf_${id}${n}`, [x + x0, Y + y0, z0], [x + x1, Y + y1, z1], m, { hide });
   B('ear', -9, 9, -7, 5, 23, 28, plate('irn'), ['north']);
@@ -23,7 +23,7 @@ function gridFin(b, k, i, x) {
     B('pin', -12, 12, -2, 2, 29, 33, chrome); for (const s of [-1, 1]) B(`lug${s}`, s * 5, s * 9, -3.4, 10, 28.4, 33.8, steel('bnd'), ['down']);
     B('mesh', -W + 3, W - 3, 13, HI - 4, 29, 33, grille, ['up', 'down', 'east', 'west']);
     B('foot', -W, W, 8, 13, 28, 34, beam('stm', { s: 12, solid: 1 })); B('head', -W, W, HI - 4, HI, 28, 34, steel('bnd')); for (const s of [-1, 1]) B(`post${s}`, s * (W - 3), s * W, 13, HI - 4, 28, 34, beam('stm', { s: 19, solid: 1 }), UD);
-    B('spine', -2, 2, 13, HI - 4, 33, 35.4, steel('stm'), [...UD, 'north']); B('bar', -W + 3, W - 3, 29, 32, 33, 34.8, steel('stm'), ['north', 'east', 'west']);
+    B('spine', -2, 2, 13, HI - 4, 33, 35.4, steel('stm'), [...UD, 'north']); B('bar', -W + 3, W - 3, 30, 33, 33, 34.8, steel('stm'), ['north', 'east', 'west']);
   });
 }
 // open bay: corner posts and two hoops
@@ -59,7 +59,7 @@ export function booster(b, s) {
     b.group(`mv_l3b${k}`, [x, PAD, 0], () => { for (const a of [0, s * 90, 180]) { const w = { origin: [x, PAD, 0], rotation: [0, a, 0] }; b.box(`l3_tail${k}${a}`, [x - 2.5, PAD + 34, 26], [x + 2.5, PAD + 104, 37], tiles, { ...w, hide: ['north'] }); b.box(`l3_tailb${k}${a}`, [x - 3, PAD + 34, 37], [x + 3, PAD + 82, 47], band('acc'), { ...w, hide: ['north'] }); }
       { const a = s * 62 * Math.PI / 180, q = [x + Math.sin(a) * 37.5, Math.cos(a) * 37.5]; cone(b, `l3_ofoot${k}`, q, PAD + 108, PAD + 120, 6, 10.5, plate('gun'), { ...E, hide: ['up'] }); cyl(b, `l3_otank${k}`, q, PAD + 120, PAD + 292, 10, drum('foam'), { ...E, cap: 'none' }); for (const y of [122, 203, 284]) cyl(b, `l3_oring${k}${y}`, q, PAD + y, PAD + y + 7, 11.2, band('bnd'), E); cone(b, `l3_onose${k}`, q, PAD + 291, PAD + 302, 10, 6.5, slope(band('stm', 2), 10, 6.5, 8), { ...E, hide: UD }); b.box(`l3_ostep${k}`, [q[0] - 7.5, PAD + 302, q[1] - 7.5], [q[0] + 7.5, PAD + 306, q[1] + 7.5], steel('bnd')); }
       for (const y of [172, 262, 350]) cyl(b, `l3_belt${k}${y}`, o, PAD + y, PAD + y + 9, RB + 1.4, band('brx'), E); });
-    b.box(`decal_emblem_b${k}`, [x - 6.4, PAD + 174, RB - 4], [x + 6.4, PAD + 187, RB + 1.4], field, { hide: ['north'] });
+    b.box(`decal_emblem_b${k}`, [x - 6.4, PAD + 174, RB - 4], [x + 6.4, PAD + 187, RB + 2.2], field, { hide: ['north'] });
     b.group(`soot_${k}`, [x, PAD, 0], () => cyl(b, `soot_b${k}`, o, PAD + 42, PAD + 104, RB - 2.65, X.sootLow, { ...E, cap: 'none' })); b.group(`soot2_${k}`, [x, PAD, 0], () => cyl(b, `soot_t${k}`, o, PAD + 132, PAD + 215, RB - 2.65, X.sootHigh, { ...E, cap: 'none' }));
     b.group(`frost_${k}`, [x, FROST.boost[0], 0], () => cyl(b, `frost_b${k}`, o, FROST.boost[0], FROST.boost[0] + FROST.boost[1], RB - 2.3, frost, { ...E, cap: 'none' }));
   });

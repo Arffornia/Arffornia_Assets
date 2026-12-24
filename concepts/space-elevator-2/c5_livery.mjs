@@ -1,7 +1,7 @@
 // Team livery: swaps the exact colours of the three livery ramps, then writes the name and the emblem in their reserved rectangles.
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const COLORS = {
-  orange: ['Orange', ['#6a2a18', '#a84717', '#d76c1e', '#ee9440', '#f9c377']], teal: ['Bleu-vert', ['#123441', '#1a5f62', '#258a80', '#4db39b', '#a4dfc0']], white: ['Blanc', ['#5f6572', '#9a9d9f', '#bfbeb4', '#d5d2c4', '#efebdb']], graphite: ['Graphite', ['#101216', '#20242b', '#343a44', '#4b535f', '#76808d']],
+  orange: ['Orange', ['#6a2a18', '#a84717', '#d76c1e', '#ee9440', '#f9c377']], teal: ['Bleu-vert', ['#123441', '#1a5f62', '#258a80', '#4db39b', '#a4dfc0']], white: ['Blanc', ['#656c7a', '#a3a8ac', '#cdcdc6', '#e2dfd3', '#f6f3e6']], graphite: ['Graphite', ['#101216', '#20242b', '#343a44', '#4b535f', '#76808d']],
   red: ['Rouge', ['#4a0f12', '#861d1f', '#c03230', '#dc5547', '#f59a85']], gold: ['Or', ['#5a3b0b', '#9a6a14', '#d79c26', '#efc04c', '#fde397']], green: ['Vert', ['#13351a', '#22602c', '#3b9142', '#62b45c', '#a9dd97']], blue: ['Bleu', ['#10244a', '#1b4182', '#2b66bb', '#4f8fdc', '#9cc6f5']], plum: ['Prune', ['#2f1536', '#552560', '#81408c', '#a967b0', '#d7a6d8']], sand: ['Sable', ['#6f6147', '#a19070', '#cdbd9a', '#e0d3b5', '#f3ebd6']],
 };
 const BASE = { hull: COLORS.white[1], band: COLORS.orange[1], accent: COLORS.teal[1] };

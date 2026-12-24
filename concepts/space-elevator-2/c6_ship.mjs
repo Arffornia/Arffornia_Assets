@@ -46,7 +46,7 @@ export function ship(b) {
     // the two fuelling ports and the lids that fall shut when the hoses leave
     const lids = []; for (const s of [-1, 1]) { const a = 180 - s * 26, m = s > 0 ? 'oxy' : 'cop'; onto(b, `port${s}`, o, a, RS - 5, 10, 16, HOSE_Y - 9, HOSE_Y + 9, port(m), { hide: ['north'] }); const p = at(a, RS + 6); lids.push([s, a, p, m]); }
     b.group('mv_lid', [0, HOSE_Y + 10, lids[0][2][1]], () => { for (const [s, a, p, m] of lids) b.box(`port_lid${s}`, [p[0] - 8, HOSE_Y - 8, p[1] - 0.9], [p[0] + 8, HOSE_Y + 10, p[1] + 0.9], plate(m, { s: 40 }), { origin: [p[0], HOSE_Y + 10, p[1]], rotation: [0, a, 0] }); });
-    b.group('nm_long', [0, PAD + 58, RS], () => onto(b, 'decal_name', o, 0, RS - 5, 7.4, 15, PAD + 58, PAD + 182, nameplate, { hide: ['north'] })); b.group('nm_short', [0, PAD + 58, RS], () => onto(b, 'decal_name2', o, 0, RS - 5, 7.4, 11, PAD + 55, PAD + 119, nameplate, { hide: ['north'] }));
+    b.group('nm_long', [0, PAD + 58, RS], () => onto(b, 'decal_name', o, 0, RS - 5, 7.4, 15, PAD + 58, PAD + 183.4, nameplate, { hide: ['north'] })); b.group('nm_short', [0, PAD + 58, RS], () => onto(b, 'decal_name2', o, 0, RS - 5, 7.4, 11, PAD + 55, PAD + 119, nameplate, { hide: ['north'] }));
     b.group('soot_ship', [0, PAD, 0], () => cyl(b, 'soot_s', o, PAD + 55, PAD + 98, RS - 3.65, X.sootLow, { cap: 'none' }));
     b.group('frost_ship', [0, FROST.ship[0], 0], () => cyl(b, 'frost_s', o, FROST.ship[0], FROST.ship[0] + FROST.ship[1], RS - 3.3, frost, { cap: 'none' }));
     // last level: swept fins on the four shoulders of the foot

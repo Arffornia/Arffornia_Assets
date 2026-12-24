@@ -6,7 +6,7 @@ import { X as L, hsh, range } from './lib.mjs';
 const { addRamp, RAMPS } = P;
 addRamp('foil', ['#5a3410', '#8f5a1c', '#c98a2e', '#e9b75a', '#ffe7a6']);
 // hul, bnd and acc are the three livery ramps: nothing but the rocket uses them, so a team can swap their exact colours.
-addRamp('hul', ['#5f6572', '#9a9d9f', '#bfbeb4', '#d5d2c4', '#efebdb']);
+addRamp('hul', ['#656c7a', '#a3a8ac', '#cdcdc6', '#e2dfd3', '#f6f3e6']);
 addRamp('bnd', ['#6a2a18', '#a84717', '#d76c1e', '#ee9440', '#f9c377']);
 addRamp('acc', ['#123441', '#1a5f62', '#258a80', '#4db39b', '#a4dfc0']);
 addRamp('tnk', ['#4a535f', '#717c84', '#8f9998', '#b3b6aa', '#d9d6c6']);
