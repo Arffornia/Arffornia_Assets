@@ -124,5 +124,5 @@ export function build(b, P) {
   const pouring = { scale: [[0, SHOWN], [1.8, SHOWN], [2, HIDDEN], [L - 0.2, HIDDEN], [L, SHOWN]] };
   const off = { scale: [[0, HIDDEN], [1, HIDDEN]] };
   b.anim('working', L, { ...kept(clips.working), flames: flicker, run: pouring, shell_front: { scale: [[0, HIDDEN], [L, HIDDEN]] }, crust: { scale: [[0, HIDDEN], [L, HIDDEN]] } });
-  b.anim('idle', 1, { stream: off, ingot_hot: off, run: off, shell_front: off, mould: { position: [[0, [0, 0, 0]], [1, [0, 0, 0]]] } });
+  b.anim('idle', 1, { heat_needle: clips.idle.heat_needle, stream: off, ingot_hot: off, run: off, shell_front: off, mould: { position: [[0, [0, 0, 0]], [1, [0, 0, 0]]] } });
 }

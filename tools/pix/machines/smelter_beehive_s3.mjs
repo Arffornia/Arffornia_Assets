@@ -5,7 +5,7 @@
 import { addRamp, GLOW, hsh, RAMPS } from '../pix.mjs';
 import { blockTexture } from '../blockpart.mjs';
 import { bolt } from '../../../concepts/hand-blocks/v3/material.mjs';
-import { arch, brick, chimney, exitTracks, fallen, fireClips, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, port, rivets, SHOWN } from '../kit.mjs';
+import { arch, beltTracks, brick, chimney, exitTracks, fallen, fireClips, fireTracks, floor, gauge, gaugeTracks, HIDDEN, itemExit, keysOf, metal, onBelt, port, rivets, SHOWN, SLAT_STEP, valve, valveTracks } from '../kit.mjs';
 
 addRamp('amber', ['#5c1c04', '#b4460c', '#ff8a1e', '#ffc24e', '#fff2c4'], null, { glow: true });
 addRamp('flame', ['#c42e1a', '#d0661c', '#dd7b2a', '#f1a652', '#fad290'], null, { glow: true });
@@ -19,6 +19,8 @@ const POUR = [0.3, 1.7], ROLL = [2.2, 2.95], DROP = 3.02, BACK = [3.45, 4.4], TR
 // [name, y0, y1, half width, corner cut]
 const COURSES = [['dome_1', 21, 27, 15.4, 7.7], ['dome_2', 27, 33, 14.2, 7.1], ['dome_3', 33, 39, 12.4, 6]];
 const CROWN = { from: [-10.2, 39, -10.2], to: [10.2, 45, 10.2], cut: 4.2, palette: 'orange', seed: 9 };
+const ORE = { kind: 'item_in', face: 'up', cell: [1, 1] };
+const DIAL = { at: [0, 25.5, 15.4], face: 'south' }, TAP_VALVE = { at: [16.4, 29, 4.2], pipe: 'tap', face: 'east', r: 1, wheel: 3.4 };
 const CORNERS = [[1, 1, 45], [1, -1, 135], [-1, -1, 225], [-1, 1, 315]];
 
 export const meta = {
@@ -37,11 +39,12 @@ export const meta = {
     stream: { type: 'free', light: true, why: 'the metal stream from the tap' },
     ingot_hot: { type: 'free', light: true, drawing: true, why: 'the metal rises in the mould, then sets there' },
     mould: { type: 'prismatic', axis: 'z' },
+    ore_ride: { type: 'free', light: true, drawing: true, why: 'the ore on the belt of the port: alike on each slat, so it starts again with the belt' },
   },
   lint: { allow: [
     { a: 'dome_*', b: 'port_ore#*', check: 'overlap', why: 'the ore port is sunk in the crown' },
     { a: 'crown#*', b: 'port_ore#*', check: 'overlap', why: 'the ore port is sunk in the crown' },
-    { a: 'ore#*', b: 'port_ore#*', check: 'overlap', why: 'the ore lies on the slope of the mouth' },
+    { a: 'tap_valve_wheel#*', check: 'thin', why: 'a hand wheel' },
     { a: 'port_out#*', b: 'drum*', check: 'overlap', why: 'the port stands in the wall' },
     ...['port_out#*', 'port_fire#*'].map((a) => ({ a, b: 'plinth#*', check: 'overlap', why: 'the foot of the kiln closes round the port' })),
     { a: 'port_out#*', b: 'bench#*', check: 'overlap', why: 'the bench lies on the roof of the port' },
@@ -63,7 +66,7 @@ const ramp = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 
 export const SOOT = [[0, 17, 17, 9], [0, 15, -17, 9], [-17, 15, 0, 9], [0, 46, 0, 12]]; // over the fire, the stoke holes and the mouth
 export function build(b) {
   floor(b, 'floor', { variant: 'slabs', tone: 'dark', holes: [[1, 1], [1, 2], [2, 1]], seed: 4 });
-  port(b, 'ore', { kind: 'item_in', face: 'up', cell: [1, 1] });
+  port(b, 'ore', ORE);
   // its own bone: the mod hides it when a Create port takes the firebox's place, and draws that port itself
   b.group('drive_firebox', [0, 8, 16], () => port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] }));
   itemExit(b, 'out', OUT);
@@ -103,8 +106,16 @@ export function build(b) {
 
   // ---------------------------------------------------------------- ore in the mouth
   const oreFace = (level) => ramp((x, y, c) => { const h = hsh(x >> 1, y >> 1, c.seed); return h < 0.3 ? ['rock', c.face === 'up' ? 3 : 2] : ['ore', level + (c.face === 'up' ? 1 : 0) + (h > 0.8 ? 1 : 0)]; });
-  b.box('ore#1', [-5.4, 40.7, -5.4], [5.4, 43.4, 5.4], oreFace(1));
-  [[-3, 44.2, -2.6, 2, 20, 2], [2.8, 44, 2.2, 2.1, 50, 1], [-2.4, 43.9, 3, 1.8, 70, 2], [3, 43.8, -3, 1.8, 10, 2], [0.1, 45.8, 0, 2.2, 35, 2]].forEach(([x, y, z, q, a, l], i) => b.box(`ore#${i + 2}`, [x - q, y - q * 0.9, z - q], [x + q, y + q * 0.9, z + q], oreFace(l), { origin: [x, y, z], rotation: [0, a, 0] }));
+  // the heap leaves the belt of the port free: from above, lumps ride down it into the kiln
+  b.box('ore#1', [-5.4, 40.7, -5.4], [5.4, 43.4, -0.6], oreFace(1));
+  [[-3, 44.2, -3.3, 2, 20, 2], [2.4, 43.6, -1.2, 1.6, 50, 1], [3, 43.8, -3.8, 1.7, 10, 2], [-0.4, 45.4, -3, 1.9, 35, 2]].forEach(([x, y, z, q, a, l], i) => b.box(`ore#${i + 2}`, [x - q, y - q * 0.9, z - q], [x + q, y + q * 0.9, z + q], oreFace(l), { origin: [x, y, z], rotation: [0, a, 0] }));
+  b.group('ore_ride', [0, 44, 4], () => [0, 1, 2].forEach((i) => {
+    const x = -2, q = 1.4, [y, z] = onBelt(i * SLAT_STEP + 0.5, q * 0.75); b.box(`ore_ride#${i + 1}`, [x - q, 40 + z - q * 0.8, -y - q * 0.8], [x + q, 40 + z + q * 0.8, -y + q * 0.8], oreFace(2));
+  }));
+
+  // ---------------------------------------------------------------- what the stoker reads and turns: the heat of the kiln, the tap
+  gauge(b, 'heat', DIAL);
+  valve(b, 'tap_valve', TAP_VALVE);
 
   // ---------------------------------------------------------------- stoke holes on the two blind sides
   const iron = metal('gm', 3.5, rivets(5)), bar = metal('st', 2.5), frame = metal('gm', 3.5, (s, f) => { if (f === 'west' || f === 'north') s.shr(2, 0, s.w - 4, s.h, -3); });
@@ -161,7 +172,12 @@ export function build(b) {
   const roll = (t) => [0, 0, -TRAVEL * (t < BACK[0] ? ease(t, ROLL) : 1 - ease(t, BACK))];
   const rise = [POUR[0] + 0.2, POUR[1]];
   const off = { scale: [[0, HIDDEN], [1, HIDDEN]] };
+  // the needle climbs when the machine starts, breathes with each pouring and falls when it stops
+  const heat = (t) => 0.66 + 0.05 * Math.sin((2 * Math.PI * t) / 1.5) - 0.16 * (ease(t, POUR) - ease(t, [2, 4.6]));
+  const needle = (D, value) => gaugeTracks(b, 'heat', DIAL, D, value);
+  const feed = beltTracks(b, 'ore', ORE, L), ride = { ...feed, ore_ride: feed.ore_belt };
   const working = {
+    ...ride, ...needle(L, heat), ...valveTracks(b, 'tap_valve', TAP_VALVE, L, [[POUR[0] + 0.1, POUR[1]]]),
     ...fireTracks('fire', L), ...exitTracks(b, 'out', OUT, { L, t0: 3.3, gone: 5.85, ready: 0.1 }),
     glow: { scale: Array.from({ length: L * 4 + 1 }, (_, i) => [i / 4, [1, i % (L * 4) ? 0.92 + 0.08 * hsh(i, 1, 3) : 1, 1]]) },
     stream: { scale: [[0, HIDDEN], [POUR[0], [1, 0.02, 1]], [POUR[0] + 0.2, SHOWN], [POUR[1], SHOWN], [POUR[1] + 0.1, [0.4, 1, 0.4]], [POUR[1] + 0.25, HIDDEN], [L, HIDDEN]] },
@@ -172,15 +188,15 @@ export function build(b) {
   // ---------------------------------------------------------------- the clips the mod plays round the loop
   // `start` and `stop` begin or end on the loop's first pose, so the machine never jumps between them
   const rest = { ingot_hot: off, stream: off, out_item: off, mould: { position: [[0, [0, 0, 0]], [1, [0, 0, 0]]] } };
-  b.anim('start', 1.2, { ingot_hot: off, out_item: off, mould: { position: keysOf((t) => [0, 0, -1.6 * Math.sin(Math.PI * ease(t, [0.1, 0.9]))], 0, 1.2) }, stream: off });
+  b.anim('start', 1.2, { ...needle(1.2, (t) => heat(0) * ease(t, [0, 1.2])), ingot_hot: off, out_item: off, mould: { position: keysOf((t) => [0, 0, -1.6 * Math.sin(Math.PI * ease(t, [0.1, 0.9]))], 0, 1.2) }, stream: off });
   b.anims.at(-1).loop = 'once';
-  b.anim('stop', 1.2, { ingot_hot: off, out_item: off, mould: rest.mould, stream: { scale: [[0, HIDDEN], [0.1, [0.35, 0.02, 0.35]], [0.35, [0.35, 1, 0.35]], [0.5, [0.25, 1, 0.25]], [0.75, HIDDEN], [1.2, HIDDEN]] } });
+  b.anim('stop', 1.2, { ...needle(1.2, (t) => heat(0) * (1 - ease(t, [0, 1.2]))), ingot_hot: off, out_item: off, mould: rest.mould, stream: { scale: [[0, HIDDEN], [0.1, [0.35, 0.02, 0.35]], [0.35, [0.35, 1, 0.35]], [0.5, [0.25, 1, 0.25]], [0.75, HIDDEN], [1.2, HIDDEN]] } });
   b.anims.at(-1).loop = 'once';
   // the output is full: the last ingot stays on the chute, the next one waits red in the mould under the tap
   const cast = exitTracks(b, 'out', OUT, { L, t0: 3.3, gone: 5.85, ready: 0.1 }), JAM = 5.4;
   const upTo = (track, t1) => Object.fromEntries(Object.entries(track).map(([ch, keys]) => { const kept = keys.filter(([t]) => t <= t1); return [ch, kept.at(-1)[0] < t1 ? [...kept, [t1, kept.at(-1)[1]]] : kept]; }));
   const last = (track) => Object.fromEntries(Object.entries(track).map(([ch, keys]) => [ch, [[0, keys.at(-1)[1]], [1, keys.at(-1)[1]]]]));
-  const jam = { ...Object.fromEntries(Object.entries(cast).map(([bone, track]) => [bone, upTo(track, JAM)])), stream: upTo(working.stream, JAM), ingot_hot: upTo(working.ingot_hot, JAM), mould: upTo(working.mould, JAM) };
+  const jam = { ...needle(JAM, (t) => heat(t) * (1 - ease(t, [3.6, JAM])) + 0.2 * ease(t, [3.6, JAM])), tap_valve_wheel: upTo(working.tap_valve_wheel, JAM), ...Object.fromEntries(Object.entries(cast).map(([bone, track]) => [bone, upTo(track, JAM)])), stream: upTo(working.stream, JAM), ingot_hot: upTo(working.ingot_hot, JAM), mould: upTo(working.mould, JAM) };
   b.anim('jam', JAM, jam); b.anims.at(-1).loop = 'once';
   b.anim('blocked', 1, Object.fromEntries(Object.entries(jam).map(([bone, track]) => [bone, last(track)])));
   // the fire has clips of its own: it burns as long as there is fuel, whether or not something melts
@@ -189,5 +205,5 @@ export function build(b) {
     light: { scale: [[0, HIDDEN], [0.5, HIDDEN], [0.51, SHOWN], [1, SHOWN]] }, die: { scale: [[0, SHOWN], [1.2, SHOWN], [1.21, HIDDEN], [1.5, HIDDEN]] }, cold: off,
   };
   fireClips(b, 'fire', (clip) => ({ glow: glows[clip] }));
-  b.anim('idle', 1, { ...Object.fromEntries(['glow', 'stream', 'ingot_hot', 'out_item', 'fire_fire0', 'fire_fire1', 'fire_fire2'].map((n) => [n, off])) });
+  b.anim('idle', 1, { ...needle(1, () => 0), ...Object.fromEntries(['glow', 'stream', 'ingot_hot', 'out_item', 'fire_fire0', 'fire_fire1', 'fire_fire2'].map((n) => [n, off])) });
 }

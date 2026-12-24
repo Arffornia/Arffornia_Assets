@@ -4,7 +4,7 @@
 // Process sheet: bell.process.md.
 import { hsh, M, oct, pulse, ramp, ring } from '../../../concepts/vessel-press/lib.mjs';
 import { V } from '../../../concepts/vessel-press/lib_v2.mjs';
-import { brick, chimney, dark, exhaust, exhaustTracks, exitTracks, fireTracks, floor, gauge, gaugeTracks, HIDDEN, itemExit, keysOf, metal, pipe, plated, port, rivets, valve } from '../kit.mjs';
+import { beltTracks, brick, chimney, dark, exhaust, exhaustTracks, exitTracks, fireTracks, floor, gauge, gaugeTracks, HIDDEN, itemExit, keysOf, metal, pipe, plated, port, rivets, valve } from '../kit.mjs';
 
 const L = 8, UP = 10, RX = 20.6, PY = 19, THROW = 9.4, FZ = 19.6, BOIL = [-18.6, 16.4];
 const DOWN = [6.15, 7.4];
@@ -122,7 +122,7 @@ function clips(b) {
   const boil = (t) => pulse(t, 4.5, 6, 7.42, 7.98), rattle = (t) => (t > 0.3 && t < 2.8 ? 3 + 2.5 * Math.abs(Math.sin((t - 0.3) * Math.PI * 1.6)) : 0) * pulse(t, 0.3, 0.5, 2.6, 2.8);
   const level = (t) => 0.62 + 0.2 * ramp(t, 0, 3.2) - 0.42 * ramp(t, 3.4, 4.7) + 0.22 * ramp(t, 4.9, 8), run = (t) => { const k = pulse(t, 1.4, 1.6, 2.8, 3); return k < 0.03 ? HIDDEN : [k, 1, k]; };
   const T = (fn, len = L) => keysOf(fn, 0, len), hold = (v, len) => [[0, v], [len, v]];
-  b.anim('working', L, {
+  b.anim('working', L, { ...beltTracks(b, 'in', { kind: 'item_in', face: 'west', cell: [1, 0] }, L),
     ...fireTracks('fire', L), bell: { position: T(lift) }, weight: { rotation: T((t) => [0, 0, rattle(t)]) }, stop_wheel: { rotation: T((t) => [0, 180 * pulse(t, 3, 3.5, 5.7, 6.05), 0]) },
     bolt: { position: T(slide) },
     bath: { scale: T((t) => [1, 1 - 0.45 * boil(t), 1]) },  pour: { scale: T(run) },
