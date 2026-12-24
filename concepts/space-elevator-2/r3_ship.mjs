@@ -38,7 +38,7 @@ function top(b) {
   for (const i of range(4)) { b.box(`hold_shelf${i}`, [-29, P(236 + i * 24), -12], [29, P(239 + i * 24), 29], shelf, { hide: ['north', ...EW] }); b.box(`hold_lip${i}`, [-29, P(235.6 + i * 24), 29], [29, P(240 + i * 24), 32], beam('bnd', { s: 19 }), { hide: ['north', ...EW] }); }
   b.box('lit_hold', [-24, P(329), 18], [24, P(332), 24], lamp('lampW2'), { hide: ['up'] });
   range(12).forEach((i) => b.group(`load${i}`, [0, P(239 + Math.floor(i / 3) * 24), 14], () => unit(b, `load_box${i}`, Math.floor(i / 3), ((i % 3) - 1) * 19, P(239 + Math.floor(i / 3) * 24), 17.5)));
-  for (const s of [-1, 1]) b.box(`hold_jamb${s}`, [s * 31, P(234), 28], [s * 36, P(334), F - 3], h.jamb, { hide: [...UD, 'north'] });
+  for (const s of [-1, 1]) b.box(`hold_jamb${s}`, [s * 31, P(234), 28], [s * 36, P(334), F - 3.4], h.jamb, { hide: [...UD, 'north'] });
   for (const s of [-1, 1]) b.group(s > 0 ? 'door_r' : 'door_l', [s * 35, P(234), F - 1], () => {
     const leaf = pick({ north: lining, east: hazard, west: hazard, all: gate(h.door, true) });
     b.box(`door_front${s}`, [0, P(236), F - 3], [s * 35, P(332), F + 1], leaf); 
@@ -62,8 +62,8 @@ export function blockBooster(b, s) {
     b.group(`bx_${k}`, [x, P(mid), 0], () => B.tank(b, `b_tankx${k}`, c, s, P(mid - 5), P(end - 5), true));
     // everything above the tank rides on the level: a round collar for the hand of the tower, then the crown with its four big grids
     b.group(`bt_${k}`, [x, P(217), 0], () => {
-      cyl(b, `b_lip${k}`, c, P(212), P(219), RB + 3, B.ring, { cap: 'both' }); cyl(b, `b_collar${k}`, c, P(219), P(250), RB - 0.4, B.collar, { cap: 'none' }); B.top(b, `b_top${k}`, c, s, P(250), P(306)); B.cap(b, `b_cap${k}`, c, s, P(306));
-      for (const i of range(4)) { const a = (B.turn ?? 0) + i * 90; b.group(`gf_yaw_${k}${i}`, [x, P(255), 0], () => { b.box(`gf_root${k}${i}`, [x - 9, P(250), H - 2], [x + 9, P(255.5), H + 2], plate('gun'), { hide: ['north', 'down'] }); b.group(`gridfin_${k}${i}`, [x, P(255), H + 2], () => { b.box(`gf${k}${i}`, [x - B.grid, P(257), H + 1.4], [x + B.grid, P(B.gridTop ?? 303), H + 5.8], grille(V.grid, V.gridFrame)); b.box(`gf_arm${k}${i}`, [x - 5, P(254), H + 1.2], [x + 5, P(264), H + 6.6], plate('gun'), { hide: ['down'] }); }); }, [0, a, 0]); }
+      cyl(b, `b_lip${k}`, c, P(212), P(219), RB + 3, B.ring, { cap: 'both' }); cyl(b, `b_collar${k}`, c, P(219), P(250), RB - 0.4, B.collar, { cap: 'none' }); B.top(b, `b_top${k}`, c, s, P(250), P(B.capY ?? 296)); B.cap(b, `b_cap${k}`, c, s, P(B.capY ?? 296));
+      for (const i of range(4)) { const a = (B.turn ?? 0) + i * 90; b.group(`gf_yaw_${k}${i}`, [x, P(255), 0], () => { b.box(`gf_root${k}${i}`, [x - 9, P(250), H - 2], [x + 9, P(255.5), H + 2], plate('gun'), { hide: ['north', 'down'] }); b.group(`gridfin_${k}${i}`, [x, P(255), H + 2], () => { b.box(`gf${k}${i}`, [x - B.grid, P(257), H + 1.4], [x + B.grid, P(294), H + 4.4], grille('dks', B.frame || 'bnd')); b.box(`gf_arm${k}${i}`, [x - 5, P(254), H + 1.2], [x + 5, P(264), H + 6.6], plate('gun'), { hide: ['down'] }); }); }, [0, a, 0]); }
       b.group(`clamp_${k}1`, [x, P(214), 0], () => { for (const z of [-11, 11]) side(204, 211, z - 3, z + 3, `b_link${k}${z}`, plate('gun')); });
       if (B.bridge) B.bridge(b, `b_br${k}`, c, s);
     });
