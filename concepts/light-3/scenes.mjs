@@ -7,7 +7,7 @@ const AIM = [5, 0], hot = '#ffcf7a', blue = '#9cc8e2', orange = '#f7bd6b';
 export const SCENES = {};
 for (const k of 'abc') {
   const id = mirrorId(k, AIM);
-  SCENES[`mirror_${k}_wide`] = { put: [yard, { id, at: [0, S, 0] }, { id: 'sam', at: [-2, S, 0.3], yaw: 74, pose: { arm1: [-62, 0, 0] } }, tree(-8, -9), tree(6, -13)], rays: [{ a: [0, H, 0], sun: 9 }, { a: [0, H, 0], b: out([0, H, 0], ray(AIM), 14) }], cam: { yaw: 24, pitch: 14, d: 10.4, at: [0, 1.6, 0] }, reach: 9 };
+  SCENES[`mirror_${k}_wide`] = { put: [yard, { id, at: [0, S, 0] }, { id: 'sam', at: [-2, S, 0.3], yaw: 74, pose: { arm1: [-62, 0, 0] } }, tree(-8, -9), tree(6, -13)], rays: [{ a: [0, H, 0], sun: 9 }, { a: [0, H, 0], b: out([0, H, 0], ray(AIM), 14) }], cam: { yaw: 24, pitch: 14, d: 9, at: [-0.25, 1.5, 0] }, reach: 9 };
   SCENES[`mirror_${k}_close`] = { put: [yard, { id, at: [0, S, 0] }, tree(9, 9), tree(-3, 13)], rays: [{ a: [0, H, 0], b: out([0, H, 0], ray(AIM), 14) }], sky: 1.7, cam: { yaw: 158, pitch: 14, d: 6.5, at: [0, 1.45, 0] }, reach: 6 };
   const three = [[1, 0], [2, 0], [3, 1]];
   SCENES[`mirror_${k}_steps`] = { size: [1500, 600], put: [yard, ...three.map((a, i) => ({ id: mirrorId(k, a, true), at: [(i - 1) * 2.2, S, 0] }))], cam: { yaw: 0, pitch: 42, d: 8.4, at: [0, 0.62, 0.22], fov: 18 }, marks: three.map((a, i) => ({ p: [(i - 1) * 2.2, 0.2, 1.42], d: [0, 0], t: ['15°', '30°', '45°, et 15° en hauteur'][i], c: orange })), reach: 6 };
@@ -25,10 +25,10 @@ for (const k of 'abcd') {
 }
 const Y = C / 16, beams = (k) => (k === 'c' ? [{ a: [0, Y, 2.9], b: [0, Y, 17], tone: 'a', w: 0.24 }, { a: [0, Y, -3.3], b: [0, Y, -30], tone: 'a', w: 0.24 }] : [{ a: [0, Y, 0.2], b: [0, Y, 17], tone: 'a', w: 0.24 }, { a: [0, Y, -0.2], b: [0, Y, -30], tone: 'a', w: 0.24 }]);
 for (const k of 'abcd') {
-  const id = `detector_${k}11`, yaw = k === 'b' ? 66 : 38;
+  const id = `detector_${k}11`, yaw = k === 'b' ? 74 : 38;
   SCENES[`detector_${k}_wide`] = { size: [1400, 1050], put: [{ id, at: [0, 0, 0] }, { id: 'sam', at: [4.7, 0, 1.6], yaw: 250 }, { id: 'alix', at: [-3.4, 0, 5.2], yaw: 160 }, tree(-12, -10), tree(11, -13)], rays: beams(k), cam: { yaw, pitch: 15, d: 23.5, at: [0.2, 3.3, 0] }, reach: 11 };
-  const z = { a: 0.4, b: 0, c: 2.5, d: 0 }[k]; SCENES[`detector_${k}_close`] = { size: [1400, 1050], put: [{ id, at: [0, 0, 0] }, tree(-12, -12), tree(4, -17)], rays: beams(k), cam: { yaw: { a: 42, b: 74, c: 52, d: 34 }[k], pitch: { a: 26, b: 12, c: 14, d: 10 }[k], d: 10.5, at: [0, Y + (k === 'a' ? 0.5 : 0), z] }, reach: 8, marks: [{ p: [0, Y, { a: 0.4, b: 0, c: 2.56, d: 0 }[k]], d: [k === 'd' ? -330 : -300, 300], t: 'le choc', c: '#d9c2ff' }] };
-  SCENES[`detector_${k}_steps`] = { size: [1700, 560], put: [8, 9, 10, 11].map((l, i) => ({ id: `detector_${k}${l}`, at: [(i - 1.5) * 10.4, 0, 0], yaw: k === 'b' ? -64 : -34 })), cam: { yaw: 0, pitch: 13, d: 46, at: [0, 3.0, 0], fov: 18 }, marks: [8, 9, 10, 11].map((l, i) => ({ p: [(i - 1.5) * 10.4, 0, 6], d: [0, 0], t: `étape ${l}` })), reach: 24 };
+  const z = { a: 0.4, b: 0, c: 2.5, d: 0 }[k]; SCENES[`detector_${k}_close`] = { size: [1400, 1050], put: [{ id, at: [0, 0, 0] }, tree(-12, -12), tree(4, -17)], rays: beams(k), cam: { yaw: { a: 42, b: 74, c: 52, d: 34 }[k], pitch: { a: 26, b: 12, c: 14, d: 10 }[k], d: 10.5, at: [0, Y + (k === 'a' ? 0.5 : 0), z] }, reach: 8, marks: [{ p: [0, Y, { a: 0.4, b: 0, c: 2.7, d: 0.9 }[k]], d: [k === 'd' ? -330 : -300, 300], t: 'le choc', c: '#d9c2ff' }] };
+  SCENES[`detector_${k}_steps`] = { size: [1700, 560], put: [8, 9, 10, 11].map((l, i) => ({ id: `detector_${k}${l}`, at: [(i - 1.5) * 10.4, 0, 0], yaw: k === 'b' ? -70 : -34 })), cam: { yaw: 0, pitch: 13, d: 46, at: [0, 3.0, 0], fov: 18 }, marks: [8, 9, 10, 11].map((l, i) => ({ p: [(i - 1.5) * 10.4, 0, 6], d: [0, 0], t: `étape ${l}` })), reach: 24 };
 }
 export const SHAPES = {
   mirror: ['a', 'b', 'c'].map((k) => ({ put: [{ id: mirrorId(k, AIM), at: [0, 0, 0] }], cam: { yaw: 90, pitch: 4, d: 9, at: [0, 1.3, 0] } })),

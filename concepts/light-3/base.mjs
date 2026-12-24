@@ -39,9 +39,12 @@ export const silver = (ox, oy, L) => px((x, y, c) => {
 // metal that the light has heated, pale where the ray lands. y is the height on the machine
 const HEAT = ['#3a1f1b', '#6b2a1c', '#a63d1a', '#d9641f', '#f39a3c', '#ffcf7a'];
 export const heat = (mid = 24, reach = 13, o = {}) => px((x, y, c) => {
-  const Y = c.side ? c.y1 - y - 0.5 : (c.y0 + c.y1) / 2, k = 5.2 * (1 - Math.abs(Y - mid) / reach) + (rnd(x >> 1, y >> 2, c.seed) - 0.5) * 0.9, tube = o.tubes && c.side ? x % 3 : 1;
+  const Y = c.side ? c.y1 - y - 0.5 : (c.y0 + c.y1) / 2, k = 5.2 * (1 - Math.abs(Y - mid) / reach) + (o.calm ? (y === 0 ? 0.6 : y === c.h - 1 ? -0.8 : 0) : (rnd(x >> 1, y >> 2, c.seed) - 0.5) * 0.9), tube = o.tubes && c.side ? x % 3 : 1;
   return HEAT[Math.max(0, Math.min(5, Math.round(k - (tube === 0 ? 2.2 : tube === 2 ? 0.8 : 0))))];
 });
+
+// turned metal: rings that follow the radius, for the top of a wheel
+export const turned = (ramp, level, deco) => { const m = metal(ramp, level, deco), t = metal(ramp, level, (s) => { s.rect(0, 0, s.w, s.h, `${ramp}:${level + 0.4}`); for (let y = 0; y < s.h; y++) s.shr(0, y, s.w, 1, [0.6, 0, 0, -1][(s.h - 1 - y) % 4]); }); return { paint: (c) => (c.face === 'up' ? t : m).paint(c) }; };
 
 // a wheel of plates round an axis, r0 to r1
 export function wheel(b, n, axis, [cx, cy, cz], r0, r1, len, sides, mats, o = {}) {

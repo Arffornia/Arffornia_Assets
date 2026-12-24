@@ -14,12 +14,11 @@ const relief = (b, x, y, z) => { b.box('relief0', [x - 2, y, z - 2], [x + 2, y +
 // A. four ovens: thick white walls, a deep opening on each side, red tubes at the bottom, a drum of steam lying on top
 make('boiler_a', META, (b) => {
   ports(b); sq(b, 'base', 23.9, 0, 5, metal('gm', 3.4, sheet(12))); sq(b, 'step', 22.6, 5, 9, metal('gm', 4, rivets(6)));
-  b.box('tubes', [-12.5, 9, -12.5], [12.5, 38, 12.5], heat(24, 15, { tubes: true }));
-  for (const x of [-1, 1]) for (const z of [-1, 1]) cut(b, `wall${x}${z}`, [x * 13, 9, z * 13], [x * 23, 36, z * 23], metal('iv', 4.4, sheet(10, x * 3 + z)));
-  sides(b, 'sill', [-13, 9, 13], [13, 13, 22.4], metal('gm', 3.8, rivets(5))); sides(b, 'hood', [-13, 33, 13], [13, 36, 23.4], metal('or', 3.6, rivets(5))); sides(b, 'lip', [-13, 13, 19], [-11, 33, 22], metal('gm', 4.2)); sides(b, 'lup', [11, 13, 19], [13, 33, 22], metal('gm', 4.2));
-  for (const x of [-7.5, 0, 7.5]) sides(b, `bar${x}`, [x - 0.8, 13, 13.6], [x + 0.8, 33, 15], metal('dk', 3));
+  b.box('tubes', [-15.5, 9, -15.5], [15.5, 38, 15.5], heat(24, 19, { tubes: true }));
+  for (const x of [-1, 1]) for (const z of [-1, 1]) cut(b, `wall${x}${z}`, [x * 15, 9, z * 15], [x * 23, 36, z * 23], metal('iv', 4.4, sheet(10, x * 3 + z)));
+  sides(b, 'sill', [-15, 9, 15.5], [15, 12, 22.4], metal('gm', 3.8, rivets(5))); sides(b, 'hood', [-15, 33, 15.5], [15, 36, 23.4], metal('or', 3.6, rivets(5))); for (const y of [15.4, 29.6]) sides(b, `tie${y}`, [-15, y - 0.9, 15.5], [15, y + 0.9, 17], metal('gm', 4.2, rivets(5)));
   sq(b, 'roof', 23.9, 36, 38.6, metal('gm', 3.8, sheet(12))); sq(b, 'roof2', 19, 38.6, 40, metal('gm', 4.4, rivets(6)));
-  wheel(b, 'drum', 'x', [-1, 43.4, -4], 0, 4.5, 38, 8, metal('cu', 3.8, plated(7))); for (const x of [-18, -7, 5, 16]) wheel(b, `band${x}`, 'x', [x, 43.4, -4], 0, 4.58, 2.4, 8, metal('gm', 4.2)); for (const x of [-14, 12]) b.box(`saddle${x}`, [x - 2, 40, -9], [x + 2, 43, 1], metal('gm', 4, rivets(3)));
+  wheel(b, 'drum', 'x', [-1, 43.4, -4], 0, 4.5, 38, 8, metal('cu', 3.8)); for (const x of [-18, -7, 5, 16]) wheel(b, `band${x}`, 'x', [x, 43.4, -4], 0, 4.58, 2.4, 8, metal('gm', 4.2)); for (const x of [-14, 12]) b.box(`saddle${x}`, [x - 2, 40, -9], [x + 2, 43, 1], metal('gm', 4, rivets(3)));
   b.box('link', [12, 41, 0], [18, 46, 16], metal('cu', 4, plated(6))); relief(b, -10, 40, 12);
 });
 // B. the curtain of tubes: nothing in front of the heat. A narrow bundle of tubes between two heavy heads
@@ -32,13 +31,13 @@ make('boiler_b', META, (b) => {
 });
 // C. four funnels: stepped, polished, one a side. They squeeze the light onto a copper vessel in the middle
 make('boiler_c', META, (b) => {
-  ports(b); cut(b, 'base', [-15, 0, -15], [15, 5, 15.9], metal('gm', 3.4, sheet(11))); b.box('plinth', [-11, 5, -11], [11, 8, 11], metal('or', 3.6, rivets(6)));
+  ports(b); sq(b, 'base', 22, 0, 3.6, metal('gm', 3.8, sheet(11))); cut(b, 'base2', [-15, 3.6, -15], [15, 5, 15.9], metal('gm', 3.4, sheet(11))); b.box('plinth', [-11, 5, -11], [11, 8, 11], metal('or', 3.6, rivets(6)));
   wheel(b, 'vessel', 'y', [0, 24, 0], 0, 13.6, 32, 8, metal('cu', 3.8, plated(8))); for (const y of [10, 39]) wheel(b, `band${y}`, 'y', [0, y, 0], 0, 14.2, 2.6, 8, metal('br', 4, rivets(4))); wheel(b, 'dome', 'y', [0, 42.4, 0], 0, 8.6, 3, 8, metal('cu', 4.4, rivets(4))); 
-  sides(b, 'spot', [-4.6, 19.4, 11.4], [4.6, 28.6, 12.2], heat(24, 8));
+  sides(b, 'spot', [-5.4, 18.6, 13], [5.4, 29.4, 15], heat(24, 11));
   // the inside of a funnel is polished, its back is steel. The widest ring has a white enamel front
-  const polished = px((x, y) => { const d = Math.floor(x * 0.8 + y + 40); return d % 13 < 3 ? '#f4fcff' : d % 13 < 4 ? '#d8edf6' : y % 9 > 6 ? '#93b9cc' : '#b3d4e4'; }), back = metal('st', 3.6, rivets(5)), rim = metal('iv', 4.6, rivets(5));
-  const skin = (hidden, last) => ({ paint: (c) => (c.face === hidden ? back : last && c.w !== 3 && c.h !== 3 ? rim : polished).paint(c) });
-  [[5.4, 8, 11.6, 14.6], [7.6, 10.6, 14.6, 17.6], [10, 13, 17.6, 20.6], [12.4, 16, 20.6, 23.6]].forEach(([i, o, z0, z1], k) => { sides(b, `cone${k}t`, [-o, 24 + i, z0], [o, 24 + o, z1], skin('up', k === 3)); sides(b, `cone${k}b`, [-o, 24 - o, z0], [o, 24 - i, z1], skin('down', k === 3)); sides(b, `cone${k}l`, [-o, 24 - i, z0], [-i, 24 + i, z1], skin('', k === 3)); sides(b, `cone${k}r`, [i, 24 - i, z0], [o, 24 + i, z1], skin('', k === 3)); });
+  const polished = px((x, y) => { const d = Math.floor(x * 0.8 + y + 40); return d % 26 < 4 ? '#eef8fc' : d % 26 < 5 ? '#d3e8f1' : '#aecfdf'; }), back = metal('st', 3.6, rivets(5)), rim = metal('gm', 4.2, rivets(5)), warm = metal('br', 5);
+  const skin = (hidden, k) => ({ paint: (c) => (c.face === hidden ? back : k === 3 && c.w !== 3 && c.h !== 3 ? rim : k < 2 ? warm : polished).paint(c) });
+  [[5.4, 8, 12, 14.6], [7.6, 10.6, 14.6, 17.6], [10, 13, 17.6, 20.6], [12.4, 16, 20.6, 23.6]].forEach(([i, o, z0, z1], k) => { sides(b, `cone${k}t`, [-o, 24 + i, z0], [o, 24 + o, z1], skin('up', k)); sides(b, `cone${k}b`, [-o, 24 - o, z0], [o, 24 - i, z1], skin('down', k)); sides(b, `cone${k}l`, [-o, 24 - i, z0], [-i, 24 + i, z1], skin('', k)); sides(b, `cone${k}r`, [i, 24 - i, z0], [o, 24 + i, z1], skin('', k)); });
   for (const y of [15, 24, 33]) wheel(b, `coil${y}`, 'y', [0, y, 0], 0, 14.6, 3, 8, metal(y === 24 ? 'br' : 'gm', 4, rivets(4)));
   sides(b, 'prop', [-3, 5, 15.2], [3, 9, 19], metal('gm', 4, rivets(4))); sides(b, 'propf', [-3, 1, 14.9], [3, 5, 17], metal('gm', 4)); b.box('link', [6, 41.2, 4], [17.4, 45.6, 9], metal('cu', 4.2)); b.box('link2', [12.8, 41.21, 9], [17.39, 45.59, 16], metal('cu', 4.2)); b.box('fill', [-18, 5.6, 9], [-14, 9.6, 16], metal('bl', 3.6)); b.box('fill2', [-18, 5.61, 5], [-8, 9.59, 9], metal('bl', 3.6)); relief(b, -3, 43.9, -3);
 });
@@ -47,8 +46,8 @@ make('boiler_d', META, (b) => {
   const all = [...HOLES, [[11, 0, -24], [24, 48, -11]]], c = (n, f, t, m) => carve(b, n, f, t, m, all);
   ports(b); c('base', [-20, 0, -20], [20, 5, 20], metal('gm', 3.4, sheet(12))); c('base2', [-12, 5, -12], [12, 9, 12], metal('or', 3.5, rivets(6)));
   b.box('mast', [-8, 9, -8], [8, 40, 8], heat(24, 15, { tubes: true }));
-  const edge = (y) => ({ paint(q) { (q.side ? heat(24, 14) : metal('dk', 3.4, (s) => { for (let k = 3; k < Math.min(s.w, s.h) >> 1; k += 4) { s.shr(k, k, s.w - 2 * k, 1, -1).shr(k, s.h - 1 - k, s.w - 2 * k, 1, 0.8).shr(k, k + 1, 1, s.h - 2 - 2 * k, -1).shr(s.w - 1 - k, k + 1, 1, s.h - 2 - 2 * k, 0.8); } })).paint(q); } });
-  for (let i = 0; i < 7; i++) { const y = 10 + i * 4.3, w = 10.6 + i * 2.05; c(`plate${i}`, [-w, y, -w], [w, y + 2.2, w], edge(y)); }
+  const edge = (y) => ({ paint(q) { (q.side ? heat(24, 15, { calm: true }) : metal('dk', 3.4, (s) => { for (let k = 3; k < Math.min(s.w, s.h) >> 1; k += 4) { s.shr(k, k, s.w - 2 * k, 1, -1).shr(k, s.h - 1 - k, s.w - 2 * k, 1, 0.8).shr(k, k + 1, 1, s.h - 2 - 2 * k, -1).shr(s.w - 1 - k, k + 1, 1, s.h - 2 - 2 * k, 0.8); } })).paint(q); } });
+  for (let i = 0; i < 7; i++) { const y = 9.6 + i * 4.3, w = 10.6 + i * 2.05; c(`plate${i}`, [-w, y, -w], [w, y + 2.6, w], edge(y)); c(`gasket${i}`, [-w + 5, y + 2.6, -w + 5], [w - 5, y + 4.3, w - 5], metal('dk', 3)); }
   
   c('head', [-23.9, 39.4, -23.9], [23.9, 43.4, 23.9], metal('iv', 4.5, sheet(11))); c('head2', [-16, 43.4, -16], [10.9, 45.4, 16], metal('gm', 4.2, rivets(5)));
   wheel(b, 'bottle', 'y', [17.4, 22.5, -17.4], 0, 6.2, 44, 8, metal('iv', 4.4, plated(8))); for (const y of [4, 16, 30, 41]) wheel(b, `ring${y}`, 'y', [17.4, y, -17.4], 0, 6.5, 2.2, 8, metal(y === 30 ? 'or' : 'gm', 4)); wheel(b, 'neck', 'y', [17.4, 46, -17.4], 0, 3.6, 3, 8, metal('cu', 4)); b.box('link', [15.6, 41.4, -11], [19.2, 45, 16], metal('cu', 4, plated(6))); relief(b, -7, 45.4, 0);
