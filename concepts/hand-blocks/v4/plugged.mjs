@@ -28,7 +28,7 @@ export function scene(root, f, [name, put]) {
   return w;
 }
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const which = (process.argv[2] || Object.keys(LINKS).join()).split(','), dark = process.argv[3] === 'night', root = path.join(OUT, 'plug/assets'), f = build(new Pack(root, 'arffornia'), { working: true, open: true, level: 2 }, []);
+  const which = (process.argv[2] || Object.keys(LINKS).join()).split(','), dark = process.argv[3] === 'night', root = path.join(OUT, 'plug/assets'), f = build(new Pack(root, 'arffornia'), { working: true, open: true, level: 2 });
   for (const n of which) {
     const w = scene(root, f, LINKS[n]); if (dark) night(w, [[0, 2.6, -2.5, 14]]);
     draw(w, { ...camera(n), frame: at(6), ...(dark ? { sky: NIGHT_SKY } : {}) }, path.join(OUT, 'plug', `${n}${dark ? '_night' : ''}.png`));

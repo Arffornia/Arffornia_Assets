@@ -10,7 +10,7 @@ const { OUT } = process.env, only = process.argv[2]?.split(',');
 const { execFileSync } = await import('node:child_process');
 for (const [state, opt] of [['idle', { level: 0 }], ['working', { working: true, open: true, level: 3 }]]) {
   const root = path.join(OUT, state, 'assets'), f = build(new Pack(root, 'arffornia'), opt), shots = [];
-  for (const n of only || Object.keys(f).filter((k) => /item_in|fluid|energy|gas|firebox|valve|gauge|_[abcd]$/.test(k))) {
+  for (const n of only || Object.keys(f).filter((k) => /item_in|fluid|energy|gas|firebox|valve|gauge|_controller$/.test(k))) {
     const w = world(root).set(0, 0, 0, { model: f[n], full: false }); w.bake();
     const out = path.join(OUT, state, `${n}.png`); draw(w, { eye: [-0.75, 1.62, -1.75], at: [0.47, 0.47, 0.42], fov: 34, size: [480, 440], frame: at(6) }, out); shots.push(out);
   }

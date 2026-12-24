@@ -98,10 +98,11 @@ export class World {
     }
   }
   // a Blockbench machine (rest pose), its origin placed at [x, z]; turned 180 degrees so its front faces north
-  bbmodel(file, x, z) {
+  // skip: a pattern on the names of parts to leave out
+  bbmodel(file, x, z, skip = null) {
     const m = JSON.parse(fs.readFileSync(file)), t = readPng(file.replace(/\.bbmodel$/, '.png')), g = -1;
     for (const e of m.elements) for (const [dir, f] of Object.entries(e.faces)) {
-      if (f.texture == null || e.visibility === false) continue;
+      if (skip?.test(e.name) || f.texture == null || e.visibility === false) continue;
       const lo = e.from.map((v, i) => Math.min(v, e.to[i])), hi = e.from.map((v, i) => Math.max(v, e.to[i])), a = toST[dir](lo), c = toST[dir](hi);
       const d = { north: lo[2], south: 16 - hi[2], west: lo[0], east: 16 - hi[0], up: 16 - hi[1], down: lo[1] }[dir], r = (e.rotation || [0, 0, 0]).map((k) => k * Math.PI / 180), o = e.origin || [0, 0, 0];
       const turn = (p) => { let [X, Y, Z] = p; [Y, Z] = [Y * Math.cos(r[0]) - Z * Math.sin(r[0]), Y * Math.sin(r[0]) + Z * Math.cos(r[0])]; [X, Z] = [X * Math.cos(r[1]) + Z * Math.sin(r[1]), Z * Math.cos(r[1]) - X * Math.sin(r[1])]; return [X * Math.cos(r[2]) - Y * Math.sin(r[2]), X * Math.sin(r[2]) + Y * Math.cos(r[2]), Z]; };

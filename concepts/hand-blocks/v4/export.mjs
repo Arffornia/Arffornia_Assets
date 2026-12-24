@@ -1,21 +1,19 @@
-// usage: node v4/export.mjs: writes the changed and new blocks into v4/pack, and the two controller proposals into v4/controllers/<b|c>,
-// under the names the mod gives them. Prints what each one costs. Equal textures are written once
+// usage: node v4/export.mjs: writes the changed and new blocks into v4/pack, under the names the mod gives them. Prints what each one costs. Equal textures are written once
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { Pack } from '../kit.mjs';
 import { writePart } from '../v3/part.mjs';
 import { CHANGED } from './blocks.mjs';
-import { CONTROLLERS } from './controllers.mjs';
 
 const HERE = import.meta.dirname, LEVELS = [0, 1, 2, 3, 4];
 const PORTS = [
   ['energy_input_port', 'energy_in'], ['fluid_input_port', 'fluid_in'], ['fluid_output_port', 'fluid_out'], ['gas_input_port', 'gas_in'], ['gas_output_port', 'gas_out'],
   ['item_input_port_working', 'item_in'], ['item_input_port_plugged_working', 'item_in', { plugged: true }], ['item_output_port_plugged', 'item_out', { plugged: true }], ['firebox', 'firebox'], ['firebox_working', 'firebox', { working: true }],
   ['pipe_valve', 'valve'], ['pipe_valve_open', 'valve', { open: true }], ...LEVELS.map((level) => [`pressure_gauge_${level}`, 'gauge', { level }]),
+  ...['smelter_controller', 'assembler_controller'].flatMap((n) => [[n, n], [`${n}_working`, n, { working: true }]]),
 ];
 const packs = { pack: PORTS.map(([name, k, o = {}]) => [name, () => CHANGED[k](o)]) };
-for (const c of ['b', 'c']) packs[`controllers/${c}`] = ['smelter', 'assembler'].flatMap((m) => [['', {}], ['_working', { working: true }]].map(([s, o]) => [`${m}_controller${s}`, () => CONTROLLERS[c](m, o)]));
 for (const [dir, list] of Object.entries(packs)) {
   const root = path.join(HERE, dir); fs.rmSync(root, { recursive: true, force: true });
   const pack = new Pack(path.join(root, 'assets'), 'arffornia'), T = path.join(root, 'assets/arffornia/textures/block'), B = path.join(root, 'assets/arffornia/models/block'), seen = new Map();
