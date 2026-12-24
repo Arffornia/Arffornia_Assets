@@ -23,10 +23,11 @@
   const THEMES = {
     night: { bg: [18, 13, 20], bgTop: '#1a1219', dust: true, lampLight: 1, machineGlow: 1, edge: 0.92, side: 0.9,
       smoke: [[0, [28, 24, 27]], [0.12, [52, 47, 52]], [0.4, [104, 98, 106]], [1, [172, 167, 176]]], ao: 'rgba(8,5,9,.55)' },
-    day: { bg: [243, 233, 218], bgTop: '#f3e9da', dust: false, lampLight: 0, machineGlow: 0.4, edge: 0.96, side: 0.96,
-      smoke: [[0, [74, 66, 58]], [0.15, [98, 89, 80]], [0.45, [132, 122, 111]], [1, [170, 159, 146]]], ao: 'rgba(74,42,14,.5)',
+    day: { bg: [240, 228, 208], bgTop: '#f0e4d0', dust: false, lampLight: 0, machineGlow: 0.4, edge: 0.96, side: 0.96,
+      smoke: [[0, [74, 66, 58]], [0.15, [98, 89, 80]], [0.45, [132, 122, 111]], [1, [170, 159, 146]]], ao: 'rgba(74,42,14,.42)', cast: 'rgba(74,42,14,.26)',
       sun: [255, 236, 205], warm: '#fff1dc' }, // warm: daylight colour of the 3D lights
   };
+  const SUN = [0.62, -0.18]; // how far a shadow reaches on the floor, per block of height
   const smokeColor = (q, stops = THEMES.night.smoke) => { // near black at the mouth, grey as it rises
     let i = 1; while (i < stops.length - 1 && q > stops[i][0]) i++;
     const [q0, c0] = stops[i - 1], [q1, c1] = stops[i]; const k = Math.min(1, Math.max(0, (q - q0) / (q1 - q0)));
@@ -64,8 +65,8 @@
       name: 'Smelter line', grid: [15, 9],
       frames: { wide: { size: [3840, 1600], u: 0.092, at: [9.2, 4.0, 1.1], to: [0.71, 0.499] }, tall: { size: [1248, 960], u: 0.098, at: [9.2, 4.0, 1.1], to: [0.51, 0.462] } },
       floor: (x, y) => ((x + y) % 5 === 0 ? 'minecraft_mud_bricks' : 'minecraft_packed_mud'),
-      day: { floor: (x, y) => ((x * 3 + y) % 7 === 0 ? 'minecraft_birch_planks' : 'minecraft_smooth_stone'),
-        walls: { back: 'minecraft_calcite', alt: 'minecraft_polished_diorite', pillar: 'minecraft_stripped_birch_log', lamp: 'minecraft_glass' } },
+      day: { floor: (x, y) => ((x * 3 + y) % 7 === 0 ? 'minecraft_smooth_stone' : 'minecraft_smooth_sandstone'),
+        walls: { back: 'minecraft_quartz_bricks', alt: 'minecraft_calcite', pillar: 'minecraft_stripped_birch_log', lamp: 'minecraft_glass' } },
       walls: { back: 'minecraft_deepslate_bricks', alt: 'minecraft_tuff_bricks', h: 3, lamps: [[3, -1, 2], [11, -1, 2], [-1, 6, 2]], pillars: [[0, -1], [7, -1], [14, -1], [-1, 3]] },
       machine: { seq: 'kiln', model: 'concepts/pix/smelter_kiln_s3/smelter_kiln_s3.bbmodel', yaw: 90, box: [5, 1, 8, 6], height: 3, center: [6.5, 3.5],
         glow: [[6.5, 6.2, 0.55, 1.1], [7.6, 3.5, 0.25, 0.8]], smoke: [{ at: [6.75, 5.375, 2.65625], w: 0.25, chimney: 'flue_cap' }] },
@@ -201,6 +202,15 @@
       r.save(); r.filter = `blur(${(A * 0.16).toFixed(1)}px)`; r.fillStyle = TH.ao;
       for (const [x0, y0, x1, y1] of feet) { const e = 0.1; const q = [P(x0 - e, y0 - e, 0), P(x1 + e, y0 - e, 0), P(x1 + e, y1 + e, 0), P(x0 - e, y1 + e, 0)]; r.beginPath(); r.moveTo(...q[0]); q.slice(1).forEach((v) => r.lineTo(...v)); r.closePath(); r.fill(); }
       r.restore();
+      if (TH.cast) { // by day the sun comes in over the left wall: everything throws a shadow to the right, as long as it is tall
+        const tall = (x0, y0, x1, y1, h) => [[x0, y0], [x0, y1], [x1, y1], [x1 + SUN[0] * h, y1 + SUN[1] * h], [x1 + SUN[0] * h, y0 + SUN[1] * h], [x0 + SUN[0] * h, y0 + SUN[1] * h]];
+        const cast = [tall(-1, 0, 0, V6.grid[1], V6.walls.h), tall(...M.box.map((v, i) => v + (i < 2 ? 0.3 : -0.3)), M.height * 0.8)];
+        V6.blocks.filter((b) => !(b.at[2] > 0)).forEach((b) => { const top = Math.max(...V6.blocks.filter((q) => q.at[0] === b.at[0] && q.at[1] === b.at[1]).map((q) => q.at[2] || 0)); cast.push(tall(b.at[0], b.at[1], b.at[0] + 1, b.at[1] + 1, b.block === 'minecraft_lantern' ? 0.4 : top + 1)); });
+        for (const ln of V6.lines) for (const Ar of [ln.arm, ln.next]) if (Ar) cast.push(tall(Ar.at[0] + 0.2, Ar.at[1] + 0.2, Ar.at[0] + 0.8, Ar.at[1] + 0.8, 1.2));
+        r.save(); r.fillStyle = TH.cast; r.beginPath(); // one path, so shadows that meet do not add up
+        for (const q of cast) { r.moveTo(...P(...q[0], 0)); q.slice(1).forEach((v) => r.lineTo(...P(...v, 0))); r.closePath(); }
+        r.fill('nonzero'); r.restore();
+      }
       r.drawImage(G.walls(), 0, 0);
     }
     const wide = comp === 'wide';
@@ -212,11 +222,11 @@
       if (TH.lampLight) for (const [x, y] of V6.walls.lamps) pool(x < 0 ? 0.6 : x + 0.5, y < 0 ? 0.6 : y + 0.5, 2.4, 0.95 * TH.lampLight);
       if (TH.sun) for (const [x, y] of V6.walls.lamps) sunPatch(x, y);
       for (const g of M.glow) pool(g[0], g[1] + 0.6, 2.2 * g[3], (0.9 + 0.1 * Math.sin(TAU * T / L * 4)) * TH.machineGlow);
-      V6.blocks.filter((p) => p.block === 'minecraft_lantern').forEach((p) => pool(p.at[0] + 0.5, p.at[1] + 0.5, 1.6, 1));
+      if (!TH.sun) V6.blocks.filter((p) => p.block === 'minecraft_lantern').forEach((p) => pool(p.at[0] + 0.5, p.at[1] + 0.5, 1.6, 1));
       ctx.drawImage(G.objects(T), 0, 0); // scene3d.js: machine, arms, conveyors, blocks and items, depth-tested together
       for (const g of M.glow) { const [X, Y] = P(g[0], g[1], g[2]); glow(X, Y, A * 0.9 * g[3], (0.8 + 0.2 * Math.sin(TAU * T / L * 6) * Math.sin(TAU * T / L * 2 + 1)) * TH.machineGlow); }
       if (TH.lampLight) for (const [x, y, z] of V6.walls.lamps) { const [X, Y] = P(x + 0.5, y + 0.5, z + 0.5); glow(X, Y, A * 1.6, 0.9 * TH.lampLight); }
-      V6.blocks.filter((p) => p.block === 'minecraft_lantern').forEach((p) => { const [X, Y] = P(p.at[0] + 0.5, p.at[1] + 0.5, (p.at[2] || 0) + 4 / 16); glow(X, Y, A * 1.1, 1); });
+      if (!TH.sun) V6.blocks.filter((p) => p.block === 'minecraft_lantern').forEach((p) => { const [X, Y] = P(p.at[0] + 0.5, p.at[1] + 0.5, (p.at[2] || 0) + 4 / 16); glow(X, Y, A * 1.1, 1); });
       M.smoke.forEach((em) => smoke(em, T));
       // light falls off away from the line; soft edges into the page background (the site shades the copy side)
       const shade = (g) => { ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
