@@ -20,9 +20,9 @@ video() {
   ffmpeg -loglevel error -y -framerate "$2" -i "$F/$1/f%04d.png" -f lavfi -i "color=c=0x$3:s=$4:r=$2" \
     -filter_complex "[0]scale=${4/x/:}:flags=lanczos[a];[1][a]overlay=shortest=1:format=auto,format=yuv420p" -an "${@:6}" "$5"
 }
-AV1=(-c:v libsvtav1 -preset 4 -crf "${CRF_AV1:-36}" -g 150 -svtav1-params tune=0)
+AV1=(-c:v libsvtav1 -preset 4 -crf "${CRF_AV1:-36}" -g 150 -svtav1-params "tune=0:lp=${AV1_LP:-2}") # lp: a 4K loop on every core takes more than 5 GB
 H264=(-c:v libx264 -preset veryslow -crf "${CRF_H264:-23}" -tune animation -g 150 -profile:v high -movflags +faststart)
-VP9=(-c:v libvpx-vp9 -b:v 0 -crf "${CRF_VP9:-36}" -row-mt 1 -g 200)
+VP9=(-c:v libvpx-vp9 -b:v 0 -crf "${CRF_VP9:-50}" -row-mt 1 -g 200)
 still() { # <frames> <fps> <page colour> <WxH> <out>
   magick "$F/$1/$(printf 'f%04d.png' "$(awk "BEGIN{print int($STILL*$2)}")")" -background "#$3" -flatten -filter Lanczos -resize "$4!" -quality 84 "$5"
 }
@@ -44,14 +44,14 @@ login() { # keycloak-theme-arffornia src/login/assets/da/
 splash() { # Arffornia_Launcher src/renderer/splash/
   mkdir -p "$OUT/splash"
   frames splash splash 854x480 night 20; video splash 20 0b1116 1708x960 "$OUT/splash/line.webm" "${AV1[@]}"; still splash 20 0b1116 1708x960 "$OUT/splash/line.webp"
-  for card in smelter assembler crates; do frames "card-$card" "card_$card" 320x136 night 20; video "card-$card" 20 0b1116 640x272 "$OUT/splash/$card.webm" "${AV1[@]}"; still "card-$card" 20 0b1116 640x272 "$OUT/splash/$card.webp"; done
+  for card in smelter assembler crates; do frames "card-$card" "card_$card" 320x136 night 20; video "card-$card" 20 0b1116 640x272 "$OUT/splash/$card.webm" "${AV1[@]}" -crf 46; still "card-$card" 20 0b1116 640x272 "$OUT/splash/$card.webp"; done
 }
 banner() { # Arffornia/docs profile/line.<theme>.webp: a sheet of 10 columns, read by scripts/profile_banner.py
   mkdir -p "$OUT/banner"
-  for theme in dark light; do frames "banner-$theme" banner 620x400 "$([ $theme = dark ] && echo night || echo day)" 6; magick montage "$F/banner-$theme/f*.png" -tile 10x -geometry 620x400+0+0 -background none -define webp:method=6 -quality 62 "$OUT/banner/line.$theme.webp"; done
+  for theme in dark light; do frames "banner-$theme" banner 620x400 "$([ $theme = dark ] && echo night || echo day)" 6; magick montage "$F/banner-$theme/f*.png" -tile 10x -geometry 620x400+0+0 -background none -define webp:method=6 -quality 50 "$OUT/banner/line.$theme.webp"; done
 }
-game() { # Arffornia_Mods, first window and title screen: exact tile layers, 10 pictures a second
-  frames early early 854x480 night 10; python3 "$HERE/tiles.py" "$F/early" "$OUT/game/early" --width 854 --every 1
+game() { # Arffornia_Mods, first window and title screen: exact tile layers, 10 pictures a second (TileLoop.PICTURES_PER_SECOND)
+  frames early early 854x480 night 10; python3 "$HERE/tiles.py" "$F/early" "$OUT/game/early" --width 1281 --every 1
   frames title title 960x540 night 10; python3 "$HERE/tiles.py" "$F/title" "$OUT/game/title" --width 1920 --every 1
 }
 for what in ${*:-hero login splash banner game}; do "$what"; done

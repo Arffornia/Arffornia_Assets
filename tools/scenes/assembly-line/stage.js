@@ -10,10 +10,10 @@ export const VIEWS = {
   wide: { yaw: 27, pitch: 32, target: MID, height: 13 },
   early: { yaw: 27, pitch: 31, target: MID, height: 22, offset: [0, -4.2] },
   splash: { yaw: 27, pitch: 31, target: MID, height: 21.6, offset: [4.3, -1.7] },
-  title: { yaw: 40, pitch: 30, target: MID, height: 20.5, offset: [-5.4, 3.2] },
-  hero: { yaw: 36, pitch: 31, target: MID, height: 17, offset: [7.1, -0.7] },
+  title: { yaw: 40, pitch: 30, target: MID, height: 23, offset: [-8.4, 3.8] },
+  hero: { yaw: 36, pitch: 31, target: MID, height: 17, offset: [7.1, -1.3] },
   tall: { yaw: 40, pitch: 31, target: MID, height: 17, offset: [0, -1.4] },
-  login: { yaw: 52, pitch: 31, target: MID, height: 25, offset: [0, -1.8] },
+  login: { yaw: 52, pitch: 31, target: MID, height: 25, offset: [-0.4, -1.8] },
   banner: { yaw: 27, pitch: 29, target: MID, height: 16, offset: [-0.2, 0.5] },
   // close-ups for the launcher's "Did you know?" card
   card_smelter: { yaw: 8, pitch: 24, target: [3.6, 1.6, 0.6], height: 4.8 },
