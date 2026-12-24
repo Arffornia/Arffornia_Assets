@@ -10,7 +10,7 @@
     "check": "node render/build.mjs --check",
     "lint": "node tools/lint/lint.mjs --snap",
     "lint:fast": "node tools/lint/lint.mjs",
-    "test": "node --test tools/lint/lint.test.mjs tools/lint/kit.test.mjs tools/pix/geckolib.test.mjs tools/scenes/website-hero/validate.test.mjs tools/wardrobe/lint.test.mjs tools/pix/phase.test.mjs tools/pix/visibility.test.mjs tools/pix/blockmodel.test.mjs tools/pix/blockpart.test.mjs tools/pix/kit.test.mjs tools/pix/prune.test.mjs tools/atelier/catalogue.test.mjs tools/atelier/viewer.test.mjs tools/pix/hand-blocks.test.mjs tools/scenes/assembly-line/check.test.mjs",
+    "test": "node --test tools/lint/lint.test.mjs tools/lint/kit.test.mjs tools/pix/geckolib.test.mjs tools/scenes/website-hero/validate.test.mjs tools/wardrobe/lint.test.mjs tools/pix/phase.test.mjs tools/pix/visibility.test.mjs tools/pix/blockmodel.test.mjs tools/pix/blockpart.test.mjs tools/pix/kit.test.mjs tools/pix/prune.test.mjs tools/atelier/catalogue.test.mjs tools/atelier/viewer.test.mjs tools/pix/hand-blocks.test.mjs tools/scenes/assembly-line/check.test.mjs concepts/game-menu-2/check.test.mjs",
     "hero:check": "node tools/scenes/website-hero/validate.mjs",
     "geckolib": "node tools/pix/geckolib.mjs",
     "wardrobe": "node tools/wardrobe/build.mjs",
