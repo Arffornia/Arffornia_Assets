@@ -149,13 +149,17 @@ function feed_iron(b) {
 const feed_lid = (b) => feeder(b, CRATE.x + 0.9, CRATE.z + 0.6, 8);
 
 // ------------------------------------------------------------------ the deck: slabs, holes of the lifts, tracks
-function deck(b) {
+// By day the platform is laid in pale stone instead of gunmetal: the same slabs, a ramp from joint to lit edge
+const PALE = ['#7d674c', '#a58c6c', '#c4ab88', '#d6c1a0', '#e6d6b9', '#f3e8d2'].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+const pale = (v) => { const k = Math.max(0, Math.min(PALE.length - 1, v)), lo = Math.floor(k), hi = Math.min(PALE.length - 1, lo + 1); return `#${PALE[lo].map((c, i) => Math.round(c + (PALE[hi][i] - c) * (k - lo)).toString(16).padStart(2, '0')).join('')}`; };
+function deck(b, day) {
+  const G = (v) => (day ? pale(v) : `gm:${v}`);
   const { x0, x1, z0, h, step } = DECK, holes = DECK.holes.map(([x, z, q, r]) => [x - q, z - r, x + q, z + r]);
   const top = paint((x, y, c) => {
-    if (c.face !== 'up') { if (c.face === 'down') return 'gm:1'; const row = y; if (row < 3) return `or:${row === 0 ? 4 : row === 1 ? 3 : 1.8}`; const k = (x + (Math.floor((y - 3) / 6) % 2) * 8) % 16, r = (y - 3) % 6; return r === 5 || k === 15 ? 'gm:0.8' : `gm:${2.1 + (r === 0 ? 0.6 : 0) + (hsh(x >> 1, y >> 1, 3) > 0.8 ? 0.4 : 0)}`; }
+    if (c.face !== 'up') { if (c.face === 'down') return G(1); const row = y; if (row < 3) return `or:${row === 0 ? 4 : row === 1 ? 3 : 1.8}`; const k = (x + (Math.floor((y - 3) / 6) % 2) * 8) % 16, r = (y - 3) % 6; return r === 5 || k === 15 ? G(0.8) : G(2.1 + (r === 0 ? 0.6 : 0) + (hsh(x >> 1, y >> 1, 3) > 0.8 ? 0.4 : 0)); }
     const X = Math.floor(c.fx + x) + 1600, Z = Math.floor(c.fz + y) + 1600, u = X % 16, v = Z % 16, tone = hsh(X >> 4, Z >> 4, 9), g = hsh(X >> 1, Z >> 1, 4);
-    if (u === 0 || v === 0) return 'gm:1.6'; if (u === 1 || v === 1) return `gm:${3.7 + tone * 0.3}`; if (u === 15 || v === 15) return `gm:${2.5 + tone * 0.3}`; if ((u === 3 || u === 13) && (v === 3 || v === 13)) return 'gm:4.4';
-    return `gm:${2.9 + tone * 0.5 + (g < 0.1 ? -0.3 : g > 0.93 ? 0.3 : 0)}`;
+    if (u === 0 || v === 0) return G(1.6); if (u === 1 || v === 1) return G(3.7 + tone * 0.3); if (u === 15 || v === 15) return G(2.5 + tone * 0.3); if ((u === 3 || u === 13) && (v === 3 || v === 13)) return G(4.4);
+    return G(2.9 + tone * 0.5 + (g < 0.1 ? -0.3 : g > 0.93 ? 0.3 : 0));
   });
   // rectangles round the holes
   const xs = [...new Set([x0, x1, step[0], ...holes.flatMap((q) => [q[0], q[2]])])].sort((p, q) => p - q); let n = 0;
@@ -170,7 +174,7 @@ function deck(b) {
 const id = process.argv[2];
 const MODELS = {
   arm_jaw: (b) => arm(b, LIGHT, 'jaw'), arm_magnet: (b) => arm(b, LIGHT, 'magnet'), arm_driver: (b) => arm(b, LIGHT, 'driver'), arm_beam: (b) => arm(b, HEAVY, 'beam', { wide: 1.6, skin: metal('st', 3.1, plated(9)), sleeve: metal('gm', 3.4, plated(9)) }),
-  iron: iron2, pallet, table, crate, lid, store, feed_iron, feed_lid, deck,
+  iron: iron2, pallet, table, crate, lid, store, feed_iron, feed_lid, deck, deck_day: (b) => deck(b, true),
 };
 fs.mkdirSync(OUT, { recursive: true });
 for (const [name, make] of Object.entries(MODELS)) {

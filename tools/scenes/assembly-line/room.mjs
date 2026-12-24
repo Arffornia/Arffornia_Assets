@@ -32,7 +32,7 @@ function brickAt(u, y, { tones = TONES, mortar = '#6b4736', calm = 0.5, mean = '
   const r = (n) => hsh(id, row, seed + n); let s = j === 1 ? 1 : j === course - 1 ? 3 : 2; if (k === pitch - 2 && s > 1) s--; if (s === 3 && r(1) < 0.4 && k < 2 + r(2) * 3) s = 4; if (r(5) < soot) s--;
   return tint(mixc(pick(tones, r(3)), hex(mean), calm), s);
 }
-const LIME = { tones: [[40, '#cbbcae'], [30, '#c2b1a2'], [20, '#d6c9bb'], [10, '#b8a08e']], mortar: '#b5a294', mean: '#cabbad', calm: 0.45 };
+const LIME = { tones: [[40, '#e2d2b6'], [30, '#d9c6a6'], [20, '#ecdfc8'], [10, '#cdb48f']], mortar: '#bda583', mean: '#e0cfb2', calm: 0.45 };
 const sill = (y) => Math.max(0, 1 - (y - FY) / 40) * 0.5; // boots and carts blacken the foot of a wall
 const brick = (o = {}) => world((p, f) => (f === 'up' ? brickAt(p[0], p[2], { ...o }, 5) : brickAt(along(p, f), p[1], { ...o, soot: sill(p[1]) }, f === 'east' || f === 'west' ? 9 : 2)));
 // big dressed stones, `w` x `h` px
@@ -85,8 +85,8 @@ const ROOMS = {
   // brick, iron pillars and factory windows above, and one hearth to the right of the machines, whose fire is drawn by stage.js because it moves
   atelier(b, day) {
     const top = FY + 256, mid = FY + 76, bays = [-16, 112, 240, 368, 496], zs = [-8, 120], win = (u) => [u + 38, u + 90, FY + 100, FY + 164, true], hearth = [254, 298, FY + 4, FY + 52, true];
-    const stone = blocks(day ? ['#a0968e', '#c0b6ac', '#ccc3b9'] : ['#1d1b21', '#3a383f', '#47444a'], 16, 8), cap = blocks(day ? ['#948a82', '#b5aba1', '#bfb5ab'] : ['#17161a', '#322f36', '#3c3940'], 16, 8), upper = brick(day ? { ...LIME, pitch: 12, course: 6 } : { calm: 0.65, mean: '#6d3a2b', mortar: '#4a3129', pitch: 12, course: 6 });
-    floor(b, slabs(day ? ['#a08e7d', '#bfad9b', '#c9b8a6', '#d3c5b4'] : ['#3d2a20', '#75543f', '#825f49', '#96705a'], 32, { grain: day ? 0.06 : 0.1, ...(day ? { sun: zs.map(win) } : {}) })); lantern(b, 'lantern', 160, 140);
+    const stone = blocks(day ? ['#a08a6e', '#cbb594', '#d8c5a6'] : ['#1d1b21', '#3a383f', '#47444a'], 16, 8), cap = blocks(day ? ['#8c7759', '#bda683', '#c9b390'] : ['#17161a', '#322f36', '#3c3940'], 16, 8), upper = brick(day ? { ...LIME, pitch: 12, course: 6 } : { calm: 0.65, mean: '#6d3a2b', mortar: '#4a3129', pitch: 12, course: 6 });
+    floor(b, slabs(day ? ['#a2855f', '#cdb088', '#d8be98', '#e4cfae'] : ['#3d2a20', '#75543f', '#825f49', '#96705a'], 32, { grain: day ? 0.06 : 0.1, ...(day ? { sun: zs.map(win) } : {}) })); lantern(b, 'lantern', 160, 140);
     wall(b, 'back', 'x', WX, X1, FY, mid, stone, [hearth]); wall(b, 'side', 'z', WZ, Z1, FY, mid, stone); wall(b, 'backup', 'x', WX, X1, mid, top, upper, bays.map(win)); wall(b, 'sideup', 'z', WZ, Z1, mid, top, upper, zs.map(win));
     put(b, 'cap_x', [WX, mid - 2, WZ - 1], [X1, mid + 5, WZ + 4], cap); put(b, 'cap_z', [WX - 1, mid - 2, WZ + 4], [WX + 4, mid + 5, Z1], cap);
     const bay = (n, u, N) => {
