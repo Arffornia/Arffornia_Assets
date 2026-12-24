@@ -658,7 +658,7 @@ export const gauge = define('gauge', (b, name, o) => {
   const f = framed(b, o.face, o.at);
   f.box(`${name}#1`, [-4, -2.5, 0], [4, 2.5, 2.2], metal('br', 3.5)); f.box(`${name}#2`, [-2.5, -4, 0.01], [2.5, 4, 2.19], metal('br', 3.5)); f.box(`${name}#3`, [-3.4, -3.4, 0.02], [3.4, 3.4, 2.18], metal('br', 4));
   f.box(`${name}#4`, [-3, -3, 2.1], [3, 3, 2.5], { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const u = x - (c.w - 1) / 2, v = (c.h - 1) / 2 - y, q = Math.hypot(u, v); c.put(x, y, rgb(u > 2 && v > -1.5 ? 'rd:3.5' : v < -2 ? 'iv:3.5' : 'iv:5.5')); } } });
-  f.group(`${name}_needle`, [0, -0.6, 2.6], () => { f.box(`${name}_needle#1`, [-0.4, -1.2, 2.5], [0.4, 2.3, 2.9], metal('dk', 2)); f.box(`${name}_needle#2`, [-0.8, -1.4, 2.51], [0.8, 0.2, 3.1], metal('br', 5)); });
+  f.group(`${name}_needle`, [0, -0.6, 2.6], () => { f.box(`${name}_needle#1`, [-0.4, -1.2, 2.5], [0.4, 2.3, 2.9], metal('dk', 2)); f.box(`${name}_needle#2`, [-0.8, -1.4, 2.51], [0.8, 0.2, 3.1], metal('dk', 3)); });
   declare(b, 'joints', { [`${name}_needle`]: { type: 'revolute', axis: f.axis('z') } });
   allow(b, { a: `${name}_needle#*`, check: 'thin', why: 'a needle' });
 });
