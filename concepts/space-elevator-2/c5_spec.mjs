@@ -6,10 +6,10 @@ export const LOOK = process.env.LOOK ?? '';
 const ROUND3 = {
   enclume: { top: [-70, 0, 30, 150], tip: [470, 575, 660, 840], RB: 30 },
   marmite: { top: [-90, 0, 0, 90], tip: [400, 505, 575, 700], RB: 36, BX: 98 },
-  ziggourat: { top: [-70, 20, 40, 150], tip: [470, 590, 685, 865], RB: 30 },
+  ziggourat: { top: [-70, 0, 0, 90], tip: [455, 570, 650, 810], RB: 30 },
   cage: { top: [-70, 20, 40, 160], tip: [460, 580, 675, 855], RB: 30 },
   trident: { top: [-70, 10, 20, 130], tip: [450, 550, 555, 700], RB: 30, BX: 98 },
-  arche: { top: [-70, 20, 40, 150], tip: [470, 590, 690, 870], RB: 30, BX: 98 },
+  arche: { top: [-70, 0, 0, 100], tip: [480, 610, 735, 900], RB: 30, BX: 98 },
 }, MINE = ROUND3[LOOK];
 export const FORM = !!MINE || /^(heritage|forge|navette|citerne)$/.test(LOOK), FORM3 = !!MINE, SLIM_LOOK = !!LOOK && !FORM;
 // BASE picks what the rocket stands on (look_pad.mjs): the ground rises by UP, HILL is the height of the hill
