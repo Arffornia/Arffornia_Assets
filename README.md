@@ -22,6 +22,7 @@ npm run concepts:test     # prompt pack, lineage and lab-client tests
 npm run atelier           # 3D viewer of the machine models -> out/atelier/, see tools/atelier/README.md
 npm run atelier:check     # opens that viewer and plays every model (CI gate)
 node early/line.mjs       # round 3 early window: the assembly line as a 20 fps sheet -> out/early/
+tools/scenes/assembly-line/build.sh # the assembly line for every place that shows it -> out/assembly-line/ (docs/ASSEMBLY-LINE.md)
 tools/scenes/website-hero/build.sh  # website hero factory loops, physics-gated -> out/website-hero/
 node early/window-line.mjs # early-window layers (backdrop, logo + wordmark overlay) at 1x, 2x, 4x -> out/early/
 node early/scene.mjs      # spec 007 procedural factory for Arffornia_Mods: still + sprites + mattes + motion -> out/scene/<early|title>/
