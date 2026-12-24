@@ -7,7 +7,7 @@ ROOT=$(cd "$HERE/../../.." && pwd)
 OUT=${OUT:-$ROOT/out/assembly-line}
 F=$OUT/frames
 ROOM=${ROOM-atelier} # the room round the line for the site, the launcher and the login page; ROOM= builds them without one
-declare -A PAGE=([night]=161017 [day]=f5eef1)
+declare -A PAGE=([night]=161017 [day]=f3e9da)
 # A room weighs more than an empty page: these keep each file within 20 % of the line alone (crf for videos, quality for pictures)
 declare -A Q=()
 GOP=150 WEBP=()

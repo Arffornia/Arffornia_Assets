@@ -23,8 +23,8 @@
   const THEMES = {
     night: { bg: [18, 13, 20], bgTop: '#1a1219', dust: true, lampLight: 1, machineGlow: 1, edge: 0.92, side: 0.9,
       smoke: [[0, [28, 24, 27]], [0.12, [52, 47, 52]], [0.4, [104, 98, 106]], [1, [172, 167, 176]]], ao: 'rgba(8,5,9,.55)' },
-    day: { bg: [245, 238, 241], bgTop: '#f5eef1', dust: false, lampLight: 0, machineGlow: 0.55, edge: 0.96, side: 0.96,
-      smoke: [[0, [22, 19, 22]], [0.15, [44, 40, 45]], [0.45, [78, 73, 80]], [1, [118, 112, 121]]], ao: 'rgba(40,26,34,.42)',
+    day: { bg: [243, 233, 218], bgTop: '#f3e9da', dust: false, lampLight: 0, machineGlow: 0.4, edge: 0.96, side: 0.96,
+      smoke: [[0, [74, 66, 58]], [0.15, [98, 89, 80]], [0.45, [132, 122, 111]], [1, [170, 159, 146]]], ao: 'rgba(74,42,14,.5)',
       sun: [255, 236, 205], warm: '#fff1dc' }, // warm: daylight colour of the 3D lights
   };
   const smokeColor = (q, stops = THEMES.night.smoke) => { // near black at the mouth, grey as it rises

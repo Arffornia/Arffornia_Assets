@@ -16,7 +16,7 @@ const V = (a) => new THREE.Vector3(...a);
 // the two machines are the models themselves, never copies
 export const FILES = {
   smelter: '../../concepts/pix/smelter_beehive_s3/smelter_beehive_s3', assembler: '../../concepts/pix/assembler/assembler',
-  ...Object.fromEntries(['arm_jaw', 'arm_magnet', 'arm_beam', 'arm_driver', 'iron', 'pallet', 'table', 'crate', 'lid', 'store', 'feed_iron', 'feed_lid', 'deck'].map((n) => [n, n])),
+  ...Object.fromEntries(['arm_jaw', 'arm_magnet', 'arm_beam', 'arm_driver', 'iron', 'pallet', 'table', 'crate', 'lid', 'store', 'feed_iron', 'feed_lid', 'deck', 'deck_day'].map((n) => [n, n])),
 };
 // where a machine hides an item for good reason, centre and half size in px: an item may come out of nothing only there
 export const GATES = [
@@ -104,7 +104,7 @@ export async function create(load, opts = {}) {
   const bare = (name, drop) => { const j = structuredClone(lib[name]); for (const e of j.elements) if (drop.test(e.name)) e.visibility = false; return j; };
   const only = (name, bone, without = /^$/) => { const j = structuredClone(lib[name]), item = findBone(j.outliner, bone); item.name = 'item'; item.children = item.children.filter((c) => !without.test(c.name)); j.outliner = [item]; j.animations = []; return j; };
   const M = {
-    deck: await add('deck', 'deck'), smelter: await add('smelter', 'smelter', PLACE.smelter, { json: bare('smelter', /^ore#/) }), assembler: await add('assembler', 'assembler', PLACE.assembler),
+    deck: await add('deck', opts.day ? 'deck_day' : 'deck'), smelter: await add('smelter', 'smelter', PLACE.smelter, { json: bare('smelter', /^ore#/) }), assembler: await add('assembler', 'assembler', PLACE.assembler),
     feed_iron: await add('feed_iron', 'feed_iron', PLACE.iron), feed_lid: await add('feed_lid', 'feed_lid', PLACE.lids), store: await add('store', 'store', PLACE.store),
     table1: await add('table1', 'table', PLACE.s1, { under: true }), table3: await add('table3', 'table', PLACE.s3, { under: true }),
     iron: await add('iron', 'iron'), irons: await several('irons', 'iron', IRON.n), lids: await several('lids', 'lid', LID.n), ingot: await add('ingot', '', null, { json: only('smelter', 'out_item', /^out_(hot|warm)$/) }), crates: [],
