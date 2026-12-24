@@ -1,14 +1,9 @@
-// Four controller fronts on the same housing: dark frame, brass bezel (brass is for the block to click), no lever.
-//   a  dial      one big needle over the emblem of the machine
-//   b  screen    dark glass, twice the texels, the machine drawn at work
-//   c  showcase  a small model of the machine behind glass
-//   d  tubes     three level tubes: matter, heat, product
-import { Part } from '../v3/part.mjs';
+// The controller: a small model of its machine behind glass, in a brass window (owner's pick, 2026-12-24).
+// Everything that moves is a texture on real boxes: no renderer, nothing for the game to tick.
+import { Part, prune } from '../v3/part.mjs';
 import { bolt, bolts } from '../v3/material.mjs';
-import { on, FLANK, chip2, ring, LID } from '../v3/blocks.mjs';
-import { picto } from '../v2/takes.mjs';
+import { on, FLANK, chip2, LID } from '../v3/blocks.mjs';
 
-const flat = (t) => (s) => s.rect(0, 0, s.w, s.h, t);
 // housing: open box 14 wide and 11 high in front, closed at z = back
 function housing(back) {
   const p = new Part(), f = 3, post = on({ east: FLANK, west: FLANK, north: (s) => { bolt(s, 0, 2, 'gm', 5.5); bolt(s, 0, 9, 'gm', 5.5); } });
@@ -26,94 +21,93 @@ function bezel(p, x0, y0, x1, y1, z0, z1, t = 1, more = {}) {
 }
 const lamp = (p, x, y, z, r, lit) => p.box([x - 0.7, y - 0.7, z - 0.7], [x + 0.7, y + 0.7, z], r, lit ? 5 : 2, { skip: ['south'], ...(lit ? { light: 15, flat: true } : {}) });
 
-// ------------------------------------------------------------------------------------------------ a: one big dial
-function dial(m, { working }) {
-  const p = housing(6);
-  p.box([1.4, 2, 4.4], [14.6, 14, 6], 'gm', 2.5, { skip: ['south', 'east', 'west', 'up', 'down'], paint: on({ north: (s) => bolts(s, [[0, 0], [12, 0], [0, 10], [12, 10]], 'br', 4) }) });
-  ring(p, 8, 8, 6, 2.2, 4.4, 'br', 3.5, [4.7, 4.7, 4.2, 3.2], (s, d, k) => { if (d === 'north' && k > 4) s.rect(0, 0, s.w, 1, 'br:5.5'); });
-  p.box([3, 3, 3.4], [13, 13, 4], 'iv', 4, { flat: true, skip: ['south', 'up', 'down', 'east', 'west'], paint: on({ north: (s) => {
-    s.rect(0, 0, 10, 10, 'iv:4.5').rect(0, 0, 10, 1, 'iv:3');
-    [[1, 5, 'st:2'], [1, 3, 'st:2'], [2, 2, 'st:2'], [4, 1, 'or:3'], [5, 1, 'or:3'], [7, 2, 'or:3'], [8, 3, 'rd:3'], [8, 5, 'rd:3']].forEach(([x, y, t]) => s.px(x, y, t));
-    picto(s, 2, 4, m);
-  } }) });
-  const rot = { origin: [8, 5, 3], axis: 'z', angle: working ? 22.5 : -45 };
-  p.box([7.6, 4.6, 2.8], [8.4, 11.6, 3.2], 'dk', 0, { rot, flat: true, paint: flat('dk:0') }).box([7, 4, 2.6], [9, 6, 3.3], 'br', 5);
-  lamp(p, 2.7, 3.2, 4.4, working ? 'or' : 'rd', working); lamp(p, 13.3, 3.2, 4.4, 'br', false);
-  return p;
-}
-
-// ------------------------------------------------------------------------------------------------ b: a screen
-// drawn on 24 x 18 texels. on = the machine works; f = drawing 0 to 7
-function screenArt(s, m, work, f) {
-  const line = work ? 'iv:4' : 'iv:1', soft = work ? 'iv:2' : 'iv:0.5', hot = work ? 'or:4' : 'iv:1', R = (x, y, w, h, t) => s.rect(x, y, w, h, t);
-  s.rect(0, 0, s.w, s.h, 'dk:1'); for (let y = 1; y < s.h; y += 2) s.rect(0, y, s.w, 1, 'dk:0.5');
-  if (m === 'smelter') { // beehive furnace: courses of brick, the door, the chimney, an ingot on the right
-    R(8, 1, 3, 3, line); R(9, 1, 1, 3, 'dk:1');
-    [[7, 4, 7], [6, 5, 9], [5, 7, 11], [4, 9, 13], [4, 12, 13]].forEach(([x, y, w]) => { R(x, y, w, 1, soft); R(x, y, 1, 3, line); R(x + w - 1, y, 1, 3, line); });
-    R(3, 15, 15, 1, line); R(8, 9, 5, 6, 'dk:0'); R(8, 8, 5, 1, line); R(7, 9, 1, 6, line); R(13, 9, 1, 6, line);
-    if (work) { const h = [3, 4, 5, 4, 3, 4, 3, 2][f]; R(9, 15 - h, 3, h, 'or:3'); R(10, 14 - h + 1, 1, h, 'or:5'); R(8, 13, 1, 2, 'or:2'); R(12, 13 - (f % 2), 1, 2 + (f % 2), 'or:2'); s.px(9 + (f % 3), 1 - (f % 2), 'iv:3'); }
-    R(19, 13, 4, 2, hot); R(20, 12, 2, 1, hot);
-  } else { // press: portal, ram, table, a part under it
-    R(4, 1, 16, 2, line); R(4, 3, 2, 12, line); R(18, 3, 2, 12, line); R(3, 15, 18, 1, line); R(8, 12, 8, 1, line); R(9, 13, 6, 2, soft);
-    const y = work ? [0, 0, 2, 5, 5, 3, 1, 0][f] : 0; R(11, 3, 2, 1 + y, soft); R(9, 4 + y, 6, 2, line);
-    R(10, 11, 4, 1, hot); if (work && (f === 3 || f === 4)) { s.px(8, 10, 'or:6').px(15, 10, 'or:6').px(7, 9, 'or:4').px(16, 9, 'or:4'); }
+// A solid that slides up and down inside one block, in half-pixel slices. Each slice shows itself only while the solid is there, so it
+// has a front, sides, a top and an underside at every height. spans[f] = [bottom, top] or null; skin(s, d, row, rows, f) paints a slice
+export function slider(p, [x0, z0, x1, z1], y0, y1, spans, r, k, skin, more = {}) {
+  const S = 0.5, near = (a, b) => Math.abs(a - b) < 1e-6;
+  for (let lo = y0; lo < y1 - 1e-6; lo += S) {
+    const hi = lo + S, there = (f) => spans[f] && lo > spans[f][0] - 1e-6 && hi < spans[f][1] + 1e-6;
+    const shows = (d, f) => there(f) && (d === 'up' ? near(hi, spans[f][1]) : d === 'down' ? near(lo, spans[f][0]) : true);
+    const seen = ['north', 'east', 'west', 'up', 'down'].filter((d) => spans.some((_, f) => shows(d, f)));
+    if (seen.length) p.box([x0, lo, z0], [x1, hi, z1], r, k, { flat: true, ghost: true, animated: spans.length > 1 ? seen : [], skip: ['north', 'south', 'east', 'west', 'up', 'down'].filter((d) => !seen.includes(d)), ...more, paint: (s, d, f = 0) => {
+      if (!shows(d, f)) { s.rect(0, 0, s.w, s.h, '-'); return; }
+      const rows = Math.round((spans[f][1] - spans[f][0]) / S), row = Math.round((spans[f][1] - hi) / S);
+      s.rect(0, 0, s.w, s.h, `${r}:${d === 'up' ? k + 1 : d === 'down' ? k - 2 : row === 0 ? k + 1 : row === rows - 1 ? k - 1 : k}`); skin?.(s, d, row, rows, f);
+    } });
   }
-  R(1, 17, 22, 1, 'dk:3'); if (work) R(1, 17, 3 + Math.round((f + 1) * 19 / 8), 1, 'or:4'); // progress
 }
-function screen(m, { working }) {
-  const p = housing(8), rot = { origin: [8, 2, 3], axis: 'x', angle: 22.5 };
-  p.box([1.45, 2, 2.6], [14.55, 14, 5.6], 'gm', 2.5, { rot, skip: ['south', 'down'], paint: on({ north: (s) => bolts(s, [[0, 0], [12, 0]], 'gm', 5) }) });
-  bezel(p, 1.5, 4, 14.5, 13.8, 1.8, 2.8, 1.1, { rot });
-  p.anim = working && { frames: 8, size: 64, meta: { frametime: 3 } };
-  p.box([2.5, 5, 2.3], [13.5, 12.8, 2.6], 'dk', 0, { rot, flat: true, dense: 2, ...(working ? { light: 13, animated: ['north'] } : {}), skip: ['south', 'up', 'down', 'east', 'west'], paint: (s, d, f) => screenArt(s, m, working, f || 0) });
-  p.box([2.6, 2.4, 2.2], [10, 3.6, 2.7], 'gm', 3.5, { rot, skip: ['south'], paint: on({ north: (s) => { for (let x = 1; x < s.w; x += 2) s.px(x, 0, 'dk:0'); } }) }); // a vent, no button to try
- 
-  p.box([11.4, 2.3, 2], [13.4, 3.7, 2.7], working ? 'or' : 'rd', working ? 5 : 2, { rot, skip: ['south'], ...(working ? { light: 13 } : {}) });
-  return p;
+// streaks of light on a pane, in half pixels: the rest of it is clear
+export const pane = (p, from, to, streaks) => p.box(from, to, 'bl', 5, { flat: true, ghost: true, dense: 2, skip: ['south', 'up', 'down', 'east', 'west'], paint: (s) => { s.rect(0, 0, s.w, s.h, '-'); for (const [x, y, n] of streaks) for (let i = 0; i < n; i++) s.rect(x - i, y + i, 2, 1, 'bl:6'); } });
+
+const wall = (s) => { // riveted plates of the back wall, darker towards the roof
+  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, `st:${0.8 + y * 0.13 - (x % 4 === 3 ? 0.8 : 0)}`);
+  for (let x = 1; x < s.w; x += 4) s.px(x, 1, 'st:2').px(x, s.h - 2, 'st:3');
+};
+const courses = (s, d) => { // small bricks: a light row, a dark joint every other texel
+  if (d === 'up') { s.rect(0, 0, s.w, s.h, 'brick:3.4'); return; }
+  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, `brick:${(x + (y % 2) * 2) % 4 === 3 ? 1.4 : [3.3, 2.7][y % 2] + ((x >> 2) + y) % 3 * 0.25}`);
+};
+
+function kiln(p, working) {
+  const slab = (s) => { for (let x = 3; x < s.w; x += 4) s.rect(x, 0, 1, s.h, 'gm:2'); };
+  p.box([2.6, 3.6, 4.2], [13.4, 4.2, 11.8], 'gm', 4, { paint: on({ up: slab }) });
+  // the drum of the real kiln: three courses that step in, each one a cross so that its corners are cut
+  for (const [x0, x1, z0, z1, y0, y1] of [[5.6, 13, 5.8, 11.4, 4.2, 7], [6.2, 12.4, 6.4, 10.9, 7.4, 8.9], [6.9, 11.7, 7, 10.4, 9.3, 10]]) p.box([x0, y0, z0 + 1.1], [x1, y1 - 0.02, z1 - 1.1], 'brick', 2.5, { paint: courses }).box([x0 + 1.1, y0, z0], [x1 - 1.1, y1, z1], 'brick', 2.5, { paint: courses });
+  for (const [x0, x1, z0, z1, y0, y1] of [[5.4, 13.2, 5.6, 11.6, 6.95, 7.4], [6, 12.6, 6.2, 11.1, 8.85, 9.3]]) p.box([x0, y0, z0 + 1], [x1, y1 - 0.02, z1 - 1], 'gm', 4.5).box([x0 + 1, y0 - 0.02, z0], [x1 - 1, y1, z1], 'gm', 4.5);
+  p.box([6.5, 10, 6.6], [12.1, 11.2, 10.8], 'bl', 4, { paint: on({ up: (s) => s.rect(1, 1, s.w - 2, s.h - 2, 'dk:1'), north: (s) => s.px(0, 0, 'st:5.5').px(s.w - 1, 0, 'st:5') }) });
+  p.box([3.3, 4.2, 8.8], [5.1, 10.4, 10.6], 'brick', 2.5, { paint: courses }).box([2.9, 10.4, 8.4], [5.5, 11.2, 11], 'gm', 5).box([3.1, 6.9, 8.6], [5.3, 7.4, 10.8], 'gm', 4.5); // chimney
+  // the firebox: a frame that stands out, a hearth behind it
+  for (const x of [6.8, 10.8]) p.box([x, 4.2, 4.3], [x + 1, 7.05, 7], 'gm', 4, { skip: ['down'] });
+  p.box([6.5, 7.05, 4.1], [12.1, 7.85, 6.4], 'gm', 5, { paint: on({ north: (s) => s.px(0, 0, 'gm:6').px(s.w - 1, 0, 'gm:6') }) }).box([7.8, 4.2, 4.5], [10.8, 4.7, 5.79], 'st', 4.5);
+  p.box([7.8, 4.2, 5.72], [10.8, 7.05, 5.78], 'gm', 0, { flat: true, skip: ['south', 'up', 'down', 'east', 'west'], paint: (s) => s.rect(0, 0, s.w, s.h, working ? 'rd:1' : 'dk:0') });
+  if (working) [[7.9, 5.1, 0.9, 1.5, 0], [9.8, 5.15, 0.9, 1.3, 5], [8.8, 4.9, 1, 1.1, 3], [8.9, 5.3, 1, 1.8, 6]].forEach(([x, z, w, h, first]) => slider(p, [x, z, x + w, z + 0.38], 4.7, 7.2, Array.from({ length: 16 }, (_, f) => { const lick = [0, 0.5, 0.5, 1, 0.5, 0, 0, 0.5][((f >> 1) + first) % 8]; return [4.7, 4.7 + Math.min(2.5, Math.round((h - 0.3 + lick) * 2) / 2)]; }), 'or', 4, (s, d, row, rows) => s.rect(0, 0, s.w, s.h, ['rd:3', 'or:3.5', 'or:4.5', 'or:5.5', 'or:6'][Math.min(4, Math.round(row / Math.max(1, rows - 1) * 4))]), { light: 15 }));
+  // the tap and its mould
+  p.box([3.6, 6.4, 5.4], [5.8, 7, 8], working ? 'or' : 'gm', 4).box([3, 4.2, 4.6], [5.8, 5.2, 7.2], 'st', 4);
+  p.box([3.5, 5.15, 5.1], [5.3, 5.4, 6.7], working ? 'or' : 'dk', working ? 5 : 1, { flat: true, skip: ['south', 'down'], ...(working ? { light: 14, animated: ['up', 'north'], paint: (s, d, f) => s.rect(0, 0, s.w, s.h, `or:${[4, 4, 4.5, 4.5, 5, 5, 5.5, 5.5, 5.5, 5, 5, 4.5, 4.5, 4, 4, 4][f]}`) } : { paint: (s) => s.rect(0, 0, s.w, s.h, 'dk:1') }) });
 }
 
-// ------------------------------------------------------------------------------------------------ c: the machine in small, behind glass
-function showcase(m, { working }) {
+// height of the ram above its lowest point, in half pixels: it waits, drops, holds, climbs back
+const STROKE = [4, 4, 4, 4, 2, 0, 0, 0, 0, 0, 1, 1, 2, 3, 3, 4], HIT = 5, FED = 1;
+// everything stands low: the player looks down into the window, its lintel hides the top third
+function press(p, working) {
+  const F = working ? STROKE.map((_, f) => f) : [0], low = 5.2, up = (f) => low + STROKE[f] / 2;
+  p.box([2.6, 3.6, 4.2], [13.4, 4, 11.6], 'gm', 4, { paint: on({ up: (s) => bolts(s, [[1, 1], [9, 1]], 'gm', 6) }) });
+  p.box([5, 4, 4.7], [11, 4.7, 10.4], 'st', 5, { paint: on({ north: (s) => bolts(s, [[1, 0], [4, 0]], 'st', 2) }) }); // the anvil
+  // four guide columns, two in front and two behind, with their collars
+  for (const x of [3.3, 11.3]) for (const z of [5.2, 9.2]) {
+    p.box([x, 4, z], [x + 1.4, 11, z + 1.4], 'st', 4, { skip: ['up', 'down'], paint: (s) => { s.rect(0, 0, s.w, s.h, 'st:4.5'); for (let y = 1; y < s.h; y += 3) s.rect(0, y, s.w, 1, 'st:5.5'); } });
+    p.box([x - 0.4, 4, z - 0.4], [x + 1.8, 4.72, z + 1.8], 'gm', 5);
+  }
+  // the crown, with the cylinder that pushes the ram standing out of it in front
+  p.box([2.7, 11, 5], [13.3, 12.9, 11.2], 'gm', 4, { paint: on({ north: (s) => bolts(s, [[1, 0], [9, 0]], 'gm', 6), down: (s) => s.rect(0, 0, s.w, s.h, 'gm:2') }) });
+  p.box([5.9, 10.7, 5.4], [10.1, 11, 9.6], 'br', 4, { paint: on({ down: (s) => s.rect(0, 0, s.w, s.h, 'br:2') }) });
+  // the ram: a polished rod and a heavy head of dark steel with a copper band, which rides on the columns. Orange is kept for the hot part
+  const span = (a, b) => F.map((f) => [up(f) + a, up(f) + b]);
+  slider(p, [6.9, 5.9, 9.1, 8.1], low + 2.5, 10.7, span(2.5, 0).map(([lo]) => [lo, 10.7]), 'st', 5.5, (s, d) => { if (d === 'north') s.px(0, 0, 'st:6').px(1, 0, 'st:4'); });
+  slider(p, [4.9, 4.6, 11.1, 9.6], low + 0.5, low + 4.5, span(0.5, 2.5), 'st', 2.5, (s, d, row) => {
+    if (d === 'up') { s.rect(0, 0, s.w, s.h, 'st:3').rect(0, 0, s.w, 1, 'st:3.5'); return; } if (d === 'down') return;
+    s.rect(0, 0, s.w, s.h, ['st:4', 'cu:4.5', 'cu:3', 'st:2'][row]); if (row === 1 && d === 'north') s.px(1, 0, 'cu:6').px(s.w - 2, 0, 'cu:6');
+  });
+  for (const x of [2.9, 10.9]) slider(p, [x, 4.8, x + 2.2, 7], low + 1, low + 4.5, span(1, 2.5), 'st', 4); // bushes round the front columns
+  slider(p, [5.7, 5.2, 10.3, 9], low, low + 2.5, span(0, 0.5), 'st', 5.5); // the bright die under the head
+  if (!working) return;
+  // a hot blank on the anvil: tall until the die lands, a wide plate after
+  slider(p, [6.8, 6, 9.2, 8.4], 4.7, 6.7, F.map((f) => (f >= FED && f < HIT ? [4.7, 6.2] : null)), 'or', 5, (s, d, row) => { if (d !== 'up') s.rect(0, 0, s.w, s.h, `or:${row ? 4.5 : 5.5}`); }, { light: 15 });
+  slider(p, [5.9, 5.1, 10.1, 9.1], 4.7, 5.2, F.map((f) => (f >= HIT || f < FED ? [4.7, 5.2] : null)), 'or', 4, (s, d, row, rows, f) => s.rect(0, 0, s.w, s.h, f >= HIT && f < 11 ? `or:${d === 'up' ? 5.5 : 5}` : f >= HIT ? 'or:4' : 'or:3'), { light: 14 });
+  for (const [x, y, z, late] of [[4.6, 5.2, 4.6, 0], [10.8, 5.7, 4.6, 0], [4.2, 6.2, 4.4, 1], [11.4, 6.7, 4.4, 1]]) slider(p, [x, z, x + 0.6, z + 0.6], y, y + 0.5, F.map((f) => (f === HIT + late ? [y, y + 0.5] : null)), 'or', 5, (s) => s.rect(0, 0, s.w, s.h, 'or:6'), { light: 15 }); // sparks
+}
+
+export function controller(m, { working } = {}) {
   const p = housing(12);
   bezel(p, 1.4, 2, 14.6, 14, 2.4, 3.4, 1.1);
-  lamp(p, 13.4, 3.1, 2.4, working ? 'or' : 'rd', working);
-  p.box([2.5, 3, 11.8], [13.5, 13, 12], 'iv', 3, { light: working ? 9 : 0, flat: true, skip: ['south', 'up', 'down', 'east', 'west'], paint: on({ north: (s) => { for (let y = 0; y < s.h; y++) s.rect(0, y, s.w, 1, `bl:${1.5 + y * 0.18}`); } }) }); // backcloth, lit when the machine works
-  p.box([1.4, 2, 3.4], [14.6, 3.6, 12], 'gm', 3, { skip: ['south', 'down', 'east', 'west'], paint: on({ up: (s) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, (x % 4 === 0 || y % 4 === 0) ? 'gm:2' : 'gm:4'); } }) });
-  p.anim = working && { frames: 8, size: 64, meta: { frametime: 3 } };
-  const courses = (s, d) => { if (d === 'up') return; for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, `brick:${[2.6, 1.8, 3.2, 2.2][(x + (y % 2) * 2 + (y >> 1)) % 4]}`); };
-  if (m === 'smelter') {
-    p.box([3.6, 3.6, 5.4], [12.4, 4.6, 11.4], 'gm', 4);
-    p.box([4.4, 4.6, 6], [11.6, 8, 11], 'brick', 2.5, { paint: courses }).box([5.2, 8, 6.6], [10.8, 9.6, 10.6], 'brick', 2.5, { paint: courses }).box([6.2, 9.6, 7.2], [9.8, 10.6, 10], 'brick', 2.5, { paint: courses });
-    p.box([8.6, 10.6, 8], [10, 12.8, 9.4], 'gm', 4).box([5.4, 10.4, 7.4], [7.4, 11.6, 9.4], 'bl', 4);
-    p.box([6.2, 4.6, 5.4], [9.8, 5, 6], 'st', 4).box([6, 5, 5.6], [6.6, 8, 6], 'gm', 4).box([9.4, 5, 5.6], [10, 8, 6], 'gm', 4).box([5.8, 7.6, 5.5], [10.2, 8.2, 5.98], 'gm', 5);
-    p.box([6.6, 5, 5.8], [9.4, 7.6, 5.95], 'dk', 0, { flat: true, ...(working ? { light: 15, animated: ['north'] } : {}), skip: ['south', 'up', 'down', 'east', 'west'], paint: (s, d, f) => { s.rect(0, 0, s.w, s.h, 'dk:0'); if (working) for (let x = 0; x < 3; x++) { const h = [[1, 2, 3, 2, 1, 2, 1, 2], [3, 2, 2, 3, 3, 2, 3, 1], [2, 1, 1, 2, 3, 3, 2, 1]][x][f]; s.rect(x, s.h - h, 1, h, 'or:3').px(x, s.h - 1, 'or:5'); if (h > 1) s.px(x, s.h - 2, 'or:4'); } } });
-    p.box([11.6, 4.8, 7.4], [13.2, 5.8, 9.6], 'or', 4); // the way out
-  } else {
-    p.box([3.2, 3.6, 5], [12.8, 4.4, 11.2], 'gm', 4);
-    for (const x of [3.4, 11.2]) p.box([x, 4.4, 6], [x + 1.4, 10, 8.6], 'gm', 4, { paint: on({ north: (s) => bolt(s, 0, 1, 'gm', 6) }) });
-    p.box([3, 10, 5.6], [13, 11.6, 9], 'gm', 4.5, { paint: on({ north: (s) => bolts(s, [[1, 0], [8, 0]], 'gm', 6) }) }).box([5.6, 4.4, 5.6], [10.4, 5.4, 9], 'st', 4);
-    p.box([6.6, 5.4, 6.2], [9.4, 6.2, 8.4], 'or', 5, working ? { light: 13, flat: true } : {});
-    // the ram slides by whole texels: a drawing on a box, not a moving part
-    const ram = (s, d, f) => { const y = working ? [0, 0, 1, 2, 2, 1, 0, 0][f || 0] : 0; s.rect(0, 0, s.w, s.h, '-'); s.rect(1, 0, 2, 1 + y, 'iv:4').rect(0, y, 4, 2, 'iv:5').rect(0, y + 1, 4, 1, 'br:3'); };
-    p.box([6, 6.2, 6.6], [10, 10, 8.2], 'st', 4, { flat: true, animated: working ? ['north'] : [], skip: ['south', 'up', 'down', 'east', 'west'], paint: ram });
-  }
-  return p;
+  for (const x of [1.2, 12.8]) for (const y of [1.8, 12.2]) p.box([x, y, 2], [x + 2, y + 2, 3.4], 'br', 4, { skip: ['south'], paint: on({ north: (s) => bolt(s, x > 8 ? 1 : 0, 0, 'br', 6) }) }); // cast corners
+  if (working) p.anim = { frames: 16, size: 128, meta: { frametime: 2 } };
+  const first = p.boxes.length;
+  p.box([1.4, 2, 11.8], [14.6, 14, 12], 'st', 2, { flat: true, skip: ['south', 'up', 'down', 'east', 'west'], paint: on({ north: wall }) });
+  p.box([1.4, 2, 3.4], [14.6, 3.6, 12], 'gm', 3, { skip: ['south', 'down', 'east', 'west'], paint: on({ up: (s) => { for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, (x % 4 === 0 || y % 4 === 0) ? 'gm:2' : 'gm:3.5'); } }) });
+  (m === 'smelter' ? kiln : press)(p, working);
+  if (working) for (const b of p.boxes.slice(first)) if (!b.light) Object.assign(b, { light: 12, shaded: true }); // the window is lit from inside while the machine works
+  lamp(p, 8, 2.55, 2.4, working ? 'or' : 'rd', working);
+  pane(p, [2.5, 3.1, 3], [13.5, 12.9, 3.05], [[5, 1, 4]]);
+  return prune(p);
 }
-
-// ------------------------------------------------------------------------------------------------ d: three level tubes
-function tubes(m, { working }) {
-  const p = housing(7);
-  p.box([1.4, 2, 5], [14.6, 14, 7], 'gm', 2.5, { skip: ['south', 'up', 'down', 'east', 'west'] });
-  bezel(p, 1.4, 2, 7.6, 14, 3.6, 5, 0.8);
-  p.box([2.2, 2.8, 4.2], [6.8, 13.2, 5], 'iv', 4, { skip: ['south', 'up', 'down', 'east', 'west'], paint: on({ north: (s) => { s.rect(0, 0, s.w, s.h, 'iv:4'); picto(s, -1, 2, m); } }) });
-  p.anim = working && { frames: 8, size: 64, meta: { frametime: 3 } };
-  [[8.4, 'st:5', 5, 3], [10.5, 'or:4', 7, 1], [12.6, 'bl:4', 3, 0]].forEach(([x, t, full, rest], n) => {
-    p.box([x - 0.2, 12, 2.8], [x + 1.8, 13.6, 5], 'cu', 4).box([x - 0.2, 2.4, 2.8], [x + 1.8, 4, 5], 'cu', 3);
-    p.box([x, 4, 3.2], [x + 1.6, 12, 4.8], 'dk', 1, { flat: true, dense: 1, light: working ? 10 : 0, animated: working ? ['north', 'east', 'west'] : [], skip: ['south', 'up', 'down'], paint: (s, d, f) => {
-      const [r, k] = t.split(':'), h = working ? full + [0, 0, 1, 1, 0, 0, -1, 0][((f || 0) + n * 3) % 8] : rest; s.rect(0, 0, s.w, s.h, 'dk:2').rect(0, 0, 1, s.h, 'dk:5');
-      s.rect(0, 8 - h, s.w, h, t); if (h) s.rect(0, 8 - h, s.w, 1, `${r}:${+k + 1.5}`); if (working && h > 2) s.px(1, 7 - ((f + n) % h), `${r}:${+k + 1}`);
-    } });
-  });
-  return p;
-}
-export const CONTROLLERS = { a: dial, b: screen, c: showcase, d: tubes };
