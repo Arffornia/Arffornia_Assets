@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds the rooms the assembly line can stand in: scenes/assembly-line/room_<name>.bbmodel, 16 texels a block. Nothing here moves.
+// Builds the rooms the assembly line can stand in: scenes/assembly-line/room_<name>_<night or day>.bbmodel, 16 texels a block. Nothing here moves: stage.js draws the fire.
 // Bricks follow the kit's rule (one fired colour in five shades, lit edge, body, shaded foot, mortar in its shadow).
 // By day the same room is limewashed and paved in pale stone: the light theme writes dark text over it.
 //   node tools/scenes/assembly-line/room.mjs [name]

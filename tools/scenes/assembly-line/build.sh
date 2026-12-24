@@ -10,7 +10,8 @@ ROOM=${ROOM-atelier} # the room round the line for the site and the launcher; RO
 declare -A PAGE=([night]=161017 [day]=f5eef1) PANEL=([night]=1a1422 [maquette]=ece6f5)
 # A room weighs more than an empty page: these keep each file within 20 % of the line alone (crf for videos, quality for pictures)
 declare -A Q=()
-[ -z "$ROOM" ] || Q=(
+GOP=150 WEBP=()
+if [ -n "$ROOM" ]; then GOP=200; WEBP=(-define webp:method=6); Q=(
   [website/line/wide-1920.webp]=60 [website/line/wide-2560.webp]=60 [website/line/wide-3840.webp]=68 [website/line/tall-832.webp]=68
   [website/line/tall-1248.webp]=76 [website/line/wide-1920.webm]=38 [website/line/wide-2560.webm]=38 [website/line/wide-3840.webm]=38
   [launcher/line.webp]=44 [launcher/line.mp4]=24 [website/line/day/wide-1920.webp]=60 [website/line/day/wide-2560.webp]=60
@@ -18,7 +19,7 @@ declare -A Q=()
   [website/line/day/wide-2560.webm]=38 [website/line/day/wide-3840.webm]=38 [website/line/day/tall-832.webm]=38 [launcher/line-day.webp]=32
   [launcher/line-day.mp4]=24 [splash/line.webp]=44 [splash/smelter.webm]=42 [splash/assembler.webm]=42
   [splash/crates.webm]=42
-)
+); fi
 START=${START:-7.2} # videos start here and it is their poster: every machine works, one crate is being filled and one is closed
 
 node "$HERE/check.mjs"
@@ -28,16 +29,20 @@ frames() { # <name> <view> <WxH, half the written size> <theme> <fps> [render.mj
   node "$HERE/render.mjs" "$F/$1" --view "$2" --size "$3" --theme "$4" --fps "$5" ${GPU:+--gpu} "${@:6}"
 }
 room() { [ -z "$ROOM" ] || printf -- '--room %s --page #%s' "$ROOM" "$1"; } # <page colour>
+crf() { # <out>: CRF_AV1 and CRF_H264 win over the table
+  local set=; case $1 in *.webm) set=${CRF_AV1:-};; *.mp4) set=${CRF_H264:-};; esac
+  if [ -z "$set" ] && [ -n "${Q[${1#"$OUT/"}]:-}" ]; then printf -- '-crf %s' "${Q[${1#"$OUT/"}]}"; fi
+}
 # <frames> <fps> <page colour> <WxH> <out> <encoder options>: the loop on the colour of the page it sits in
 video() {
   ffmpeg -loglevel error -y -framerate "$2" -i "$F/$1/f%04d.png" -f lavfi -i "color=c=0x$3:s=$4:r=$2" \
-    -filter_complex "[0]premultiply=inplace=1,scale=${4/x/:}:flags=lanczos[a];[1][a]overlay=shortest=1:format=rgb:alpha=premultiplied,format=yuv420p" -an "${@:6}" ${Q[${5#"$OUT/"}]:+-crf "${Q[${5#"$OUT/"}]}"} "$5"
+    -filter_complex "[0]premultiply=inplace=1,scale=${4/x/:}:flags=lanczos[a];[1][a]overlay=shortest=1:format=rgb:alpha=premultiplied,format=yuv420p" -an "${@:6}" $(crf "$5") "$5"
 }
-AV1=(-c:v libsvtav1 -preset 4 -crf "${CRF_AV1:-36}" -g 200 -svtav1-params "tune=0:lp=${AV1_LP:-2}") # lp: a 4K loop on every core takes more than 5 GB
-H264=(-c:v libx264 -preset veryslow -crf "${CRF_H264:-23}" -tune animation -g 200 -profile:v high -movflags +faststart)
+AV1=(-c:v libsvtav1 -preset 4 -crf "${CRF_AV1:-36}" -g "$GOP" -svtav1-params "tune=0:lp=${AV1_LP:-2}") # lp: a 4K loop on every core takes more than 5 GB
+H264=(-c:v libx264 -preset veryslow -crf "${CRF_H264:-23}" -tune animation -g "$GOP" -profile:v high -movflags +faststart)
 VP9=(-c:v libvpx-vp9 -b:v 0 -crf "${CRF_VP9:-50}" -row-mt 1 -g 200)
 still() { # <frames> <page colour> <WxH> <out>
-  magick "$F/$1/f0000.png" -background "#$2" -flatten -filter Lanczos -resize "$3!" -define webp:method=6 -quality "${Q[${4#"$OUT/"}]:-84}" "$4"
+  magick "$F/$1/f0000.png" -background "#$2" -flatten -filter Lanczos -resize "$3!" "${WEBP[@]}" -quality "${Q[${4#"$OUT/"}]:-84}" "$4"
 }
 
 hero() { # Arffornia_Website public/images/hero/line/

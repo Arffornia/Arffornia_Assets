@@ -33,7 +33,7 @@ node tools/scenes/assembly-line/render.mjs out/line --view hero --size 960x400 -
 ```
 
 The website, the launcher and its loading window show the line in the room `atelier`: the game menu's workshop with brick, windows
-and a hearth. The login page, the banner and the game still take the line alone. The room never moves. It melts into the
+and a hearth. The login page, the banner and the game still take the line alone. Only the fire of its hearth moves. It melts into the
 page colour (`--page`) under the titles (`quiet` in `stage.js`), and its day version is pale because the light theme writes dark
 text over it. `halle` and `fonderie` are two other rooms that were compared: `room.mjs` builds them, git does not keep them.
 

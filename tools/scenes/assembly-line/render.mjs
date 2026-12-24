@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Frames of the assembly line. The stage draws at twice the size, magick brings it down.
-//   node tools/scenes/assembly-line/render.mjs <outdir> --size 960x540 [--fps 20] [--theme night|day] [--view wide] [--room halle] [--page '#161017']
+//   node tools/scenes/assembly-line/render.mjs <outdir> --size 960x540 [--fps 20] [--theme night|day] [--view wide] [--room atelier] [--page '#161017']
 //        [--camera '{"yaw":20}'] [--times 0,1,2] [--from 7.2] [--gpu]
 import { chromium } from 'playwright';
 import http from 'node:http';

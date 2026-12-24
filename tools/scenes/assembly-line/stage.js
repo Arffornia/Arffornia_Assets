@@ -34,6 +34,7 @@ const hash = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return
 let R, scene, cam, L, fx, theme;
 
 async function init(o) {
+  if (o.room && !ROOMS[o.room]) throw new Error(`no room called ${o.room}: ${Object.keys(ROOMS).join(', ')}`);
   const [w, h] = o.size, ss = o.ss || 2, look = ROOMS[o.room]; theme = { ...THEMES[o.theme || 'night'], ...look?.[o.theme || 'night'] };
   R = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: true });
   R.setPixelRatio(1); R.setSize(w * ss, h * ss, false); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.localClippingEnabled = true; R.toneMapping = THREE.NoToneMapping;
@@ -44,7 +45,7 @@ async function init(o) {
   for (const m of L.all) m.root.traverse((n) => { if (!n.isMesh) return; const lit = /flame|^glow|stream|^hot|ember|coals|out_hot|hearth_glow/.test(n.name); n.material = [].concat(n.material).map((q) => { const c = lit ? new THREE.MeshBasicMaterial({ map: q.map }) : q.clone(); if (m.under) { c.clippingPlanes = [pit]; c.clipShadows = true; } return c; }); if (lit) n.castShadow = false; });
   // what a machine swallows is cut at its mouth, along y or along z
   for (const m of [L.M.iron, L.M.ingot]) { m.plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e3); m.root.traverse((n) => { if (n.isMesh) for (const q of n.material) q.clippingPlanes = [m.plane]; }); }
-  merge(L.root); if (look) await room(load, `${o.room}_${o.theme || 'night'}`, look, o.page || '#161017', VIEWS[o.view || 'wide'].quiet || [-1, 0, 0], [w * ss, h * ss]); scene.add(new THREE.HemisphereLight(theme.sky, theme.ground, theme.hemi));
+  merge(L.root); if (look) await room(load, `${o.room}_${o.theme || 'night'}`, look, o.page || (o.theme === 'day' ? '#f5eef1' : '#161017'), VIEWS[o.view || 'wide'].quiet || [-1, 0, 0], [w * ss, h * ss]); scene.add(new THREE.HemisphereLight(theme.sky, theme.ground, theme.hemi));
   const c = new THREE.Vector3(MID[0], 0, MID[2]), key = new THREE.DirectionalLight(theme.key, theme.keyI); key.position.set(c.x - 9, 16, c.z + 13); key.target.position.copy(c); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02; Object.assign(key.shadow.camera, look ? { left: -18, right: 18, top: 14, bottom: -14, near: 0.5, far: 60 } : { left: -14, right: 14, top: 11, bottom: -11, near: 0.5, far: 60 }); scene.add(key, key.target);
   const rim = new THREE.DirectionalLight(theme.rim, theme.rimI); rim.position.set(c.x + 14, 7, c.z - 8); scene.add(rim, rim.target); rim.target.position.copy(c);
   const V = { ...VIEWS[o.view || 'wide'], ...o.camera }, yaw = V.yaw * Math.PI / 180, pitch = V.pitch * Math.PI / 180, H = V.height, W = H * w / h, tgt = new THREE.Vector3(...V.target);
@@ -52,7 +53,7 @@ async function init(o) {
   const [sx, sy] = [(V.offset || [0, 0])[0], (V.offset || [0, 0])[1]]; cam.left -= sx; cam.right -= sx; cam.top += sy; cam.bottom += sy; cam.updateProjectionMatrix();
   effects(); R.compile(scene, cam); return { T };
 }
-// the room round the line. It never moves, so it costs the video one picture. `page` is the colour of the page it melts into
+// the room round the line. Only its fire moves, so it costs the video little more than one picture. `page` is the colour of the page it melts into
 async function room(load, name, look, page, quiet, size) {
   const g = new THREE.Group(), add = async (n, at = [0, 0, 0]) => { const m = await buildModel(await load(n), { emissive: false, material: { roughness: 0.95, metalness: 0 } }); m.root.position.set(...at.map((v) => v / 16)); g.add(m.root); return m.root; };
   await add(`room_${name}`); for (const [x, z] of look.stock) await add('store', [x, ROOM.floor, z]);
