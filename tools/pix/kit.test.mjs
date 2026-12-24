@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Model } from '../da/kit.mjs';
 import { lintModel } from '../lint/checks.mjs';
-import { arch, brick, brickAt, BRICKS, chimney, exitTracks, fallen, fireTracks, floor, itemExit, MIX, port, PORTS, shades } from './kit.mjs';
+import { arch, beltTracks, brick, brickAt, BRICKS, chimney, exitTracks, fallen, fireTracks, floor, itemExit, MIX, port, PORTS, shades, valveTracks } from './kit.mjs';
 
 const fired = ({ id, tone }) => ({ id, tone });
 const model = () => new Model('t', { kind: 'machine', status: 'concept', texelsPerBlock: 16, footprint: [3, 3], height: 3 });
@@ -259,4 +259,20 @@ test('a deck of three by three blocks takes at most 32 cubes', () => {
   const b = model(); floor(b, 'floor', { variant: 'deck' });
 
   assert.ok(b.build().bbmodel.elements.length <= 32);
+});
+
+test('the belt of an item port starts and ends each run on the same pose, and rests outside its runs', () => {
+  const { in_belt } = beltTracks(model(), 'in', { face: 'south' }, 10, [[2, 4], [6, 7]]), at = (t) => in_belt.position.find(([k]) => k === t)[1];
+
+  for (const t of [0, 2, 4, 6, 7, 10]) assert.deepEqual(at(t), [0, 0, 0]);
+});
+test('the belt of an item port moves inwards and up', () => {
+  const { in_belt } = beltTracks(model(), 'in', { face: 'east' }, 1), [x, y] = in_belt.position[1][1];
+
+  assert.ok(x < 0 && y > 0);
+});
+test('a valve is open while the liquid runs and closed at both ends of the clip', () => {
+  const { tap_wheel } = valveTracks(model(), 'tap', { face: 'south' }, 4, [[1, 2]]), turn = (t) => tap_wheel.rotation.findLast(([k]) => k <= t)[1][2];
+
+  assert.deepEqual([0, 1.5, 4].map(turn), [0, 270, 0]);
 });

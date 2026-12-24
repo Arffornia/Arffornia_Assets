@@ -11,7 +11,7 @@
 // that the GeckoLib export drops (tools/pix/geckolib.mjs).
 import { addRamp, hsh } from '../pix.mjs';
 import { teeth } from '../parts.mjs';
-import { brick, chimney, fireClips, fireTracks, floor, itemExit, metal, pipe, port, rivets } from '../kit.mjs';
+import { beltTracks, brick, chimney, fireClips, fireTracks, floor, gauge, gaugeTracks, itemExit, metal, pipe, port, rivets, valve, valveTracks } from '../kit.mjs';
 
 addRamp('ir', ['#1a1715', '#2c2824', '#423c36', '#5e564d', '#80766a'], { clusters: 0.035, streaks: 0.05, chips: 0.1, grime: 0.45 });
 addRamp('stone', ['#35332f', '#55524c', '#77736b', '#9a958b', '#bfb9ad'], { clusters: 0.05 });
@@ -62,6 +62,9 @@ const T = {
 };
 const sec = (deg) => (deg / 360) * SEG;
 
+const IN = { kind: 'item_in', face: 'south', cell: [0, 2] };
+const TAR_VALVE = { at: [27.7, 4.6, -5.2], pipe: 'tar_pipe', face: 'up', r: 1.1, wheel: 3.2, stem: 12.6 }, DIAL = { at: [0, 40.4, 8], face: 'south' };
+
 export const meta = {
   title: 'Assembler (walking beam)', note: 'Tier 1 parts shop: load, hearth, tilt hammer, press, tar dip, out. Camshaft and cranked walking beam; two or three parts in flight.',
   footprint: [5, 2], height: 4, tier: 1, density: true,
@@ -93,6 +96,8 @@ export const meta = {
     item_slot_2: { type: 'free', item: true, respawn: true, why: 'locator: the result stack rides press -> tar tank, then the pusher sends it into the out port' },
   },
   lint: { allow: [
+    { a: 'tar_valve_wheel#1', b: 'tar_pipe_riser#3', check: 'clip', why: 'the spindle turns in the bore of its housing' },
+    { a: 'tar_valve_wheel#*', check: 'thin', why: 'a hand wheel on its spindle' },
     // motion through a static part: only where the moving part really runs in a bore of the static one
     { a: 'line_shaft#*', b: 'shaft_post*', check: 'clip', why: 'the camshaft turns in its bearing pedestals' },
     { a: 'crank_*', b: 'rail_wall', check: 'clip', why: 'each cross shaft turns in a bearing bored through the rail wall' },
@@ -405,7 +410,7 @@ export function build(b, { mat: plainMat }) {
   b.box('pit_floor', [PIT.x[0], 0, PIT.z[0]], [40, TANK.y[0], PIT.z[1]], M.tar);
 
   // ---------------------------------------------------------------- the player's own ports
-  port(b, 'in', { kind: 'item_in', face: 'south', cell: [0, 2] });
+  port(b, 'in', IN);
   // its own bone: the mod hides it when an energy or a Create port takes the firebox's place, and draws that port itself
   b.group('drive_firebox', [-32, 8, -8], () => port(b, 'fuel', { kind: 'firebox', face: 'west', cell: [0, 0] }));
   itemExit(b, 'out', { face: 'south', cell: [4, 0], shallow: true }); // the bath needs the rest of the cell
@@ -428,9 +433,9 @@ export function build(b, { mat: plainMat }) {
   const PIN = PINION_Y + ENG.er;
   b.group('drive', [GEAR_X[0], PINION_Y, SZ], () => {
     b.box('drive#1', [-25.2, PINION_Y - 1.1, SZ - 1.1], [-15.35, PINION_Y + 1.1, SZ + 1.1], M.shaft);
-    b.prism('g_drive', [(GEAR_X[0] + GEAR_X[1]) / 2, PINION_Y, SZ], GEAR.rp - 1, 1.8, 'x', M.gearBody, 8);
+    b.prism('g_drive', [(GEAR_X[0] + GEAR_X[1]) / 2, PINION_Y, SZ], GEAR.rp - 1, 1.8, 'x', M.gearBody, 6);
     teeth(b, 'g_drive', [(GEAR_X[0] + GEAR_X[1]) / 2, PINION_Y, SZ], 'x', GEAR.rp + 1, GEAR.tp / 2, 1.66, 1.4, M.tooth, { start: 5, phase: 30 });
-    b.prism('drive', [ENG.x - 1.7, PINION_Y, SZ], 3.4, 1.4, 'x', M.flywheel, 8, { start: 5 });
+    b.prism('drive', [ENG.x - 1.7, PINION_Y, SZ], 3.4, 1.4, 'x', M.flywheel, 6, { start: 5 });
     b.box('drive#9', [ENG.x - 1, PIN - 1, SZ - 1], [ENG.x + 1.2, PIN + 1, SZ + 1], M.iron);
   });
   b.group('piston', [ENG.x, PIN, SZ], () => {
@@ -452,15 +457,15 @@ export function build(b, { mat: plainMat }) {
   b.box('shaft_post_cap', [36, CY + 2.2, SZ - 2], [38.3, CY + 3.2, SZ + 2], M.band);
   b.group('line_shaft', [-10.25, CY, SZ], () => {
     let n = 1; const next = (k) => { const s = n; n += k; return s; };
-    b.prism('line_shaft', [7.9, CY, SZ], 1.3, 64.2, 'x', M.shaft, 8, { start: next(4) });
-    b.prism('g_shaft', [(GEAR_X[0] + GEAR_X[1]) / 2, CY, SZ], GEAR.rg - 1, 1.8, 'x', M.gearBody, 8);
+    b.prism('line_shaft', [7.9, CY, SZ], 1.3, 64.2, 'x', M.shaft, 6, { start: next(4) });
+    b.prism('g_shaft', [(GEAR_X[0] + GEAR_X[1]) / 2, CY, SZ], GEAR.rg - 1, 1.8, 'x', M.gearBody, 6);
     teeth(b, 'g_shaft', [(GEAR_X[0] + GEAR_X[1]) / 2, CY, SZ], 'x', GEAR.rg + 1, GEAR.tg / 2, 1.7, 1.4, M.tooth, { start: 7 });
-    for (const c of CRANKS) b.prism('line_shaft', [c.x + BEV.dx, CY, SZ], BEV.R1, 1.4, 'x', M.bevel, 8, { start: next(4) });
+    for (const c of CRANKS) b.prism('line_shaft', [c.x + BEV.dx, CY, SZ], BEV.R1, 1.4, 'x', M.bevel, 6, { start: next(4) });
     // hammer: a timber log with two wipers
-    b.prism('line_shaft', [(WIPER.x[0] + WIPER.x[1]) / 2, CY, SZ], 2.2, 4.6, 'x', M.wood, 8, { start: next(4) });
+    b.prism('line_shaft', [(WIPER.x[0] + WIPER.x[1]) / 2, CY, SZ], 2.2, 4.6, 'x', M.wood, 6, { start: next(4) });
     PHIS.forEach((phi, i) => b.box(`line_shaft#${next(1)}`, [WIPER.x[0] + i * 0.01, CY + 1.5, SZ - WIPER.w / 2], [WIPER.x[1] - i * 0.01, CY + WIPER.r, SZ + WIPER.w / 2], M.link, { origin: [0, CY, SZ], rotation: [phi, 0, 0] }));
     // press: the Scotch-yoke disk and its crank pin
-    b.prism('line_shaft', [18.6, CY, SZ], 5.4, 1.4, 'x', M.disk, 8, { start: next(6) });
+    b.prism('line_shaft', [18.6, CY, SZ], 5.4, 1.4, 'x', M.disk, 6, { start: next(6) });
     // pusher face cam and tank cam at the east end
     b.box(`line_shaft#${next(1)}`, [33.5, CY - 1.8, SZ - 1.8], [34.9, CY + 1.8, SZ + 1.8], M.cam);
     b.box(`line_shaft#${next(1)}`, [34.9, CY - 2.5, SZ - 1], [35.3, CY - 0.8, SZ + 1], M.iron, { origin: [0, CY, SZ], rotation: [-shaftDeg(T.push[1]), 0, 0] });
@@ -472,10 +477,9 @@ export function build(b, { mat: plainMat }) {
   for (const c of CRANKS) {
     b.group(c.id, [c.x, CY, 0], () => {
       b.box(`${c.id}#1`, [c.x - 1, CY - 1, SZ + BEV.dz - 0.6], [c.x + 1, CY + 1, CRANK_Z[0]], M.shaft);
-      b.prism(c.id, [c.x, CY, SZ + BEV.dz], BEV.R2, 1.4, 'z', M.bevel, 8, { start: 5 });
-      b.prism(c.id, [c.x, CY, (CRANK_Z[0] + CRANK_Z[1]) / 2], 2.3, CRANK_Z[1] - CRANK_Z[0], 'z', M.hub, 8, { start: 9 });
+      b.prism(c.id, [c.x, CY, SZ + BEV.dz], BEV.R2 - 0.15, 1.4, 'z', M.bevel, 6, { start: 5 });
+      b.prism(c.id, [c.x, CY, (CRANK_Z[0] + CRANK_Z[1]) / 2], 2.2, CRANK_Z[1] - CRANK_Z[0], 'z', M.hub, 6, { start: 9 });
       b.box(`${c.id}#13`, [c.x - CR, CY - 1.5, CRANK_Z[0] + 0.04], [c.x, CY + 1.5, CRANK_Z[1] - 0.04], M.crank);
-      b.box(`${c.id}#14`, [c.x + 0.5, CY - 1.3, CRANK_Z[0] + 0.08], [c.x + 2.6, CY + 1.3, CRANK_Z[1] - 0.08], M.iron);
       b.box(`${c.id}#15`, [c.x - CR - 1, CY - 1, CRANK_Z[1] - 0.15], [c.x - CR + 1, CY + 1, BEAM_Z[1] + 0.15], M.shaft);
     });
   }
@@ -566,7 +570,12 @@ export function build(b, { mat: plainMat }) {
     b.box('tank_lever#1', [38.4, LEVER_P[0] - 1.5, SZ - 0.5], [39.85, LEVER_P[0] + 1.5, LZ + 1.5], M.wood, ang);
     b.box('tank_lever#2', [38.3, LEVER_P[0] - 1, LEVER_P[1] - 1], [40, LEVER_P[0] + 1, LEVER_P[1] + 1], M.band);
   });
-  pipe(b, 'tar_pipe', { path: [[30, 4.6, -9.2], [30, 4.6, -1.3]], r: 1.1, carries: 'tar', from: 'fluid', to: 'pit', cause: 'tank' });
+  pipe(b, 'tar_pipe', { path: [[27.7, 4.6, -9.2], [27.7, 4.6, -1.3]], r: 1.1, carries: 'tar', from: 'fluid', to: 'pit', cause: 'tank', clear: [TAR_VALVE.at] });
+  // what the eye gets of that pipe: it leaves the top of the port and enters the housing its wheel stands on
+  const riser = (n, f, t) => b.box(`tar_pipe_riser#${n}`, f, t, metal('cu', 3));
+  riser(1, [26.4, 17.2, -14.2], [29, 20.4, -11.6]); riser(2, [26.7, 17.7, -11.6], [28.7, 19.7, -7]); riser(3, [25.8, 17.2, -7], [29.6, 20.4, -3.5]);
+  valve(b, 'tar_valve', TAR_VALVE); // lets the tar refill the pit once the tank has come down
+  gauge(b, 'steam', DIAL); // the pressure of the engine, on the front of the roof where the player reads it
 
   // ---------------------------------------------------------------- out: sweep arm on a vertical pin pushes the part into the out port
   b.box('pusher_bearing#1', [35, DECK, -3.6], [37.4, 8, -1.2], M.iron);
@@ -662,10 +671,6 @@ export function build(b, { mat: plainMat }) {
     F(8, CHIM.x[0], -15.5, CHIM.x[1], CHIM.z[0]);
     F(9, CHIM.x[0], CHIM.z[1], CHIM.x[1], -4);
   }
-  {
-    let n = 0; const corbel = (x, z) => b.box(`roof_rib#${++n}`, [x, HOOD.y[0] + 0.5, z[0]], [x + 1.5, HOOD.y[1] - 0.5, z[1]], M.iron);
-    for (const x of [-9, -3, 3, 24, 30, 36]) corbel(x, [HOOD.z, HOOD.z + 0.5]);
-  }
   const LAN = { x: [-8, 22], z: [-12, 6.5], y: [HOOD.y[1], HOOD.y[1] + 2.5] };
   b.box('lantern#1', [LAN.x[0], LAN.y[0], LAN.z[0]], [LAN.x[1], LAN.y[1], LAN.z[1]], M.lantern);
   b.box('lantern#2', [LAN.x[0] - 0.5, LAN.y[1], LAN.z[0] - 0.5], [LAN.x[1] + 0.5, LAN.y[1] + 1.2, LAN.z[1] + 0.5], M.hood);
@@ -742,15 +747,19 @@ export function build(b, { mat: plainMat }) {
   for (const [bone, [marks, fn]] of Object.entries(inputs)) { const { rotation, ...t } = locator(times(LOOP, marks), (d) => fn(d % LOOP), PI[+bone.at(-1)]); twice[bone] = t; }
   twice.preview_item_slot_0_hot = { scale: step(HOT[0], HOT[1], LOOP) };
   twice.preview_item_slot_1_hot = { scale: [[0, [1, 1, 1]], [sec(HOT[1] - 720) - 0.01, [1, 1, 1]], [sec(HOT[1] - 720), HID], [sec(HOT[0] + 720) - 0.01, HID], [sec(HOT[0] + 720), [1, 1, 1]], [sec(LOOP), [1, 1, 1]]] };
+  // the needle climbs with the line, trembles at each stroke of the hammer, and falls when the line stops
+  const press = (t) => 0.64 + 0.05 * Math.sin((2 * Math.PI * t) / SEG), up = (t, a, z) => { const u = Math.max(0, Math.min(1, (t - a) / (z - a))); return u * u * (3 - 2 * u); };
+  const needle = (D, value) => gaugeTracks(b, 'steam', DIAL, D, value), refill = [sec(T.tank[3]) + 0.4, sec(T.tank[3]) + 1.6];
+  Object.assign(twice, beltTracks(b, 'in', IN, 2 * L), needle(2 * L, press), valveTracks(b, 'tar_valve', TAR_VALVE, 2 * L, [refill, refill.map((t) => t + L)]));
   b.anim('working', 2 * L, { ...twice, ...fireTracks('fuel', 2 * L) });
   // ---------------------------------------------------------------- the clips the mod plays round the loop
   // `start` is the loop with the line filling up behind the first part, `stop` the loop with no part let in: each
   // begins and ends on the loop's first pose, so nothing jumps
   const masked = (bone, seen) => ({ ...twice[bone], scale: twice[bone].scale.map(([t, v]) => [t, seen(t) ? v : HID]) });
   const between = sec(SWAP + 10), made = sec(SWAP) - 0.05; // between two parts nothing of either shows
-  b.anim('start', 2 * L, { ...twice, item_slot_1: masked('item_slot_1', (t) => t > between), item_slot_2: masked('item_slot_2', (t) => t >= L + made) });
+  b.anim('start', 2 * L, { ...twice, ...needle(2 * L, (t) => press(t) * up(t, 0, 2.5)), item_slot_1: masked('item_slot_1', (t) => t > between), item_slot_2: masked('item_slot_2', (t) => t >= L + made) });
   b.anims.at(-1).loop = 'once';
-  b.anim('stop', 2 * L, { ...twice, item_slot_0: masked('item_slot_0', () => false), item_slot_1: masked('item_slot_1', (t) => t < L - 0.02), item_slot_2: masked('item_slot_2', (t) => t < L + made) });
+  b.anim('stop', 2 * L, { ...twice, ...beltTracks(b, 'in', IN, 2 * L, []), ...needle(2 * L, (t) => press(t) * (1 - up(t, L, 2 * L))), item_slot_0: masked('item_slot_0', () => false), item_slot_1: masked('item_slot_1', (t) => t < L - 0.02), item_slot_2: masked('item_slot_2', (t) => t < L + made) });
   b.anims.at(-1).loop = 'once';
   // the embers climb the back of the hearth with the fire and sink with it
   const heat = (from, to, D) => ({ hearth_fire: { scale: [[0, [1, from, 1]], [D * 0.2, [1, from, 1]], [D * 0.95, [1, to, 1]], [D, [1, to, 1]]].map(([t, v]) => [t, v[1] < 0.03 ? [1, 0.02, 1] : v]) } });
@@ -760,7 +769,7 @@ export function build(b, { mat: plainMat }) {
   const OFF = HID;
   b.anim('idle', 1, {
     ...fireTracks('fuel', 1, () => false), hearth_fire: { scale: [[0, [1, 0.02, 1]]] },
-    helve: { rotation: [[0, [-LATCH, 0, 0]]] },
+    ...needle(1, () => 0), helve: { rotation: [[0, [-LATCH, 0, 0]]] },
     press: { position: [[0, [0, 0, 0]]] },
     item_slot_0: { scale: [[0, OFF]] }, item_slot_1: { scale: [[0, OFF]] }, item_slot_2: { scale: [[0, OFF]] },
   });

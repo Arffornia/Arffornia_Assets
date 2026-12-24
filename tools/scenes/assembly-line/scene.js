@@ -100,11 +100,11 @@ export async function create(load, opts = {}) {
   for (const [n, file] of Object.entries(FILES)) lib[n] = await load(file);
   const add = async (label, name, pos, o = {}) => { const m = await buildModel(o.json || lib[name], { emissive: false, ...opts }); m.root.name = label; if (pos) m.root.position.set(pos[0] * PX, 0, pos[1] * PX); root.add(m.root); m.label = label; m.under = !!o.under; all.push(m); return m; };
   const several = async (label, name, n) => { const out = []; for (let i = 0; i < n; i++) out.push(await add(`${label}${i}`, name, null, { under: true })); return out; };
-  // a machine without the heap that fills its mouth: here the iron falls in for real
+  // a machine without what fills its mouth, heap and belt: here the items fall in for real, and are cut at a flat level that a sloping belt would cross
   const bare = (name, drop) => { const j = structuredClone(lib[name]); for (const e of j.elements) if (drop.test(e.name)) e.visibility = false; return j; };
   const only = (name, bone, without = /^$/) => { const j = structuredClone(lib[name]), item = findBone(j.outliner, bone); item.name = 'item'; item.children = item.children.filter((c) => !without.test(c.name)); j.outliner = [item]; j.animations = []; return j; };
   const M = {
-    deck: await add('deck', opts.day ? 'deck_day' : 'deck'), smelter: await add('smelter', 'smelter', PLACE.smelter, { json: bare('smelter', /^ore#/) }), assembler: await add('assembler', 'assembler', PLACE.assembler),
+    deck: await add('deck', opts.day ? 'deck_day' : 'deck'), smelter: await add('smelter', 'smelter', PLACE.smelter, { json: bare('smelter', /^ore(_ride)?#|^port_ore(#3[12]$|_slat#)/) }), assembler: await add('assembler', 'assembler', PLACE.assembler, { json: bare('assembler', /^port_in(#3[12]$|_slat#)/) }),
     feed_iron: await add('feed_iron', 'feed_iron', PLACE.iron), feed_lid: await add('feed_lid', 'feed_lid', PLACE.lids), store: await add('store', 'store', PLACE.store),
     table1: await add('table1', 'table', PLACE.s1, { under: true }), table3: await add('table3', 'table', PLACE.s3, { under: true }),
     iron: await add('iron', 'iron'), irons: await several('irons', 'iron', IRON.n), lids: await several('lids', 'lid', LID.n), ingot: await add('ingot', '', null, { json: only('smelter', 'out_item', /^out_(hot|warm)$/) }), crates: [],

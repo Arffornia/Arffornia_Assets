@@ -282,8 +282,9 @@ export const port = define('port', (b, name, o) => {
   if (why) throw new Error(`${name}: ${why}`);
   const p = declarePort(b, name, o), stem = `port_${name}`;
   if (cut) cutPlate(b, `${stem}#0`, p.block, o.face, p.at, o.depth, metal('gm', 1.5));
-  blockPart(b, stem, p.block, o.face, p.at, { clip: cut ? portBox(b, o.face, o.cell, o.depth) : p.clip, ...(o.kind === 'firebox' ? { keep: (el, i) => i !== 0 && i !== 5 } : {}) });
-  if (o.kind === 'item_in' || o.kind === 'fluid_out') allow(b, { a: `${stem}#*`, check: 'floating', why: 'a cube of the hand-placed block, drawn as in the block' });
+  const keep = { firebox: (el, i) => i !== 0 && i !== 5, item_in: (el, i) => !UNDER_BELT.includes(i) }[o.kind];
+  blockPart(b, stem, p.block, o.face, p.at, { clip: cut ? portBox(b, o.face, o.cell, o.depth) : p.clip, ...(keep ? { keep } : {}) });
+  if (o.kind === 'fluid_out') allow(b, { a: `${stem}#*`, check: 'floating', why: 'a cube of the hand-placed block, drawn as in the block' });
   if (o.kind === 'kinetic_in') {
     const f = framed(b, o.face, p.at), axis = f.axis('z');
     b.group(`${name}_gear`, p.at, () => blockPart(b, `${stem}_gear`, 'kinetic_input_port_gear', o.face, p.at));
@@ -291,7 +292,33 @@ export const port = define('port', (b, name, o) => {
     push(b, 'sources', { bone: `${name}_gear`, why: 'turned by the shaft the player connects' });
   }
   if (o.kind === 'firebox') fire(b, name, o.face, p.at);
+  if (o.kind === 'item_in') belt(b, name, o.face, p.at);
 });
+// The belt of the Item Input Port. The block paints it on rollers nearly flat, where a player standing below sees none of it. Here it
+// climbs at 45 degrees, and pale slats run up it under the rubber strips, on the bone `<name>_belt`. The slats are
+// alike: the bone goes one SLAT_STEP up and starts again, with the first slat behind the lip and the last behind the strips.
+export const SLAT_STEP = 2.6;
+const UNDER_BELT = [5, 13, 14, 15, 16], HEEL = [-6.5, 5], UP = Math.SQRT1_2;
+const rubber = { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, rgb(x === 0 || x === c.w - 1 ? 'st:2.5' : `gm:${(x + y * 2) % 5 === 0 ? 1.4 : 0.7}`)); } };
+const slat = { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, rgb(c.face === 'south' || c.face === 'down' ? 'st:2.5' : (x >> 1) % 3 === 1 ? 'st:5' : 'st:6')); } };
+// a point of the belt: `s` px up it from its heel, `n` px off its face
+export const onBelt = (s, n = 0) => [HEEL[0] + (s + n) * UP, HEEL[1] + (n - s) * UP];
+function belt(b, name, face, at) {
+  const f = framed(b, face, at);
+  // drawn lying flat, then tipped up: along the belt is -z, off its face is +y
+  const lying = (n, half, s, h, mat, more) => { const [y, z] = onBelt(0), o = [0, y, z]; f.box(n, [-half, y + h[0], z - s[1]], [half, y + h[1], z - s[0]], mat, { origin: o, rotation: [45, 0, 0], ...more }); };
+  lying(`port_${name}#31`, 5.4, [-0.2, 7.6], [-1, 0], rubber, { hide: ['down', 'north', 'east', 'west'] });
+  lying(`port_${name}#32`, 5.6, [-0.8, 0.6], [-1, 0.16], metal('st', 3.5), { hide: ['down'] });
+  f.group(`${name}_belt`, [0, ...onBelt(0)], () => [0, 1, 2].forEach((i) => lying(`port_${name}_slat#${i + 1}`, 4.9, [i * SLAT_STEP - 1.1, i * SLAT_STEP - 0.1], [-0.2, 0.8], slat, { hide: ['down'] })));
+  declare(b, 'joints', { [`${name}_belt`]: { type: 'free', light: true, drawing: true, why: 'the slats of the belt: all alike, so it starts again after one pitch' } });
+}
+// The belt runs during each [t0, t1] of a clip of L seconds, in whole pitches of about `beat` seconds
+export function beltTracks(b, name, o, L, spans = [[0, L]], beat = 0.5) {
+  const up = framed(b, o.face, [0, 0, 0]).dir([0, SLAT_STEP * UP, -SLAT_STEP * UP]), home = [0, 0, 0], keys = [];
+  for (const [t0, t1] of spans) { const n = Math.max(1, Math.round((t1 - t0) / beat)), T = (t1 - t0) / n; for (let i = 0; i < n; i++) keys.push([+(t0 + i * T).toFixed(4), home], [+(t0 + (i + 1) * T - 0.01).toFixed(4), up]); keys.push([+t1.toFixed(4), home]); }
+  if (!keys.length || keys[0][0] > 0) keys.unshift([0, home]); if (keys.at(-1)[0] < L) keys.push([L, home]);
+  return { [`${name}_belt`]: { position: keys.filter(([t], i) => !i || t > keys[i - 1][0]) } };
+}
 // The fire of the Firebox, with depth: a hearth set back, a bed of coals, and tongues of flame behind the bars, in three bones
 // that stretch and lean out of step.
 const FLAME = ['#fff0b0', '#ffd25e', '#ff9c2a', '#ee6418', '#b8320f'];
@@ -609,12 +636,13 @@ export const exhaustTracks = (b, name, o, L) => {
   return { [`${name}_lid`]: { rotation: keysOf((t) => f.dir([-open(t), 0, 0]), 0, L) } };
 };
 // A stop valve with a hand wheel, on a pipe that runs along x or z of the part. o: at (centre of the pipe), pipe (its name),
-// face (the wheel's side), r, wheel (half its width, r + 2.4). Animate `<name>_wheel` only if it opens in the clip, and then waive its `thin` warning
+// face (the wheel's side), r, wheel (half its width, r + 2.4), stem (0: how much further out the wheel stands, on a longer
+// spindle, when the pipe is out of sight). Animate `<name>_wheel` only if it opens in the clip, and then waive its `thin` warning
 export const valve = define('valve', (b, name, o) => {
-  const f = framed(b, o.face, o.at), r = o.r || 1.5, B = r + 1.3, W = o.wheel || r + 2.4, z = B + 1.8;
+  const f = framed(b, o.face, o.at), r = o.r || 1.5, B = r + 1.3, W = o.wheel || r + 2.4, z = B + 1.8 + (o.stem || 0);
   f.box(`${name}#1`, [-B, -B, -B], [B, B, B], metal('br', 3, rivets(3))); for (const s of [-1, 1]) f.box(`${name}#${s > 0 ? 3 : 2}`, [s * B, -r - 0.9, -r - 0.9], [s * (B + 1.2), r + 0.9, r + 0.9], metal('br', 4));
   f.box(`${name}#4`, [-1.6, -1.6, B], [1.6, 1.6, B + 1], metal('gm', 3));
-  f.group(`${name}_wheel`, [0, 0, z], () => {
+  f.group(`${name}_wheel`, [0, 0, o.stem ? B + 1 : z], () => { // a long spindle turns in the body, not at the wheel
     f.box(`${name}_wheel#1`, [-1, -1, B + 0.6], [1, 1, z + 1.4], metal('st', 5));
     const red = metal('rd', 3.5); [[-W, W - 1.5, W, W], [-W, -W, W, -W + 1.5], [-W, -W + 1.5, -W + 1.5, W - 1.5], [W - 1.5, -W + 1.5, W, W - 1.5]].forEach(([a, c, d, e], i) => f.box(`${name}_wheel#${2 + i}`, [a + (i < 2 ? 1 : 0), c, z - 0.5], [d - (i < 2 ? 1 : 0), e, z + 1], red));
     if (W > 3) { f.box(`${name}_wheel#6`, [-W + 1.5, -0.6, z - 0.2], [W - 1.5, 0.6, z + 0.7], red); f.box(`${name}_wheel#7`, [-0.6, -W + 1.5, z - 0.19], [0.6, W - 1.5, z + 0.69], red); } // a small wheel has no room for spokes
@@ -623,12 +651,14 @@ export const valve = define('valve', (b, name, o) => {
   allow(b, { a: `${name}#*`, b: `${o.pipe}#*`, check: 'overlap', why: 'the pipe runs through the valve' });
   push(b, 'contacts', { a: `${name}_wheel#1`, b: `${name}#*`, why: 'the stem turns in the body' });
 });
+// The wheel opens in the 0.4 s before each [t0, t1] the liquid runs, and closes in the 0.5 s after it
+export const valveTracks = (b, name, o, L, spans, turn = 270) => ({ [`${name}_wheel`]: { rotation: keysOf((t) => framed(b, o.face, [0, 0, 0]).dir([0, 0, turn * spans.reduce((k, [a, z]) => Math.max(k, Math.min(smooth((t - a + 0.4) / 0.4), 1 - smooth((t - z) / 0.5))), 0)]), 0, L) } });
 // A round dial with a needle. o: at (centre of its back, on a wall), face
 export const gauge = define('gauge', (b, name, o) => {
   const f = framed(b, o.face, o.at);
   f.box(`${name}#1`, [-4, -2.5, 0], [4, 2.5, 2.2], metal('br', 3.5)); f.box(`${name}#2`, [-2.5, -4, 0.01], [2.5, 4, 2.19], metal('br', 3.5)); f.box(`${name}#3`, [-3.4, -3.4, 0.02], [3.4, 3.4, 2.18], metal('br', 4));
   f.box(`${name}#4`, [-3, -3, 2.1], [3, 3, 2.5], { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const u = x - (c.w - 1) / 2, v = (c.h - 1) / 2 - y, q = Math.hypot(u, v); c.put(x, y, rgb(u > 2 && v > -1.5 ? 'rd:3.5' : v < -2 ? 'iv:3.5' : 'iv:5.5')); } } });
-  f.group(`${name}_needle`, [0, -0.6, 2.6], () => { f.box(`${name}_needle#1`, [-0.4, -1.2, 2.5], [0.4, 2.3, 2.9], metal('dk', 2)); f.box(`${name}_needle#2`, [-0.8, -1.4, 2.51], [0.8, 0.2, 3.1], metal('br', 5)); });
+  f.group(`${name}_needle`, [0, -0.6, 2.6], () => { f.box(`${name}_needle#1`, [-0.4, -1.2, 2.5], [0.4, 2.3, 2.9], metal('dk', 2)); f.box(`${name}_needle#2`, [-0.8, -1.4, 2.51], [0.8, 0.2, 3.1], metal('dk', 3)); });
   declare(b, 'joints', { [`${name}_needle`]: { type: 'revolute', axis: f.axis('z') } });
   allow(b, { a: `${name}_needle#*`, check: 'thin', why: 'a needle' });
 });

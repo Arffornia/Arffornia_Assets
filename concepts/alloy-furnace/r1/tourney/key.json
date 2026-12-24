@@ -1,0 +1,73 @@
+{
+ "candidates": {
+  "a": "/tmp/claude-1000/s/225773581382/scratchpad/alloy/c1/card_a.png",
+  "b": "/tmp/claude-1000/s/225773581382/scratchpad/alloy/c1/card_b.png",
+  "c": "/tmp/claude-1000/s/225773581382/scratchpad/alloy/c1/card_c.png",
+  "d": "/tmp/claude-1000/s/225773581382/scratchpad/alloy/c1/card_d.png"
+ },
+ "jobs": {
+  "0ff035e5": {
+   "A": "d",
+   "B": "a",
+   "pair": "a|d"
+  },
+  "1c173096": {
+   "A": "b",
+   "B": "d",
+   "pair": "b|d"
+  },
+  "3120feea": {
+   "A": "d",
+   "B": "b",
+   "pair": "b|d"
+  },
+  "34ab6266": {
+   "A": "a",
+   "B": "c",
+   "pair": "a|c"
+  },
+  "5d5b335e": {
+   "A": "d",
+   "B": "c",
+   "pair": "c|d"
+  },
+  "8fc82177": {
+   "A": "c",
+   "B": "b",
+   "pair": "b|c"
+  },
+  "9ddcbde7": {
+   "A": "b",
+   "B": "c",
+   "pair": "b|c"
+  },
+  "a12ae946": {
+   "A": "a",
+   "B": "d",
+   "pair": "a|d"
+  },
+  "aa5b1958": {
+   "A": "c",
+   "B": "a",
+   "pair": "a|c"
+  },
+  "cfc37ca4": {
+   "A": "b",
+   "B": "a",
+   "pair": "a|b"
+  },
+  "d1f4ac82": {
+   "A": "c",
+   "B": "d",
+   "pair": "c|d"
+  },
+  "e53e405b": {
+   "A": "a",
+   "B": "b",
+   "pair": "a|b"
+  }
+ },
+ "mode": "tournament",
+ "reference": "/tmp/claude-1000/s/225773581382/scratchpad/alloy/c1/card_ref_smelter_beehive_s3.png",
+ "seed": 1241708334
+}
