@@ -82,7 +82,7 @@ const floor = (b, mat) => { const S = 256; for (let x = WX; x < X1; x += S) for 
 // ------------------------------------------------------------------ the rooms
 const ROOMS = {
   // the menu's workshop made a building: dark stone, copper frames, light blocks and a beaten earth floor as in the menu, then
-  // brick, iron pillars and factory windows above, and one hearth to the right of the machines
+  // brick, iron pillars and factory windows above, and one hearth to the right of the machines, whose fire is drawn by stage.js because it moves
   atelier(b, day) {
     const top = FY + 256, mid = FY + 76, bays = [-16, 112, 240, 368, 496], zs = [-8, 120], win = (u) => [u + 38, u + 90, FY + 100, FY + 164, true], hearth = [254, 298, FY + 4, FY + 52, true];
     const stone = blocks(day ? ['#a0968e', '#c0b6ac', '#ccc3b9'] : ['#1d1b21', '#3a383f', '#47444a'], 16, 8), cap = blocks(day ? ['#948a82', '#b5aba1', '#bfb5ab'] : ['#17161a', '#322f36', '#3c3940'], 16, 8), upper = brick(day ? { ...LIME, pitch: 12, course: 6 } : { calm: 0.65, mean: '#6d3a2b', mortar: '#4a3129', pitch: 12, course: 6 });
@@ -97,7 +97,7 @@ const ROOMS = {
       panes(b, n, N ? 'x' : 'z', h[0], h[1], h[2], h[3]); put(b, `sill_${n}`, ...f(h[0] - 6, h[1] + 6, h[2] - 5, h[2] + 0.4, 3, -8), cap);
     };
     bays.forEach((u, i) => { bay(`x${i}`, u, true); ring(b, `ring${i}`, win(u)); }); zs.forEach((u, i) => bay(`z${i}`, u, false));
-    ring(b, 'ring_h', hearth); put(b, 'hearth_in', [hearth[0], FY, WZ - 16], [hearth[1], FY + 4, WZ + 5], bare); put(b, 'glow_hearth', [hearth[0], FY + 4, WZ - 15], [hearth[1], FY + 52, WZ - 14], world((p) => { const u = FL((p[0] - 276) / 3), y = FL((p[1] - FY - 4) / 3), tip = 9 - Math.abs(u) * 1.1 + (hsh(u, 1, 5) - 0.5) * 6; return y < tip * 0.35 ? '#ffc65c' : y < tip * 0.7 ? '#ee8226' : y < tip ? '#a83c12' : y > 12 ? '#24100c' : '#3a160e'; }), { hide: ['north'] }); for (const u of [260, 268, 276, 284, 292]) put(b, `grate${u}`, [u - 0.8, FY + 4, WZ + 0.5], [u + 0.8, FY + 18, WZ + 2], frame);
+    ring(b, 'ring_h', hearth); put(b, 'hearth_in', [hearth[0], FY, WZ - 16], [hearth[1], FY + 4, WZ + 5], bare); put(b, 'hearth_back', [hearth[0], FY + 4, WZ - 15.5], [hearth[1], FY + 52, WZ - 14.5], flat('#3a160e'), { hide: ['north'] }); for (const u of [260, 268, 276, 284, 292]) put(b, `grate${u}`, [u - 0.8, FY + 4, WZ + 0.5], [u + 0.8, FY + 18, WZ + 2], frame);
     pipe(b, 'main', [WX + 6, FY + 88, WZ + 10], [X1, FY + 88, WZ + 10], dull, 2, 64); pipe(b, 'drop', [348, FY, WZ + 10], [348, FY + 86, WZ + 10], dull, 1.8, 30);
     barrel(b, 'barrel1', WX + 14, 44); barrel(b, 'barrel2', WX + 14, 61); heap(b, 'ore', WX + 20, 92, 'cu', 0.9);
   },

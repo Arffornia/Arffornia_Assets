@@ -5,7 +5,7 @@ const F = ROOM.floor, warm = '#ffb468', fire = '#ff7a2a';
 const lantern = [[160, F + 12, 140], warm, 18, 9];
 export const ROOMS = {
   atelier: {
-    fade: [8, 12.5], stock: [],
+    fade: [8, 12.5], stock: [], hearth: { x: 276, y: F + 4, z: ROOM.z - 14, w: 44, h: 48 },
     lamps: [...[-16, 112, 368].map((x) => [[x + 64, F + 40, ROOM.z + 16], warm, 20, 9]), ...[-8, 120].map((z) => [[ROOM.x + 16, F + 40, z + 64], warm, 12, 9]), ...[-16, 112, 240, 368].map((x) => [[x, F + 96, ROOM.z + 25], warm, 16, 9]), ...[-8, 120].map((z) => [[ROOM.x + 25, F + 96, z], warm, 10, 9]), [[276, F + 22, ROOM.z + 14], fire, 20, 8], lantern],
     night: { hemi: 1.2, keyI: 2.6, rimI: 0.9, room: '#cbbfc1', pane: '#22334f' }, day: { hemi: 2.1, keyI: 3.0, rimI: 0.6, room: '#ffffff', pane: '#ffffff', lamps: 0.25 },
   },

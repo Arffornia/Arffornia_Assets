@@ -60,8 +60,19 @@ async function room(load, name, look, page, quiet, size) {
     if (!n.isMesh) return; const lit = /^glow|^pane/.test(n.name), wide = /^(back|side|floor|far|foot|cap|pillarz|pillar_z|pier_z|w?[xz]\d|sill|ring|pz|grate|lamp_z)/.test(n.name);
     n.material = [].concat(n.material).map((q) => melt(lit ? new THREE.MeshBasicMaterial({ map: q.map, color: n.name.startsWith('pane') ? theme.pane : '#ffffff' }) : Object.assign(q.clone(), { color: new THREE.Color(theme.room) }), look.fade, page, quiet, size)); n.castShadow = !lit && !wide; n.receiveShadow = !lit;
   });
-  merge(g); scene.add(g);
+  merge(g); scene.add(g); if (look.hearth) hearth(look.hearth);
   for (const [at, colour, power, reach] of look.lamps) { const l = new THREE.PointLight(colour, power * (theme.lamps ?? 1), reach, 2); l.position.set(...at.map((v) => v / 16)); scene.add(l); }
+}
+// The fire of the hearth: tongues of 4 px that change 6 times a second and start again with the loop
+let fire;
+function hearth({ x, y, z, w, h }) {
+  const cols = w / 4, rows = h / 4, d = new Uint8Array(cols * rows * 4), map = new THREE.DataTexture(d, cols, rows), m = new THREE.Mesh(new THREE.PlaneGeometry(w / 16, h / 16), new THREE.MeshBasicMaterial({ map })); map.colorSpace = THREE.SRGBColorSpace;
+  m.position.set(x / 16, (y + h / 2) / 16, (z + 0.2) / 16); scene.add(m);
+  fire = (t) => {
+    const beat = mod(Math.round(t * 60), T * 60) / 10, k = Math.floor(beat);
+    for (let i = 0; i < cols; i++) { const mid = Math.abs(i - (cols - 1) / 2), tip = 6.4 - mid * 0.9 + (hash(i * 7 + 1) - 0.5) * 2 + (hash(i * 13 + k * 31) - 0.5) * 3.4; for (let j = 0; j < rows; j++) d.set(j < tip * 0.35 ? [255, 198, 92, 255] : j < tip * 0.7 ? [238, 130, 38, 255] : j < tip ? [168, 60, 18, 255] : j > 9 ? [36, 16, 12, 255] : [58, 22, 14, 255], (j * cols + i) * 4); }
+    map.needsUpdate = true;
+  };
 }
 // Darker where two surfaces meet, then the room goes into the page colour towards the roof and far to the left, under the title
 function melt(m, [low, high], page, quiet, size) {
@@ -116,6 +127,6 @@ function puffs(s) {
   const age = L.fx.blow, x = L.place.assembler[0], z = L.place.assembler[1] + 8;
   fx.sparks.forEach((m, i) => { const k = L.fx.beat * 24 + i, life = 0.25 + hash(k + 2) * 0.3; m.visible = age < life; if (!m.visible) return; const a = hash(k) * 3.14, v = 16 + hash(k + 5) * 34; m.position.set((x + Math.cos(a) * v * age) / 16, (19 + (34 * hash(k + 7) + 8) * age - 110 * age * age) / 16, (z + Math.sin(a) * v * age) / 16); m.scale.setScalar((1.1 * (1 - age / life) + 0.35) / 16); });
 }
-function draw(t) { L.pose(t); for (const m of [L.M.iron, L.M.ingot]) { m.plane.normal.set(0, 0, 0).setComponent(m.clip ? m.clip[0] : 1, 1); m.plane.constant = m.clip ? -m.clip[1] / 16 : 1e3; } puffs(t); R.render(scene, cam); }
+function draw(t) { L.pose(t); for (const m of [L.M.iron, L.M.ingot]) { m.plane.normal.set(0, 0, 0).setComponent(m.clip ? m.clip[0] : 1, 1); m.plane.constant = m.clip ? -m.clip[1] / 16 : 1e3; } puffs(t); fire?.(t); R.render(scene, cam); }
 async function frame(t, type = 'image/png', q) { draw(t); const c = R.domElement, gl = R.getContext(); gl.finish(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); const blob = await new Promise((r) => c.toBlob(r, type, q)); const b = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); }
 window.LINE = { init, frame, draw, project: (p) => { const v = new THREE.Vector3(p[0] / 16, p[1] / 16, p[2] / 16).project(cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; } };
