@@ -1,0 +1,8 @@
+// node --test check.test.mjs : the checker finds what it must find
+import test from 'node:test'; import assert from 'node:assert/strict'; import { World } from './world.js'; import { PLACES, STAGES } from './scenes.js';
+const floor = () => new World(-1).fill('stone', 0, -1, 0, 6, -1, 6), finds = (f, re) => { const w = floor(); f(w); assert.match(w.check().join('\n'), re); };
+test('accepts every place and stage of the menu', () => { for (const f of [...Object.values(PLACES), ...Object.values(STAGES)]) assert.deepEqual(f().check(), []); });
+for (const [name, f, re] of [
+  ['a block joined to nothing', (w) => w.set('stone', 2, 3, 2), /flotte/], ['a block between two cells', (w) => w.set('stone', 2.5, 0, 2), /hors de la grille/], ['two blocks in one cell', (w) => w.set('stone', 2, 0, 2).set('dirt', 2, 0, 2), /dans stone/],
+  ['a lantern in the air', (w) => w.set('stone', 1, 0, 2).set('stone', 1, 1, 2).set('lantern', 2, 1, 2), /lanterne sans appui/], ['a chain hung from nothing', (w) => w.set('chain[axis=y]', 2, 0, 2), /chaîne/], ['a wall torch without a wall', (w) => w.set('wall_torch[facing=south]', 2, 0, 2), /accroché à rien/], ['half a door', (w) => w.set('oak_door[half=lower]', 2, 0, 2), /porte coupée/], ['a flower on stone', (w) => w.set('poppy', 2, 0, 2), /plante sans terre/],
+  ['a machine over a hole', (w) => w.machine('furnace', 5, 0, 2), /rien de plein/], ['a player off the ground', (w) => w.player('steve', 2.5, 0.5, 2.5), /pieds/], ['a player inside a block', (w) => w.set('stone', 2, 0, 2).player('steve', 2.5, 0, 2.5), /dans stone/], ['leaves without a tree', (w) => w.set('oak_leaves', 2, 0, 2), /feuille sans tronc/]]) test('reports ' + name, () => finds(f, re));
