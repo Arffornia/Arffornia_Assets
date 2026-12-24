@@ -38,8 +38,10 @@ export function paintTeam(px, W, slots, o) {
   const [r, g, b] = hex(o.color), pale = 0.2126 * r + 0.7152 * g + 0.0722 * b > 140, art = EMBLEMS[o.emblem][1], text = cleanName(o.letters).slice(0, 3);
   for (const [k, [x0, y0, w, h]] of Object.entries(slots)) { if (!k.startsWith('ink_')) continue;
     const put = (x, y, v) => { const i = ((y0 + y) * W + x0 + x) * 4; px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = v ? 255 : 0; }; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(x, y, 0);
-    if (k === 'ink_letters') { const z = 3, a = (w - (text.length * 6 - 1) * z) >> 1, c = (h - 7 * z) >> 1; [...text].forEach((ch, n) => { for (let i = 0; i < 5; i++) { const v = parseInt(F[ch].slice(i * 2, i * 2 + 2), 16); for (let j = 0; j < 7; j++) if ((v >> j) & 1) for (let q = 0; q < z * z; q++) put(a + (n * 6 + i) * z + (q % z), c + j * z + Math.floor(q / z), 235); } }); continue; }
-    const z = Math.floor(Math.min(w, h) / 12), a = (w - 12 * z) >> 1, c = (h - 12 * z) >> 1; for (let y = 0; y < 12 * z; y++) for (let x = 0; x < 12 * z; x++) if (art[Math.floor(y / z) * 12 + Math.floor(x / z)] === '#') put(a + x, c + y, 235);
+    // centred on what is drawn, not on the grid of the letter or of the emblem
+    const dots = k.startsWith('ink_letters') ? [...text].flatMap((ch, n) => [0, 1, 2, 3, 4].flatMap((i) => [0, 1, 2, 3, 4, 5, 6].filter((j) => (parseInt(F[ch].slice(i * 2, i * 2 + 2), 16) >> j) & 1).map((j) => [n * 6 + i, j]))) : [...art].flatMap((c, i) => (c === '#' ? [[i % 12, Math.floor(i / 12)]] : []));
+    const z = k.startsWith('ink_letters') ? 3 : Math.floor(Math.min(w, h) / 12), mid = (i, size) => { const v = dots.map((d) => d[i]), lo = Math.min(...v), hi = Math.max(...v) + 1; return Math.round((size - (hi + lo) * z) / 2); }, a = mid(0, w), c = mid(1, h);
+    for (const [x, y] of dots) for (let q = 0; q < z * z; q++) put(a + x * z + (q % z), c + y * z + Math.floor(q / z), 235);
   }
   return pale ? '#2a2c36' : '#f3ead4';
 }
