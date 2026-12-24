@@ -52,7 +52,8 @@ CHROME_PATH=$(command -v google-chrome-stable) tools/scenes/website-hero/build.s
    for browsers without an AV1 decoder, and the first frame as the still (poster and reduced motion). Widths:
    wide 3840, 2560 and 1920; tall 1248 and 832.
 
-Copy `out/website-hero/hero/*` to Arffornia_Website `public/images/hero/` to publish, and bump `hero_version` in its
+Copy `out/website-hero/hero/beehive` to Arffornia_Website `public/images/hero/beehive` to publish (the
+site no longer shows `kiln`; `line` comes from `tools/scenes/assembly-line/build.sh hero`), and bump `hero_version` in its
 `config/site.php` so browsers drop the old files. Everything under `out/` is
 ignored: the repo's size policy (docs/SPEC.md D3) keeps video out of git here.
 
