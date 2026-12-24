@@ -11,6 +11,7 @@ export const VIEWS = {
   early: { yaw: 27, pitch: 31, target: MID, height: 22, offset: [0, -4.2] },
   splash: { yaw: 27, pitch: 31, target: MID, height: 21.6, offset: [4.3, -1.7] },
   title: { yaw: 40, pitch: 30, target: MID, height: 23, offset: [-8.4, 3.8] },
+  launcher: { yaw: 36, pitch: 31, target: MID, height: 22.2, offset: [11.2, -3.2] },
   hero: { yaw: 36, pitch: 31, target: MID, height: 17, offset: [7.1, -1.3] },
   tall: { yaw: 40, pitch: 31, target: MID, height: 17, offset: [0, -1.4] },
   login: { yaw: 52, pitch: 31, target: MID, height: 25, offset: [-0.4, -1.8] },

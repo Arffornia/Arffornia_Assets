@@ -17,4 +17,5 @@ test('an item that pops into view at the loop join is caught, one that comes fro
   assert.deepEqual(jumps(line((t) => Math.sin(Math.PI * t)), o), []);
   const found = jumps(line((t) => t), o); assert.equal(found.length, 2); assert.match(found[0], /iron0 vanishes in plain view at 2\.000 s \(loop join\)/); assert.match(found[1], /iron0 appears in plain view at 2\.000 s \(loop join\)/);
   assert.equal(jumps(line((t) => -5 + t), o).length, 0);
+  assert.equal(jumps(line((t) => t * 0.03), { ...o, fps: 400 }).length, 2);
 });

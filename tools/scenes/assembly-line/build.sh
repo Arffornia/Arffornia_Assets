@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every file each place needs, into out/assembly-line/ (not in git: docs/SPEC.md D3 keeps video out of the repo).
-# Usage: tools/scenes/assembly-line/build.sh [hero] [login] [splash] [banner] [game]   (all by default; CHROME_PATH on NixOS)
+# Usage: tools/scenes/assembly-line/build.sh [hero] [launcher] [login] [splash] [banner] [game]   (all by default; CHROME_PATH on NixOS)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
@@ -27,14 +27,18 @@ still() { # <frames> <fps> <page colour> <WxH> <out>
   magick "$F/$1/$(printf 'f%04d.png' "$(awk "BEGIN{print int($STILL*$2)}")")" -background "#$3" -flatten -filter Lanczos -resize "$4!" -quality 84 "$5"
 }
 
-hero() { # Arffornia_Website public/images/hero/line/, and Arffornia_Launcher src/renderer/src/assets/hero/line*
+hero() { # Arffornia_Website public/images/hero/line/
   for theme in night day; do
     local dir=$OUT/website/line bg=${PAGE[$theme]}; [ "$theme" = day ] && dir=$dir/day; mkdir -p "$dir"
     frames "hero-$theme" hero 1920x800 "$theme" 15; frames "tall-$theme" tall 624x480 "$theme" 15
     for s in 3840x1600 2560x1066 1920x800; do video "hero-$theme" 15 "$bg" $s "$dir/wide-${s%x*}.webm" "${AV1[@]}"; video "hero-$theme" 15 "$bg" $s "$dir/wide-${s%x*}.mp4" "${H264[@]}"; still "hero-$theme" 15 "$bg" $s "$dir/wide-${s%x*}.webp"; done
     for s in 1248x960 832x640; do video "tall-$theme" 15 "$bg" $s "$dir/tall-${s%x*}.webm" "${AV1[@]}"; video "tall-$theme" 15 "$bg" $s "$dir/tall-${s%x*}.mp4" "${H264[@]}"; still "tall-$theme" 15 "$bg" $s "$dir/tall-${s%x*}.webp"; done
   done
-  mkdir -p "$OUT/launcher"; for e in mp4 webp; do cp "$OUT/website/line/wide-1920.$e" "$OUT/launcher/line.$e"; cp "$OUT/website/line/day/wide-1920.$e" "$OUT/launcher/line-day.$e"; done
+}
+launcher() { # Arffornia_Launcher src/renderer/src/assets/hero/line*: above the news, which starts at 70 % of the window
+  mkdir -p "$OUT/launcher"
+  for theme in night day; do local name=line; [ "$theme" = day ] && name=line-day
+    frames "launcher-$theme" launcher 1920x800 "$theme" 15; video "launcher-$theme" 15 "${PAGE[$theme]}" 1920x800 "$OUT/launcher/$name.mp4" "${H264[@]}"; still "launcher-$theme" 15 "${PAGE[$theme]}" 1920x800 "$OUT/launcher/$name.webp"; done
 }
 login() { # keycloak-theme-arffornia src/login/assets/da/
   mkdir -p "$OUT/login"
@@ -54,6 +58,6 @@ game() { # Arffornia_Mods, first window and title screen: exact tile layers, 10 
   frames early early 854x480 night 10; python3 "$HERE/tiles.py" "$F/early" "$OUT/game/early" --width 1281 --every 1
   frames title title 960x540 night 10; python3 "$HERE/tiles.py" "$F/title" "$OUT/game/title" --width 1920 --every 1
 }
-for what in ${*:-hero login splash banner game}; do "$what"; done
+for what in ${*:-hero launcher login splash banner game}; do "$what"; done
 rm -rf "$F"
 find "$OUT" -type f -printf '%s %P\n' | sort -k2

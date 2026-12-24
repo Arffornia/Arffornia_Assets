@@ -31,4 +31,4 @@ node tools/scenes/assembly-line/render.mjs out/line --view hero --size 960x400 -
 ```
 
 The loop lasts 10 s and the machines turn twice in it. The written size is twice `--size`.
-Views: `wide`, `early`, `splash`, `title`, `hero`, `tall`, `login`, `banner`. No glow, no bloom, no belt.
+Views: `wide`, `early`, `splash`, `title`, `launcher`, `hero`, `tall`, `login`, `banner`, `card_smelter`, `card_assembler`, `card_crates`. No glow, no bloom, no belt.

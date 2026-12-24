@@ -12,6 +12,7 @@ import { solve } from './arm.js';
 const DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../scenes/assembly-line');
 const load = async (n) => { const j = JSON.parse(fs.readFileSync(path.join(DIR, `${n}.bbmodel`), 'utf8')); return { ...j, textures: [] }; };
 const SEAT = 0.35, CLIP = -15.4;
+const JUMP_FPS = 400; // the longest step allowed is that of the fastest item, 0.65 px here: a coarser clock would let small jumps through
 export async function check({ fps = 20 } = {}) {
   const L = await create(load), out = new Map(), say = (k, v, t, unit = 'px') => { const c = out.get(k); if (!c || v > c.v) out.set(k, { v, t, unit }); };
   // cylinders
@@ -30,7 +31,7 @@ export async function check({ fps = 20 } = {}) {
     B.sort((a, b) => a.lo[0] - b.lo[0]);
     for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length && B[j].lo[0] < B[i].hi[0]; j++) { const a = B[i], b = B[j]; if (a.lo[1] >= b.hi[1] || b.lo[1] >= a.hi[1] || a.lo[2] >= b.hi[2] || b.lo[2] >= a.hi[2]) continue; if (skip(a.q, b.q) || eaten(a, b) || eaten(b, a) || (/^pit/.test(a.q.n.name) && b.q.m.under) || (/^pit/.test(b.q.n.name) && a.q.m.under)) continue; if (a.q.m === b.q.m && sameLink(a.q.n, b.q.n)) continue; const d = depth(a, b); const lim = jawOk(a.q, b.q) || jawOk(b.q, a.q) ? 0.6 : SEAT; if (d > lim) say([a, b].map((k) => `${k.q.m.label}:${k.q.n.name}`).sort().join(' x '), d, t); }
   }
-  for (const j of jumps(L, { T, fps: Math.max(40, fps), kindOf, gates: GATES })) say(j, 1, 0, '');
+  for (const j of jumps(L, { T, fps: JUMP_FPS, kindOf, gates: GATES })) say(j, 1, 0, '');
   return [...out].sort((a, b) => b[1].v - a[1].v);
 }
 // what a machine swallows is cut at the bottom of its mouth, as the stage draws it

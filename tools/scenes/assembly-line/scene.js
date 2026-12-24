@@ -24,9 +24,10 @@ export const GATES = [
   { why: 'in the closed throat under the hatch of the Assembler', at: [PLACE.assembler[0] - 32, 30, PLACE.assembler[1] + 6], half: [3, 2.5, 3] },
   { why: 'under the press, between its dies: the hot ingot becomes a gear', at: [PLACE.assembler[0] + 16, 18.5, PLACE.assembler[1] + 6], half: [1, 1, 1] },
 ];
-// what an item is, for the check that nothing teleports: the ingot becomes a gear under the press, so they are one kind
+// what an item is, for the check that nothing teleports
 export const kindOf = (label) => {
-  if (/^smelter:out_item$|^assembler:preview_item_slot_\d$|^(ingot|gear)\w*$/.test(label)) return 'part';
+  if (/^smelter:out_item$|^assembler:preview_item_slot_[01]$|^ingot\w*$/.test(label)) return 'ingot';
+  if (/^assembler:preview_item_slot_2$|^gear\w*$/.test(label)) return 'gear';
   return { iron: 'iron', irons: 'iron', lid: 'lid', lids: 'lid', crate: 'crate', pallet: 'pallet', table: 'table' }[label.replace(/\d+$/, '')] || null;
 };
 
