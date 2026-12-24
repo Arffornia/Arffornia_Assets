@@ -9,7 +9,7 @@ four kilns of 3 x 3 x 3, one to sixteen blocks of channel). `node tools/pix/allo
 | Part | Module | Cell |
 |---|---|---|
 | Kiln, one per metal | `alloy_kiln`, `_tin`, `_zinc` (only the colour of the melt and of the ingots changes) | 3 x 3 x 3, tap to the north |
-| Channel | `alloy_runner` (straight), `alloy_runner_corner`; `runner(b, metal, arms)` draws every other junction | the block at the height of the pot, its pier in the block below |
+| Channel | `alloy_runner` (straight), `alloy_runner_corner`, `alloy_runner_exit` (no pier, above the chute when a fourth kiln stands on that side); `runner(b, metal, arms)` draws every other junction | the block at the height of the pot, its pier in the block below |
 | Pot | `alloy_pot` | the crucible's block, the output port in the block below, the stirrer in the block above |
 | For the structure of today | `alloy_kiln_today` (output port on the west side), `alloy_pot_today` (closed mould at its foot) | same cells |
 
@@ -27,5 +27,7 @@ Copper glows, tin (232 °C) and zinc (420 °C) melt below red heat and stay silv
 
 Clips: `idle`, `start`, `working`, `stop`, `jam` then `blocked` (output full: the last ingot stays on the chute), and the fire's own
 `fire`, `light`, `die`, `cold` on the kiln. All parts share the same clock, so they are started together.
+
+Band and lintel of each kiln take the colour of its metal. The mod picks that texture by ingredient.
 
 The brick is one constant, `BRICK` in `alloy_parts.mjs`. The kit draws it: the brick of Assets#58 comes with the kit, nothing to change here.

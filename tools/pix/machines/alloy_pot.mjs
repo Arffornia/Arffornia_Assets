@@ -5,12 +5,12 @@ import { exitTracks, HIDDEN, itemExit, keysOf, metal, plated, rivets, SHOWN } fr
 import { hsh } from '../pix.mjs';
 import { BLEND, brass, ease, held, iron, L, melt, METALS, off, once, paint, POUR, PUSH, RUN, steel, upTo } from './alloy_parts.mjs';
 
-export const OUT = { face: 'south', cell: [0, 0], closing: 'curtain', item: { size: [5.6, 2.2, 4.4], metal: ['br', 4], hot: true } };
-const FEED = { west: 'copper', east: 'tin', north: 'zinc' };
+export const OUT = { face: 'south', cell: [0, 0], closing: 'curtain', item: { size: [8, 2.4, 4.4], metal: ['br', 4.4] } };
+const FEED = { west: 'copper', east: 'tin', north: 'zinc', south: 'copper' };
 const LOW = -3.2, SIDES = { north: ([x, y, z]) => [x, y, z], south: ([x, y, z]) => [-x, y, -z], west: ([x, y, z]) => [z, y, -x], east: ([x, y, z]) => [-z, y, x] };
 
 export const metaOf = (today) => ({
-  title: 'Alloy Furnace, pot', note: 'Mixes the metals of the kilns and casts the alloy. Tier 1.', footprint: [1, 1], height: 3, tier: 1, density: true,
+  title: 'Alloy Furnace, pot', note: 'Mixes the metals of the kilns and casts the alloy. Tier 1.', footprint: [1, 1], height: 4, tier: 1, density: true,
   process: [{ name: 'pot', parts: ['bowl#*', 'bath#*'] }, { name: 'stirrer', parts: ['stirrer#*'] }, { name: 'siphon', parts: ['siphon#*', 'pour#*'] }, { name: 'output', parts: [today ? 'mould#*' : 'port_out#*'] }],
   sources: [{ bone: 'stir', why: 'a wheel of slanted vanes turned by the hot air that rises from the bath, like the smoke jack of an old kitchen' }],
   joints: {
@@ -40,9 +40,9 @@ export function pot(b, { today = false } = {}) {
   }
   // ---------------------------------------------------------------- the pot on its two posts and two short feet
   const X = 16;
-  for (const [i, [x, z, y]] of [[1, -1, 36], [-1, 1, 36], [-1, -1, 21.4]].entries()) b.box(`post${i}`, [Math.min(x * 5, x * 7.8), X, Math.min(z * 5, z * 7.8)], [Math.max(x * 5, x * 7.8), y, Math.max(z * 5, z * 7.8)], iron, { hide: ['down'] });
+  for (const [i, [x, z, y]] of [[1, -1, 43], [-1, 1, 43], [-1, -1, 21.4]].entries()) b.box(`post${i}`, [Math.min(x * 5, x * 7.8), X, Math.min(z * 5, z * 7.8)], [Math.max(x * 5, x * 7.8), y, Math.max(z * 5, z * 7.8)], iron, { hide: ['down'] });
   // a real hollow: the level of the metal is seen to rise and fall in it
-  const R = 7.2, half = R * Math.tan(Math.PI / 8), iron2 = metal('gm', 2.4, (s, f) => { if (f === 'up') return; s.shr(0, 0, s.w, 2, 2).shr(0, 2, s.w, 1, -1).shr(0, s.h - 1, s.w, 1, -0.8); });
+  const R = 7.6, half = R * Math.tan(Math.PI / 8), iron2 = metal('gm', 2.4, (s, f) => { if (f === 'up') return; s.shr(0, 0, s.w, 2, 2).shr(0, 2, s.w, 1, -1).shr(0, s.h - 1, s.w, 1, -0.8); });
   for (let i = 0; i < 8; i++) b.box(`bowl#${i + 1}`, [-half, 20.4 + (i % 2) * 0.01, R - 1.6], [half, 27.6 - (i % 2) * 0.01, R], iron2, { hide: ['east', 'west', 'down'], ...(i ? { origin: [0, 20, 0], rotation: [0, i * 45, 0] } : {}) });
   for (const i of [0, 1]) b.box(`bowl#${9 + i}`, [-5, 20.2 + i * 0.01, -5], [5, 21.4 - i * 0.01, 5], metal('gm', 1.4), { origin: [0, 20, 0], ...(i ? { rotation: [0, 45, 0] } : {}) });
   // ---------------------------------------------------------------- the siphon, on the free corner in front
@@ -55,15 +55,17 @@ export function pot(b, { today = false } = {}) {
     b.box('pour#2', [S - 0.5, 23, S - 0.5], [S + 1.06, 28.2, S + 0.5], melt('alloy'), { hide: ['west', 'north', 'south', 'up', 'down'] }); b.box('pour#3', [S - 0.5, 23, S - 0.5], [S + 0.5, 28.2, S + 1.06], melt('alloy'), { hide: ['west', 'north', 'east', 'up', 'down'] }); // seen through the slot of the tube
   });
   // ---------------------------------------------------------------- the bath, its level and its colours
-  b.group('bath', [0, 26.4, 0], () => { for (const i of [0, 1]) b.box(`bath#${i + 1}`, [-4.8, 25.9, -4.8], [4.8, 26.9 - i * 0.02, 4.8], paint((x, y, c) => METALS.alloy[hsh(x >> 1, y >> 1, c.seed) < 0.3 ? 1 : 2]), { hide: ['down', 'north', 'south', 'east', 'west'], ...(i ? { origin: [0, 26, 0], rotation: [0, 45, 0] } : {}) }); });
+  b.group('bath', [0, 26.4, 0], () => { for (const i of [0, 1]) b.box(`bath#${i + 1}`, [-5.2, 25.9, -5.2], [5.2, 26.9 - i * 0.02, 5.2], paint((x, y, c) => METALS.alloy[hsh(x >> 1, y >> 1, c.seed) < 0.3 ? 1 : 2]), { hide: ['down', 'north', 'south', 'east', 'west'], ...(i ? { origin: [0, 26, 0], rotation: [0, 45, 0] } : {}) }); });
   // ---------------------------------------------------------------- what turns: wheel, shaft, paddle
-  b.box('beam#1', [-9.2, 36, -1.7], [9.2, 38.6, 1.7], metal('gm', 4, rivets(4)), { origin: [0, 36, 0], rotation: [0, 45, 0] }); b.box('beam#2', [-2.6, 35.4, -2.6], [2.6, 39.2, 2.6], metal('gm', 4.6));
-  b.group('stir', [0, 37, 0], () => {
-    b.box('stirrer#1', [-1.5, 22.4, -1.5], [1.5, 46.6, 1.5], steel); b.box('stirrer#2', [-3.8, 22.6, -1.1], [3.8, 28.6, 1.1], metal('gm', 4));
-    b.box('stirrer#3', [-2.2, 40.6, -2.2], [2.2, 44.4, 2.2], brass);
-    for (let i = 0; i < 6; i++) { const a = i * 60, t = (a * Math.PI) / 180, m = [Math.cos(t) * 4.6, 42.4, -Math.sin(t) * 4.6]; b.box(`stirrer#${4 + i}`, [m[0] - 2.7, 41.6, m[2] - 2.3], [m[0] + 2.7, 43.2, m[2] + 2.3], metal('br', 3.6), { origin: m, rotation: [32, a, 0] }); }
-    b.group('streaks', [0, 26.5, 0], () => { b.box('streak#1', [-3.7, 26.92, -3.7], [3.7, 27.1, 3.7], streaks(0), { hide: ['down', 'north', 'south', 'east', 'west'] }); b.box('streak#2', [-3.7, 26.91, -3.7], [3.7, 27.08, 3.7], streaks(Math.PI / 4), { origin: [0, 26.4, 0], rotation: [0, 45, 0], hide: ['down', 'north', 'south', 'east', 'west'] }); });
+  b.box('beam#1', [-9.2, 43, -1.7], [9.2, 45.6, 1.7], metal('gm', 4, rivets(4)), { origin: [0, 43, 0], rotation: [0, 45, 0] }); b.box('beam#2', [-2.6, 42.4, -2.6], [2.6, 46.6, 2.6], metal('gm', 4.6));
+  b.group('stir', [0, 44, 0], () => {
+    b.box('stirrer#1', [-1.5, 22.4, -1.5], [1.5, 58, 1.5], steel); b.box('stirrer#2', [-3.8, 22.6, -1.1], [3.8, 28.6, 1.1], metal('gm', 4));
+    b.box('stirrer#3', [-2.4, 48.4, -2.4], [2.4, 55.4, 2.4], brass);
+    for (let i = 0; i < 6; i++) { const a = i * 60, t = (a * Math.PI) / 180, m = [Math.cos(t) * 4.5, 52, -Math.sin(t) * 4.5]; b.box(`stirrer#${4 + i}`, [m[0] - 2.7, 51.2, m[2] - 3], [m[0] + 2.5, 52.8, m[2] + 3], metal('br', 3.6), { origin: m, rotation: [42, a, 0] }); }
+    b.group('streaks', [0, 26.5, 0], () => { b.box('streak#1', [-4, 26.92, -4], [4, 27.1, 4], streaks(0), { hide: ['down', 'north', 'south', 'east', 'west'] }); b.box('streak#2', [-4, 26.91, -4], [4, 27.08, 4], streaks(Math.PI / 4), { origin: [0, 26.4, 0], rotation: [0, 45, 0], hide: ['down', 'north', 'south', 'east', 'west'] }); });
   });
+  // the hot air that turns the wheel, seen as it goes up
+  b.meta.fx = [...(b.meta.fx || []), { id: 'heat', kind: 'steam', at: [0, 28, 0], anims: ['working'], color: '#e9e2d6', rise: 34, spread: 7, life: 1.8, count: 12, size: 0.75 }];
   // ---------------------------------------------------------------- the metal that falls from each runner; the mod shows the sides that have one
   for (const [side, name] of Object.entries(FEED)) {
     const T = SIDES[side], box = (n, f, t, more) => { const p = T(f), q = T(t); b.box(`spill_${side}#${n}`, p.map((v, i) => Math.min(v, q[i])), p.map((v, i) => Math.max(v, q[i])), melt(name, side === 'east' || side === 'west' ? 'x' : 'y'), more); };

@@ -13,7 +13,9 @@ export const METALS = {
   copper: ['#a8340f', '#df5d18', '#f98f2e', '#ffc06a'], tin: ['#8b9a9f', '#b4c2c5', '#d6e0e0', '#f6faf8'], zinc: ['#5f7797', '#86a1c2', '#afc8e2', '#e2eefb'], alloy: ['#bd6416', '#e8952a', '#fbbf4c', '#ffe79c'],
 };
 export const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-export const paint = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const col = rgb(pick(x, y, c)); c.put(x, y, col); c.glow(x, y, col); } } });
+// how much light a melt gives in the dark: tin and zinc only shine by what falls on them
+const LIGHT = Object.fromEntries(Object.entries(METALS).flatMap(([name, tones]) => tones.map((t) => [t, name === 'tin' || name === 'zinc' ? 0.42 : 1])));
+export const paint = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const tone = pick(x, y, c), col = rgb(tone); c.put(x, y, col); c.glow(x, y, col.map((v) => v * LIGHT[tone])); } } });
 // long streaks along the flow, a brighter core. `along` is the texel axis the metal runs on
 export const melt = (name, along = 'y') => paint((x, y, c) => {
   const [u, v, W] = along === 'y' ? [x, y, c.w] : [y, x, c.h], edge = W > 3 && (u === 0 || u === W - 1), h = hsh(u, Math.floor((v + u * 3) / 4), c.seed);
