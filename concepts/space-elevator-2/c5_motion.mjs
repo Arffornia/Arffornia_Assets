@@ -146,10 +146,12 @@ export function idlePose(fill, time = 0, load = 0, level = 2) {
   if (busy) {
     const y = u < 0.3 ? mix(high, low, ramp(u, 0.08, 0.29)) : u < 0.9 ? mix(low, row, ramp(u, 0.33, 0.62)) : mix(row, high, ramp(u, 0.93, 1));
     const z = u < 0.3 ? mix(i ? at : PARK_Z, zs, ramp(u, 0, 0.1)) : mix(zs, at, ramp(u, 0.64, 0.82)), slew = A * (ramp(u, 0, 0.1) - ramp(u, 0.46, 0.63)), yaw = STAND_YAW[id] * (ramp(u, 0, 0.1) - ramp(u, 0.46, 0.63));
-    crane(o, L, { hookY: y, z, slew, twist: yaw - slew }); const grab = u >= 0.31 && u < 0.86; o.sling = show(grab);
+    crane(o, L, { hookY: y, z, slew, twist: yaw - slew }); const grab = u >= 0.31; o.sling = show(grab);
     if (grab) { const q = slew * RAD, d = z - GZ; o[`pal${id}`] = { p: [d * Math.sin(q) - STANDS[id][0], y - low, GZ + d * Math.cos(q) - STANDS[id][1]], r: [0, yaw - STAND_YAW[id], 0] }; }
   } else { crane(o, L, { swing: Math.sin(time * 0.9) * 0.5, z: done ? 74 : PARK_Z }); o.sling = show(false); }
-  stands(o, L, f, done ? trips : busy ? i + (u >= 0.86 ? 1 : 0) : 0);
+  stands(o, L, f, done ? trips : busy ? i : 0);
+  // at the door the goods slide off the pallet, which the crane then takes away empty
+  if (busy && u >= 0.86) for (let j = 0; j < 3; j++) o[`unit${id}_${j}`] = { ...o[`unit${id}_${j}`], ...show(false) };
   for (let k = 0; k < 12; k++) { const r = L.stands.indexOf(Math.floor(k / 3)), here = r >= 0 && (done || r < i || (r === i && u >= 0.86)); o[`load${k}`] = { p: [0, 0, here && r === i && !done ? 56.5 * (1 - ramp(u, 0.86, 0.94)) : 0], ...show(here) }; }
   const open = 1 - ramp(K, 0.99, 0.9999); o.door_r = { r: [0, 112 * open, 0] }; o.door_l = { r: [0, -112 * open, 0] }; o.lever = { r: [-28, 0, 0] };
   return { bones: o, sig: { frost: frostOf(L, lin(f, 0.02, 1), 0.96, 0.95 - 0.55 * f), cd: 10, wait: 10, grime: 0, ready: done ? 1 : 0, vent: 0.25 + 0.75 * f, flames: [], heat: 0, flood: 0, siren: 0, holdLight: open, armLight: 0, guide: 0, work: busy ? 1 : 0.35, water: 0 } };

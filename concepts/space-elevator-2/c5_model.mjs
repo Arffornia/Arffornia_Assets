@@ -125,7 +125,7 @@ export function trench(b, T) {
 }
 
 export const aim = (on, at, yaw, tilt) => { const r = Math.PI / 180, d = [Math.sin(yaw * r) * Math.cos(tilt * r), -Math.sin(tilt * r), Math.cos(yaw * r) * Math.cos(tilt * r)]; return { on, at: at.map((v, i) => v + d[i] * 5), dir: d.map((v) => Math.round(v * 1000) / 1000) }; };
-export const flood = (b, T, n, x, y, z, yaw, tilt) => { b.group(`fl_${n}`, [x, y, z], () => { b.box(`fl_case${n}`, [x - 13, y - 8, z - 5], [x + 13, y + 8, z + 4], T.plate); for (const q of [-1, 1]) b.box(`lit_fl${n}${q}`, [x + q * 6.3 - 5, y - 5.5, z + 3.6], [x + q * 6.3 + 5, y + 5.5, z + 5.4], X.lampW); }, [tilt, yaw, 0]); meta.anchors.floods.push(aim(n[0] === 'h' ? 'tw_top' : null, [x, y, z], yaw, tilt)); };
+export const flood = (b, T, n, x, y, z, yaw, tilt) => { b.group(`fl_${n}`, [x, y, z], () => { b.box(`fl_case${n}`, [x - 13, y - 8, z - 5], [x + 13, y + 8, z + 4], T.plate); for (const q of [-1, 1]) b.box(`lit_fl${n}${q}`, [x + q * 6.3 - 5, y - 5.5, z + 3.6], [x + q * 6.3 + 5, y + 5.5, z + 5.4], X.lampW, { hide: ['north'] }); }, [tilt, yaw, 0]); meta.anchors.floods.push(aim(n[0] === 'h' ? 'tw_top' : null, [x, y, z], yaw, tilt)); };
 // What stands on the last bay and rises with it: winch house, crane, lamps, the column of the wait.
 function head(b, T) {
   const f = GZ + GM;
