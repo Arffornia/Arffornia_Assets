@@ -769,6 +769,22 @@
    ]
   },
   {
+   "name": "clamp_l1",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "clamp_l0",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
    "name": "soot_l",
    "parent": "booster_l",
    "levels": [
@@ -858,6 +874,22 @@
    ],
    "turnedBy": [
     "gf_yaw_r3"
+   ]
+  },
+  {
+   "name": "clamp_r1",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "clamp_r0",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
    ]
   },
   {

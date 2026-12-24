@@ -22,8 +22,8 @@ for (const L of [0, 1, 2, 3]) {
   const G = timing(1, L), at = (t) => ({ level: L, grade: 1, t });
   jobs.push([{ level: L, grade: null, fill: 0, load: 0 }, L > 1 ? [...wide, ...walk, ...deck, ...gal, ...near] : [...wide, ...walk, ...near]], [{ level: L, grade: null, fill: 0.5, load: 0 }, [...wide, ...yard(L)]], [{ level: L, grade: null, fill: 1, load: 0 }, [...wide, ...yard(L), ...near]], ...(L % 2 ? [0.4, 0.73] : [0.1, 0.13, 0.38, 0.42, 0.64, 0.73, 0.98, 1]).map((load) => [{ level: L, grade: null, fill: 1, load }, [...wide, ...near]]));
   jobs.push(...[G.I - 1, G.I + 1].map((t) => [at(t), wide]), [{ ...at(G.F + 6) }, [...wide, ...deck, ...gal]], [{ ...at(G.F + 4.7), on: 'ship' }, [...around(16, 12), ...ring(11, 26, 12, 40)].map(([e, t]) => [[e[0], e[1] + 14, e[2]], [t[0], t[1] + 14, t[2]]])]);
-  for (const t of [...(G.C ? [G.C - 3, G.C - 0.6, G.C + 3, G.hug + 12, G.hug + 25] : []), G.S - 3, G.S - 0.8, G.S + 0.6, G.S + 3, (G.down[0] + G.down[1]) / 2]) jobs.push([at(t), [...high(L), ...ring(26, 30, 12, 30)]]);
-  if (G.C) for (const on of ['r', 'l']) for (const t of [G.Ts + 2, G.C - 8]) jobs.push([{ ...at(t), on }, around(13, 12)]);
+  for (const t of [...(G.C ? [G.C - 3, G.C - 0.6, G.C + 3, G.hug[0] + 6, G.hug[1] + 1, G.hug[1] + 5] : []), G.S - 3, G.S - 0.8, G.S + 0.6, G.S + 3, (G.down[0] + G.down[1]) / 2]) jobs.push([at(t), [...high(L), ...ring(26, 30, 12, 30)]]);
+  if (G.C) for (const on of ['r', 'l']) for (const t of [G.Ts + 2, G.Ts + 7, G.C - 8]) jobs.push([{ ...at(t), on }, around(13, 12)]);
 }
 const page = process.argv[2], br = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-angle=vulkan', '--enable-gpu', '--ignore-gpu-blocklist'] }), pg = await br.newPage(); pg.on('pageerror', (e) => console.error(e.message));
 await pg.addInitScript(() => { window.SHOT = true; }); await pg.goto('file://' + path.resolve(page)); await pg.waitForFunction(() => window.FUSEE?.ready); await pg.evaluate(() => { Object.assign(window.FUSEE.S, { flights: 20, stages: 5 }); window.FUSEE.wear(); });

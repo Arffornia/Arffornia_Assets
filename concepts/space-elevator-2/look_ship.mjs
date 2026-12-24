@@ -98,9 +98,9 @@ export function lookBooster(b, s) {
     b.group(`bt_${k}`, [x, P(217), 0], () => {
       cyl(b, `b_neck${k}`, c, P(217), P(222), RB, B.skin, q); cyl(b, `b_collar${k}`, c, P(222), P(246), RB - 0.5, ribs('tnk', 2), q); cyl(b, `b_top${k}`, c, P(246), P(B.nose[0]), RB, B.top, q); nose(b, `b_nose${k}`, c, P(B.nose[0]), P(B.nose[1]), RB, B.noseSkin, B.nose[2], -s * (B.lean || 0));
       for (const i of range(4)) { const a = 45 + i * 90; b.group(`gf_yaw_${k}${i}`, [x, P(252), 0], () => { b.box(`gf_root${k}${i}`, [x - 4, P(246), RB - 1], [x + 4, P(251), RB + 1.8], flat('gun', 2), { hide: ['north'] }); b.group(`gridfin_${k}${i}`, [x, P(252), RB + 2], () => b.box(`gf${k}${i}`, [x - 9, P(252), RB - 0.2], [x + 9, P(270), RB + 2.2], fin(B.fins))); }, [0, a, 0]); }
-      for (const z of [-11, 11]) b.box(`b_link${k}${z}`, [x - s * (RB - 1), P(217), z - 1.5], [s * (R + 0.8), P(220), z + 1.5], flat('tnk', 2), { hide: EW });
+      b.group(`clamp_${k}1`, [x, P(218), 0], () => { for (const z of [-11, 11]) b.box(`b_link${k}${z}`, [x - s * (RB - 1), P(217), z - 1.5], [s * (R + 0.8), P(220), z + 1.5], flat('tnk', 2), { hide: EW }); });
     });
-    for (const z of [-9, 9]) b.box(`b_strut${k}${z}`, [x - s * (RB - 1), P(56), z - 1.5], [s * (rCore + 0.8), P(60), z + 1.5], flat('tnk', 2), { hide: EW });
+    b.group(`clamp_${k}0`, [x, P(58), 0], () => { for (const z of [-9, 9]) b.box(`b_strut${k}${z}`, [x - s * (RB - 1), P(56), z - 1.5], [s * (rCore + 0.8), P(60), z + 1.5], flat('tnk', 2), { hide: EW }); });
     b.box(`decal_emblem_b${k}`, [x - 6.4, P(250), RB - 0.5], [x + 6.4, P(263), RB + 0.4], X.blank, { hide: ['north', ...EW, ...UD] }); { const e = b.elements.at(-1); e.from[1] = P(190); e.to[1] = P(203); }
     b.group(`soot_${k}`, [x, PAD, 0], () => B.base ? cone(b, `soot_b${k}`, c, P(46), P(110), B.base + 0.3, B.base - (B.base - RB) * 0.25 + 0.3, grime(false), { hide: UD }) : cyl(b, `soot_b${k}`, c, P(46), P(110), RB + 0.3, grime(false), q)); b.group(`soot2_${k}`, [x, PAD, 0], () => cyl(b, `soot_t${k}`, c, P(100), P(150), (B.base ? 20 : RB + 0.3), grime(true), q));
     b.group(`frost_${k}`, [x, FROST.boost[0], 0], () => cyl(b, `frost_b${k}`, c, FROST.boost[0], FROST.boost[0] + FROST.boost[1], B.base ? 20 : RB + 0.2, rime, q));
