@@ -6,7 +6,7 @@
 // at the height of the tap, the ore port over it, the flue at the back right.
 import { addRamp, GLOW, hsh, RAMPS } from '../pix.mjs';
 import { brickAt, HIDDEN, metal, rivets, SHOWN, texelWorld } from '../kit.mjs';
-import { build as world } from './smelter_beehive_s3.mjs';
+import { build as world, SOOT } from './smelter_beehive_s3.mjs';
 
 addRamp('firebrick', ['#2c1d17', '#5a3c2e', '#8a6248', '#b48a66', '#d8b890'], null);
 addRamp('coal', ['#08080a', '#141416', '#232326', '#36363b', '#55555c'], null);
@@ -18,9 +18,9 @@ export const meta = {
 };
 
 // [name, y0, y1, half width, corner cut, half width of the hollow, seed], the courses of the world model
-const COURSES = [['drum', 3, 21, 16, 8, 11, 2], ['dome_1', 21, 27, 15.4, 7.7, 10.5, 3], ['dome_2', 27, 33, 14.2, 7.1, 9.7, 4], ['dome_3', 33, 39, 12.4, 6, 8.4, 5]];
+const COURSES = [['drum', 3, 21, 16, 8, 11, 2], ['dome_1', 21, 27, 15.4, 7.7, 10.5, 23], ['dome_2', 27, 33, 14.2, 7.1, 9.7, 24], ['dome_3', 33, 39, 12.4, 6, 8.4, 25]];
 const HOOPS = [[19.2, 16, 8, 1.6], [31.3, 14.2, 7.1, 1.5]];
-const REDRAWN = /^(drum|dome_\d|hoop_\d)#/, FRONT = /^(port_fire|fire_|slag|hot_)/, MADE = /^(out_item|out_hot|out_warm|out_pusher)/;
+const REDRAWN = /^(plinth|drum|dome_\d|hoop_\d|arch_\w+)#/, FRONT = /^(port_fire|fire_|slag|hot_)/, MADE = /^(out_item|out_hot|out_warm|out_pusher)/;
 
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const paint = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const p = pick(x, y, c), colour = Array.isArray(p) && typeof p[0] === 'string' ? hexRgb(RAMPS[p[0]][Math.max(0, Math.min(4, p[1]))]) : p; c.put(x, y, colour); } } });
@@ -47,7 +47,7 @@ export function build(b, P) {
     c.put(x, y, typeof q[0] === 'string' ? hexRgb(RAMPS[q[0]][q[1]]) : q);
   } } });
   const course = ([name, y0, y1, r, cut, w, seed], part) => {
-    const C = { name, from: [-r, y0, -r], to: [r, y1, r], cut, palette: 'orange', seed }, zc = r - cut, s = cut / Math.SQRT2, t = (r - w) / Math.SQRT2 + 0.05, m = r - cut / 2;
+    const C = { name, from: [-r, y0, -r], to: [r, y1, r], cut, palette: 'orange', seed, soot: SOOT }, zc = r - cut, s = cut / Math.SQRT2, t = (r - w) / Math.SQRT2 + 0.05, m = r - cut / 2;
     const put = (n, from, to, faces, o = {}) => { const el = { from, to, ...o }; b.box(`${name}_${part}#${n}`, from, to, wall(C, el, { down: 'in', ...faces }), o); };
     const slab = (n, x, z, a) => put(n, [x - s, y0 + 0.01, z - t], [x + s, y1 - 0.02, z], { north: 'in' }, { origin: [x, y0, z], rotation: [0, a, 0], hide: ['east', 'west'] });
     if (part === 'back') {
@@ -69,11 +69,11 @@ export function build(b, P) {
     if (part === 'back') { put(1, [-zc - 0.1, y, -w], [zc + 0.1, y + h, -r], {}); put(2, [-w, y, -zc], [-r, y + h, zc], {}); put(3, [r, y, -zc], [w, y + h, zc], {}); slab(4, m, -m, 135); slab(5, -m, -m, 225); }
     else { put(1, [-zc - 0.1, y, r], [zc + 0.1, y + h, w], {}); slab(2, m, m, 45); slab(3, -m, m, 315); }
   };
-  COURSES.forEach((c) => course(c, 'back')); course(COURSES[3], 'front'); // the top course stays whole: it hides the underside of the ore port
+  COURSES.forEach((c) => course(c, 'back')); course(COURSES.at(-1), 'front'); // the top course stays whole: it hides the underside of the ore port
   HOOPS.forEach((h, i) => hoop(h, i, 'back'));
   // drawn once more, see-through, while the screen opens
   b.group('shell_front', [0, 3, 8], () => {
-    COURSES.slice(0, 3).forEach((c) => course(c, 'front')); HOOPS.forEach((h, i) => hoop(h, i, 'front'));
+    COURSES.slice(0, -1).forEach((c) => course(c, 'front')); HOOPS.forEach((h, i) => hoop(h, i, 'front'));
     for (const [name, rest] of front.filter(([n]) => !/^(fire_flame|hot_)/.test(n))) b.box(name, ...rest);
     b.group('fire_front', [0, 5.6, 14.6], () => { for (const [name, rest] of front.filter(([n]) => /^(fire_flame|hot_)/.test(n))) b.box(name, ...rest); });
   });
