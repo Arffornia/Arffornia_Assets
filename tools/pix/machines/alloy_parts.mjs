@@ -15,7 +15,8 @@ export const METALS = {
 export const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 // how much light a melt gives in the dark: tin and zinc only shine by what falls on them
 const LIGHT = Object.fromEntries(Object.entries(METALS).flatMap(([name, tones]) => tones.map((t) => [t, name === 'tin' || name === 'zinc' ? 0.42 : 1])));
-export const paint = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const tone = pick(x, y, c), col = rgb(tone); c.put(x, y, col); c.glow(x, y, col.map((v) => v * LIGHT[tone])); } } });
+// `lit` is the light of colours that are not a melt: hot iron gives its own, a skin of set metal gives none
+export const paint = (pick, lit = 1) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const tone = pick(x, y, c), col = rgb(tone); c.put(x, y, col); c.glow(x, y, col.map((v) => v * (LIGHT[tone] ?? lit))); } } });
 // long streaks along the flow, a brighter core. `along` is the texel axis the metal runs on
 export const melt = (name, along = 'y') => paint((x, y, c) => {
   const [u, v, W] = along === 'y' ? [x, y, c.w] : [y, x, c.h], edge = W > 3 && (u === 0 || u === W - 1), h = hsh(u, Math.floor((v + u * 3) / 4), c.seed);
@@ -25,11 +26,11 @@ export const iron = metal('gm', 3.5, rivets(6)), steel = metal('st', 4, rivets(6
 
 // ------------------------------------------------------------------ one casting, 10 s: the time of a craft (200 ticks)
 export const L = 10;
-export const RUN = [0.3, 3.9]; // the kilns give their metal
-export const BLEND = [3.9, 5.1]; // the streaks boil into one colour
-export const COOL = [5.2, 7]; // the alloy sets: glow, then dull red, then dark
-export const FALL = [7, 7.3]; // the set alloy drops into the port
-export const PUSH = 7.4;
+export const RUN = [0.3, 3.5]; // the kilns give their metal
+export const BLEND = [3.5, 4.7]; // the streaks boil into one colour
+export const COOL = [4.8, 6.2]; // the alloy sets: glow, then dull red, then dark
+export const FALL = [6.2, 6.5]; // the set alloy drops into the port
+export const PUSH = 6.5, FOOT = 8.1; // the ingot goes out, and is at the foot of the chute: the tray takes it over
 // How long the fire takes to light or die, and when the pusher is home again. All parts share these lengths and stay together
 export const WARM = 2, JAM = 9.7;
 export const off = { scale: [[0, HIDDEN], [1, HIDDEN]] }, on = { scale: [[0, SHOWN], [1, SHOWN]] };

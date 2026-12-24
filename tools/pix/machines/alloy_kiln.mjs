@@ -75,7 +75,7 @@ export function kiln(b, name, { today = false } = {}) {
 
 function clips(b, today) {
   const flicker = (D) => ({ scale: Array.from({ length: D * 4 + 1 }, (_, i) => [i / 4, [1, i % (D * 4) ? 0.88 + 0.12 * hsh(i, 1, 3) : 1, 1]]) }), glow = (track) => (today ? {} : { glow: track });
-  const melted = { scale: [[0, HIDDEN], [RUN[0] - 0.01, HIDDEN], [RUN[0], [0.5, 0.1, 1]], [RUN[0] + 0.4, SHOWN], ...Array.from({ length: 8 }, (_, i) => [1 + i * 0.4, [0.94 + 0.06 * hsh(i, 2, 5), 0.96 + 0.04 * hsh(i, 1, 5), 1]]), [RUN[1] - 0.5, [0.8, 0.9, 1]], [RUN[1], [0.4, 0.1, 1]], [RUN[1] + 0.05, HIDDEN], [L, HIDDEN]] };
+  const melted = { scale: [[0, HIDDEN], [RUN[0] - 0.01, HIDDEN], [RUN[0], [0.5, 0.1, 1]], [RUN[0] + 0.4, SHOWN], ...Array.from({ length: 8 }, (_, i) => [1 + i * 0.4, [0.94 + 0.06 * hsh(i, 2, 5), 0.96 + 0.04 * hsh(i, 1, 5), 1]]).filter(([t]) => t < RUN[1] - 0.55), [RUN[1] - 0.5, [0.8, 0.9, 1]], [RUN[1], [0.4, 0.1, 1]], [RUN[1] + 0.05, HIDDEN], [L, HIDDEN]] };
   b.anim('working', L, { ...fireTracks('fire', L), melt: melted, charge: on, ...glow(flicker(L)) });
   once(b, 'start', WARM, { melt: off, charge: on });
   once(b, 'stop', WARM, { melt: off, charge: on });
