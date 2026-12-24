@@ -11,16 +11,18 @@ import { create, smelt, T } from './scene.js';
 // third number is 1. The line itself is never touched.
 // yaw 0 looks at the front, target and height in blocks; offset moves the picture right and down, in blocks
 const MID = [9.7, 1.6, 2.2];
+// the angle of the other scenes of the site and the launcher (website-hero/factory.js PITCH); the banner follows its own drawn grid, 30 degrees on screen
+const ISO = { yaw: 45, pitch: 31.7 };
 export const VIEWS = {
   wide: { yaw: 27, pitch: 32, target: MID, height: 13 },
-  early: { yaw: 27, pitch: 31, target: MID, height: 22, offset: [0, -4.2] },
-  splash: { yaw: 27, pitch: 31, target: MID, height: 21.6, offset: [4.3, -1.7] },
-  title: { yaw: 40, pitch: 30, target: MID, height: 23, offset: [-8.4, 3.8] },
-  launcher: { yaw: 36, pitch: 31, target: MID, height: 22.2, offset: [11.2, -3.2], quiet: [0.3, 0.45, 0] },
-  hero: { yaw: 36, pitch: 31, target: MID, height: 17, offset: [7.1, -1.3], quiet: [0.4, 0.56, 1] },
-  tall: { yaw: 40, pitch: 31, target: MID, height: 17, offset: [0, -1.4], quiet: [-1, 0, 1] },
-  login: { yaw: 52, pitch: 31, target: MID, height: 25, offset: [-0.4, -1.8] },
-  banner: { yaw: 27, pitch: 29, target: MID, height: 16, offset: [-0.2, 0.5] },
+  early: { ...ISO, target: MID, height: 23.4, offset: [0, -4.2] },
+  splash: { ...ISO, target: MID, height: 23, offset: [4.3, -1.7] },
+  title: { ...ISO, target: MID, height: 23.6, offset: [-8.4, 3.8] },
+  launcher: { ...ISO, target: MID, height: 23.2, offset: [11.2, -3.2], quiet: [0.3, 0.45, 0] },
+  hero: { ...ISO, target: MID, height: 18, offset: [7.1, -1.3], quiet: [0.4, 0.56, 1] },
+  tall: { ...ISO, target: MID, height: 17.6, offset: [0, -1.4], quiet: [-1, 0, 1] },
+  login: { ...ISO, target: MID, height: 25.8, offset: [-0.4, -1.8] },
+  banner: { yaw: 45, pitch: 35.264, target: MID, height: 19, offset: [-0.2, 0.3] },
   // close-ups for the launcher's "Did you know?" card
   card_smelter: { yaw: 8, pitch: 24, target: [3.6, 1.6, 0.6], height: 4.8 },
   card_assembler: { yaw: 12, pitch: 24, target: [9.3, 1.6, 0.6], height: 4.4 },
