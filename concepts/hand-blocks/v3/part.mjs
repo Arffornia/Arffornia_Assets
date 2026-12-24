@@ -48,7 +48,7 @@ export function prune(p) {
 // a child model can swap that part's look alone
 // fit: the smallest square texture that holds the block, in place of 256
 export function writePart(pack, name, part, { quiet, fit } = {}) {
-  if (fit) for (const size of [64, 128]) try { return write(pack, name, part, size, quiet); } catch (e) { if (e.message !== 'atlas full') throw e; }
+  if (fit) for (const size of [64, 128, 192]) try { return write(pack, name, part, size, quiet); } catch (e) { if (e.message !== 'atlas full') throw e; }
   return write(pack, name, part, 256, quiet);
 }
 function write(pack, name, part, size, quiet) {

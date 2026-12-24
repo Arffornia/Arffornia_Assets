@@ -40,8 +40,8 @@ export function slider(p, [x0, z0, x1, z1], y0, y1, spans, r, k, skin, more = {}
 export const pane = (p, from, to, streaks) => p.box(from, to, 'bl', 5, { flat: true, ghost: true, dense: 2, skip: ['south', 'up', 'down', 'east', 'west'], paint: (s) => { s.rect(0, 0, s.w, s.h, '-'); for (const [x, y, n] of streaks) for (let i = 0; i < n; i++) s.rect(x - i, y + i, 2, 1, 'bl:6'); } });
 
 const wall = (s) => { // riveted plates of the back wall, darker towards the roof
-  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, `st:${1.8 + y * 0.17 - (x % 4 === 3 ? 0.8 : 0)}`);
-  for (let x = 1; x < s.w; x += 4) s.px(x, 1, 'st:3.5').px(x, s.h - 2, 'st:4');
+  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) s.px(x, y, `st:${0.8 + y * 0.13 - (x % 4 === 3 ? 0.8 : 0)}`);
+  for (let x = 1; x < s.w; x += 4) s.px(x, 1, 'st:2').px(x, s.h - 2, 'st:3');
 };
 const courses = (s, d) => { // small bricks: a light row, a dark joint every other texel
   if (d === 'up') { s.rect(0, 0, s.w, s.h, 'brick:3.4'); return; }
@@ -62,12 +62,12 @@ function kiln(p, working) {
   p.box([7.8, 4.2, 5.72], [10.8, 7.05, 5.78], 'gm', 0, { flat: true, skip: ['south', 'up', 'down', 'east', 'west'], paint: (s) => s.rect(0, 0, s.w, s.h, working ? 'rd:1' : 'dk:0') });
   if (working) [[7.9, 5.1, 0.9, 1.5, 0], [9.8, 5.15, 0.9, 1.3, 5], [8.8, 4.9, 1, 1.1, 3], [8.9, 5.3, 1, 1.8, 6]].forEach(([x, z, w, h, first]) => slider(p, [x, z, x + w, z + 0.38], 4.7, 7.2, Array.from({ length: 16 }, (_, f) => { const lick = [0, 0.5, 0.5, 1, 0.5, 0, 0, 0.5][((f >> 1) + first) % 8]; return [4.7, 4.7 + Math.min(2.5, Math.round((h - 0.3 + lick) * 2) / 2)]; }), 'or', 4, (s, d, row, rows) => s.rect(0, 0, s.w, s.h, ['rd:3', 'or:3.5', 'or:4.5', 'or:5.5', 'or:6'][Math.min(4, Math.round(row / Math.max(1, rows - 1) * 4))]), { light: 15 }));
   // the tap and its mould
-  p.box([3.6, 6.4, 5.4], [5.8, 7, 8], 'or', 4).box([3, 4.2, 4.6], [5.8, 5.2, 7.2], 'st', 4);
+  p.box([3.6, 6.4, 5.4], [5.8, 7, 8], working ? 'or' : 'gm', 4).box([3, 4.2, 4.6], [5.8, 5.2, 7.2], 'st', 4);
   p.box([3.5, 5.15, 5.1], [5.3, 5.4, 6.7], working ? 'or' : 'dk', working ? 5 : 1, { flat: true, skip: ['south', 'down'], ...(working ? { light: 14, animated: ['up', 'north'], paint: (s, d, f) => s.rect(0, 0, s.w, s.h, `or:${[4, 4, 4.5, 4.5, 5, 5, 5.5, 5.5, 5.5, 5, 5, 4.5, 4.5, 4, 4, 4][f]}`) } : { paint: (s) => s.rect(0, 0, s.w, s.h, 'dk:1') }) });
 }
 
 // height of the ram above its lowest point, in half pixels: it waits, drops, holds, climbs back
-const STROKE = [6, 6, 6, 5, 3, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6], HIT = 5, FED = 1;
+const STROKE = [4, 4, 4, 4, 2, 0, 0, 0, 0, 0, 1, 1, 2, 3, 3, 4], HIT = 5, FED = 1;
 // everything stands low: the player looks down into the window, its lintel hides the top third
 function press(p, working) {
   const F = working ? STROKE.map((_, f) => f) : [0], low = 5.2, up = (f) => low + STROKE[f] / 2;
@@ -75,18 +75,21 @@ function press(p, working) {
   p.box([5, 4, 4.7], [11, 4.7, 10.4], 'st', 5, { paint: on({ north: (s) => bolts(s, [[1, 0], [4, 0]], 'st', 2) }) }); // the anvil
   // four guide columns, two in front and two behind, with their collars
   for (const x of [3.3, 11.3]) for (const z of [5.2, 9.2]) {
-    p.box([x, 4, z], [x + 1.4, 10.2, z + 1.4], 'st', 4, { skip: ['up', 'down'], paint: (s) => { s.rect(0, 0, s.w, s.h, 'st:4.5'); for (let y = 1; y < s.h; y += 3) s.rect(0, y, s.w, 1, 'st:5.5'); } });
+    p.box([x, 4, z], [x + 1.4, 11, z + 1.4], 'st', 4, { skip: ['up', 'down'], paint: (s) => { s.rect(0, 0, s.w, s.h, 'st:4.5'); for (let y = 1; y < s.h; y += 3) s.rect(0, y, s.w, 1, 'st:5.5'); } });
     p.box([x - 0.4, 4, z - 0.4], [x + 1.8, 4.72, z + 1.8], 'gm', 5);
   }
   // the crown, with the cylinder that pushes the ram standing out of it in front
-  p.box([2.7, 10.2, 5], [13.3, 12.4, 11.2], 'gm', 4.5, { paint: on({ north: (s) => bolts(s, [[1, 0], [9, 0]], 'gm', 6), down: (s) => s.rect(0, 0, s.w, s.h, 'gm:2') }) });
-  p.box([5.9, 9.7, 5.4], [10.1, 10.2, 9.6], 'br', 4, { paint: on({ down: (s) => s.rect(0, 0, s.w, s.h, 'br:2') }) });
-  // the ram: a polished rod and a heavy painted head that rides on the columns, as on the real press
+  p.box([2.7, 11, 5], [13.3, 12.9, 11.2], 'gm', 4, { paint: on({ north: (s) => bolts(s, [[1, 0], [9, 0]], 'gm', 6), down: (s) => s.rect(0, 0, s.w, s.h, 'gm:2') }) });
+  p.box([5.9, 10.7, 5.4], [10.1, 11, 9.6], 'br', 4, { paint: on({ down: (s) => s.rect(0, 0, s.w, s.h, 'br:2') }) });
+  // the ram: a polished rod and a heavy head of dark steel with a copper band, which rides on the columns. Orange is kept for the hot part
   const span = (a, b) => F.map((f) => [up(f) + a, up(f) + b]);
-  slider(p, [7, 6, 9, 8], low + 1.5, 9.7, F.map((f) => (up(f) + 1.5 < 9.7 ? [up(f) + 1.5, 9.7] : null)), 'st', 5, (s, d) => { if (d === 'north') s.px(0, 0, 'st:6').px(1, 0, 'st:4'); });
-  slider(p, [4.9, 4.6, 11.1, 9.6], low + 0.5, low + 5, span(0.5, 2), 'or', 3.5, (s, d, row) => { if (d === 'north' && row === 1) s.px(1, 0, 'or:5.5').px(s.w - 2, 0, 'or:5.5'); if (d === 'north' && row === 2) s.shr(0, 0, s.w, 1, -0.5); });
-  for (const x of [2.9, 10.9]) slider(p, [x, 4.8, x + 2.2, 7], low + 1, low + 5, span(1, 2), 'br', 4); // bushes round the front columns
-  slider(p, [5.7, 5.2, 10.3, 9], low, low + 4, span(0, 0.5), 'st', 5.5); // the bright die under the head
+  slider(p, [6.9, 5.9, 9.1, 8.1], low + 2.5, 10.7, span(2.5, 0).map(([lo]) => [lo, 10.7]), 'st', 5.5, (s, d) => { if (d === 'north') s.px(0, 0, 'st:6').px(1, 0, 'st:4'); });
+  slider(p, [4.9, 4.6, 11.1, 9.6], low + 0.5, low + 4.5, span(0.5, 2.5), 'st', 2.5, (s, d, row) => {
+    if (d === 'up') { s.rect(0, 0, s.w, s.h, 'st:3').rect(0, 0, s.w, 1, 'st:3.5'); return; } if (d === 'down') return;
+    s.rect(0, 0, s.w, s.h, ['st:4', 'cu:4.5', 'cu:3', 'st:2'][row]); if (row === 1 && d === 'north') s.px(1, 0, 'cu:6').px(s.w - 2, 0, 'cu:6');
+  });
+  for (const x of [2.9, 10.9]) slider(p, [x, 4.8, x + 2.2, 7], low + 1, low + 4.5, span(1, 2.5), 'st', 4); // bushes round the front columns
+  slider(p, [5.7, 5.2, 10.3, 9], low, low + 2.5, span(0, 0.5), 'st', 5.5); // the bright die under the head
   if (!working) return;
   // a hot blank on the anvil: tall until the die lands, a wide plate after
   slider(p, [6.8, 6, 9.2, 8.4], 4.7, 6.7, F.map((f) => (f >= FED && f < HIT ? [4.7, 6.2] : null)), 'or', 5, (s, d, row) => { if (d !== 'up') s.rect(0, 0, s.w, s.h, `or:${row ? 4.5 : 5.5}`); }, { light: 15 });

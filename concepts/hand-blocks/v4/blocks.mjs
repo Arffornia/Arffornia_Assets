@@ -136,25 +136,24 @@ function valve(p, { open } = {}) {
   // a glass sleeve on each side of the body: still and dark when shut, bubbles run through when open
   if (open) p.anim = { frames: 8, meta: { frametime: 2 } };
   for (const x of [2.4, 10.6]) p.box([x, 5, 5], [x + 3, 11, 11], 'vd', 1, { flat: true, skip: ['east', 'west', 'south'], ...(open ? { animated: ['north', 'up'] } : {}), paint: (s, d, f = 0) => {
-    s.rect(0, 0, s.w, s.h, open ? 'vd:2.5' : 'vd:0.5').rect(0, 0, s.w, 1, open ? 'vd:3.5' : 'vd:1.5').rect(0, s.h - 1, s.w, 1, open ? 'vd:1.5' : 'vd:0').rect(0, 1, s.w - 1, 1, open ? 'iv:6' : 'vd:3');
+    s.rect(0, 0, s.w, s.h, open ? 'gn:3' : 'vd:0.5').rect(0, 0, s.w, 1, open ? 'gn:4' : 'vd:1.5').rect(0, s.h - 1, s.w, 1, open ? 'gn:2' : 'vd:0').rect(0, 1, s.w - 1, 1, open ? 'iv:6' : 'vd:3');
     if (open) for (const [y, o] of [[3, 0], [4, 5], [2, 3]]) { const at = (f + o) % 8; if (at < s.w) s.px(d === 'north' ? s.w - 1 - at : at, y, 'iv:5'); }
   } });
-  // the body: a barrel between two rings
-  pipeX(p, 6, 5.8, 10.2, 'gm', 3, 0.94, [], cast);
+  // the body: a barrel between two rings, its front one plain dark plate so that the wheel stands out
+  pipeX(p, 6, 5.8, 10.2, 'gm', 2.5, 0.94, [], cast);
   for (const x of [5.4, 9.8]) pipeX(p, 6, x, x + 0.8, 'st', 3.5);
-  // the bonnet: a plate on four nuts, a packing gland, a stem
-  p.box([5.3, 4.9, 2.6], [10.7, 11.1, 3.4], 'gm', 2.5, { skip: ['south'] }).box([4.9, 5.3, 2.61], [11.1, 10.7, 3.4], 'gm', 2.5, { skip: ['south'] });
-  for (const x of [5.8, 10.2]) for (const y of [5.8, 10.2]) hex(p, x, y, 2.6, 'st', 5);
-  p.box([6.8, 6.8, 2], [9.2, 9.2, 2.6], 'cu', 3.5, { skip: ['south'] });
+  const plain = on({ north: (s) => s.rect(0, 0, s.w, s.h, 'gm:1').rect(0, 0, s.w, 1, 'gm:2') });
+  p.box([4.2, 3.6, 2.6], [11.8, 12.4, 3.4], 'gm', 2, { paint: plain }).box([3.6, 4.2, 2.61], [12.4, 11.8, 3.4], 'gm', 2, { paint: plain });
+  p.box([6.8, 6.8, 2], [9.2, 9.2, 2.6], 'gm', 3, { skip: ['south'] });
   // the wheel: a thick rim, four spokes, a hub with its nut. A quarter of a turn shuts it, half of that shows
   ring(p, 8, 8, 6, 0.5, 1.9, 'rd', 3.5, [4.4, 4.4, 3.8, 2.6], (s, d, m, side) => {
     if (d !== 'north') return; if (m > 5) s.rect(1, 0, s.w - 3, 1, 'rd:5'); if (m > 3 && m < 4 && side < 0) s.px(0, 0, 'st:5.5'); if (m > -1 && m < 1 && side > 0) s.px(s.w - 1, 1, 'st:5').px(s.w - 1, 2, 'st:4.5'); // paint gone where the hands hold it
   });
   const rot = open ? undefined : { origin: [8, 8, 1.2], axis: 'z', angle: 45 };
   p.box([3.2, 7.1, 0.75], [12.8, 8.9, 1.65], 'rd', 4, { rot, skip: ['east', 'west'] }).box([7.1, 3.2, 0.74], [8.9, 12.8, 1.66], 'rd', 3.5, { rot, skip: ['up', 'down'] });
-  p.box([6.4, 6.4, 0.4], [9.6, 9.6, 2], 'rd', 4.5, { paint: on({ north: (s) => s.px(2, 2, 'rd:2') }) }).box([7.1, 7.1, 0], [8.9, 8.9, 0.4], 'br', 4.5, { skip: ['south'], paint: on({ north: (s) => s.px(0, 0, 'br:6').px(1, 1, 'br:3') }) });
-  // the pointer on the roof: along the pipe it is open, across it is shut
-  p.box([6.7, 13.6, 6.7], [9.3, 14.2, 9.3], 'st', 4.5).box(open ? [4, 14.2, 7.1] : [7.1, 14.2, 4], open ? [12, 15.4, 8.9] : [8.9, 15.4, 12], 'iv', 4.5, { paint: on({ up: (s) => s.px(s.w >> 1, s.h >> 1, 'st:3') }) });
+  p.box([6.4, 6.4, 0.4], [9.6, 9.6, 2], 'rd', 4.5, { paint: on({ north: (s) => s.px(2, 2, 'rd:2') }) }).box([7.1, 7.1, 0], [8.9, 8.9, 0.4], open ? 'gn' : 'br', 4, { skip: ['south'] });
+  // the pointer on the roof: green along the pipe, it is open; red across it, it is shut
+  p.box([6, 13.6, 6], [10, 14.1, 10], 'st', 4.5).box(open ? [2.4, 14.1, 6.6] : [6.6, 14.1, 2.4], open ? [13.6, 16, 9.4] : [9.4, 16, 13.6], open ? 'gn' : 'rd', 3.5, { paint: on({ up: (s) => s.rect((s.w >> 1) - 1, (s.h >> 1) - 1, 2, 2, 'st:3').px((s.w >> 1) - 1, (s.h >> 1) - 1, 'st:5') }) });
 }
 function gauge(p, { level = 0 } = {}) {
   line(p, 4.6);
@@ -167,7 +166,7 @@ function gauge(p, { level = 0 } = {}) {
   const lit = level ? { light: 11, shaded: true } : {}; // gas in the line: the dial is lit
   p.box([3, 3, 2.2], [13, 13, 2.59], 'iv', 4, { flat: true, ...lit, skip: ['south', 'up', 'down', 'east', 'west'], paint: on({ north: (s) => {
     s.rect(0, 0, 10, 10, 'iv:4.5').rect(0, 0, 10, 1, 'iv:3').rect(0, 7, 10, 3, 'iv:3');
-    [[1, 6], [1, 5], [1, 4], [1, 3], [2, 2], [3, 1], [4, 1], [5, 1], [6, 1], [7, 2], [8, 3], [8, 4], [8, 5], [8, 6]].forEach(([x, y], i) => s.px(x, y, i > 8 ? 'rd:3' : i % 2 ? 'iv:1.5' : 'dk:3'));
+    [[1, 6], [1, 5], [1, 4], [1, 3], [2, 2], [3, 1], [4, 1], [5, 1], [6, 1], [7, 2], [8, 3], [8, 4], [8, 5], [8, 6]].forEach(([x, y], i) => s.px(x, y, i > 8 ? 'rd:3' : i % 2 ? 'iv:2.5' : 'iv:1'));
     for (const [x, y] of [[7, 3], [7, 4], [7, 5], [7, 6]]) s.px(x, y, 'rd:4');
   } }) });
   // the needle, a tapered bar on a stepped hub: a quarter of the scale for each level
