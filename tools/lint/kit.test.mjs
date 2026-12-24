@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Model, png } from '../da/kit.mjs';
-import { brick, chimney, exitTracks, fireTracks, floor, itemExit, keysOf, metal, pipe, port } from '../pix/kit.mjs';
+import { BRICKS, brick, chimney, exitTracks, fireTracks, floor, itemExit, keysOf, metal, pipe, port, shades } from '../pix/kit.mjs';
 import * as corner from '../pix/machines/kit_corner.mjs';
 import { readPng } from '../pix/png.mjs';
 import { lintModel } from './checks.mjs';
@@ -44,11 +44,17 @@ test('the ore that lies behind the port called ore, and a shelf beside it, are p
 
   assert.deepEqual(check(json, 'copy'), []);
 });
-test('a brick with a second colour is refused', () => {
-  const json = example(), tex = json.textures[0], img = readPng(Buffer.from(tex.source.slice(22), 'base64')), [x, y] = json.elements.find((e) => e.name === 'hearth#1').faces.south?.uv || [], data = new Uint8Array(img.data);
-  data.set([9, 9, 9, 255], (y * img.w + x) * 4); tex.source = `data:image/png;base64,${png(img.w, img.h, data).toString('base64')}`;
+test('a brick with the colour of another brick, or of the mortar, is refused', () => {
+  const repaint = (colour) => {
+    const json = example(), tex = json.textures[0], img = readPng(Buffer.from(tex.source.slice(22), 'base64')), [x, y] = json.elements.find((e) => e.name === 'hearth#1').faces.south.uv, data = new Uint8Array(img.data);
+    data.set([1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)), (y * img.w + x) * 4); tex.source = `data:image/png;base64,${png(img.w, img.h, data).toString('base64')}`;
+    return check(json, 'brick').join();
+  };
+  const { palette = 'orange' } = example().arffornia.masonry.find((w) => w.name === 'hearth'), { tones, mortar } = BRICKS[palette];
+  const all = tones.flat(), refused = all.filter((tone) => /hearth: 1 of \d+ bricks show a colour that is not theirs/.test(repaint(shades(tone)[2])));
 
-  assert.match(check(json, 'brick').join(), /hearth: 1 of \d+ bricks have more than one colour/);
+  assert.equal(refused.length, all.length - 1);
+  assert.match(repaint(shades(mortar)[1]), /hearth: 1 of \d+ bricks/);
 });
 test('a machine without a floor of the kit is refused', () => {
   const json = small((b) => b.box('plinth', [-16, 0, -16], [16, 3, 16], metal()));

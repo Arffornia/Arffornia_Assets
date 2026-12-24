@@ -412,7 +412,7 @@ export function build(b, { mat: plainMat }) {
   port(b, 'fluid', { kind: 'fluid_in', face: 'north', cell: [4, 0], depth: 7 });
 
   // ---------------------------------------------------------------- D: the boiler house on the firebox, its chimney, the flue to the hearth
-  brick(b, 'firebox', { from: [-39.4, 16, -15.4], to: [-25, 31, -0.4], seed: 3 });
+  brick(b, 'firebox', { from: [-39.4, 16, -15.4], to: [-25, 31, -0.4], seed: 3, soot: [[-40, 16, -8, 11], [-32, 33, -8, 12]] });
   b.box('firebox_band', [-40, 31, -16], [-24.4, 32, -0.01], metal('gm', 3.5, rivets(4)));
   // owner (2026-12-19): stacks go straight up through the roof, never elbowed round it
   const stack = (name, box, o) => {
@@ -509,7 +509,7 @@ export function build(b, { mat: plainMat }) {
     b.box('hearth_glow', [H[0] + 1, 27.7, 0.01], [H[1] - 1, 27.9, 12], M.embers);
   });
   // the crown stops below the roof so the stack reads as one vertical run from the hearth to its mouth
-  brick(b, 'hearth_crown', { from: [H[0] - 0.5, 27.9, -1.6], to: [H[1] + 0.5, HSTACK.y0, 14.3], hide: [], seed: 8 });
+  brick(b, 'hearth_crown', { from: [H[0] - 0.5, 27.9, -1.6], to: [H[1] + 0.5, HSTACK.y0, 14.3], hide: [], seed: 8, soot: [[-16, 26, 14.3, 10], [-16, 26, -1.6, 10]] });
   stack('hearth_stack', HSTACK, { y0: HSTACK.y0, from: 'hearth_crown', seed: 9 });
 
   const seat = (name, x) => b.box(name, [x - 5, RT - RAIL_H, RAIL_Z[1][0] - 0.5], [x + 5, RT, RAIL_Z[1][1] + 1.5], M.anvil);

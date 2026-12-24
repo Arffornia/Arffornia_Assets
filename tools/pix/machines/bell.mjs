@@ -44,12 +44,14 @@ export function build(b) {
   itemExit(b, 'out', OUT);
 
   // brick: the hearth behind, the boiler's foot in front, the chimney in its corner
-  brick(b, 'hearth', { palette: 'red', from: [-11.9, 3, -20], to: [23, 15, -8], seed: 3 });
+  brick(b, 'hearth', { palette: 'red', from: [-11.9, 6, -20], to: [23, 15, -8], seed: 3, soot: [[7, 14, -20, 10]], proud: 3, clear: [[[0, 3, -23], [14, 14, -19]], [[-12.2, 3, -25], [-8, 16, -7]], [[22, 3, -9], [25, 16, -7]]] });
+  brick(b, 'hearth_step', { palette: 'red', from: [-11.9, 3, -21], to: [23, 6, -8], seed: 13, openings: [[[0.8, 2, -22], [13.2, 8, -20]]] });
   b.box('hearth_top', [-11.9, 15, -20.6], [23.6, 16, -8], frame);
   // ash door of the hearth, on the back
   b.box('ash_frame', [1, 3.6, -20.8], [13, 13.2, -20], frame); b.box('ash_door', [2.4, 4.8, -21.5], [11.6, 12, -20.8], metal('gm', 2, (s, face) => { if (face === 'north') for (const y of [2, 4]) s.shr(2, y, s.w - 4, 1, -2).shr(2, y + 1, s.w - 4, 1, 1); }));
   for (const y of [5.6, 10]) b.box(`ash_hinge${y > 8 ? 2 : 1}`, [10.4, y, -22], [13.6, y + 1.2, -20.82], steel); b.box('ash_latch', [1.6, 7.6, -22.1], [4.2, 9, -20.81], brass);
-  brick(b, 'foot', { palette: 'red', from: [-23.4, 3, 9], to: [-8.4, 15, 21.6], seed: 5 });
+  brick(b, 'foot', { palette: 'red', from: [-23.4, 6, 9], to: [-8.4, 15, 21.6], seed: 5, soot: [[-8, 14, 20, 9]], proud: 2 });
+  brick(b, 'foot_step', { palette: 'red', from: [-24, 3, 9], to: [-8.4, 6, 22.6], seed: 15 });
   b.box('foot_top', [-23.8, 15, 8.4], [-8.02, 16, 22.2], frame);
   chimney(b, 'chimney', { at: [-17.9, -17.9], y0: 3, y1: 47.8, w: 7, top: 'crown', palette: 'red', from: 'hearth', cause: 'fire', door: 'north', seed: 4 });
   b.box('strap', [-22.6, 38.8, -22.6], [-13.2, 40.2, -13.2], frame);

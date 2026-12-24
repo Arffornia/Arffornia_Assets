@@ -8,7 +8,7 @@ import { bolt } from '../../../concepts/hand-blocks/v3/material.mjs';
 
 const L = 6, S = 9, CX = -12, CY = 24, CZ = 3.5, R = 5, ROD = 16, WZ = -5.5, PX = -24, PY = 8, DIE = 22.5, SILL = 18.7, DROP = 15.2, G = 90;
 const RAD = Math.PI / 180, REST = 125, LOAD = 246, THICK = 4, THIN = 1.2, FLAT = [THIN / THICK, 1.42, 1.62], FREE = 122; // crank angles: clip start, a blank falls, the ledge is clear
-const OUT = { face: 'south', cell: [3, 0], closing: 'curtain', item: { size: [7, 1.6, 4.4], metal: ['cu', 5.3] } };
+const OUT = { sill: false, face: 'south', cell: [3, 0], closing: 'curtain', item: { size: [7, 1.6, 4.4], metal: ['cu', 5.3] } };
 const SAFETY = { at: [22, -16], y0: 30.3, y1: 41, carries: 'steam', from: 'boiler', cause: 'fire', clip: 'blocked', when: [[0.2, 1.4]] };
 const DIAL = { at: [27.9, 24.6, 10.4], face: 'south' };
 
