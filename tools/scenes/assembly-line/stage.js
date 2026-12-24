@@ -53,7 +53,8 @@ async function init(o) {
   const V = { ...VIEWS[o.view || 'wide'], ...o.camera }, yaw = V.yaw * Math.PI / 180, pitch = V.pitch * Math.PI / 180, H = V.height, W = H * w / h, tgt = new THREE.Vector3(...V.target);
   cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 200); cam.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(60).add(tgt); cam.lookAt(tgt);
   const [sx, sy] = [(V.offset || [0, 0])[0], (V.offset || [0, 0])[1]]; cam.left -= sx; cam.right -= sx; cam.top += sy; cam.bottom += sy; cam.updateProjectionMatrix();
-  effects(); R.compile(scene, cam); return { T };
+  // the first picture on a busy graphics card can miss the room, whose shader is not ready: it is drawn once for nothing
+  effects(); await R.compileAsync(scene, cam); draw(0); R.getContext().finish(); return { T };
 }
 // the room round the line. Only its fire moves, so it costs the video little more than one picture. `page` is the colour of the page it melts into
 async function room(load, name, look, page, quiet, size) {

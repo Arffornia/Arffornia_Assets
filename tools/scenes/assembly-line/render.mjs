@@ -19,5 +19,8 @@ await pg.goto(`http://127.0.0.1:${server.address().port}/tools/scenes/assembly-l
 const { T } = await pg.evaluate((o) => window.LINE.init(o), { size, ss, theme: opt('theme', 'night'), view: opt('view', 'wide'), room: opt('room'), page: opt('page'), camera: JSON.parse(opt('camera', '{}')) });
 const fps = Number(opt('fps', 20)), n = Math.round(T * fps);
 const times = opt('times') ? opt('times').split(',').map(Number) : Array.from({ length: n }, (_, i) => ((i / n) * T + Number(opt('from', 0))) % T);
-for (const [i, t] of times.entries()) fs.writeFileSync(path.join(out, `f${String(i).padStart(4, '0')}.png`), Buffer.from(await pg.evaluate((a) => window.LINE.frame(a), t), 'base64'));
+const draw = async (t) => Buffer.from(await pg.evaluate((a) => window.LINE.frame(a), t), 'base64');
+for (const [i, t] of times.entries()) fs.writeFileSync(path.join(out, `f${String(i).padStart(4, '0')}.png`), await draw(t));
+// the first picture is the poster, and a busy graphics card once drew it without the room
+if (!(await draw(times[0])).equals(fs.readFileSync(path.join(out, 'f0000.png')))) { console.error('the first picture is not the one drawn again at the end: render again'); process.exitCode = 1; }
 await browser.close(); server.close(); console.log(`${times.length} frames in ${out}`);

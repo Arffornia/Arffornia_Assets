@@ -18,7 +18,7 @@ if [ -n "$ROOM" ]; then GOP=200; WEBP=(-define webp:method=6); Q=(
   [website/line/day/wide-3840.webp]=60 [website/line/day/tall-832.webp]=60 [website/line/day/tall-1248.webp]=60 [website/line/day/wide-1920.webm]=38
   [website/line/day/wide-2560.webm]=38 [website/line/day/wide-3840.webm]=38 [website/line/day/tall-832.webm]=38 [launcher/line-day.webp]=32
   [launcher/line-day.mp4]=24 [splash/line.webp]=44 [splash/smelter.webm]=42 [splash/assembler.webm]=42
-  [splash/crates.webm]=42
+  [splash/crates.webm]=42 [login/login.night.jpg]=70 [login/login.maquette.jpg]=70
 ); fi
 START=${START:-7.2} # videos start here and it is their poster: every machine works, one crate is being filled and one is closed
 
