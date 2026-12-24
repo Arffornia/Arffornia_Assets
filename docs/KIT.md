@@ -39,6 +39,9 @@ ports, joints, waivers and effects to `b.meta`. **Do not declare them a second t
 | `fallen(t, g)`, `keysOf(fn, t0, t1)` | | Motion of a part let go, and its keyframes, for anything else that falls. |
 | `metal(ramp, level, deco)`, `rivets(step)`, `plated(mean)` | ramps `gm` frame, `st` bare steel, `bl` blue (in), `or` orange (out), `br` brass, `cu` copper; level 0 to 6 | The paint of the hand-placed blocks, for the parts the kit does not have. `plated` on every metal face of 20 texels or more. |
 
+The bricks a player lays before a machine forms are drawn from the same colours by `node tools/pix/brick-block.mjs`: four tiles
+of 16 x 16 in `concepts/pix/brick_block/`, any of which joins any other. Run it again when `BRICKS` or `MIX` changes.
+
 The example to copy is `tools/pix/machines/kit_corner.mjs`: a small steam hammer with every rule green.
 
 ## Rules the lint checks

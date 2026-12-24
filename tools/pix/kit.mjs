@@ -141,7 +141,7 @@ const jointOf = (w, p, deep) => shades(BRICKS[w.palette || 'orange'].mortar)[dee
 // The light on one brick: a lit upper row, a shaded lower one, a darker right end. Then its flaw, if it has one, always two texels
 // or more and in its own shades, never a dot: a corner knocked off (null: the mortar shows), a brick that sits back in the shadow
 // of the wall, one that comes forward, one burnt at an end. Smoke blackens whole bricks.
-function shadeOf(tone, r, side, i, len, j, smoke, chips) {
+export function shadeOf(tone, r, side, i, len, j, smoke, chips) {
   let k = side === 'up' ? 3 : side === 'down' ? 0 : j === 0 ? 3 : 1;
   if (side === 'side') {
     const flaw = r(3), left = r(4) < 0.5, d = left ? i : len - 1 - i;
