@@ -20,14 +20,14 @@ const POUR = [0.3, 1.7], ROLL = [2.2, 2.95], DROP = 3.02, BACK = [3.45, 4.4], TR
 const COURSES = [['dome_1', 21, 27, 15.4, 7.7], ['dome_2', 27, 33, 14.2, 7.1], ['dome_3', 33, 39, 12.4, 6]];
 const CROWN = { from: [-10.2, 39, -10.2], to: [10.2, 45, 10.2], cut: 4.2, palette: 'orange', seed: 9 };
 const ORE = { kind: 'item_in', face: 'up', cell: [1, 1] };
-const DIAL = { at: [0, 25.5, 15.4], face: 'south' }, TAP_VALVE = { at: [16.4, 29, 4.2], pipe: 'tap', face: 'east', r: 1, wheel: 3.4 };
+const DIAL = { at: [0, 25.5, 15.4], face: 'south' }, TAP_VALVE = { at: [16.4, 29.8, 4.2], pipe: 'tap', face: 'east', r: 1, wheel: 3.05 };
 const CORNERS = [[1, 1, 45], [1, -1, 135], [-1, -1, 225], [-1, 1, 315]];
 
 export const meta = {
   title: 'Smelter (beehive kiln, third finish)', note: 'Ore to ingots in a coal-fired brick kiln. Tier 0.', footprint: [3, 3], height: 3, tier: 0,
   density: true,
   process: [
-    { name: 'ore mouth', parts: ['port_ore#*', 'ore#*'] },
+    { name: 'ore mouth', parts: ['port_ore#*', 'ore_ride#*'] },
     { name: 'firebox', parts: ['port_fire#*', 'fire_*'] },
     { name: 'stoke holes', parts: ['stoke_*'] },
     { name: 'tap and mould', parts: ['tap#*', 'mould#*', 'hood#*', 'bench#*'] },
@@ -64,9 +64,20 @@ const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const ramp = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const [name, level] = pick(x, y, c), colour = hexRgb(RAMPS[name][Math.max(0, Math.min(4, level))]); c.put(x, y, colour); if (GLOW.has(name)) c.glow(x, y, colour); } } });
 
 export const SOOT = [[0, 17, 17, 9], [0, 15, -17, 9], [-17, 15, 0, 9], [0, 46, 0, 12]]; // over the fire, the stoke holes and the mouth
+// lumps that ride down the belt of the port into the kiln
+function oreRide(b) {
+  const oreFace = ramp((x, y, c) => { const h = hsh(x >> 1, y >> 1, c.seed); return h < 0.3 ? ['rock', c.face === 'up' ? 3 : 2] : ['ore', 2 + (c.face === 'up' ? 1 : 0) + (h > 0.8 ? 1 : 0)]; });
+  b.group('ore_ride', [0, 44, 4], () => [-2.6, 1.8, -0.6].forEach((x, i) => {
+    const q = 1.3, [y, z] = onBelt(i * SLAT_STEP + 0.5, q * 0.75); b.box(`ore_ride#${i + 1}`, [x - q, 40 + z - q * 0.8, -y - q * 0.8], [x + q, 40 + z + q * 0.8, -y + q * 0.8], oreFace);
+  }));
+}
 export function build(b) {
   floor(b, 'floor', { variant: 'slabs', tone: 'dark', holes: [[1, 1], [1, 2], [2, 1]], seed: 4 });
-  port(b, 'ore', ORE);
+  // half a turn: the belt climbs towards whoever stands before the fire, not away from them
+  b.group('ore_mouth', [0, 40, 0], () => {
+    port(b, 'ore', ORE);
+    oreRide(b);
+  }, [0, 180, 0]);
   // its own bone: the mod hides it when a Create port takes the firebox's place, and draws that port itself
   b.group('drive_firebox', [0, 8, 16], () => port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] }));
   itemExit(b, 'out', OUT);
@@ -103,15 +114,6 @@ export function build(b) {
   b.box('soot_door#1', [-4.4, 21, -17], [4.4, 27.3, -14.8], hatch);
   b.box('soot_door#2', [-3.2, 21.8, -17.9], [3.2, 26.5, -17], metal('gm', 2.6, (q, f) => { if (f === 'north') for (const y of [1, 3]) q.shr(1, y, q.w - 2, 1, -2); }));
   b.box('soot_door#3', [-4, 23.6, -18.6], [-1.8, 24.7, -17.9], metal('br', 5)); for (const [i, y] of [22, 25.2].entries()) b.box(`soot_door#${4 + i}`, [2.4, y, -18.2], [4.8, y + 1.1, -16.9], metal('st', 4));
-
-  // ---------------------------------------------------------------- ore in the mouth
-  const oreFace = (level) => ramp((x, y, c) => { const h = hsh(x >> 1, y >> 1, c.seed); return h < 0.3 ? ['rock', c.face === 'up' ? 3 : 2] : ['ore', level + (c.face === 'up' ? 1 : 0) + (h > 0.8 ? 1 : 0)]; });
-  // the heap leaves the belt of the port free: from above, lumps ride down it into the kiln
-  b.box('ore#1', [-5.4, 40.7, -5.4], [5.4, 43.4, -0.6], oreFace(1));
-  [[-3, 44.2, -3.3, 2, 20, 2], [2.4, 43.6, -1.2, 1.6, 50, 1], [3, 43.8, -3.8, 1.7, 10, 2], [-0.4, 45.4, -3, 1.9, 35, 2]].forEach(([x, y, z, q, a, l], i) => b.box(`ore#${i + 2}`, [x - q, y - q * 0.9, z - q], [x + q, y + q * 0.9, z + q], oreFace(l), { origin: [x, y, z], rotation: [0, a, 0] }));
-  b.group('ore_ride', [0, 44, 4], () => [0, 1, 2].forEach((i) => {
-    const x = -2, q = 1.4, [y, z] = onBelt(i * SLAT_STEP + 0.5, q * 0.75); b.box(`ore_ride#${i + 1}`, [x - q, 40 + z - q * 0.8, -y - q * 0.8], [x + q, 40 + z + q * 0.8, -y + q * 0.8], oreFace(2));
-  }));
 
   // ---------------------------------------------------------------- what the stoker reads and turns: the heat of the kiln, the tap
   gauge(b, 'heat', DIAL);

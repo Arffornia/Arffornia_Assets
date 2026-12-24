@@ -96,6 +96,7 @@ export const meta = {
     item_slot_2: { type: 'free', item: true, respawn: true, why: 'locator: the result stack rides press -> tar tank, then the pusher sends it into the out port' },
   },
   lint: { allow: [
+    { a: 'tar_valve_wheel#1', b: 'tar_pipe_riser#3', check: 'clip', why: 'the spindle turns in the bore of its housing' },
     { a: 'tar_valve_wheel#*', check: 'thin', why: 'a hand wheel on its spindle' },
     // motion through a static part: only where the moving part really runs in a bore of the static one
     { a: 'line_shaft#*', b: 'shaft_post*', check: 'clip', why: 'the camshaft turns in its bearing pedestals' },
@@ -570,6 +571,9 @@ export function build(b, { mat: plainMat }) {
     b.box('tank_lever#2', [38.3, LEVER_P[0] - 1, LEVER_P[1] - 1], [40, LEVER_P[0] + 1, LEVER_P[1] + 1], M.band);
   });
   pipe(b, 'tar_pipe', { path: [[27.7, 4.6, -9.2], [27.7, 4.6, -1.3]], r: 1.1, carries: 'tar', from: 'fluid', to: 'pit', cause: 'tank', clear: [TAR_VALVE.at] });
+  // what the eye gets of that pipe: it leaves the top of the port and enters the housing its wheel stands on
+  const riser = (n, f, t) => b.box(`tar_pipe_riser#${n}`, f, t, metal('cu', 3));
+  riser(1, [26.4, 17.2, -14.2], [29, 20.4, -11.6]); riser(2, [26.7, 17.7, -11.6], [28.7, 19.7, -7]); riser(3, [25.8, 17.2, -7], [29.6, 20.4, -3.5]);
   valve(b, 'tar_valve', TAR_VALVE); // lets the tar refill the pit once the tank has come down
   gauge(b, 'steam', DIAL); // the pressure of the engine, on the front of the roof where the player reads it
 
@@ -666,10 +670,6 @@ export function build(b, { mat: plainMat }) {
     R(7, CHIM.x[1], -15.5, -20, -4, M.hoodSW);
     F(8, CHIM.x[0], -15.5, CHIM.x[1], CHIM.z[0]);
     F(9, CHIM.x[0], CHIM.z[1], CHIM.x[1], -4);
-  }
-  {
-    let n = 0; const corbel = (x, z) => b.box(`roof_rib#${++n}`, [x, HOOD.y[0] + 0.5, z[0]], [x + 1.5, HOOD.y[1] - 0.5, z[1]], M.iron);
-    for (const x of [24, 30, 36]) corbel(x, [HOOD.z, HOOD.z + 0.5]);
   }
   const LAN = { x: [-8, 22], z: [-12, 6.5], y: [HOOD.y[1], HOOD.y[1] + 2.5] };
   b.box('lantern#1', [LAN.x[0], LAN.y[0], LAN.z[0]], [LAN.x[1], LAN.y[1], LAN.z[1]], M.lantern);
