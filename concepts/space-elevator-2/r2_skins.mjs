@@ -15,6 +15,8 @@ const DRAW = {
   gauge(d, x, y, w) { const X = x + (w >> 1) - 4; d.art(X, y + 4, ['.kkkkkk.', 'kwwwwwwk', 'kwwwwrwk', 'kwwwrwwk', 'kwwkwwgk', 'kwgwwggk', '.kkkkkk.'], { k: ['gun', 1], w: ['pnt', 4], r: ['bnd', 2], g: ['oxy', 3] }); },
   dent(d, x, y, w, r) { d.relief(x + 3, y + 3, w - 6, 10, r, 1, false); } };
 // `mix` puts another metal on a share of the plates; `plan` lists what a plate may carry, one in `rare`
+// quarters of two metals, turned at every joint: seen from far the roll of the ship can be read
+export const checker = (a, b, h = 48) => ({ paint(c) { const q = ((sideOf(c, 8) + 1) >> 1) % 2, put = c.put.bind(c), row = (y) => Math.floor((c.y1 - y - 0.5) / h) % 2; b.paint(c); a.paint(Object.create(c, { put: { value: (x, y, ...v) => { if ((row(y) + q) % 2) put(x, y, ...v); } } })); } });
 export const blocks = (ramp, o = {}) => mkc((d, c) => {
   const S = o.sides || 8, k0 = o.k ?? 2, i = sideOf(c, S) % 4, cs = o.s || 16;
   if (!d.side) { d.fill((x, y) => [ramp, x % 16 === 0 || y % 16 === 0 ? 0 : x % 16 === 1 || y % 16 === 1 ? 3 : dice(x >> 1, y, 5) < 0.2 ? k0 - 1 : k0]); return; }
@@ -23,7 +25,7 @@ export const blocks = (ramp, o = {}) => mkc((d, c) => {
     if (v === 0 && u > 1 && w > 9 && d.h - y >= cs && !cells.has(`${row}/${col}`)) cells.set(`${row}/${col}`, [x0, y, w, r, dice(i, row, col, 31), dice(i, row, col, 19)]);
     let k = k0 + (t < 0.14 ? -1 : t > 0.88 ? 1 : 0); if (v === 0) return [r, cl(k + 2)]; if (v === cs - 1) return [r, cl(k - (row % 2 ? 1 : 2))]; if (u === 0) return [r, cl(k + 1)]; if (u === w - 1) return [r, cl(k - 1)];
     if (o.rivets !== 0 && w > 9 && (row + col) % 2 === 0 && (u === 2 || u === w - 3)) { if (v === 2 || v === cs - 5) return [r, 4]; if (v === 3 || v === cs - 4) return [r, 0]; }
-    const g = dice((x + (y % 3)) >> 2, y, i, row); if (g < 0.09) k -= 1; else if (g > 0.93) k += 1; return [r, cl(k)]; });
+    const g = dice((x + (y % 3)) >> 2, y, i, row); if (g < (o.noise ?? 0.09)) k -= 1; else if (g > 1 - (o.noise ?? 0.07)) k += 1; return [r, cl(k)]; });
   const plan = o.plan || []; for (const [x, y, w, r, a, b] of cells.values()) { if (plan.length && a < (o.rare ?? 0.16) && x >= 0 && x + w <= d.w) DRAW[plan[Math.floor(b * plan.length)]](d, x, y, w, r); else if (a > 0.8) { const X = x + 3 + Math.floor(b * (w - 6)); for (let j = 1; j < 5 + b * 9; j++) { const q = d.at(X, y + j); if (q) d.p(X, y + j, q[0], q[1] - 1); } } }
 });
 // painted plates knocked back to the metal at their corners

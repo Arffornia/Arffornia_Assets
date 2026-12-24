@@ -1,4 +1,5 @@
 // Legs, trunk and ground anchors. The trunk is the water tank of the deluge: its gauge empties when the pit is flooded and the pump fills it again.
+import { RAISE } from './r2_feet.mjs';
 import { mk, beam, plate, armour, tube, chrome, chequer, steel, conc, hazard, lamp, tilt, cyl, range } from './c6_kit.mjs';
 
 const FOOT = 179.6, TILT = -31.4, SIDES = [['se', 1, 1, 45], ['ne', 1, -1, 135], ['nw', -1, -1, -135], ['sw', -1, 1, -45]];
@@ -31,7 +32,7 @@ export function legs(b, approved = false) {
       if (sz > 0) { X('gauge', -6, 6, 0, 20, 17, 19, plate('blk'), ['north']); }
     }, [TILT, 0, 0]), [0, yaw, 0]);
     // the load on each front leg: a bar that rises with the propellant and jumps when the engines push
-    if (sz > 0) { const o = [cx, 14, cz], r = tilt([0, 14, FOOT], [TILT, 0, 0]), a = (yaw * Math.PI) / 180, c = Math.cos((31.4 * Math.PI) / 180), s = Math.sin((31.4 * Math.PI) / 180), out = 19.3 * c + 1 * s, up = 2 * c + 19.3 * s, at = [Math.sin(a) * (FOOT + out - 2 * s), 14 + up, Math.cos(a) * (FOOT + out - 2 * s)]; void o; void r; loads.push([k, at, yaw]); }
+    if (sz > 0) { const o = [cx, 14, cz], r = tilt([0, 14, FOOT], [TILT, 0, 0]), a = (yaw * Math.PI) / 180, c = Math.cos((31.4 * Math.PI) / 180), s = Math.sin((31.4 * Math.PI) / 180), out = 19.3 * c + 1 * s, up = 2 * c + 19.3 * s, lift = approved ? RAISE : 0, far = FOOT + out - (2 + lift) * s, at = [Math.sin(a) * far, 14 + up + lift * c, Math.cos(a) * far]; void o; void r; loads.push([k, at, yaw]); }
   }
   if (!approved) for (const s of [-1, 1]) for (const q of [-1, 1]) { b.box(`gbeam_z${s}${q}`, [s * 127 - 8, -2, q > 0 ? 24 : -86], [s * 127 + 8, 4, q > 0 ? 86 : -24], conc, { hide: ['down', 'north', 'south'] }); b.box(`gbeam_x${s}${q}`, [q > 0 ? 70 : -86, -2, s * 127 - 8], [q > 0 ? 86 : -70, 4, s * 127 + 8], conc, { hide: ['down', 'east', 'west'] }); }
   // seen only from close: someone's lunch, forgotten on the footing

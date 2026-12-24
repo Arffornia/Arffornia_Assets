@@ -42,25 +42,25 @@ function top(b) {
     const leaf = pick({ north: lining, east: hazard, west: hazard, all: gate(h.door, true) }), wing = pick({ north: lining, all: gate(h.door) });
     at(b, `door_front${s}`, o, 0, 0, s * h0, P(236), P(332), R - 2.5, R + 0.6, leaf); at(b, `door_side${s}`, o, s * 45, -s * h1, 0, P(236), P(332), r1 - 2.5, r1 + 0.55, wing);
     // a raised frame, three hinges on the cut corner, a bar to pull it by
-    for (const y of [236.4, 286, 325.6]) at(b, `door_bar${s}${y | 0}`, o, 0, s * 1.2, s * h0, P(y), P(y + 6), R + 0.6, R + 3, beam(h.frame, { s: 40, solid: 1 }), ['north']); for (const x of [1.2, h0 - 4.4]) at(b, `door_rail${s}${x | 0}`, o, 0, s * x, s * (x + 4), P(242), P(326), R + 0.6, R + 2.6, beam(h.frame, { s: 32, solid: 1 }), ['north', ...UD]);
-    for (const y of [246, 280, 314]) at(b, `door_hinge${s}${y}`, o, s * 45, -s * h1 * 0.8, 0, P(y), P(y + 9), r1 + 0.5, r1 + 3, plate('gun'), ['north']); at(b, `door_grip${s}`, o, 0, s * 8, s * 10.5, P(262), P(280), R + 2.6, R + 5, chrome, ['north']);
+    for (const y of [236.4, 286, 325.6]) at(b, `door_bar${s}${y | 0}`, o, 0, s * 1.2, s * h0, P(y), P(y + 6), R + 0.6, R + 1.7, beam(h.frame, { s: 40, solid: 1 }), ['north']); for (const x of [1.2, h0 - 4.4]) at(b, `door_rail${s}${x | 0}`, o, 0, s * x, s * (x + 4), P(242), P(326), R + 0.6, R + 1.5, beam(h.frame, { s: 32, solid: 1 }), ['north', ...UD]);
+    for (const y of [246, 280, 314]) at(b, `door_hinge${s}${y}`, o, s * 45, -s * h1 * 0.8, 0, P(y), P(y + 9), r1 + 0.5, r1 + 3, plate('gun'), ['north']); at(b, `door_grip${s}`, o, 0, s * 8, s * 10.5, P(262), P(280), R + 1.6, R + 3, chrome, ['north']);
     if (s > 0) b.group('mv_dlatch', [8, P(284), R + 3], () => { for (const y of [250, 302]) b.box(`door_latch${y}`, [-7, P(y), R + 3], [8, P(y + 5), R + 5], steel('chr'), { hide: ['north'] }); });
   });
-  wall(b, K, 'collar', o, P(333), P(343), R + 2, h.collar, 'both'); wall(b, K, 'hold_base', o, P(228), P(235.5), R + 2, h.collar, 'both');
+  wall(b, K, 'collar', o, P(333), P(343), R + 1.3, h.collar, 'both'); wall(b, K, 'hold_base', o, P(228), P(235.5), R + 1.3, h.collar, 'both');
   // the ledge the cradle carries the ship by
   cyl(b, 'ledge', o, P(356), P(361), R + 9, band('bnd')); wall(b, K, 'fore', o, P(343), P(404), R, h.fore);
-  for (const s of [-1, 1]) { onto(b, `fore_eye${s}`, o, s * 45, r1 - 1, 3, 15, P(372), P(387), h.eye, { hide: ['north'] }); }
+  if (K === 'o') for (const s of [-1, 1]) { onto(b, `fore_eye${s}`, o, s * 45, r1 - 1, 3, 15, P(372), P(387), h.eye, { hide: ['north'] }); }
   // what a team can put on it: emblem over the door, one badge a stage, one mark a flight
   b.box('decal_emblem', [-12, P(368), R - 1], [12, P(392), R + 0.6], ghost, { hide: ['north', ...EW, ...UD] });
-  for (const i of range(5)) b.group(`badge${i}`, [0, P(388), R], () => at(b, `badge_p${i}`, o, -45, -3.5 + (K === 'o' ? -9 : 0), 3.5 + (K === 'o' ? -9 : 0), P(364 + i * 7), P(369 + i * 7), r1 - 0.5, r1 + 1.6, band('acc'), ['north']));
-  for (const i of range(10)) b.group(`mark${i}`, [0, P(388), R], () => { const x = (K === 'o' ? 7 : -3.5) + (i < 5 ? 0 : 4.5); at(b, `mark_p${i}`, o, 45, x, x + 3, P(364 + (i % 5) * 7), P(369 + (i % 5) * 7), r1 - 0.5, r1 + 1.4, steel('chr'), ['north']); });
+  for (const i of range(5)) b.group(`badge${i}`, [0, P(388), R], () => at(b, `badge_p${i}`, o, -45, -3.5 + (K === 'o' ? -12 : 0), 3.5 + (K === 'o' ? -12 : 0), P(364 + i * 7), P(369 + i * 7), r1 - 0.5, r1 + 1.6, band('acc'), ['north']));
+  for (const i of range(10)) b.group(`mark${i}`, [0, P(388), R], () => { const x = (K === 'o' ? 8.6 : -3.5) + (i < 5 ? 0 : 4.5); at(b, `mark_p${i}`, o, 45, x, x + 3, P(364 + (i % 5) * 7), P(369 + (i % 5) * 7), r1 - 0.5, r1 + 1.4, steel('chr'), ['north']); });
   // what steers the ship on its way down, on both flanks above the boosters
-  for (const s of [-1, 1]) b.group(s > 0 ? 'flap_r' : 'flap_l', [s * 47, P(388), -2], () => { b.box(`flap_root${s}`, [s * 43, P(377), -8], [s * 50, P(399), 4], beam('gun', { s: 23 }), { hide: [s > 0 ? 'west' : 'east'] }); (V.flap || flapGrid)(b, s); });
+  for (const s of [-1, 1]) b.group(s > 0 ? 'flap_r' : 'flap_l', [s * 47, P(388), -2], () => { b.box(`flap_root${s}`, [s * 43, P(377), -8], [s * 54.5, P(399), 4], beam('gun', { s: 23 }), { hide: [s > 0 ? 'west' : 'east'] }); (V.flap || flapGrid)(b, s); });
 }
-const flapGrid = (b, s) => b.box(`flap${s}`, [s * 50, P(366), -5], [s * 86, P(410), 1], grille(V.grid, V.gridFrame));
+const flapGrid = (b, s) => b.box(`flap${s}`, [s * 54, P(370), -5], [s * 92, P(414), 1], grille(V.grid, V.gridFrame));
 
 export function formBooster(b, s) {
-  const B = V.booster, k = s > 0 ? 'r' : 'l', x = s * BX, c = [x, 0], W = B.kind === 'q' ? RB - 1.5 : RB, mid = 217 + LEVELS[2].top, end = 217 + LEVELS[3].top, J = B.kind, edge = B.edge;
+  const B = V.booster, k = s > 0 ? 'r' : 'l', x = s * BX, c = [x, 0], W = B.kind === 'q' ? RB - 1.5 : RB, H = W - 5.5, mid = 217 + LEVELS[2].top, end = 217 + LEVELS[3].top, J = B.kind, edge = B.edge;
   b.group(`booster_${k}`, [x, PAD, 0], () => {
     boosterEngine(b, s); slope(b, J, `b_skirt${k}`, c, P(6), P(38), W + (B.flare ?? 2), W, B.foot); wall(b, J, `b_base${k}`, c, P(12), P(16), W - 2, plumb, 'down'); wall(b, J, `b_band${k}`, c, P(37), P(46), W + 1.6, B.band, 'both');
     wall(b, J, `b_tank${k}`, c, P(46), P(mid), W, B.skin); edges(b, J, `b_edge${k}`, c, P(46), P(mid), W, 5, 1.6, edge); wall(b, J, `b_mid${k}`, c, P(172), P(180), W + 1.6, B.band, 'both');
@@ -68,12 +68,12 @@ export function formBooster(b, s) {
     for (const y of [104, 226]) at(b, `b_hatch${k}${y}`, c, 0, -7, 7, P(y), P(y + 20), W - 1, W + 2, plate('gun', { s: 40, f: 'h' }), ['north']); for (const i of range(6)) at(b, `b_rung${k}${i}`, c, 0, -4, 4, P(130 + i * 7), P(132 + i * 7), W - 1, W + 1.8, steel('alu'), ['north']); at(b, `b_feed${k}`, c, s * 90, -3, 3, P(46), P(mid), W - 1, W + 3.4, tube(B.pipe || 'cop', { s: 32 }), ['north', ...UD]);
     // everything above the tank rides on the level
     b.group(`bt_${k}`, [x, P(217), 0], () => {
-      wall(b, J, `b_lip${k}`, c, P(217), P(223), W + 1.6, B.band, 'both'); cyl(b, `b_collar${k}`, c, P(222), P(246), RB - 0.4, plate('gun', { s: 24 }), { cap: 'both' }); wall(b, J, `b_top${k}`, c, P(246), P(305), W, B.top || B.skin); edges(b, J, `b_edget${k}`, c, P(246), P(305), W, 5, 1.6, edge); B.cap(b, `b_cap${k}`, c, s, W); b.box(`lit_red_b${k}`, [x - 2, P(B.lampY), -2], [x + 2, P(B.lampY + 3), 2], lamp('lampR'), { hide: ['down'] });
+      wall(b, J, `b_lip${k}`, c, P(217), P(223), W + 1.6, B.band, 'both'); cyl(b, `b_collar${k}`, c, P(222), P(246), RB - 0.4, B.collar || plate('gun', { s: 24 }), { cap: 'both' }); wall(b, J, `b_top${k}`, c, P(246), P(305), H, B.top || B.skin); edges(b, J, `b_edget${k}`, c, P(246), P(305), H, 5, 1, edge); B.cap(b, `b_cap${k}`, c, s, H); b.box(`lit_red_b${k}`, [x - 2, P(B.lampY), -2], [x + 2, P(B.lampY + 3), 2], lamp('lampR'), { hide: ['down'] });
       // four grids, about four times the area of the last ones, folded along the body and laid flat for the way down
-      for (const i of range(4)) { const a = 45 + i * 90; b.group(`gf_yaw_${k}${i}`, [x, P(255), 0], () => { const [rq] = face(J, 1, W); b.box(`gf_root${k}${i}`, [x - 9, P(248), rq - 1], [x + 9, P(255), rq + 4], plate('gun'), { hide: ['north'] }); b.group(`gridfin_${k}${i}`, [x, P(255), rq + 2], () => { b.box(`gf${k}${i}`, [x - 14, P(256), rq + 0.6], [x + 14, P(306), rq + 5], grille(V.grid, V.gridFrame)); b.box(`gf_arm${k}${i}`, [x - 5, P(252), rq + 0.4], [x + 5, P(264), rq + 6], plate('gun'), { hide: ['down'] }); }); }, [0, a, 0]); }
-      b.group(`clamp_${k}1`, [x, P(218), 0], () => { for (const z of [-11, 11]) b.box(`b_link${k}${z}`, [x - s * (W - 1), P(214), z - 3], [s * ((V.tankW || R) + 0.8), P(221), z + 3], plate('gun'), { hide: EW }); });
+      for (const i of range(4)) { const a = 45 + i * 90; b.group(`gf_yaw_${k}${i}`, [x, P(255), 0], () => { const [rq] = face(J, 1, H); b.box(`gf_root${k}${i}`, [x - 9, P(248), rq - 1], [x + 9, P(255), rq + 4], plate('gun'), { hide: ['north'] }); b.group(`gridfin_${k}${i}`, [x, P(255), rq + 2], () => { b.box(`gf${k}${i}`, [x - 14, P(256), rq + 1.9], [x + 14, P(306), rq + 6.3], grille(V.grid, V.gridFrame)); b.box(`gf_arm${k}${i}`, [x - 5, P(252), rq + 1.8], [x + 5, P(264), rq + 7], plate('gun'), { hide: ['down'] }); }); }, [0, a, 0]); }
+      b.group(`clamp_${k}1`, [x, P(218), 0], () => { for (const z of [-11, 11]) b.box(`b_link${k}${z}`, [x - s * (W - 1), P(214), z - 3], [s * (R + 0.8), P(221), z + 3], plate('gun'), { hide: EW }); });
     });
-    b.group(`clamp_${k}0`, [x, P(58), 0], () => { for (const z of [-9, 9]) b.box(`b_strut${k}${z}`, [x - s * (W - 1), P(55), z - 3], [s * ((V.tankW || R) + 0.8), P(62), z + 3], plate('gun'), { hide: EW }); });
+    b.group(`clamp_${k}0`, [x, P(58), 0], () => { for (const z of [-9, 9]) b.box(`b_strut${k}${z}`, [x - s * (W - 1), P(55), z - 3], [s * (R + 0.8), P(62), z + 3], plate('gun'), { hide: EW }); });
     at(b, `decal_emblem_b${k}`, c, 0, -6.5, 6.5, P(190), P(203), W - 1, W + 0.5, ghost, ['north', ...EW, ...UD]);
     b.group(`soot_${k}`, [x, PAD, 0], () => wall(b, J, `soot_b${k}`, c, P(47), P(110), W + 0.35, grime(false))); b.group(`soot2_${k}`, [x, PAD, 0], () => wall(b, J, `soot_t${k}`, c, P(100), P(150), W + 0.3, grime(true)));
     b.group(`frost_${k}`, [x, FROST.boost[0], 0], () => wall(b, J, `frost_b${k}`, c, FROST.boost[0], FROST.boost[0] + FROST.boost[1], W + 0.2, chill));
