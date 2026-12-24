@@ -6,8 +6,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
 OUT=${OUT:-$ROOT/out/assembly-line}
 F=$OUT/frames
-ROOM=${ROOM-atelier} # the room round the line for the site and the launcher; ROOM= builds them without one
-declare -A PAGE=([night]=161017 [day]=f5eef1) PANEL=([night]=1a1422 [maquette]=ece6f5)
+ROOM=${ROOM-atelier} # the room round the line for the site, the launcher and the login page; ROOM= builds them without one
+declare -A PAGE=([night]=161017 [day]=f5eef1)
 # A room weighs more than an empty page: these keep each file within 20 % of the line alone (crf for videos, quality for pictures)
 declare -A Q=()
 GOP=150 WEBP=()
@@ -60,8 +60,8 @@ launcher() { # Arffornia_Launcher src/renderer/src/assets/hero/line*: above the 
 }
 login() { # keycloak-theme-arffornia src/login/assets/da/
   mkdir -p "$OUT/login"
-  for look in night maquette; do local theme=night; [ $look = maquette ] && theme=day
-    frames "login-$look" login 640x800 "$theme" 20 --from "$START"; video "login-$look" 20 "${PANEL[$look]}" 1280x1600 "$OUT/login/login.$look.webm" "${VP9[@]}"; still "login-$look" "${PANEL[$look]}" 1280x1600 "$OUT/login/login.$look.jpg"; done
+  for look in night maquette; do local theme=night; [ $look = maquette ] && theme=day; local bg=${PAGE[$theme]}
+    frames "login-$look" login 720x720 "$theme" 20 --from "$START" $(room "$bg"); video "login-$look" 20 "$bg" 1440x1440 "$OUT/login/login.$look.webm" "${VP9[@]}"; still "login-$look" "$bg" 1440x1440 "$OUT/login/login.$look.jpg"; done
 }
 splash() { # Arffornia_Launcher src/renderer/splash/
   mkdir -p "$OUT/splash"

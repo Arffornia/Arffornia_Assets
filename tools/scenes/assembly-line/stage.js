@@ -21,7 +21,7 @@ export const VIEWS = {
   launcher: { ...ISO, target: MID, height: 23.2, offset: [11.2, -3.2], quiet: [0.3, 0.45, 0] },
   hero: { ...ISO, target: MID, height: 18, offset: [7.1, -1.3], quiet: [0.4, 0.56, 1] },
   tall: { ...ISO, target: MID, height: 17.6, offset: [0, -1.4], quiet: [-1, 0, 1] },
-  login: { ...ISO, target: MID, height: 25.8, offset: [-0.4, -1.8] },
+  login: { ...ISO, target: MID, height: 26, offset: [1.1, 0.4], quiet: [0, 0.2, 1] },
   banner: { yaw: 45, pitch: 35.264, target: MID, height: 19, offset: [-0.2, 0.3] },
   // close-ups for the launcher's "Did you know?" card
   card_smelter: { yaw: 8, pitch: 24, target: [3.6, 1.6, 0.6], height: 4.8 },
