@@ -17,8 +17,8 @@ const L = 6;
 const OUT = { face: 'east', cell: [1, 0], closing: 'curtain', item: { size: [5.6, 2.2, 4.4], metal: ['st', 5], hot: true } };
 const POUR = [0.3, 1.7], ROLL = [2.2, 2.95], DROP = 3.02, BACK = [3.45, 4.4], TRAVEL = 8;
 // [name, y0, y1, half width, corner cut]
-const COURSES = [['dome_0', 19, 23, 15.7, 7.9], ['dome_1', 23, 27, 15, 7.5], ['dome_2', 27, 31, 14, 7], ['dome_3', 31, 35, 12.6, 6.2]];
-const CROWN = { from: [-10.2, 35, -10.2], to: [10.2, 45, 10.2], cut: 4.2, palette: 'orange', seed: 9 };
+const COURSES = [['dome_1', 21, 27, 15.4, 7.7], ['dome_2', 27, 33, 14.2, 7.1], ['dome_3', 33, 39, 12.4, 6]];
+const CROWN = { from: [-10.2, 39, -10.2], to: [10.2, 45, 10.2], cut: 4.2, palette: 'orange', seed: 9 };
 const CORNERS = [[1, 1, 45], [1, -1, 135], [-1, -1, 225], [-1, 1, 315]];
 
 export const meta = {
@@ -71,9 +71,11 @@ export function build(b) {
   // ---------------------------------------------------------------- the kiln
   // the walls go round the port blocks
   const HOLES = [[[-8, 0, 8], [8, 15, 24]], [[8, 0, -8], [24, 15, 8]]], palette = 'orange';
-  brick(b, 'plinth', { from: [-16.9, 3, -16.9], to: [16.9, 7, 16.9], cut: 8.9, palette, seed: 14, openings: [...HOLES, [[-9, 0, -20], [9, 9, -12]], [[-20, 0, -5.4], [-12, 9, 5.4]]] });
-  brick(b, 'drum', { from: [-16, 7, -16], to: [16, 19, 16], cut: 8, palette, seed: 2, openings: HOLES, soot: SOOT });
-  COURSES.forEach(([name, y0, y1, r, cut], i) => brick(b, name, { from: [-r, y0, -r], to: [r, y1, r], cut, palette, seed: 23 + i, soot: SOOT }));
+  // no brick stands out where the hoops, the iron at the back, the tap, the chimney and the arches are
+  const FREE = [[[-25, 18.6, -25], [25, 21.2, 25]], [[-25, 30.8, -25], [25, 33.2, 25]], [[8, 3, -10], [25, 28, 11]], [[-9, 3, 15], [16, 20, 25]], [[-9.4, 3, -19], [9.4, 33.4, -13]], [[-19, 3, -6.4], [-15, 19, 6.4]], [[8, 3, -25], [25, 50, -8]]];
+  brick(b, 'plinth', { from: [-16.9, 3, -16.9], to: [16.9, 6, 16.9], cut: 8.9, palette, seed: 14, openings: [...HOLES, [[-9, 0, -20], [9, 9, -12]], [[-20, 0, -5.4], [-12, 9, 5.4]]] });
+  brick(b, 'drum', { from: [-16, 6, -16], to: [16, 21, 16], cut: 8, palette, seed: 2, openings: HOLES, soot: SOOT, proud: 4, clear: FREE });
+  COURSES.forEach(([name, y0, y1, r, cut], i) => brick(b, name, { from: [-r, y0, -r], to: [r, y1, r], cut, palette, seed: 23 + i, soot: SOOT, proud: 2, clear: FREE }));
   brick(b, 'crown', { ...CROWN, openings: [[[-8, 0, -8], [8, 48, 8]]], soot: SOOT, proud: 4 });
   arch(b, 'arch_fire', { at: [0, 16, 16], face: 'south', w: 15.8, h: 2.98, seed: 2 }); arch(b, 'arch_n', { at: [0, 14.7, -16], face: 'north', w: 12, h: 3.4, seed: 3 }); arch(b, 'arch_w', { at: [-16, 14.7, 0], face: 'west', w: 12, h: 3.4, seed: 4 });
   const band = (id, y, r, q, h) => {
@@ -82,10 +84,10 @@ export function build(b) {
     CORNERS.forEach(([sx, sz, a], i) => { const o = [sx * m, y, sz * m]; b.box(`${id}#${3 + i}`, [o[0] - s, y + 0.01, o[2] - 2], [o[0] + s, y + h - 0.02, o[2]], strap, { origin: o, rotation: [0, a, 0], hide: ['north', 'east', 'west', 'down'] }); });
   };
   band('hoop_1', 19.2, 16, 8, 1.6);
-  band('hoop_2', 27.4, 14, 7, 1.6);
+  band('hoop_2', 31.3, 14.2, 7.1, 1.5);
 
   chimney(b, 'chimney', { at: [17, -17], y0: 3, y1: 47.8, w: 7, top: 'crown', from: 'drum', cause: 'fire', bands: 1, seed: 6, door: 'north' });
-  b.box('head_band', [12.6, 36.8, -21.4], [21.4, 38.1, -12.6], metal('gm', 3.5, rivets(4)));
+  b.box('head_band', [12.6, 38.8, -21.4], [21.4, 40.1, -12.6], metal('gm', 3.5, rivets(4)));
   b.box('link_band#1', [11.2, 23.5, -16.5], [12.7, 30.5, -8.5], metal('gm', 3.5, rivets(4)));
   b.box('link_band#2', [9.3, 23.5, -16.5], [10.4, 30.5, -8.5], metal('gm', 3.5, rivets(4)));
   brick(b, 'flue', { from: [8, 24, -16], to: [15, 30, -9], palette: 'orange', seed: 8 });
@@ -93,7 +95,7 @@ export function build(b) {
   // ---------------------------------------------------------------- the back: what the stoker works at
   const beam = metal('gm', 3.5, (q, f) => { if (f !== 'north') return; for (let y = 3; y < q.h - 2; y += 6) bolt(q, q.w >> 1, y); }), hatch = metal('gm', 4, rivets(3));
   // buckstays: the iron posts that keep hot brickwork from bulging, held by the two hoops
-  for (const [i, x] of [-8.4, 6].entries()) { b.box(`stay${i}#1`, [x, 3, -17.8], [x + 2.4, 29.4, -16], beam); b.box(`stay${i}#2`, [x - 0.6, 3, -18.6], [x + 3, 5.4, -17.8], hatch); b.box(`stay${i}#3`, [x - 0.6, 29.4, -18.4], [x + 3, 31, -13.6], hatch); }
+  for (const [i, x] of [-8.4, 6].entries()) { b.box(`stay${i}#1`, [x, 3, -17.8], [x + 2.4, 31.4, -16], beam); b.box(`stay${i}#2`, [x - 0.6, 3, -18.6], [x + 3, 5.4, -17.8], hatch); b.box(`stay${i}#3`, [x - 0.6, 31.4, -18.4], [x + 3, 33, -13.8], hatch); }
   // the soot door in the shoulder
   b.box('soot_door#1', [-4.4, 21, -17], [4.4, 27.3, -14.8], hatch);
   b.box('soot_door#2', [-3.2, 21.8, -17.9], [3.2, 26.5, -17], metal('gm', 2.6, (q, f) => { if (f === 'north') for (const y of [1, 3]) q.shr(1, y, q.w - 2, 1, -2); }));

@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // .bbmodel (free format, per-face UV) -> GeckoLib: <name>.geo.json, <name>.animation.json, <name>.png, <name>_glowmask.png
-//   node tools/pix/geckolib.mjs <id> [--name <asset name>] [--out <dir>] [--prune]
-// --prune leaves out the cubes and faces nobody can see (prune.mjs).
+//   node tools/pix/geckolib.mjs <id> [--name <asset name>] [--out <dir>] [--prune] [--pack]
+// --prune leaves out the cubes and faces nobody can see (prune.mjs). --pack then moves the faces that are left into the
+// smallest texture that holds them, texel for texel (pack.mjs).
 // Reads concepts/pix/<id>/ (written by build.mjs) and writes out/geckolib/<id>/ by default.
 // The conversion follows Blockbench's own Bedrock codec, so GeckoLib renders what the viewer and Blockbench show:
 // x is mirrored (Bedrock space), up/down UVs are stored from their far corner with a negative size, and keyframe
 // values are already in Blockbench's keyframe signs (the kit converts world sense when it records them).
 import fs from 'node:fs';
 import path from 'node:path';
+import { pack } from './pack.mjs';
 import { prune } from './prune.mjs';
 
 const LOOP = { loop: true, hold: 'hold_on_last_frame', once: false };
@@ -133,19 +135,20 @@ export function toGeckoLib(bb, name) {
 function main(args) {
   const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
   const id = args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
-  if (!id) { console.error('usage: geckolib.mjs <id> [--name <asset name>] [--out <dir>]'); process.exit(2); }
+  if (!id) { console.error('usage: geckolib.mjs <id> [--name <asset name>] [--out <dir>] [--prune] [--pack]'); process.exit(2); }
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
   const name = opt('--name', id), src = path.join(root, 'concepts/pix', id), out = opt('--out', path.join(root, 'out/geckolib', id));
-  const full = JSON.parse(fs.readFileSync(path.join(src, `${id}.bbmodel`), 'utf8')), bb = args.includes('--prune') ? prune(full).json : full;
+  const full = JSON.parse(fs.readFileSync(path.join(src, `${id}.bbmodel`), 'utf8')), pruned = args.includes('--prune') ? prune(full).json : full;
+  const files = [`${id}.png`, `${id}_glowmask.png`].map((f) => fs.readFileSync(path.join(src, f))), packed = args.includes('--pack') ? pack(pruned, ...files) : { json: pruned, texture: files[0], glowmask: files[1] }, bb = packed.json;
   const { geo, animation } = toGeckoLib(bb, name);
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, `${name}.geo.json`), JSON.stringify(geo, null, 1) + '\n');
   fs.writeFileSync(path.join(out, `${name}.animation.json`), JSON.stringify(animation, null, 1) + '\n');
-  fs.copyFileSync(path.join(src, `${id}.png`), path.join(out, `${name}.png`));
-  fs.copyFileSync(path.join(src, `${id}_glowmask.png`), path.join(out, `${name}_glowmask.png`));
+  fs.writeFileSync(path.join(out, `${name}.png`), packed.texture);
+  fs.writeFileSync(path.join(out, `${name}_glowmask.png`), packed.glowmask);
   const g = geo['minecraft:geometry'][0];
   console.log(`${id} -> ${path.relative(process.cwd(), out)}/${name}.*: ${g.bones.length} bones, ${g.bones.reduce((s, b) => s + (b.cubes || []).length, 0)} cubes, `
-    + `animations ${Object.keys(animation.animations).map((k) => k.split('.').pop()).join(', ') || 'none'}`);
+    + `animations ${Object.keys(animation.animations).map((k) => k.split('.').pop()).join(', ') || 'none'}, texture ${bb.resolution.width}x${bb.resolution.height}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main(process.argv.slice(2));

@@ -51,9 +51,9 @@ test('a brick with the colour of another brick, or of the mortar, is refused', (
     return check(json, 'brick').join();
   };
   const { palette = 'orange' } = example().arffornia.masonry.find((w) => w.name === 'hearth'), { tones, mortar } = BRICKS[palette];
-  const refused = tones.filter(([, tone]) => /hearth: 1 of \d+ bricks show a colour that is not theirs/.test(repaint(shades(tone)[2])));
+  const all = tones.flat(), refused = all.filter((tone) => /hearth: 1 of \d+ bricks show a colour that is not theirs/.test(repaint(shades(tone)[2])));
 
-  assert.equal(refused.length, tones.length - 1);
+  assert.equal(refused.length, all.length - 1);
   assert.match(repaint(shades(mortar)[1]), /hearth: 1 of \d+ bricks/);
 });
 test('a machine without a floor of the kit is refused', () => {

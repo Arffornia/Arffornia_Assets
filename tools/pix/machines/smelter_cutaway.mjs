@@ -18,8 +18,8 @@ export const meta = {
 };
 
 // [name, y0, y1, half width, corner cut, half width of the hollow, seed], the courses of the world model
-const COURSES = [['drum', 3, 19, 16, 8, 11, 2], ['dome_0', 19, 23, 15.7, 7.9, 10.8, 23], ['dome_1', 23, 27, 15, 7.5, 10.3, 24], ['dome_2', 27, 31, 14, 7, 9.6, 25], ['dome_3', 31, 35, 12.6, 6.2, 8.5, 26]];
-const HOOPS = [[19.2, 16, 8, 1.6], [27.4, 14, 7, 1.6]];
+const COURSES = [['drum', 3, 21, 16, 8, 11, 2], ['dome_1', 21, 27, 15.4, 7.7, 10.5, 23], ['dome_2', 27, 33, 14.2, 7.1, 9.7, 24], ['dome_3', 33, 39, 12.4, 6, 8.4, 25]];
+const HOOPS = [[19.2, 16, 8, 1.6], [31.3, 14.2, 7.1, 1.5]];
 const REDRAWN = /^(plinth|drum|dome_\d|hoop_\d|arch_\w+)#/, FRONT = /^(port_fire|fire_|slag|hot_)/, MADE = /^(out_item|out_hot|out_warm|out_pusher)/;
 
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -39,9 +39,9 @@ export function build(b, P) {
   b.elements.forEach((el) => { const { paint: draw } = el._mat; el._mat = { paint: (c) => draw({ ...c, glow() {} }) }; });
 
   // ---------------------------------------------------------------- hollow courses, cut in front of the side walls
-  const lining = (x, y, c) => { const row = (y / 4) | 0, xx = (x + (row & 1 ? 4 : 0)) % 8; return ['firebrick', y % 4 === 3 || xx === 7 ? 0 : y % 4 === 0 ? 4 : y % 4 === 1 ? 3 : 2]; };
+  const lining = (x, y, c) => { const row = (y / 3) | 0, xx = (x + (row & 1 ? 3 : 0)) % 6; return ['firebrick', y % 3 === 2 || xx === 5 ? 0 : hsh(x >> 1, y >> 1, c.seed + 9) < 0.18 ? 1 : y % 3 === 0 ? 4 : 3]; };
   // a cut wall shows its bricks end on, and the firebrick lining on its inner edge
-  const section = (x, y, c, inner) => { const d = inner === 'left' ? x : c.w - 1 - x; return d < 2 ? ['firebrick', y % 4 === 3 ? 0 : d ? 3 : 4] : hexRgb(y % 4 === 3 || (d + ((y / 4) | 0) * 2) % 5 === 0 ? '#2a1712' : ['#a34a2a', '#b85a33', '#8f3f25'][(hsh(d >> 2, (y / 4) | 0, 5) * 3) | 0]); };
+  const section = (x, y, c, inner) => { const d = inner === 'left' ? x : c.w - 1 - x; return d < 2 ? ['firebrick', y % 3 === 2 ? 0 : d ? 3 : 4] : hexRgb(y % 3 === 2 || (d + ((y / 3) | 0) * 2) % 5 === 0 ? '#2a1712' : ['#a34a2a', '#b85a33', '#8f3f25'][(hsh(d >> 2, (y / 3) | 0, 5) * 3) | 0]); };
   const wall = (course, el, faces = {}) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
     const kind = faces[c.face], q = kind === 'in' ? lining(x, y, c) : kind ? section(x, y, c, kind) : hexRgb(brickAt(course, ...texelWorld(c, x, y, el)).colour);
     c.put(x, y, typeof q[0] === 'string' ? hexRgb(RAMPS[q[0]][q[1]]) : q);

@@ -64,11 +64,12 @@ the chute (`item.hot`).
 
 Export it with `node tools/pix/geckolib.mjs smelter_beehive_s3 --name smelter --prune`.
 
-### Brick and back (2026-12-24, owner's point R8, waits for the owner)
+### Brick and back (2026-12-24, owner's points R8, F1, F2 and E7)
 
 | Part | Why it is there |
 |---|---|
-| `plinth`, four stepped rings `dome_0` to `dome_3`, four bricks that stand out of the crown | the wall has relief of its own, in the game's light too, which casts no shadow |
+| `plinth`, and the bricks that stand out of the drum, the rings and the crown | the wall has relief of its own, in the game's light too, which casts no shadow |
+| `out_sill` | the floor goes on under the chute of the output port |
 | `arch_fire`, `arch_n`, `arch_w` | bricks on edge carry the wall over each opening |
 | `stay0`, `stay1` | iron posts hold the hot wall between the two hoops |
 | `soot_door`, the chimney's cleaning door | where the soot of the dome and of the flue is taken out |
