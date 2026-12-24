@@ -69,7 +69,7 @@ function write(pack, name, part, size, quiet) {
       el.faces[d] = { uv: (animated ? moving : b.own ? own.get(b.own) || own.set(b.own, new Atlas(64)).get(b.own) : still).put(skins, w, h), texture: animated ? '#a' : `#${b.own || 'b'}` };
       if (!b.rot && Math.abs(deep) < 1e-6) el.faces[d].cullface = d;
     }
-    elements.push(el);
+    if (Object.keys(el.faces).length) elements.push(el); // a part hidden on every side: the game refuses a box without a face
   });
   const file = (k) => path.join(pack.root, pack.ns, 'textures/block', `${name}_${k}.png`);
   still.write(file('b')); textures.b = `${pack.ns}:block/${name}_b`; if (moving) { moving.write(file('a'), part.anim.meta); textures.a = `${pack.ns}:block/${name}_a`; }

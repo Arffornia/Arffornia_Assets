@@ -9,7 +9,7 @@ Into `src/main/resources/assets/arffornia`, from `v4/pack/assets/arffornia`.
 
 | Block | Models | Textures added | Textures to delete | Boxes / faces, was |
 |---|---|---|---|---|
-| Energy input | `energy_input_port` | `energy_input_port_b`, `energy_input_port_t` | `energy_in_b` | 42 / 158, was 23 / 125 |
+| Energy input | `energy_input_port` | `energy_input_port_b`, `energy_input_port_t` | `energy_in_b` | 40 / 158, was 23 / 125 |
 | Fluid input | `fluid_input_port` | `fluid_input_port_b` | `fluid_in_b` | 45 / 252, was 234 faces |
 | Fluid output | `fluid_output_port` | `fluid_output_port_b` | `fluid_out_a` + `.mcmeta`, `fluid_out_b`, `fluid_out_still` | 45 / 252, was 40 / 227 |
 | Item input | `item_input_port`, `item_input_port_working` | `item_input_port_working_a` + `.mcmeta`, `item_input_port_working_b`, `item_input_port_still` | `item_in_a` + `.mcmeta`, `item_in_b`, `item_in_still` | 29 / 156, was 30 / 160 |
@@ -20,7 +20,11 @@ Into `src/main/resources/assets/arffornia`, from `v4/pack/assets/arffornia`.
 - The sides of the ports are quiet: no arrow, no sign. Only the energy port keeps one drawing, a bolt on its two flanks. Blue collar in, orange collar out.
 - `firebox_working` is now a whole model, not a child of `firebox`: the fire exists only there. The blockstate file does not change.
 - `fluid_output_port_working` goes away: point both `working` values of `blockstates/fluid_output_port.json` at `fluid_output_port`.
-- Item models inherit from the block models and need no change.
+- No box without a face: Minecraft refuses the whole model for one and draws the purple checkerboard. The energy port had two, each
+  gauge level three; the writer (`v3/part.mjs`) now leaves them out and `tools/pix/hand-blocks.test.mjs` fails on one. The mod's copy of
+  the energy port (Arffornia_Mods PR 296) is already corrected and equals this export.
+- Item models inherit from the block models. The mod adds a `firstperson_righthand` display to those of the energy port, the two fluid
+  ports and the two controllers, to show their front in hand: keep it when copying.
 - Flames, the hot part, the lamp and the inside of a working controller carry `neoforge_data` (`block_light`, `sky_light`), so they stay
   readable in the dark. This is not a glow.
 
@@ -47,7 +51,7 @@ child model of three lines and a recoloured copy of that texture; nothing else o
 |---|---|---|---|
 | Gas input, gas output | `facing`, as the other ports | `gas_input_port`, `gas_output_port`, 35 / 187 | `PortKind.GAS_INPUT`, `GAS_OUTPUT`, a chemical tank in the machine, Mekanism's chemical capability as a soft dependency |
 | Pipe valve | `axis`, `open` | `pipe_valve`, `pipe_valve_open`, 80 / 376; the open one is animated | block entity that passes fluid between its two ends when open, right click to turn. The bubbles in the glass mean open, not a flow that is measured |
-| Pressure gauge | `axis`, `level` 0 to 4 | `pressure_gauge_0` to `_4`, 85 / 366, two textures | block entity that passes gas and writes the level when it changes a step, never every tick. The dial is lit from level 1 |
+| Pressure gauge | `axis`, `level` 0 to 4 | `pressure_gauge_0` to `_4`, 82 / 366, two textures | block entity that passes gas and writes the level when it changes a step, never every tick. The dial is lit from level 1 |
 
 Each also needs a name in `en_us` and `fr_fr`, an item model, a recipe, a loot table, the pickaxe tag and the guide page. Both pipe models run along x.
 
