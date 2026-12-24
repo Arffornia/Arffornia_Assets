@@ -1,4 +1,5 @@
-// usage: OUT=<folder> node v4/media.mjs: every picture and loop of the review page. today = v3, the blocks in the mod
+// usage: OUT=<folder> SECOND=<concepts/hand-blocks of the commit 3684fe6> node v4/media.mjs: every picture and loop of the review page.
+// old = v3, the blocks in the mod; second = the pass of 2026-12-23; new = this one
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -7,45 +8,57 @@ import { Pack } from '../kit.mjs';
 import { build } from './blocks.mjs';
 import { build as buildR3 } from '../v3/blocks.mjs';
 import { world, at, night, NIGHT_SKY } from './scene.mjs';
-import { machines, VIEWS, LAMPS } from './machines.mjs';
+import { built, formed, VIEWS, LAMPS } from './machines.mjs';
 import { LINKS, scene, camera } from './plugged.mjs';
 
-const { OUT } = process.env, M = path.join(OUT, 'media'), R = path.join(OUT, 'roots'), tmp = path.join(OUT, 'frames');
+const { OUT, SECOND } = process.env, M = path.join(OUT, 'media'), R = path.join(OUT, 'roots'), tmp = path.join(OUT, 'frames');
 for (const d of [M, tmp]) { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); }
+const { build: buildSecond } = await import(path.join(SECOND, 'v4/blocks.mjs'));
+const showcase = (pack, opt) => { const f = buildSecond(pack, opt, ['c']); for (const m of ['smelter', 'assembler']) f[`${m}_controller`] = f[`${m}_controller_c`]; return f; };
 const blocks = (name, make, opt) => { const root = path.join(R, name); return { root, f: make(new Pack(root, 'arffornia'), opt) }; };
-const still = blocks('still', build, { level: 0 }), plugged = blocks('plugged', build, { working: true, open: true, level: 2, plugged: true }), work = blocks('work', build, { working: true, open: true, level: 3 }), old = blocks('old', buildR3, {});
-const NEAR = { eye: [-0.6, 1.62, -1.75], at: [0.47, 0.5, 0.42], fov: 34, size: [480, 440] };
-const jpg = (name, w, cam, tick = 0, dark = false) => draw(w, { ...cam, frame: at(tick), ...(dark ? { sky: NIGHT_SKY } : {}) }, path.join(M, `${name}.png`));
+const IDLE = { level: 0 }, WORK = { working: true, open: true, level: 3 };
+const old = blocks('old', buildR3, {}), second = blocks('second', showcase, IDLE), secondWork = blocks('second_work', showcase, WORK), idle = blocks('idle', build, IDLE), work = blocks('work', build, WORK);
+const NEAR = { eye: [-0.55, 1.45, -1.6], at: [0.49, 0.47, 0.42], fov: 36, size: [480, 440] }, FLANK = { eye: [-1.7, 1.2, -0.6], at: [0.4, 0.5, 0.5], fov: 36, size: [480, 440] };
+const TEN = 2 * Math.atan(400 / 1080 * Math.tan(35 * Math.PI / 180)) * 180 / Math.PI; // the pixels of a 1080p screen at the game's 70 degrees, cut to 400 rows
+const shot = (cam, tick, dark) => ({ ...cam, frame: at(tick), ...(dark ? { sky: NIGHT_SKY } : {}) });
+const jpg = (name, w, cam, tick = 0, dark = false) => draw(w, shot(cam, tick, dark), path.join(M, `${name}.png`));
 function loop(name, frames, step) { // frames: list of [world, camera, tick, dark]
-  const files = frames.map(([w, cam, tick, dark], i) => { const o = path.join(tmp, `${name}_${String(i).padStart(3, '0')}.png`); draw(w, { ...cam, frame: at(tick), ...(dark ? { sky: NIGHT_SKY } : {}) }, o); return o; });
+  const files = frames.map(([w, cam, tick, dark], i) => { const o = path.join(tmp, `${name}_${String(i).padStart(3, '0')}.png`); draw(w, shot(cam, tick, dark), o); return o; });
   execFileSync('magick', ['-delay', String(step * 5), '-loop', '0', ...files, '-define', 'webp:lossless=true', path.join(M, `${name}.webp`)]);
 }
 const ticks = (n, step) => Array.from({ length: n / step }, (_, i) => i * step);
-function one({ root, f }, name, dark) { const w = world(root).set(0, 0, 0, { model: f[name], full: false }); w.bake(); return dark ? night(w, [[-0.8, 2.2, -1.2, 11], ...(dark === 'fire' ? [[0.5, 0.5, -0.2, 13]] : [])]) : w; }
+function one({ root, f }, name, dark) { const w = world(root).set(0, 0, 0, { model: f[name], full: false }); w.bake(); return dark ? night(w, [[-0.6, 1.9, -0.9, 14]]) : w; }
 
-for (const n of ['item_in', 'energy_in', 'fluid_in', 'fluid_out', 'firebox', 'smelter_controller', 'assembler_controller']) jpg(`old_${n}`, one(old, n), NEAR);
-for (const n of ['item_in', 'energy_in', 'fluid_in', 'fluid_out', 'gas_in', 'gas_out', 'firebox', 'valve', 'gauge']) { jpg(`new_${n}`, one(still, n), NEAR); jpg(`night_${n}`, one(still, n, true), NEAR, 0, true); }
-const oldFire = one(old, 'firebox'), oldBelt = one(old, 'item_in'), fire = one(work, 'firebox'), fireN = one(work, 'firebox', 'fire'), feed = one(work, 'item_in');
-loop('old_firebox_work', ticks(50, 5).map((t) => [oldFire, NEAR, t]), 5);
-loop('old_item_in_work', ticks(82, 2).map((t) => [oldBelt, NEAR, t]), 2);
-loop('new_firebox_work', ticks(24, 3).map((t) => [fire, NEAR, t]), 3);
-loop('night_firebox_work', ticks(24, 3).map((t) => [fireN, NEAR, t, true]), 3);
-loop('new_item_in_work', ticks(12, 3).map((t) => [feed, NEAR, t]), 3);
-loop('new_gauge_work', [0, 1, 2, 3, 4, 3, 2, 1].map((level) => { const b = blocks(`g${level}`, build, { level }); return [one(b, 'gauge'), NEAR, 0]; }), 10);
-jpg('new_valve_open', one(work, 'valve'), NEAR);
-for (const c of 'abcd') for (const m of ['smelter', 'assembler']) {
-  const n = `${m}_controller_${c}`; jpg(`new_${n}`, one(still, n), NEAR); const w = one(work, n), d = one(work, n, true);
-  loop(`new_${n}_work`, ticks(24, 3).map((t) => [w, NEAR, t]), 3); jpg(`night_${n}_work`, d, NEAR, 9, true);
+const NEW = ['energy_in', 'smelter_controller', 'assembler_controller', 'valve', 'gauge'], LOOP = { smelter_controller: 32, assembler_controller: 32, valve: 16 };
+for (const n of NEW) {
+  if (old.f[n]) jpg(`old_${n}`, one(old, n), NEAR);
+  jpg(`second_${n}`, one(second, n), NEAR); jpg(`new_${n}`, one(idle, n), NEAR); jpg(`night_${n}`, one(idle, n, true), NEAR, 0, true);
+  if (n !== 'energy_in') jpg(`night_${n}_work`, one(work, n, true), NEAR, 6, true);
+  if (LOOP[n]) { const w = one(work, n); loop(`new_${n}_work`, ticks(LOOP[n], 2).map((t) => [w, NEAR, t]), 2); }
 }
-for (const [m, cam] of Object.entries(VIEWS)) {
-  const V = { ...cam, fov: 52, size: [640, 480] };
-  jpg(`mach_${m}_today`, machines(old.root, old.f), V);
-  for (const c of 'abcd') { const pick = (f) => (q) => f[`${q}_controller_${c}`];
-    jpg(`mach_${m}_${c}_idle`, machines(still.root, still.f, pick(still.f)), V);
-    jpg(`mach_${m}_${c}_night`, night(machines(work.root, work.f, pick(work.f)), LAMPS(true)), V, 9, true);
-    if ('bc'.includes(c)) { const w = machines(work.root, work.f, pick(work.f)); loop(`mach_${m}_${c}_work`, ticks(24, 3).map((t) => [w, V, t]), 3); }
-  }
+for (const n of ['fluid_in', 'fluid_out', 'gas_in', 'gas_out']) jpg(`new_${n}`, one(idle, n), NEAR);
+{ const s = one(secondWork, 'assembler_controller'); loop('second_assembler_controller_work', ticks(24, 3).map((t) => [s, NEAR, t]), 3); }
+for (const [k, p] of Object.entries({ old, second, new: idle })) jpg(`${k}_energy_flank`, one(p, 'energy_in'), FLANK);
+loop('new_gauge_work', [0, 1, 2, 3, 4, 3, 2, 1].map((level) => [one(blocks(`g${level}`, build, { level }), 'gauge'), NEAR, 0]), 10);
+
+// ten blocks away: every block on a wall-high shelf, the energy port once from the front and once from the side
+function shelf({ root, f }) {
+  const w = world(root, { x: [-8, 9], z: [-12, 4], far: 24 }), row = ['fluid_in', 'fluid_out', 'energy_in', 'energy_in', 'valve', 'gauge', 'smelter_controller', 'assembler_controller'];
+  row.forEach((n, i) => { const x = 7 - i * 2; w.set(x, 0, 0, { connected: f.casing, group: 'c' }).set(x, 1, 0, { model: f[n], full: false, facing: i === 3 ? 3 : 0 }); }); w.bake(); return w;
 }
-for (const [n, put] of Object.entries(LINKS)) {
-  jpg(`plug_${n}`, scene(plugged.root, plugged.f, put), camera(n), 6);
+const FAR = { eye: [0.5, 1.62, -10], at: [0.5, 1.2, 0], fov: TEN, size: [1280, 400] };
+jpg('far_idle', shelf(idle), FAR); jpg('far_work', shelf(work), FAR, 6); jpg('far_work_night', night(shelf(work), [[-6, 2.6, -1, 14], [-2, 2.6, -1, 14], [2, 2.6, -1, 14], [6, 2.6, -1, 14]]), FAR, 6, true);
+
+// on the machines: as built by hand, then formed
+for (const m of ['smelter', 'assembler']) {
+  const V = { ...VIEWS[m], size: [720, 540] }, far = { eye: [VIEWS[m].at[0] - 3, 1.62, -9.5], at: [VIEWS[m].at[0], 1.2, 0], fov: TEN, size: [720, 400] };
+  for (const [k, p] of Object.entries({ old, second, new: idle })) jpg(`mach_${m}_${k}`, built(p.root, p.f, m), V);
+  const w = built(work.root, work.f, m); loop(`mach_${m}_work`, ticks(32, 2).map((t) => [w, V, t]), 2);
+  jpg(`mach_${m}_far`, w, far, 6); jpg(`mach_${m}_night`, night(built(idle.root, idle.f, m), LAMPS.assembler), V, 0, true);
+  const d = night(built(work.root, work.f, m), LAMPS[m]); jpg(`mach_${m}_work_night`, d, V, 6, true); jpg(`mach_${m}_far_night`, d, far, 6, true);
 }
+const E = { ...VIEWS.energy, size: [720, 540] }, eFar = { eye: [12.5, 1.62, -5], at: [3.6, 1.4, 1], fov: TEN, size: [720, 400] };
+for (const [k, p] of Object.entries({ old, second, new: idle })) jpg(`formed_energy_${k}`, formed(p.root, p.f, 'assembler'), E);
+jpg('formed_energy_far', formed(idle.root, idle.f, 'assembler'), eFar); jpg('formed_energy_night', night(formed(idle.root, idle.f, 'assembler'), LAMPS.energy), E, 0, true);
+jpg('formed_smelter', formed(idle.root, idle.f, 'smelter'), { eye: [-1.6, 2.2, -3.6], at: [1.5, 1.4, 1.2], fov: 58, size: [720, 540] });
+for (const n of ['energy_in', 'fluid_out', 'gas_in']) jpg(`plug_${n}`, scene(work.root, work.f, LINKS[n]), camera(n), 6);

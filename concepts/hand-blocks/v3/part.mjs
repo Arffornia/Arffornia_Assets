@@ -32,8 +32,20 @@ class Atlas {
   write(file, anim) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, pngOf(this.S, this.S * this.n, (x, y) => this.px[y * this.S + x], true)); if (anim) fs.writeFileSync(`${file}.mcmeta`, `${JSON.stringify({ animation: anim })}\n`); }
 }
 export const stats = {};
+// drops the faces no eye can reach: every point of them lies against another solid box
+export function prune(p) {
+  const solid = p.boxes.filter((b) => !b.ghost && !b.rot);
+  for (const b of p.boxes) if (!b.rot && !b.ghost) b.skip = SIDES.filter((d) => {
+    if (b.skip.includes(d)) return true;
+    const n = DIRS[d], k = n.findIndex(Boolean), [i, j] = [0, 1, 2].filter((q) => q !== k), at = (n[k] < 0 ? b.from[k] : b.to[k]) + n[k] * 0.03, steps = (q) => { const L = b.to[q] - b.from[q], m = Math.max(2, Math.ceil(L / 0.25)); return Array.from({ length: m }, (_, t) => b.from[q] + L * (t + 0.5) / m); };
+    return steps(i).every((u) => steps(j).every((v) => solid.some((o) => o !== b && at > o.from[k] && at < o.to[k] && u > o.from[i] && u < o.to[i] && v > o.from[j] && v < o.to[j])));
+  });
+  return p;
+}
 // part.anim = { frames: number of drawings, meta: mcmeta animation, size: side of its texture (64) }
 // box options: light = 1 to 15, seen lit in the dark (NeoForge face data); dense = texels per px, 1 but for a screen
+// shaded: a lit box keeps the shade of its sides (a thing under a lamp, not a flame). own = 't': drawn in a texture of its own, <name>_t, so that
+// a child model can swap that part's look alone
 // fit: the smallest square texture that holds the block, in place of 256
 export function writePart(pack, name, part, { quiet, fit } = {}) {
   if (fit) for (const size of [64, 128]) try { return write(pack, name, part, size, quiet); } catch (e) { if (e.message !== 'atlas full') throw e; }
@@ -41,9 +53,9 @@ export function writePart(pack, name, part, { quiet, fit } = {}) {
 }
 function write(pack, name, part, size, quiet) {
   if (!quiet) flicker(name, part.boxes.filter((b) => !b.ghost));
-  const still = new Atlas(size), moving = part.anim && new Atlas(part.anim.size || 64, part.anim.frames), textures = {}, elements = [], count = { texels: 0, change: 0 };
+  const still = new Atlas(size), moving = part.anim && new Atlas(part.anim.size || 64, part.anim.frames), textures = {}, own = new Map(), elements = [], count = { texels: 0, change: 0 };
   part.boxes.forEach((b, at) => {
-    const el = { from: b.from, to: b.to, faces: {} }; if (b.rot) el.rotation = b.rot; if (b.light) Object.assign(el, { shade: false, neoforge_data: { block_light: b.light, sky_light: b.light } }); const D = b.dense || 1;
+    const el = { from: b.from, to: b.to, faces: {} }; if (b.rot) el.rotation = b.rot; if (b.light) Object.assign(el, { ...(b.shaded ? {} : { shade: false }), neoforge_data: { block_light: b.light, sky_light: b.light } }); const D = b.dense || 1;
     for (const d of SIDES) {
       if (b.skip.includes(d)) continue;
       const p = toST[d](b.from), q = toST[d](b.to), fw = Math.abs(p[0] - q[0]), fh = Math.abs(p[1] - q[1]), w = Math.max(1, Math.round(fw * D)), h = Math.max(1, Math.round(fh * D));
@@ -54,13 +66,14 @@ function write(pack, name, part, size, quiet) {
         return s;
       });
       for (let y = 0; y < h; y++) for (let x = 1; x < w; x++) { count.texels++; if (skins[0].at(x, y) !== skins[0].at(x - 1, y)) count.change++; }
-      el.faces[d] = { uv: (animated ? moving : still).put(skins, w, h), texture: animated ? '#a' : '#b' };
+      el.faces[d] = { uv: (animated ? moving : b.own ? own.get(b.own) || own.set(b.own, new Atlas(64)).get(b.own) : still).put(skins, w, h), texture: animated ? '#a' : `#${b.own || 'b'}` };
       if (!b.rot && Math.abs(deep) < 1e-6) el.faces[d].cullface = d;
     }
     elements.push(el);
   });
   const file = (k) => path.join(pack.root, pack.ns, 'textures/block', `${name}_${k}.png`);
   still.write(file('b')); textures.b = `${pack.ns}:block/${name}_b`; if (moving) { moving.write(file('a'), part.anim.meta); textures.a = `${pack.ns}:block/${name}_a`; }
+  for (const [k, atlas] of own) { atlas.write(file(k)); textures[k] = `${pack.ns}:block/${name}_${k}`; }
   textures.particle = pack.tex('metal_particle', new Art('gm:3'));
   const f = path.join(pack.root, pack.ns, 'models/block', `${name}.json`); fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, JSON.stringify({ parent: 'minecraft:block/block', render_type: 'minecraft:cutout', ambientocclusion: false, textures, elements }));
