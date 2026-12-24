@@ -1,6 +1,7 @@
 // The ship: a milled tank in rings, an open bay of cold bottles, the hold behind its two container doors, the bridge. Each level has its own nose (mv_l0 to mv_l3, in c6_heads.mjs).
 import { X, mk, mkc, beam, plate, tube, chrome, chequer, grating, steel, hazard, lamp, cyl, cone, onto, range, sideOf, pick, inside } from './c6_kit.mjs';
 import { PAD, RS, FROST, HOSE_Y } from './c5_spec.mjs';
+import { coat, blank, mark, board, way } from './c6_team.mjs';
 import { unit } from './c5_model.mjs';
 import { shipEngines } from './c6_engines.mjs';
 import { first, second, third, fourth } from './c6_heads.mjs';
@@ -20,23 +21,23 @@ export function ship(b) {
   b.group('ship', [0, PAD, 0], () => {
     shipEngines(b);
     cone(b, 'skirt', o, PAD + 4, PAD + 45, 46, 45, arch, { hide: [...UD, ...EW] }); inside(b, /^skirt#/); cyl(b, 'engine_bay', o, PAD + 14, PAD + 44, 32, pick({ down: shield, all: bricks(1) }), { cap: 'down' }); cyl(b, 'lit_bay', o, PAD + 41, PAD + 43, 41, lamp('lampO'), { cap: 'down' }); for (const c of b.elements.slice(-6)) { c._hide.add('north'); c._hide.add('south'); }
-    cyl(b, 'skirt_band', o, PAD + 44, PAD + 54, 46.5, band('bnd'), { cap: 'both' });
+    { const [n, r] = coat('skirt_band', 'bnd'); cyl(b, n, o, PAD + 44, PAD + 54, 46.5, band(r), { cap: 'both' }); }
     // the tank is a stack of rings: the first always, the second from the middle of the game, the third at the end
     const back = tiles, ring = (n, y0, y1) => { cyl(b, `tank${n}`, o, PAD + y0, PAD + y1, RS - 4, isogrid, { back, cap: 'none' }); for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((i) => i % 2 === 0 || i === 11 || i === 1)) onto(b, `rib${n}${i}`, o, 15 + i * 30, RS - 5, 6.4, 5, PAD + y0, PAD + y1, beam('hul', { s: 32, solid: 1 }), { hide: ['north', ...UD] }); };
     const race = (n, y0, y1) => { for (const a of [-52, 52]) onto(b, `race${n}${a}`, o, a, RS - 5, 9.4, 8, PAD + y0, PAD + y1, a < 0 ? tube('cpp', { s: 21 }) : beam('irn', { s: 32, solid: 1 }), { hide: ['north', ...UD] }); };
     ring('a', 54, 119); race('a', 56, 118); for (const a of [-52, 52]) onto(b, `race_cap${a}`, o, a, RS - 5, 11.5, 11, PAD + 76, PAD + 88, plate('acc'), { hide: ['north'] });
-    const hoop = (n, y, r = 'stm') => cyl(b, `hoop_${n}`, o, PAD + y - 1, PAD + y + 5, RS + 1.4, band(r)) || [-52, 52].forEach((a) => onto(b, `hoop_clip${n}${a}`, o, a, RS - 5, 9.4, 13, PAD + y - 1.6, PAD + y + 5.6, plate(r), { hide: ['north'] }));
+    const hoop = (n, y, r = 'stm') => cyl(b, r === 'bnd' ? coat(`hoop_${n}`, r)[0] : `hoop_${n}`, o, PAD + y - 1, PAD + y + 5, RS + 1.4, band(r === 'bnd' ? coat(n, r)[1] : r)) || [-52, 52].forEach((a) => onto(b, `hoop_clip${n}${a}`, o, a, RS - 5, 9.4, 13, PAD + y - 1.6, PAD + y + 5.6, plate(r), { hide: ['north'] }));
     // level by level the tank gets longer: what fills the space under sg_long, which rises with the hold
     b.group('sg_mid', [0, PAD + 119, 0], () => { ring('m', 119, 164); race('m', 119, 164); ring('n', 164, 209); race('n', 164, 209); hoop('m', 119, 'acc'); hoop('n', 164); });
     b.group('sg_extra', [0, PAD + 119, 0], () => { [119, 177, 234, 292].forEach((y, i, l) => { ring(`x${i}`, y, l[i + 1] || 349); race(`x${i}`, y, l[i + 1] || 349); hoop(`x${i}`, y, i % 2 ? 'stm' : 'acc'); }); });
     b.group('sg_long', [0, PAD + 119, 0], () => { ring('b', 119, 184); race('b', 119, 183); hoop('b', 119.4, 'bnd'); });
     // stage 2 straps two drop tanks to the small rocket, before there are real boosters
     b.group('sg_pods', [0, PAD, 0], () => { ring('p', 119, 149); race('p', 119, 149); hoop('p', 119, 'acc'); for (const s of [-1, 1]) { const q = [s * 63, 0], k = s > 0 ? 'r' : 'l'; cone(b, `pod_cone${k}`, q, PAD + 4, PAD + 16, 12, 17, plate('gun'), { ...q8, hide: ['up'] }); cyl(b, `pod_tank${k}`, q, PAD + 16, PAD + 166, 16.5, drum('foam'), { ...q8, cap: 'none' }); for (const y of [16, 91, 160]) cyl(b, `pod_band${k}${y}`, q, PAD + y, PAD + y + 6, 17.5, band('bnd'), q8); cone(b, `pod_nose${k}`, q, PAD + 166, PAD + 180, 16, 11.5, slope(band('stm', 2), 16, 11.5, 8), { ...q8, hide: UD }); cyl(b, `pod_step${k}`, q, PAD + 180, PAD + 184, 13, band('bnd'), q8); cone(b, `pod_nose2${k}`, q, PAD + 184, PAD + 196, 10.5, 6, slope(band('bnd', 2), 10.5, 6, 8), { ...q8, hide: UD }); b.box(`pod_tip${k}`, [q[0] - 7, PAD + 196, -7], [q[0] + 7, PAD + 200, 7], steel('stm')); b.box(`pod_pipe${k}`, [s * 63 - 2.5, PAD + 10, 15.5], [s * 63 + 2.5, PAD + 158, 20.5], tube('alu', { s: 22 }), { hide: ['north', 'down'] }); for (const y of [30, 84, 146]) b.box(`pod_link${k}${y}`, [s * 38, PAD + y, -4], [s * 48, PAD + y + 6, 4], steel('chr'), { hide: EW }); } });
-    b.group('sg_cap', [0, PAD + 119, 0], () => { ring('c', 119, 152); race('c', 119, 152); hoop('c', 119, 'acc'); cyl(b, 'cap_ring', o, PAD + 152, PAD + 164, RS + 2, band('bnd')); });
+    b.group('sg_cap', [0, PAD + 119, 0], () => { ring('c', 119, 152); race('c', 119, 152); hoop('c', 119, 'acc'); { const [n, r] = coat('cap_ring', 'bnd'); cyl(b, n, o, PAD + 152, PAD + 164, RS + 2, band(r)); } });
     b.group('sg_inter', [0, PAD + 184, 0], () => {
       cyl(b, 'tank_top', o, PAD + 184, PAD + 189, RS + 1.4, band('acc')); cyl(b, 'inter', o, PAD + 189, PAD + 222, RS - 2, lattice, { cap: 'none' }); cyl(b, 'inter_core', o, PAD + 189, PAD + 222, 20, quilt('foam'), { ...q8, cap: 'none' }); cyl(b, 'lit_core', o, PAD + 204, PAD + 206, 20.6, lamp('lampT'), { ...q8, cap: 'none' });
       for (const a of [45, 135, 225, 315]) { const q = at(a, 31), m = a % 180 === 45 ? 'oxy' : 'cop'; b.box(`bottle${a}`, [q[0] - 6, PAD + 194, q[1] - 6], [q[0] + 6, PAD + 213, q[1] + 6], tube(m === 'cop' ? 'cpp' : m, { s: 14 }), { hide: ['down'] }); }
-      cyl(b, 'inter_band', o, PAD + 222, PAD + 234, RS + 2, band('bnd'));
+      { const [n, r] = coat('inter_band', 'bnd'); cyl(b, n, o, PAD + 222, PAD + 234, RS + 2, band(r)); } if (way.plate) board(b);
       // the striped step under the doors
       for (const a of [-30, 0, 30]) onto(b, `door_step${a}`, o, a, RS + 1, 5, T * 2 + 1.4, PAD + 225, PAD + 231, hazard, { hide: ['north'] });
     });
@@ -78,14 +79,14 @@ function top(b) {
   });
   cyl(b, 'collar', o, PAD + 334, PAD + 343, RS + 1.6, band('acc'));
   // the ledge the cradle carries the ship by
-  cyl(b, 'ledge', o, PAD + 356, PAD + 361, RS + 9, band('bnd')); cyl(b, 'fore', o, PAD + 343, PAD + 404, RS, hull, { back: tiles, cap: 'none' });
+  { const [n, r] = coat('ledge', 'bnd'); cyl(b, n, o, PAD + 356, PAD + 361, RS + 9, band(r)); } cyl(b, 'fore', o, PAD + 343, PAD + 404, RS, hull, { back: tiles, cap: 'none' });
   for (const a of [-75, 75]) onto(b, `fore_vent${a}`, o, a, RS - 1, 3, 13, PAD + 372, PAD + 392, plate('gun', { s: 40, f: 'v' }), { hide: ['north'] });
   for (const s of [-1, 1]) { onto(b, `porth${s}`, o, s * 60, RS - 1, 3.4, 17, PAD + 367, PAD + 384, port('hul'), { hide: ['north'] }); onto(b, `lit_port${s}`, o, s * 60, RS + 1.9, 0.9, 7, PAD + 372, PAD + 379, lamp('lampW2'), { hide: ['north'] }); }
   // one head per level
   for (const [n, fn] of [['l0', first], ['l1', second], ['l2', third], ['l3', fourth]]) b.group(`mv_${n}`, [0, PAD + 404, 0], () => fn(b, { window_ }));
   // side ailerons high above the boosters, each on a root with its actuator
   for (const s of [-1, 1]) b.group(s > 0 ? 'flap_r' : 'flap_l', [s * 42, PAD + 389, -8], () => { for (const [i, x0, x1, y0, y1] of [[0, 42, 54, 363, 419], [1, 54, 65, 363, 407], [2, 65, 72, 363, 395]]) b.box(`flap${s}${i}`, [s * x0, PAD + y0, -12 + i * 0.4], [s * x1, PAD + y1, -4 - i * 0.4], blade, { hide: [s > 0 ? 'west' : 'east'] }); b.box(`flap_root${s}`, [s * 39.5, PAD + 368, -13], [s * 47, PAD + 414, -3], beam('irn', { s: 23 }), { hide: [s > 0 ? 'west' : 'east'] }); b.box(`flap_rod${s}`, [s * 47, PAD + 386, -3.8], [s * 61, PAD + 390, -0.5], chrome, { hide: ['north'] }); b.box(`flap_eye${s}`, [s * 60, PAD + 384, -3.8], [s * 65, PAD + 392, 0.5], plate('bnd'), { hide: ['north'] }); });
-  b.box('decal_emblem', [-12, PAD + 370, RS], [12, PAD + 394, RS + 1.6], field, { hide: ['north'] }); b.box('emblem_frame', [-13.5, PAD + 368.5, RS - 1], [13.5, PAD + 395.5, RS + 1], steel('brx'), { hide: ['north'] });
+  { const [n, m] = blank('emblem', field); b.box(n, [-12, PAD + 370, RS], [12, PAD + 394, RS + 1.6], m, { hide: ['north'] }); mark(b, 'emblem', [-12, PAD + 370, RS + 1.6], [12, PAD + 394, RS + 2.2], 2); } b.box('emblem_frame', [-13.5, PAD + 368.5, RS - 1], [13.5, PAD + 395.5, RS + 1], steel('brx'), { hide: ['north'] });
   for (const i of range(5)) b.group(`badge${i}`, [0, PAD + 388, RS], () => onto(b, `badge_p${i}`, o, -30, RS, 1.4, 7, PAD + 362 + i * 8.4, PAD + 369 + i * 8.4, X.badge, { hide: ['north'] }));
   for (const i of range(10)) b.group(`mark${i}`, [0, PAD + 388, RS], () => { const e = onto(b, `mark_p${i}`, o, 30, RS, 1.2, 3.4, PAD + 362 + (i % 5) * 8.4, PAD + 368 + (i % 5) * 8.4, X.mark, { hide: ['north'] }), d = i < 5 ? -4 : 3; e.from[0] += d; e.to[0] += d; });
   b.group('mv_l3b', [0, PAD + 280, 0], () => { for (const y of [236, 326]) cyl(b, `l3_belt${y}`, o, PAD + y, PAD + y + 6, RS + 0.9, band('brx'), { back: tiles, cap: 'none' }); });
