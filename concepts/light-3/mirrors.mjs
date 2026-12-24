@@ -8,7 +8,7 @@ export const ray = ([h, v]) => { const a = h * 15 * RAD, p = v * 15 * RAD; retur
 function halfway(aim) { const L = Math.hypot(...SUN), n = ray(aim).map((v, i) => v + SUN[i] / L), N = Math.hypot(...n); return { yaw: Math.atan2(n[0], n[2]) / RAD, tilt: -Math.asin(n[1] / N) / RAD }; }
 const PLATES = [[0, 0], [-10.4, 0], [10.4, 0], [-5.2, 9.8], [5.2, 9.8], [-5.2, -9.8], [5.2, -9.8]];
 const plates = (b) => PLATES.forEach(([x, y], i) => { const w = 4.8, h = 4.5;
-  b.box(`plate${i}`, [x - w - 0.2, Y + y - h - 0.2, 0.5], [x + w + 0.2, Y + y + h + 0.2, 1.4], metal('gm', 4, (s, f) => { if (f === 'north') s.shr(2, 2, s.w - 4, 1, -1.2).shr(2, s.h - 3, s.w - 4, 1, 0.8).shr(2, 3, 1, s.h - 6, -1.2).shr(s.w - 3, 3, 1, s.h - 6, 0.8); }));
+  b.box(`plate${i}`, [x - w - 0.2, Y + y - h - 0.2, 0.5], [x + w + 0.2, Y + y + h + 0.2, 1.4], metal('st', 4, (s, f) => { if (f === 'north') s.shr(2, 2, s.w - 4, 1, -1.2).shr(2, s.h - 3, s.w - 4, 1, 0.8).shr(2, 3, 1, s.h - 6, -1.2).shr(s.w - 3, 3, 1, s.h - 6, 0.8); }));
   b.box(`silver${i}`, [x - w, Y + y - h, 1.4], [x + w, Y + y + h, 2.1], silver(Math.round(x) + 16, 15 - Math.round(y), 32)); });
 const variants = {
   // A. the toothed crown: a fork, and a brass crown one can count, three fingers thick
@@ -52,4 +52,5 @@ const variants = {
     }, [0, yaw, 0]);
   },
 };
-export const mirrorId = (k, aim) => { const id = `mirror_${k}@${aim.join('_')}`; make(id, {}, (b) => variants[k](b, halfway(aim), aim)); return id; };
+// bare: the foot and its pointer without the mount, to look at the notches
+export const mirrorId = (k, aim, bare) => { const id = `mirror_${k}${bare ? '_foot' : ''}@${aim.join('_')}`; make(id, {}, (b) => { if (bare) { const g = b.group.bind(b); b.group = (n, ...r) => (n === 'head' ? null : g(n, ...r)); } variants[k](b, halfway(aim), aim); }); return id; };

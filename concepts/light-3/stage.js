@@ -17,7 +17,7 @@ window.still = async (S, w, h, N) => {
   for (let i = 0; i < N; i++) {
     const g = (i * 0.61803398875) % 1, e = (i * 0.75487766 + 0.5) % 1; let dir;
     if (i < Ns) { dir = SUN.clone().add(V((g - 0.5) * 0.06, (e - 0.5) * 0.06, ((g * 7) % 1 - 0.5) * 0.06)).normalize(); L.color.set('#ffedcb'); L.intensity = 3.5 * N / Ns; }
-    else { const u = (i - Ns + 0.5) / Nk, el = 0.06 + 0.94 * u, az = i * 2.39996, r = Math.sqrt(1 - el * el); dir = V(Math.cos(az) * r, el, Math.sin(az) * r); L.color.set('#d5e6ff').lerp(new THREE.Color('#fff6e6'), Math.max(0, dir.dot(SUN)) * 0.6); L.intensity = 3.3 * N / Nk; }
+    else { const u = (i - Ns + 0.5) / Nk, el = 0.06 + 0.94 * u, az = i * 2.39996, r = Math.sqrt(1 - el * el); dir = V(Math.cos(az) * r, el, Math.sin(az) * r); L.color.set('#d5e6ff').lerp(new THREE.Color('#fff6e6'), Math.max(0, dir.dot(SUN)) * 0.6); L.intensity = 3.3 * (S.sky || 1) * N / Nk; }
     L.position.copy(at).addScaledVector(dir, 50); cam.setViewOffset(w, h, g - 0.5, e - 0.5, w, h); cam.updateProjectionMatrix();
     gl.setRenderTarget(one); gl.render(scene, cam); gl.setRenderTarget(sum); gl.autoClear = false; quad.material = add; gl.render(qs, flat); gl.autoClear = true;
   }
