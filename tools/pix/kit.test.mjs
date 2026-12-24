@@ -40,6 +40,28 @@ test('a brick is lit on its upper row and shaded on its lower one', () => {
 
   assert.ok(sum[0] > sum[1] && sum[1] > sum[2]);
 });
+test('a brick far from the ground and the smoke never gets darker from its foot up to its lit edge', () => {
+  const wall = { from: [0, 0, 0], to: [30, 40, 30] }, light = (c) => [1, 3, 5].reduce((s, i) => s + parseInt(c.slice(i, i + 2), 16), 0);
+
+  for (let x = 0.5; x < 30; x++) for (let row = 0; row < 7; row++) {
+    const [edge, body, foot] = [0, 1, 2].map((j) => brickAt(wall, [x, 39.5 - row * 4 - j, 30], [0, 0, 1]));
+    if (!edge.joint) assert.ok(light(edge.colour) > light(body.colour) && light(body.colour) >= light(foot.colour), `${edge.id} at ${x}`);
+  }
+});
+test('smoke darkens a brick as a whole, never a part of it', () => {
+  const box = { from: [0, 0, 0], to: [30, 40, 30] }, smoky = { ...box, soot: [[15, 24, 30, 12]] }, level = (w, x, y) => { const k = brickAt(w, [x, y, 30], [0, 0, 1]); return k.joint ? null : [k.id, shades(k.tone).indexOf(k.colour)]; }, drops = new Map();
+
+  for (let x = 0.5; x < 30; x++) for (let y = 14.5; y < 38; y++) { const [a, z] = [level(box, x, y), level(smoky, x, y)]; if (a && a[1] > 0) drops.set(a[0], new Set([...(drops.get(a[0]) || []), a[1] - z[1]])); }
+
+  assert.ok([...drops.values()].some((d) => d.has(1)), 'some bricks are smoked');
+  assert.deepEqual([...drops].filter(([, d]) => d.size > 1), []);
+});
+test('a wall without room for the bricks asked to stand out, and an arch too narrow, are refused', () => {
+  const b = model();
+
+  assert.throws(() => brick(b, 'low', { from: [-5, 3, -5], to: [5, 7, 5], proud: 4 }), /low: room for \d bricks that stand out, not 4/);
+  assert.throws(() => arch(b, 'slit', { at: [0, 14, 15], face: 'south', w: 4 }), /slit: an arch 4 px wide/);
+});
 test('bricks that stand out keep clear of openings, bands and corners', () => {
   const b = model(), hole = [[-8, 3, 0], [8, 16, 20]], band = [[-20, 18, -20], [20, 21, 20]]; floor(b, 'floor'); brick(b, 'wall', { from: [-15, 3, -15], to: [15, 27, 15], openings: [hole], clear: [band], proud: 12 });
   const out = b.build().bbmodel.elements.filter((e) => e.name.startsWith('wall#p')), meets = (e, [f, t]) => [0, 1, 2].every((k) => e.from[k] < t[k] && e.to[k] > f[k]);

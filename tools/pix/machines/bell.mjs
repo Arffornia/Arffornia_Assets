@@ -54,7 +54,7 @@ export function build(b) {
   brick(b, 'foot_step', { palette: 'red', from: [-24, 3, 9], to: [-8.4, 7, 22.6], seed: 15 });
   b.box('foot_top', [-23.8, 15, 8.4], [-8.02, 16, 22.2], frame);
   chimney(b, 'chimney', { at: [-17.9, -17.9], y0: 3, y1: 47.8, w: 7, top: 'crown', palette: 'red', from: 'hearth', cause: 'fire', door: 'north', seed: 4 });
-  b.box('strap', [-22.6, 38.8, -22.6], [-13.2, 40.2, -13.2], frame);
+  b.box('strap', [-22.6, 36.8, -22.6], [-13.2, 38.2, -13.2], frame);
 
   // the vat
   oct(b, 'bed', [0, 16.5, 0], 18, 1, 'y', iron);

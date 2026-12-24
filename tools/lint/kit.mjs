@@ -89,7 +89,7 @@ function checkBrick({ json, meta, add, read, made }) {
   const walls = meta.masonry || [], owned = new Set();
   const family = (tone) => new Set(shades(tone).map((c) => parseInt(c.slice(1), 16)));
   for (const w of walls) {
-    const mortar = family(BRICKS[w.palette || 'orange'].mortar), seen = new Map(), bad = new Set(), V = [w.from[0], w.to[0], w.from[2], w.to[2]];
+    const mortar = family(BRICKS[w.palette || 'orange'].mortar), seen = new Set(), bad = new Set(), V = [w.from[0], w.to[0], w.from[2], w.to[2]];
     for (const el of json.elements.filter((e) => e.name.startsWith(`${w.name}#`))) {
       owned.add(el.name);
       const a = ((el.rotation?.[1] || 0) * Math.PI) / 180, turn = ([X, Y, Z]) => [X * Math.cos(a) + Z * Math.sin(a), Y, Z * Math.cos(a) - X * Math.sin(a)];
@@ -98,7 +98,7 @@ function checkBrick({ json, meta, add, read, made }) {
         for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) {
           const p0 = pointOn(face, (x + 0.5) / t.w, (y + 0.5) / t.h, el.from, el.to), q = a ? turn(p0.map((v, i) => v - el.origin[i])).map((v, i) => v + el.origin[i]) : p0;
           const o = [q[0] + n[0] * 0.1, q[2] + n[2] * 0.1]; if (w.hollow && !NORMAL[face][1] && Math.min(o[0] - V[0], V[1] - o[0], o[1] - V[2], V[3] - o[1]) > 0) continue; // the sooty inside of a flue
-          const k = proud ? { id: `${proud[1]}:${proud[2]}`, tone: toneOf(w, Number(proud[1]), proud[2]) } : brickAt(w, q, n), id = k.joint ? 'joint' : k.id, col = t.get(x, y); if (!seen.has(id)) seen.set(id, k.joint ? mortar : family(k.tone)); if (!seen.get(id).has(col) && !mortar.has(col)) bad.add(id);
+          const k = proud ? { id: `${proud[1]}:${proud[2]}`, tone: toneOf(w, Number(proud[1]), proud[2]) } : brickAt(w, q, n), id = k.joint ? 'joint' : k.id; seen.add(id); if (!(k.joint || k.chip ? mortar : family(k.tone)).has(t.get(x, y))) bad.add(id);
         }
       }
     }

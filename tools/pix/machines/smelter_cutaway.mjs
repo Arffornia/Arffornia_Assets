@@ -6,7 +6,7 @@
 // at the height of the tap, the ore port over it, the flue at the back right.
 import { addRamp, GLOW, hsh, RAMPS } from '../pix.mjs';
 import { brickAt, HIDDEN, metal, rivets, SHOWN, texelWorld } from '../kit.mjs';
-import { build as world } from './smelter_beehive_s3.mjs';
+import { build as world, SOOT } from './smelter_beehive_s3.mjs';
 
 addRamp('firebrick', ['#2c1d17', '#5a3c2e', '#8a6248', '#b48a66', '#d8b890'], null);
 addRamp('coal', ['#08080a', '#141416', '#232326', '#36363b', '#55555c'], null);
@@ -47,7 +47,7 @@ export function build(b, P) {
     c.put(x, y, typeof q[0] === 'string' ? hexRgb(RAMPS[q[0]][q[1]]) : q);
   } } });
   const course = ([name, y0, y1, r, cut, w, seed], part) => {
-    const C = { name, from: [-r, y0, -r], to: [r, y1, r], cut, palette: 'orange', seed }, zc = r - cut, s = cut / Math.SQRT2, t = (r - w) / Math.SQRT2 + 0.05, m = r - cut / 2;
+    const C = { name, from: [-r, y0, -r], to: [r, y1, r], cut, palette: 'orange', seed, soot: SOOT }, zc = r - cut, s = cut / Math.SQRT2, t = (r - w) / Math.SQRT2 + 0.05, m = r - cut / 2;
     const put = (n, from, to, faces, o = {}) => { const el = { from, to, ...o }; b.box(`${name}_${part}#${n}`, from, to, wall(C, el, { down: 'in', ...faces }), o); };
     const slab = (n, x, z, a) => put(n, [x - s, y0 + 0.01, z - t], [x + s, y1 - 0.02, z], { north: 'in' }, { origin: [x, y0, z], rotation: [0, a, 0], hide: ['east', 'west'] });
     if (part === 'back') {

@@ -60,6 +60,7 @@ export const look = { glow: 1.2 };
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const ramp = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const [name, level] = pick(x, y, c), colour = hexRgb(RAMPS[name][Math.max(0, Math.min(4, level))]); c.put(x, y, colour); if (GLOW.has(name)) c.glow(x, y, colour); } } });
 
+export const SOOT = [[0, 17, 17, 9], [0, 15, -17, 9], [-17, 15, 0, 9], [0, 46, 0, 12]]; // over the fire, the stoke holes and the mouth
 export function build(b) {
   floor(b, 'floor', { variant: 'slabs', tone: 'dark', holes: [[1, 1], [1, 2], [2, 1]], seed: 4 });
   port(b, 'ore', { kind: 'item_in', face: 'up', cell: [1, 1] });
@@ -70,13 +71,10 @@ export function build(b) {
   // ---------------------------------------------------------------- the kiln
   // the walls go round the port blocks
   const HOLES = [[[-8, 0, 8], [8, 15, 24]], [[8, 0, -8], [24, 15, 8]]], palette = 'orange';
-  const soot = [[0, 17, 17, 9], [0, 15, -17, 9], [-17, 15, 0, 9], [0, 46, 0, 12]]; // over the fire, the stoke holes and the mouth
-  // no brick stands out where iron or a port lies on the wall
-  const clear = [[[-25, 18.6, -25], [25, 21.2, 25]], [[-25, 26.9, -25], [25, 29.4, 25]], [[8, 3, -10], [25, 28, 11]], [[-9, 3, 15], [16, 20, 25]], [[-9, 3, -19], [9, 30, -13]], [[-19, 3, -6.4], [-15, 19, 6.4]], [[8, 3, -25], [25, 50, -8]]];
   brick(b, 'plinth', { from: [-16.9, 3, -16.9], to: [16.9, 7, 16.9], cut: 8.9, palette, seed: 14, openings: [...HOLES, [[-9, 0, -20], [9, 9, -12]], [[-20, 0, -5.4], [-12, 9, 5.4]]] });
-  brick(b, 'drum', { from: [-16, 7, -16], to: [16, 19, 16], cut: 8, palette, seed: 2, openings: HOLES, soot, proud: 9, clear });
-  COURSES.forEach(([name, y0, y1, r, cut], i) => brick(b, name, { from: [-r, y0, -r], to: [r, y1, r], cut, palette, seed: 23 + i, soot, proud: 4, clear }));
-  brick(b, 'crown', { ...CROWN, openings: [[[-8, 0, -8], [8, 48, 8]]], soot, proud: 4 });
+  brick(b, 'drum', { from: [-16, 7, -16], to: [16, 19, 16], cut: 8, palette, seed: 2, openings: HOLES, soot: SOOT });
+  COURSES.forEach(([name, y0, y1, r, cut], i) => brick(b, name, { from: [-r, y0, -r], to: [r, y1, r], cut, palette, seed: 23 + i, soot: SOOT }));
+  brick(b, 'crown', { ...CROWN, openings: [[[-8, 0, -8], [8, 48, 8]]], soot: SOOT, proud: 4 });
   arch(b, 'arch_fire', { at: [0, 16, 16], face: 'south', w: 15.8, h: 2.98, seed: 2 }); arch(b, 'arch_n', { at: [0, 14.7, -16], face: 'north', w: 12, h: 3.4, seed: 3 }); arch(b, 'arch_w', { at: [-16, 14.7, 0], face: 'west', w: 12, h: 3.4, seed: 4 });
   const band = (id, y, r, q, h) => {
     const strap = metal('gm', 3.5, rivets(7)), w = r + 0.5, s = q / Math.SQRT2 + 0.3, m = r - q / 2 + 0.36;
