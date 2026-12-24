@@ -4,7 +4,7 @@ import { exitTracks, HIDDEN, keysOf, metal, rivets, SHOWN } from '../kit.mjs';
 import { FOOT, JAM, L, off, once, PUSH, WARM } from './alloy_parts.mjs';
 import { OUT } from './alloy_pot.mjs';
 
-const TOP = 1.5, REST = -1.4, HOP = 0.35, GONE = 9.9, stone = metal('stone', 1.7);
+const TOP = 1.5, REST = -1.4, HOP = 0.35, GONE = 9.9, stone = metal('stone', 0.9);
 const why = 'the ingot in the air, between the chute of the cauldron and this tray';
 export const meta = {
   // three blocks long: the ingot is taken over at the foot of the chute, in the cauldron's block

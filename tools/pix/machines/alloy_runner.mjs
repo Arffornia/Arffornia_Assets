@@ -10,7 +10,7 @@ export const metaOf = (name, straight = true) => ({
   joints: { flow: { type: 'free', light: true, drawing: true, why: 'the level of the metal in the channel' }, ...(straight ? { wave: { type: 'free', light: true, drawing: true, why: 'a brighter wave that shows which way the metal runs' } } : {}) },
   lint: { allow: straight ? [{ a: 'wave', check: 'thin', why: 'metal, not a driving part' }] : [] },
 });
-const trough = metal('stone', 2.5, (s, f) => { if (f === 'up') { s.shr(0, 0, s.w, 1, -0.6); return; } if (f === 'down') return; for (let x = 5; x < s.w - 1; x += 6) s.shr(x, 0, 1, s.h, -1.6).shr(x + 1, 0, 1, s.h, 0.6); });
+const trough = metal('stone', 1.3, (s, f) => { if (f === 'up') { s.shr(0, 0, s.w, 1, -0.6); return; } if (f === 'down') return; for (let x = 5; x < s.w - 1; x += 6) s.shr(x, 0, 1, s.h, -1.6).shr(x + 1, 0, 1, s.h, 0.6); });
 // arms: the sides the channel opens to, of north, east, south, west; no pier above the chute of the pot, where a conveyor stands
 export function runner(b, name, arms = ['north', 'south'], { pier = true } = {}) {
   if (pier) { wall(b, 'pier', { from: [-3.5, 1.6, -3.5], to: [3.5, 24, 3.5], seed: 3 }); b.box('foot', [-5, 0, -5], [5, 1.6, 5], iron); }

@@ -24,9 +24,9 @@ four kilns of 3 x 3 x 3, one to sixteen blocks of channel). `node tools/pix/allo
 | Melt | the metal leaves by the tap | cupola tap and launder | tap, lip | 0.3 to 3.5 s |
 | Carry | it runs down the open channel | foundry launder | channel on brick piers | a bright wave, half a second per block |
 | Pour | the metals fall into the cauldron | | cauldron | the level rises, the iron turns red then orange, the hood lights up from below |
-| Mix | they mix by themselves as they boil | melts of close density mix by convection | the bath, and a mica window in front: from the ground nobody sees the bath | layers of each metal slide past each other, then turn gold (3.5 to 4.7 s) |
-| Cool | the alloy sets | | bath, window, iron | from 4.8 to 6.2 s: gold, dull red, dark; steam leaves by the flue of the hood |
-| Drop | the set alloy falls into the port | the bottom of the mould opens | the window empties from the top | 6.2 to 6.5 s |
+| Mix | they mix by themselves as they boil | melts of close density mix by convection | the bath, and a mica window in front: from the ground nobody sees the bath | copper and the pale metals turn round each other, gold grows where they meet (3.5 to 4.7 s) |
+| Cool | the alloy sets | | bath, window, iron | from 4.8 to 6.2 s: bright gold, orange, dull gold like the ingot; steam leaves by the flue of the hood |
+| Drop | the set alloy falls into the port | the bottom of the mould opens | the window empties at once | 6.2 to 6.5 s |
 | Output | the ingot leaves through the curtain, slides down and lands on the tray | | item output port under the cauldron, tray | pushed at 6.5 s, on the tray at 8.45 s, taken at 9.9 s |
 
 Copper glows, tin (232 °C) and zinc (420 °C) melt below red heat and stay silvery: each stream keeps the colour of its metal.
