@@ -12,8 +12,9 @@ function line() {
   const wall = (i, y, s) => { const c = i % 6, win = c >= 2 && c <= 4 && y >= 3 && y <= 6; if (c === 0) return 'stripped_spruce_log'; if (y === 0) return 'polished_deepslate'; if (y === 7 || y === 2) return 'dark_oak_planks'; if (win) return null; return pick(['bricks', 'bricks', 'bricks', 'mud_bricks'], i, y, s); };
   w.fill((x, y) => wall(x, y, 1), 0, 0, -1, X, H - 1, -1); w.fill((x, y, z) => wall(z, y, 2), -1, 0, 0, -1, H - 1, Z); w.fill('stripped_spruce_log', -1, 0, -1, -1, H - 1, -1);
   for (let i = 0; i <= X; i++) if (i % 6 >= 2 && i % 6 <= 4) for (let y = 3; y <= 6; y++) w.set('glass', i, y, -1); for (let i = 0; i <= Z; i++) if (i % 6 >= 2 && i % 6 <= 4) for (let y = 3; y <= 6; y++) w.set('glass', -1, y, i);
-  // roof beams, one bay out of two is open, lanterns hang from them
+  // roof beams and boards, lanterns hang from them
   for (let x = 0; x <= X; x += 6) w.fill('dark_oak_log[axis=z]', x, H, -1, x, H, Z); w.fill('dark_oak_log[axis=x]', -1, H, -1, -1, H, -1); for (let z = 6; z <= Z; z += 6) for (let x = 0; x <= X; x++) if (x % 6) w.set('spruce_log[axis=x]', x, H, z); w.fill((x) => (x % 6 ? 'spruce_log[axis=x]' : null), 0, H, -1, X, H, -1); w.fill('spruce_log[axis=z]', -1, H, 0, -1, H, Z);
+  w.fill((x, y, z) => (w.get(x, H, z) ? null : 'spruce_planks'), 0, H, 0, X, H, Z);
   for (const [x, z, n] of [[3, 6, 2], [9, 6, 1], [15, 6, 2], [21, 6, 1], [3, 12, 1], [21, 12, 2]]) hang(w, x, H - 1, z, n);
   // the line itself: ore in, smelter, belt, assembler, belt, crates
   w.machine('furnace', 4, 0, 4).machine('assembler', 12, 0, 6); for (let x = 5; x < 12; x++) w.machine('conv_x', x, 0, 7); for (let x = 17; x < 24; x++) w.machine('conv_x', x, 0, 7); w.set(barrel('west'), 24, 0, 7).set(barrel(), 25, 0, 7).set(barrel('south'), 24, 0, 6).set(barrel(), 24, 1, 7);
