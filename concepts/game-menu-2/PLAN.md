@@ -48,8 +48,8 @@ The GPU is not the limit. The limits are the memory and the CPU cost of one `dra
 ## Files to change
 - `ArfTitleScreen.java`: keep the input, status and text code. Replace `drawBackground`, `drawPlate`, `drawSelector`, `drawLabel`, `drawBrand`. Remove the logo and the ghost tiles.
 - `SplashLayout.java`: `ANGLE_DEGREES` becomes 21 clockwise. Today `drawSplash` passes `-ANGLE_DEGREES`, which turns the line the other way. The box is no longer "right of the wordmark":
-  `centreX = wordRight - width("A") / 2`, `centreY = wordBottom + 16 + textWidth / 2 * sin(21) + textHeight / 2 * cos(21)`.
-  Width 290, three lines at most, then shrink. The pulse grows from the centre. Update `SplashLayoutTest` (free area, 90 characters).
+  `centreX = wordRight - width("A") / 2`, `centreY = wordBottom + 5 + textWidth / 2 * sin(21) + textHeight / 2 * cos(21)`.
+  Width 290, 31 px letters. The prototype wraps a 90 character line on five or six lines without touching anything; the mod may keep its own rule of three lines, then shrink. The pulse grows from the centre. Update `SplashLayoutTest` (free area, 90 characters).
 - `TitleNavigation`: three more nodes, `prev`, `next`, `auto`. Left from Quit or News goes to the scene switch, right from it returns to Quit.
 - `ClientConfig.java`: section `title`, `place` (enum LINE, BEEHIVE, MILL, CAVE) and `slideshow` (boolean, true). Save on click. The arrows of the switch keep the slideshow on and restart its clock.
 - `en_us.json`, `fr_fr.json`: `gui.arffornia.title.place.{line,beehive,mill,cave}`, with the launcher's names, and `gui.arffornia.title.place.{prev,next,slideshow}` for narration; the two help lines of each tile, see `TEXT` in `menu.js`.
@@ -70,6 +70,7 @@ The GPU is not the limit. The limits are the memory and the CPU cost of one `dra
 ## Settled by the prototype
 - Scale is `min(w / 1920, h / 1080)`. The title holds to the left edge, the menu to the right edge; a wide window shows more of the place, never black bars.
 - Mouse focus is an orange rim, keyboard focus a turquoise outline. Play dims when another tile is chosen. Solo is lit when the server is off.
+- The Solo tile lights up on hover but does not rise or grow: its chimney already reaches the top of the window.
 - Under 600 px of height: tile subtitles and key hints are hidden, texts keep 10 to 12 px.
 - Smoke, dust and belts stay simple polygons.
 
