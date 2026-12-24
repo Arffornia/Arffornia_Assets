@@ -1,0 +1,12 @@
+#!/usr/bin/env node
+// Black outline of the rocket alone, front view, one svg group per level, from the built model. node look_outline.mjs <model.bbmodel> [yaw] ; prints json: level -> { path, box }
+import fs from 'node:fs';
+import * as THREE from 'three';
+const j = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), yaw = +(process.argv[3] || 0) * Math.PI / 180, { idlePose } = await import('./c6_motion.mjs'), by = new Map(j.elements.map((e) => [e.uuid, e])), R = Math.PI / 180, V = new THREE.Matrix4().makeRotationY(yaw);
+const T = (v) => new THREE.Matrix4().makeTranslation(...v), E = (r) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...r.map((v) => v * R), 'ZYX')), neg = (v) => v.map((x) => -x);
+const hull = (p) => { p.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = (q) => { const h = []; for (const c of q) { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (c[1] - h.at(-2)[1]) - (h.at(-1)[1] - h.at(-2)[1]) * (c[0] - h.at(-2)[0]) <= 0) h.pop(); h.push(c); } h.pop(); return h; }; return [...half(p), ...half([...p].reverse())]; };
+const out = [0, 1, 2, 3].map((l) => { const pose = idlePose(1, 0, 1, l).bones, d = new Set(), box = [1e9, 1e9, -1e9, -1e9];
+  const walk = (nodes, m) => { for (const n of nodes) { if (typeof n === 'string') { const e = by.get(n); if (!e || /^(soot|frost|lit_|decal)/.test(e.name) || !Object.values(e.faces).some((f) => f.texture !== null)) continue; const o = e.origin || [0, 0, 0], M = m.clone().multiply(T(o)).multiply(E(e.rotation || [0, 0, 0])).multiply(T(neg(o))), pts = []; for (let k = 0; k < 8; k++) { const v = new THREE.Vector3(k & 1 ? e.to[0] : e.from[0], k & 2 ? e.to[1] : e.from[1], k & 4 ? e.to[2] : e.from[2]).applyMatrix4(M).applyMatrix4(V); pts.push([+v.x.toFixed(1), +(336 - v.y).toFixed(1)]); } for (const [x, y] of pts) { box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); } d.add('M' + hull(pts).map((q) => q.join(' ')).join('L') + 'Z'); continue; }
+    const b = pose[n.name] || {}; if (b.s && b.s[0] < 0.011) continue; const r = n.rotation || [0, 0, 0], a = b.r || [0, 0, 0]; walk(n.children, m.clone().multiply(T(n.origin.map((v, i) => v + (b.p?.[i] || 0)))).multiply(E(r.map((v, i) => v + a[i]))).multiply(T(neg(n.origin)))); } };
+  walk(j.outliner.filter((g) => /^(ship|booster_[lr])$/.test(g.name)), new THREE.Matrix4()); return { path: [...d].join(''), box }; });
+console.log(JSON.stringify(out));
