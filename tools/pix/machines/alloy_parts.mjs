@@ -1,0 +1,35 @@
+// What the three parts of the Alloy Furnace share: its brick, its metals, the time of one casting. Process sheet:
+// alloy_furnace.process.md. The machine is a set of parts because the player chooses where the kilns stand.
+import { addRamp, hsh } from '../pix.mjs';
+import { brick, HIDDEN, metal, rivets, SHOWN } from '../kit.mjs';
+
+// The one place that says which brick the furnace is made of: a palette of the kit's BRICKS. The kit draws the brick.
+export const BRICK = 'orange';
+export const wall = (b, name, o) => brick(b, name, { palette: BRICK, ...o });
+
+addRamp('crust', ['#0d0908', '#1d1411', '#33241d', '#54402f', '#8a7a6c'], null);
+// A melt keeps the colour of its metal: copper glows, tin and zinc melt far below red heat and stay silvery.
+export const METALS = {
+  copper: ['#a8340f', '#df5d18', '#f98f2e', '#ffc06a'], tin: ['#8b9a9f', '#b4c2c5', '#d6e0e0', '#f6faf8'], zinc: ['#5f7797', '#86a1c2', '#afc8e2', '#e2eefb'], alloy: ['#bd6416', '#e8952a', '#fbbf4c', '#ffe79c'],
+};
+export const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+export const paint = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const col = rgb(pick(x, y, c)); c.put(x, y, col); c.glow(x, y, col); } } });
+// long streaks along the flow, a brighter core. `along` is the texel axis the metal runs on
+export const melt = (name, along = 'y') => paint((x, y, c) => {
+  const [u, v, W] = along === 'y' ? [x, y, c.w] : [y, x, c.h], edge = W > 3 && (u === 0 || u === W - 1), h = hsh(u, Math.floor((v + u * 3) / 4), c.seed);
+  return METALS[name][edge ? 0 : h < 0.3 ? 1 : h < 0.78 ? 2 : 3];
+});
+export const iron = metal('gm', 3.5, rivets(6)), steel = metal('st', 4, rivets(6)), stone = metal('stone', 2.4), brass = metal('br', 4, rivets(6));
+
+// ------------------------------------------------------------------ one casting, 10 s: the time of a craft (200 ticks)
+export const L = 10;
+export const RUN = [0.3, 4.6]; // the kilns give their metal
+export const BLEND = [4.6, 6]; // the streaks melt into one colour
+export const POUR = [6.1, 7.3]; // the pot is full: the siphon starts and empties it
+export const PUSH = 7.7;
+export const off = { scale: [[0, HIDDEN], [1, HIDDEN]] }, on = { scale: [[0, SHOWN], [1, SHOWN]] };
+export const ease = (t, a, z) => { const u = Math.max(0, Math.min(1, (t - a) / (z - a))); return u * u * (3 - 2 * u); };
+export const once = (b, clip, D, tracks) => { b.anim(clip, D, tracks); b.anims.at(-1).loop = 'once'; };
+// keys of a track kept until t1, and its last value held for a second
+export const upTo = (track, t1) => Object.fromEntries(Object.entries(track).map(([ch, keys]) => { const kept = keys.filter(([t]) => t <= t1); return [ch, kept.at(-1)[0] < t1 ? [...kept, [t1, kept.at(-1)[1]]] : kept]; }));
+export const held = (track) => Object.fromEntries(Object.entries(track).map(([ch, keys]) => [ch, [[0, keys.at(-1)[1]], [1, keys.at(-1)[1]]]]));
