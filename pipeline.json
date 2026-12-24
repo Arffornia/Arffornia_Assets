@@ -258,7 +258,7 @@
         "supersample": 2,
         "look": "night",
         "t": 0,
-        "file": "assembly-line/login/login.night.jpg"
+        "file": "scenes/factory-line/login.night.jpg"
       },
       {
         "id": "login-maquette",
@@ -288,7 +288,7 @@
         "supersample": 2,
         "look": "maquette",
         "t": 0,
-        "file": "assembly-line/login/login.maquette.jpg"
+        "file": "scenes/factory-line/login.maquette.jpg"
       }
     ],
     "early-press": [
