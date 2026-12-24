@@ -51,8 +51,13 @@ function run(label, grade, level) {
     }
   }
 }
+// the guided camera may not cut from the separation to the catch, nor from the landing of the ship until the rocket stands on its pad
+function camera(label, grade, level) {
+  const G = timing(grade, level); if (!G.boosters) return;
+  for (const [what, a, z] of [['the return of the boosters', G.Ts, G.C + 10], ['the docking', G.S - 7, G.down[1] + 2]]) { let old = null, v = null; for (let i = 0; i <= (z - a) * FPS; i++) { const t = a + i / FPS, [e, q] = film(grade, t, level, launchPose(grade, t, NEXT, level).bones, 0), now = [...e, ...q]; if (old) { const w = sub(now, old), cut = v ? Math.hypot(...sub(w, v)) : 0; if (cut > 0.35) fail(`${label}: the camera cuts during ${what} (blocks)`, t, cut); v = w; } old = now; } }
+}
 // where the two links of an arm put the hand, from the docked place
 function handOf(bones, k) { const s = k === 'r' ? 1 : -1, { HX, HZ, LINK } = spec, up = (ARM.up + s * bones[`arm_${k}`].r[1]) / DEG, fore = up + (ARM.fore - ARM.up + s * bones[`fore_${k}`].r[1]) / DEG; return [s * (HX + LINK * (Math.sin(up) + Math.sin(fore)) - BX), bones.carriage.p[1] - Math.max(0, bones.sg_top.p[1]), HZ + LINK * (Math.cos(up) + Math.cos(fore))]; }
-const spec = await import(path.join(dir, 'c5_spec.mjs')), { ARM_REST: ARM } = await import(path.join(dir, 'c5_motion.mjs'));
-for (const level of process.argv[3] ? [+process.argv[3]] : [0, 1, 2, 3]) for (const g of [0, 1, 2]) run(`L${level} ${['launch', 'launch_goal', 'launch_stage'][g]}`, g, level);
+const { film } = await import(path.join(dir, 'c5_page/film.js')), spec = await import(path.join(dir, 'c5_spec.mjs')), { ARM_REST: ARM } = await import(path.join(dir, 'c5_motion.mjs'));
+for (const level of process.argv[3] ? [+process.argv[3]] : [0, 1, 2, 3]) for (const g of [0, 1, 2]) { const label = `L${level} ${['launch', 'launch_goal', 'launch_stage'][g]}`; run(label, g, level); camera(label, g, level); }
 for (const [k, o] of [...bad].sort((a, b) => a[0].localeCompare(b[0]))) console.log(`${o.v.toFixed(1).padStart(8)}  ${o.a.toFixed(2)}-${o.z.toFixed(2)} s  ${k}`); console.log(`${bad.size} faults`); process.exitCode = bad.size ? 1 : 0;
