@@ -3,11 +3,12 @@
 // Process sheet: alloy_furnace.process.md
 import { exitTracks, HIDDEN, itemExit, keysOf, metal, plated, rivets, SHOWN } from '../kit.mjs';
 import { hsh } from '../pix.mjs';
-import { BLEND, brass, ease, held, iron, L, melt, METALS, off, once, paint, POUR, PUSH, RUN, steel, upTo } from './alloy_parts.mjs';
+import { BLEND, brass, ease, held, iron, JAM, L, melt, METALS, off, once, paint, POUR, PUSH, RUN, steel, upTo, SPIN, SPIN_UP } from './alloy_parts.mjs';
 
 export const OUT = { face: 'south', cell: [0, 0], closing: 'curtain', item: { size: [8, 2.4, 4.4], metal: ['br', 4.4] } };
+// Which metal falls on which side in these pictures. In the mod the recipe decides: tint the spill bones, and the streaks
 const FEED = { west: 'copper', east: 'tin', north: 'zinc', south: 'copper' };
-const LOW = -3.2, SIDES = { north: ([x, y, z]) => [x, y, z], south: ([x, y, z]) => [-x, y, -z], west: ([x, y, z]) => [z, y, -x], east: ([x, y, z]) => [-z, y, x] };
+const LOW = -5.6, SIDES = { north: ([x, y, z]) => [x, y, z], south: ([x, y, z]) => [-x, y, -z], west: ([x, y, z]) => [z, y, -x], east: ([x, y, z]) => [-z, y, x] };
 
 export const metaOf = (today) => ({
   title: 'Alloy Furnace, pot', note: 'Mixes the metals of the kilns and casts the alloy. Tier 1.', footprint: [1, 1], height: 4, tier: 1, density: true,
@@ -20,7 +21,6 @@ export const metaOf = (today) => ({
   contacts: [{ a: 'stirrer#*', b: 'beam#*', why: 'the shaft turns in its bearing' }],
   lint: { allow: [
     { a: 'stirrer#*', b: 'beam#*', check: 'overlap', why: 'the shaft turns in its bearing' }, { a: 'stirrer#*', b: 'beam#*', check: 'clip', why: 'the shaft turns in its bearing' },
-    
     ...['spill_*', 'streak#*', 'bath#*', 'pour#*'].map((a) => ({ a, check: 'thin', why: 'metal, not a driving part' })),
   ] },
 });
@@ -65,7 +65,7 @@ export function pot(b, { today = false } = {}) {
     b.group('streaks', [0, 26.5, 0], () => { b.box('streak#1', [-4, 26.92, -4], [4, 27.1, 4], streaks(0), { hide: ['down', 'north', 'south', 'east', 'west'] }); b.box('streak#2', [-4, 26.91, -4], [4, 27.08, 4], streaks(Math.PI / 4), { origin: [0, 26.4, 0], rotation: [0, 45, 0], hide: ['down', 'north', 'south', 'east', 'west'] }); });
   });
   // the hot air that turns the wheel, seen as it goes up
-  b.meta.fx = [...(b.meta.fx || []), { id: 'heat', kind: 'steam', at: [0, 28, 0], anims: ['start', 'working', 'blocked'], color: '#e9e2d6', rise: 34, spread: 7, life: 1.8, count: 12, size: 0.75 }];
+  b.meta.fx = [...(b.meta.fx || []), { id: 'heat', kind: 'steam', at: [0, 28, 0], anims: ['start', 'working', 'stop', 'jam', 'blocked'], color: '#e9e2d6', rise: 34, spread: 7, life: 1.8, count: 12, size: 0.75 }];
   // ---------------------------------------------------------------- the metal that falls from each runner; the mod shows the sides that have one
   for (const [side, name] of Object.entries(FEED)) {
     const T = SIDES[side], box = (n, f, t, more) => { const p = T(f), q = T(t); b.box(`spill_${side}#${n}`, p.map((v, i) => Math.min(v, q[i])), p.map((v, i) => Math.max(v, q[i])), melt(name, side === 'east' || side === 'west' ? 'x' : 'y'), more); };
@@ -79,20 +79,20 @@ function clips(b, today) {
   const full = (t) => ease(t, a, z) - ease(t, ...POUR), level = (t) => [0, LOW * (1 - full(t)), 0];
   const spill = { scale: [[0, HIDDEN], [a - 0.15, HIDDEN], [a - 0.14, [0.6, 0.05, 1]], [a + 0.25, SHOWN], ...Array.from({ length: 7 }, (_, i) => [1.2 + i * 0.4, [0.9 + 0.1 * hsh(i, 3, 8), 1, 0.9 + 0.1 * hsh(i, 4, 8)]]), [z - 0.6, [0.8, 1, 1]], [z - 0.1, [0.3, 1, 0.6]], [z, HIDDEN], [L, HIDDEN]] };
   const swirl = { position: keysOf(level, 0, L), scale: [[0, HIDDEN], [a + 0.05, HIDDEN], [a + 0.06, SHOWN], [BLEND[0], SHOWN], [BLEND[1], [0.05, 1, 0.05]], [BLEND[1] + 0.01, HIDDEN], [L, HIDDEN]] };
-  const turning = { rotation: [[0, [0, 0, 0]], [L, [0, 1080, 0]]] };
+  const turning = { rotation: [[0, [0, 0, 0]], [L, [0, SPIN * L, 0]]] };
   const pour = { scale: [[0, HIDDEN], [POUR[0], [1, 0.05, 1]], [POUR[0] + 0.12, SHOWN], [POUR[1] - 0.15, SHOWN], [POUR[1], [0.4, 1, 0.4]], [POUR[1] + 0.1, HIDDEN], [L, HIDDEN]] };
   const working = { stir: turning, bath: { position: keysOf(level, 0, L) }, streaks: swirl, pour, ...Object.fromEntries(sides.map((s) => [`spill_${s}`, spill])) };
   const cast = today ? {} : exitTracks(b, 'out', OUT, { L, t0: PUSH, gone: 9.85, ready: 0.1 });
   b.anim('working', L, { ...working, ...cast });
   const empty = { position: [[0, [0, LOW, 0]], [1, [0, LOW, 0]]] }, quiet = { streaks: { ...off }, pour: off, ...Object.fromEntries(sides.map((s) => [`spill_${s}`, off])), ...(today ? {} : { out_item: off }) };
   // the wheel gathers speed as the heat rises and joins the loop at its speed; it dies down the same way
-  const W = 108, T = 2, up = (t) => (W * t * t) / (2 * T), down = (t) => W * t - (W * t * t) / (2 * T);
+  const W = SPIN, T = SPIN_UP, up = (t) => (W * t * t) / (2 * T), down = (t) => W * t - (W * t * t) / (2 * T);
   once(b, 'start', T, { ...quiet, bath: { position: [[0, [0, LOW, 0]], [T, [0, LOW, 0]]] }, stir: { rotation: keysOf((t) => [0, up(t) - up(T), 0], 0, T) } });
   once(b, 'stop', T, { ...quiet, bath: { position: [[0, [0, LOW, 0]], [T, [0, LOW, 0]]] }, stir: { rotation: keysOf((t) => [0, down(t), 0], 0, T) } });
-  // output full: the last ingot stays on the chute, the pot keeps the next casting and the paddle goes on
-  const JAM = 9.4, jam = { ...Object.fromEntries(Object.entries({ ...working, ...cast }).map(([bone, track]) => [bone, upTo(track, JAM)])) };
+  // output full: the last ingot stays on the chute, the pot is empty and the wheel goes on
+  const jam = { ...Object.fromEntries(Object.entries({ ...working, ...cast }).map(([bone, track]) => [bone, upTo(track, JAM)])) };
   once(b, 'jam', JAM, jam);
-  b.anim('blocked', L, { ...Object.fromEntries(Object.entries(jam).map(([bone, track]) => [bone, held(track)])), stir: turning });
+  b.anim('blocked', L, { ...Object.fromEntries(Object.entries(jam).map(([bone, track]) => [bone, held(track)])), stir: { rotation: [[0, [0, SPIN * JAM, 0]], [L, [0, SPIN * (JAM + L), 0]]] } });
   b.anim('idle', 1, { ...quiet, bath: empty, stir: { rotation: [[0, [0, 0, 0]], [1, [0, 0, 0]]] } });
 }
 

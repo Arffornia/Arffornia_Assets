@@ -2,7 +2,7 @@
 // Process sheet: alloy_furnace.process.md
 import { chimney, fireClips, fireTracks, floor, HIDDEN, itemExit, metal, port, rivets, SHOWN } from '../kit.mjs';
 import { hsh } from '../pix.mjs';
-import { BRICK, L, melt, off, on, once, paint, RUN, stone, wall } from './alloy_parts.mjs';
+import { BRICK, JAM, L, melt, off, on, once, paint, RUN, SPIN_UP, stone, wall, upTo } from './alloy_parts.mjs';
 
 const HOLES = [[[8, 16, -8], [24, 32, 8]], [[-8, 16, 8], [8, 32, 24]]], WEST = [[-24, 16, -8], [-8, 32, 8]];
 // [name, y0, y1, half width, corner cut]
@@ -67,7 +67,7 @@ export function kiln(b, name, { today = false } = {}) {
   }
 
   // ---------------------------------------------------------------- the metal it eats, in its mouth
-  const bar = { copper: ['cu', 4], tin: ['iv', 4], zinc: ['st', 4] }[name] || ['st', 4], skin = metal(...bar);
+  const bar = { copper: ['cu', 4], tin: ['iv', 4], zinc: ['st', 4] }[name], skin = metal(...bar);
   b.group('charge', [20, 25.5, 0], () => { b.box('charge#1', [16.6, 22.4, -4.4], [19.6, 25.2, 1.4], skin); b.box('charge#2', [17.2, 24.6, -1], [20, 27, 4.6], skin, { origin: [18.6, 25.8, 1.8], rotation: [0, 14, 0] }); });
 
   clips(b, today);
@@ -77,10 +77,10 @@ function clips(b, today) {
   const flicker = (D) => ({ scale: Array.from({ length: D * 4 + 1 }, (_, i) => [i / 4, [1, i % (D * 4) ? 0.88 + 0.12 * hsh(i, 1, 3) : 1, 1]]) }), glow = (track) => (today ? {} : { glow: track });
   const melted = { scale: [[0, HIDDEN], [RUN[0] - 0.01, HIDDEN], [RUN[0], [0.5, 0.1, 1]], [RUN[0] + 0.4, SHOWN], ...Array.from({ length: 8 }, (_, i) => [1 + i * 0.4, [0.94 + 0.06 * hsh(i, 2, 5), 0.96 + 0.04 * hsh(i, 1, 5), 1]]), [RUN[1] - 0.5, [0.8, 0.9, 1]], [RUN[1], [0.4, 0.1, 1]], [RUN[1] + 0.05, HIDDEN], [L, HIDDEN]] };
   b.anim('working', L, { ...fireTracks('fire', L), melt: melted, charge: on, ...glow(flicker(L)) });
-  once(b, 'start', 1.2, { melt: off, charge: on });
-  once(b, 'stop', 1.2, { melt: { scale: [[0, [0.4, 0.1, 1]], [0.5, HIDDEN], [1.2, HIDDEN]] }, charge: on });
+  once(b, 'start', SPIN_UP, { melt: off, charge: on });
+  once(b, 'stop', SPIN_UP, { melt: off, charge: on });
   const wait = { melt: off, charge: on };
-  once(b, 'jam', 1, wait); b.anim('blocked', 1, wait);
+  once(b, 'jam', JAM, { melt: upTo(melted, JAM), charge: on }); b.anim('blocked', 1, wait);
   const GLOWS = { fire: flicker(3), light: { scale: [[0, HIDDEN], [0.5, HIDDEN], [0.51, SHOWN], [1, SHOWN]] }, die: { scale: [[0, SHOWN], [1.2, SHOWN], [1.21, HIDDEN], [1.5, HIDDEN]] }, cold: off };
   fireClips(b, 'fire', (clip) => glow(GLOWS[clip]));
   b.anim('idle', 1, { melt: off, charge: off, ...glow(off), ...Object.fromEntries([0, 1, 2].map((i) => [`fire_fire${i}`, off])) });

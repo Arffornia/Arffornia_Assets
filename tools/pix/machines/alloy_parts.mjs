@@ -28,10 +28,17 @@ export const L = 10;
 export const RUN = [0.3, 4.6]; // the kilns give their metal
 export const BLEND = [4.6, 6]; // the streaks melt into one colour
 export const POUR = [6.1, 7.3]; // the pot is full: the siphon starts and empties it
-export const PUSH = 7.7;
+export const PUSH = 7.5;
+// The wheel turns 108 degrees a second. Its looks repeat every 180 (two paddle arms), so start and stop end on a multiple of 180:
+// no jump to the next clip. JAM is when the pusher is home again. All parts share these lengths and stay together
+export const SPIN = 108, SPIN_UP = 10 / 3, JAM = 9.7;
 export const off = { scale: [[0, HIDDEN], [1, HIDDEN]] }, on = { scale: [[0, SHOWN], [1, SHOWN]] };
 export const ease = (t, a, z) => { const u = Math.max(0, Math.min(1, (t - a) / (z - a))); return u * u * (3 - 2 * u); };
 export const once = (b, clip, D, tracks) => { b.anim(clip, D, tracks); b.anims.at(-1).loop = 'once'; };
-// keys of a track kept until t1, and its last value held for a second
-export const upTo = (track, t1) => Object.fromEntries(Object.entries(track).map(([ch, keys]) => { const kept = keys.filter(([t]) => t <= t1); return [ch, kept.at(-1)[0] < t1 ? [...kept, [t1, kept.at(-1)[1]]] : kept]; }));
+// a track cut at t1, at the value it has there
+export const upTo = (track, t1) => Object.fromEntries(Object.entries(track).map(([ch, keys]) => {
+  const kept = keys.filter(([t]) => t <= t1), [t0, from] = kept.at(-1), next = keys[kept.length];
+  return [ch, t0 === t1 ? kept : [...kept, [t1, next ? from.map((v, i) => v + ((next[1][i] - v) * (t1 - t0)) / (next[0] - t0)) : from]]];
+}));
+// and its last value, held
 export const held = (track) => Object.fromEntries(Object.entries(track).map(([ch, keys]) => [ch, [[0, keys.at(-1)[1]], [1, keys.at(-1)[1]]]]));

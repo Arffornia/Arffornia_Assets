@@ -14,7 +14,7 @@ const M = [0, 1.5, -0.7], VIEWS = {
 const load = (id) => { const f = path.join(dir, id, id); return { model: JSON.parse(fs.readFileSync(`${f}.bbmodel`, 'utf8')), glowmask: `data:image/png;base64,${fs.readFileSync(`${f}_glowmask.png`).toString('base64')}` }; };
 // [metal, side of the pot, turn of the kiln]
 const KILNS = [['', [-1, 0], -90, 'west'], ['_tin', [1, 0], 90, 'east'], ['_zinc', [0, -1], 180, 'north'], ['', [0, 1], 0, 'south']].slice(0, count);
-const items = KILNS.flatMap(([m, [x, z], yaw]) => [{ ...load(today && fs.existsSync(path.join(dir, `alloy_kiln_today${m}`)) ? `alloy_kiln_today${m}` : today ? 'alloy_kiln_today' : `alloy_kiln${m}`), at: [x * 3, z * 3], yaw }, { ...load(z === 1 ? 'alloy_runner_exit' : `alloy_runner${m}`), at: [x, z], yaw }]);
+const items = KILNS.flatMap(([m, [x, z], yaw]) => [{ ...load(`alloy_kiln${today ? '_today' : ''}${m}`), at: [x * 3, z * 3], yaw }, { ...load(z === 1 ? 'alloy_runner_exit' : `alloy_runner${m}`), at: [x, z], yaw }]);
 const pot = load(today ? 'alloy_pot_today' : 'alloy_pot'), dry = ['west', 'east', 'north', 'south'].filter((s) => !KILNS.some((k) => k[3] === s)).map((s) => `spill_${s}`);
 for (const an of pot.model.animations) for (const a of Object.values(an.animators)) if (dry.includes(a.name)) for (const k of a.keyframes) if (k.channel === 'scale') Object.assign(k.data_points[0], { x: 0.02, y: 0.02, z: 0.02 });
 items.push({ ...pot, at: [0, 0], yaw: 0 });
