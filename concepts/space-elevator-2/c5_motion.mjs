@@ -1,13 +1,13 @@
 // Concept 5: every pose and every signal as a pure function of (grade, t, level) or (fill, level). No state, so a flight can be joined midway.
 // Positions in px relative to rest, rotations in degrees, world sense. The mod reads the same clips from the .bbmodel.
-import { PAD, BX, GZ, HX, HZ, LINK, DOCK, WIDE, GRIP, CTOP, TOWER, BOOM_Y, HOLD_Y, STAND_R, STAND_A, STANDS, STAND_YAW, PARK_Z, INSIDE, TROLLEY_Z, LEVELS } from './c5_spec.mjs';
+import { PAD, BX, RS, RB, GZ, HX, HZ, LINK, DOCK, WIDE, GRIP, CTOP, TOWER, BOOM_Y, HOLD_Y, STAND_R, STAND_A, STANDS, STAND_YAW, PARK_Z, INSIDE, TROLLEY_Z, LEVELS } from './c5_spec.mjs';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = (u) => { const v = clamp(u); return v * v * (3 - 2 * v); };
 export const ramp = (t, a, b) => smooth((t - a) / (b - a)), lin = (t, a, b) => clamp((t - a) / (b - a)), mix = (a, b, u) => a + (b - a) * u;
 const RAD = Math.PI / 180, B = 16, HIDE = [0, 0, 0], show = (v) => ({ s: v ? [1, 1, 1] : HIDE });
 
 // I ignition, F lift-off, Ts separation, C boosters caught, S ship caught (both in flight, `lift` px above the pad), hug: the arms bring the boosters against
-// the ship up there, down: the tower lowers everything together, fuel: only once the rocket stands on its pad again.
+// the ship up there, the clamps close, the hands let go, down: the tower lowers everything together, fuel: only once the rocket stands on its pad again.
 export const GRADES = [{ id: 'launch', F: 3.2, I: 2.0, g: 0 }, { id: 'launch_goal', F: 6.5, I: 4.9, g: 1 }, { id: 'launch_stage', F: 10.5, I: 8.7, g: 2 }];
 const memo = {};
 export function timing(grade, level = 2) {
@@ -15,10 +15,14 @@ export function timing(grade, level = 2) {
   const G = { ...GRADES[grade], level, L: LEVELS[level], Ts: GRADES[grade].F + 5 }, { F } = G; G.boosters = G.L.boosters && grade > 0;
   if (!grade) Object.assign(G, { W: F + 4, S: 46, hug: null, down: [49, 62], hoses: [63, 65.5], fuel: [65.5, 73], end: 76 });
   else if (!G.boosters) Object.assign(G, { W: F + 10, S: F + 80, hug: null, down: [F + 84, F + 108], hoses: [F + 110, F + 113], fuel: [F + 113, F + 146], end: F + 152 });
-  else Object.assign(G, { W: F + 32, C: F + 32, S: F + 144, hug: [F + 148, F + 174], down: [F + 178, F + 222], hoses: [F + 226, F + 230], fuel: [F + 230, F + 312], end: F + 322 });
+  else Object.assign(G, { W: F + 32, C: F + 32, S: F + 144, hug: [F + 147, F + 161], down: [F + 169, F + 213], hoses: [F + 217, F + 221], fuel: [F + 221, F + 312], end: F + 322 });
   return (memo[key] = G);
 }
 const OFF = { r: 0, l: 0.45 }, SIDE = { r: 1, l: -1 }, WARM = 11, SHIP_WARM = 10; // the engines burn this long before the catch
+// Boosters, seconds after separation: one slow flip, the boost-back burn, then upright again. Same order as a real Falcon Heavy, about twelve times shorter:
+// separation 2:27, flip 2:31, boost-back 2:42 to 3:47, landing burn 7:30, touchdown 7:47 (https://www.spacex.com/launches/nrol97)
+export const FLIP = [0.9, 5.1], BOOST = [5.3, 8.3], UPRIGHT = [8.6, 14.6], DIVERT = [0.8, 7.8], PUSHED = [0, 1], PUSH = 7, LOW = 170;
+const CLAMP = (BX - RS - RB) / 3, FREE = -18; // px a clamp slides back, px a hand slides back once it has let go
 
 const climb = (g, u) => (u <= 0 ? 0 : g ? 3 * u * u + 0.9 * u ** 3 : 3.8 * u * u + 1.5 * u ** 3) * B;
 // away from the tower and its raised crane
@@ -31,39 +35,67 @@ const REST = solve(DOCK);
 export const ARM_REST = { up: REST.up / RAD, fore: REST.fore / RAD };
 const NEAR = [Math.atan2(BX + 30 - HX, -HZ), Math.hypot(BX + 30 - HX, HZ)]; // the last 30 px are straight towards the ship
 const hand = (open) => { const a = open > 0.3 ? NEAR : DOCK, b = open > 0.3 ? WIDE : NEAR, u = open > 0.3 ? (open - 0.3) / 0.7 : open / 0.3; return [mix(a[0], b[0], u), mix(a[1], b[1], u)]; };
-// where an arm holds a booster, relative to its docked place
+// where an arm holds a booster, relative to its docked place. The hand turns round the collar, a round track: the booster itself never turns
 export function onArm(k, open, dy) {
-  const s = SIDE[k], q = solve(hand(open)); return { p: [s * (HX + LINK * (Math.sin(q.up) + Math.sin(q.fore)) - BX), dy, HZ + LINK * (Math.cos(q.up) + Math.cos(q.fore))], r: [0, (s * (q.fore - REST.fore)) / RAD, 0] };
+  const s = SIDE[k], q = solve(hand(open)); return { p: [s * (HX + LINK * (Math.sin(q.up) + Math.sin(q.fore)) - BX), dy, HZ + LINK * (Math.cos(q.up) + Math.cos(q.fore))], r: [0, 0, 0] };
 }
 
-const sagging = (t, c, px) => (t > c ? -px * Math.exp(-(t - c) * 1.5) * Math.sin((t - c) * 7) : 0);
+const sagging = (t, c, px) => (t > c ? -px * Math.exp(-(t - c) * 1.5) * Math.sin((t - c) * 7) * ramp(t, c, c + 0.4) : 0);
 // height above the pad of whatever the carriage holds, and how far each arm is open (0 docked, 1 wide)
 function carriage(G, t) {
   const { F, S, down, L } = G, dy = L.lift * (ramp(t, F + 5.5, F + 15) - ramp(t, ...down)) + (G.boosters ? sagging(t, G.C, 5) + sagging(t, G.C + OFF.l, 5) : 0) + sagging(t, S, 7);
   const open = ramp(t, F - 3, F - 0.8), shut = G.boosters ? (k) => ramp(t, G.hug[0] + OFF[k] * 4, G.hug[1] + OFF[k] * 4) : () => ramp(t, down[1] + 0.2, down[1] + 3);
   return { dy, r: open - shut('r'), l: open - shut('l') };
 }
-const caught = (G, k) => (G.boosters ? G.C + OFF[k] : G.down[1] + 4); // when the claw closes again
-const claw = (G, k, t) => (G.L.boosters ? ramp(t, G.F - 4.4, G.F - 3.8) - ramp(t, caught(G, k) - 0.3, caught(G, k)) : 0);
-// the head slides back along its arm before the arm swings away, and reaches out for the catch
-const reach = (G, k, t) => (G.L.boosters ? -18 * (ramp(t, G.F - 3.8, G.F - 3) - ramp(t, caught(G, k) - 1, caught(G, k) - 0.4)) : 0);
+const caught = (G, k) => G.C + OFF[k], docked = (G, k) => G.hug[1] + OFF[k] * 4; // when the claw closes, when the arm has brought the booster against the ship
+// 1 while a hand holds its booster: from the catch until the clamps of the ship have it. On the pad the hands stay open
+const holds = (G, k, t, early, late) => (G.boosters ? ramp(t, caught(G, k) - early[0], caught(G, k) - early[1]) - ramp(t, docked(G, k) + late[0], docked(G, k) + late[1]) : 0);
+const claw = (G, k, t) => 1 - holds(G, k, t, [0.3, 0], [1.7, 2.5]);
+// the hand reaches out for the catch, and slides back along its arm once it has let go
+const reach = (G, k, t) => 1 - holds(G, k, t, [1, 0.4], [2.6, 3.8]);
+// the two clamps between a booster and the ship: 1 is open
+const clamps = (G, k, t) => (G.boosters ? ramp(t, G.Ts - 0.45, G.Ts) - ramp(t, docked(G, k) + 0.3, docked(G, k) + 1.4) : 0);
 // jaws of the cradle: 0 closed round the ship, 1 folded back beside the tower. They travel closed.
 const jaws = (G, t) => ramp(t, G.F - 2, G.F - 0.7) - ramp(t, G.F + 8.6, G.F + 10.4) + ramp(t, G.S - 9, G.S - 7) - ramp(t, G.S - 1.1, G.S);
 const cradle = (o, u) => { for (const k of ['l', 'r']) { const s = SIDE[k]; o[`jaw_${k}`] = { r: [0, s * 58 * ramp(u, 0, 0.85), 0] }; o[`finger_${k}`] = { r: [0, s * 52 * ramp(u, 0.15, 1), 0] }; } };
 
 // fall with the engines off, then a long burn that ends almost still; h is the height over the catch point, in px
 const brake = (t, c, warm, low) => low * B * (1 - lin(t, c - warm, c)) ** 2.25;
+// a movement that gathers speed, holds it, and gives it back: how far it has gone (0 to 1), the sum of that since it began, and its speed
+const EDGE = 0.35, eased = (u) => { if (u > 0.5) return 1 - eased(1 - u); const s = clamp(u / EDGE); return (EDGE * (s ** 3 - s ** 4 / 2) + Math.max(0, u - EDGE)) / (1 - EDGE); };
+const summed = (u) => { if (u > 0.5) return u - 0.5 + summed(1 - u); const s = clamp(u / EDGE), w = Math.max(0, u - EDGE); return (EDGE * EDGE * (s ** 4 / 4 - s ** 5 / 10) + (EDGE * w + w * w) / 2) / (1 - EDGE); };
+const turned = (t, [a, b]) => eased((t - a) / (b - a)), carried = (t, [a, b]) => (b - a) * summed((t - a) / (b - a)), push = (t, [a, b]) => smooth(Math.min(t - a, b - t) / (EDGE * (b - a)));
+// blocks a second squared while a push that gives `gain` blocks a second is at its hardest
+const hardest = (gain, [a, b]) => gain / ((1 - EDGE) * (b - a));
+const middle = ([a, b]) => (a + b) / 2;
+// height of the centre of mass of an almost empty booster over its foot, px
+const weight = (L) => 0.6 * (GRIP - PAD + Math.max(0, L.top));
+// The whole flight of one booster in blocks and seconds after separation. Up and down: gravity `g` and a drag in proportion to the speed, chosen so that it
+// meets the landing burn at its height and speed. Sideways: pushed off the ship, thrown back by the boost-back, stopped over the open hand by the landing burn.
+export function flight(G, k) {
+  const known = (G.flights ||= {}); if (known[k]) return known[k]; const s = SIDE[k], us = G.Ts - G.F, h = weight(G.L), tilt = lean(G.g, us), rate = (f) => (f(us + 1e-4) - f(us - 1e-4)) / 2e-4 / B;
+  const burn = G.C + OFF[k] - WARM - G.Ts, land = DIVERT.map((x) => x + burn), hold = onArm(k, 1, 0).p, y0 = (climb(G.g, us) + h * (Math.cos(tilt * RAD) - 1)) / B, v0 = rate((u) => climb(G.g, u)), speed = (2.25 * LOW) / WARM, rise = G.L.lift / B + LOW - y0;
+  let lo = 0.05, hi = 1, drag = 0, end = 0; for (let i = 0; i < 50; i++) { drag = (lo + hi) / 2; const e = Math.exp(-drag * burn); end = (speed + v0 * e) / (1 - e); if (((v0 + end) * (1 - e)) / drag - end * burn > rise) lo = drag; else hi = drag; }
+  const side = (from, first, own, to) => { const back = (to - from - first * middle(land) - own * (middle(land) - middle(PUSHED))) / (middle(land) - middle(BOOST)); return { from, first, own, back, home: first + own + back }; };
+  const x = side(0, 0, s * PUSH, hold[0] / B), z = side((drift(us) + h * Math.sin(tilt * RAD)) / B, rate(drift), 0, hold[2] / B);
+  return (known[k] = { burn, land, h, tilt, y0, v0, drag, end, g: drag * end, x, z });
+}
+const along = (a, v, land) => a.from + a.first * v + a.own * carried(v, PUSHED) + a.back * carried(v, BOOST) - a.home * carried(v, land);
+// Worked out for the centre of mass; the foot follows from where the nose points. The nose moves in one upright plane, so the booster never rolls.
 function boosterFlight(G, k, t) {
-  const s = SIDE[k], C = G.C + OFF[k], lift = G.L.lift, hold = onArm(k, 1, lift), u = t - G.F, us = G.Ts - G.F, v = t - G.Ts;
-  if (t < G.Ts) return { p: [0, climb(G.g, u), drift(u)], r: [lean(G.g, u), 0, 0] };
-  const y0 = climb(G.g, us), vy = (climb(G.g, us + 0.05) - y0) / 0.05, z0 = drift(us), low = 170, burn = C - WARM, ap = 5, fall = burn - G.Ts - ap, speed = (2.25 * low * B) / WARM, top = lift + low * B + (speed * fall) / 2;
-  let y; if (v < ap) { const q = v / ap; y = y0 + (top - y0) * (1 - (1 - q) ** Math.max(1.6, (vy * ap) / (top - y0))); } else if (t < burn) { const q = (t - G.Ts - ap) / fall; y = top - ((speed * fall) / 2) * q * q; } else y = lift + brake(t, C, WARM, low);
-  const out = s * (30 * B * ramp(v, 0, 5)), home = ramp(t, burn - 5, C - 3.5), late = Math.sin(lin(t, burn, C - 3) * Math.PI) * 20;
-  const x = mix(out, hold.p[0], home) + s * late, z = mix(z0 * (1 + 0.6 * ramp(v, 0, 5)), hold.p[2], home);
-  // tip over for the boost-back, come upright, then lean into the glide and straighten for the claw
-  const tip = -s * (104 * (ramp(v, 0.5, 2.8) - ramp(v, 4, 6.5))) + s * 9 * (ramp(v, 6.5, 8) - ramp(t, burn + 1, C - 5));
-  const sway = 2.2 * Math.sin(t * 1.7 + s) * (ramp(v, 6, 7) - ramp(t, C - 6, C - 3));
-  return { p: [x, y, z], r: [lean(G.g, us) * (1 - ramp(v, 0.3, 2)) + sway, mix(0, hold.r[1], ramp(v, 5, 11)), tip + sway * 0.6] };
+  const v = t - G.Ts; if (v < 0) return { p: [0, climb(G.g, t - G.F), drift(t - G.F)], r: [lean(G.g, t - G.F), 0, 0] };
+  const f = flight(G, k), { burn, land, x, z } = f, e = Math.exp(-f.drag * v), q = lin(v, burn, burn + WARM), y = v < burn ? f.y0 + ((f.v0 + f.end) * (1 - e)) / f.drag - f.end * v : (G.L.lift + brake(t, G.C + OFF[k], WARM, LOW)) / B;
+  // nose over to where the boost-back throws it, upright again, engines first along the fall, then straight for the landing burn
+  const flip = 90 * (turned(v, FLIP) - turned(v, UPRIGHT)), far = Math.hypot(x.back, z.back), glide = (-(turned(v, UPRIGHT) - turned(v, [burn - 2.4, burn + 0.4])) / f.end) / RAD;
+  // the landing burn leans only as much as it has to push sideways; small corrections all the way down
+  const lift = f.g + ((2.25 * 1.25 * LOW) / (WARM * WARM)) * (1 - q) ** 0.25, steer = -push(v, land), slope = (a) => Math.atan((steer * hardest(a.home, land)) / lift) / RAD, sway = 0.7 * (ramp(v, 11, 13) - ramp(v, burn + 6, burn + 8.5));
+  const tx = (flip * x.back) / far + glide * x.home + slope(x) + sway * Math.sin(v * 1.9 + k.charCodeAt(0)), tz = (flip * z.back) / far + glide * z.home + slope(z) + sway * Math.sin(v * 1.5) + f.tilt * (1 - turned(v, [0, 2.4]));
+  const nose = point(tx, tz), c = [along(x, v, land), y, along(z, v, land)]; return { p: c.map((w, i) => w * B - f.h * (nose.d[i] - (i === 1 ? 1 : 0))), r: nose.r };
+}
+// the turn that brings an upright nose to a lean of (x, z) degrees, without any roll, as the z-y-x angles of a bone
+function point(x, z) {
+  const a = Math.hypot(x, z) * RAD, n = a < 1e-9 ? 0 : (Math.sin(a) / a) * RAD, d = [x * n, Math.cos(a), z * n], w = 1 / (1 + d[1]);
+  return { d, r: [Math.atan2(d[2], 1 - w * d[2] * d[2]) / RAD, Math.asin(w * d[2] * d[0]) / RAD, Math.atan2(-d[0], 1 - w * d[0] * d[0]) / RAD] };
 }
 
 function shipFlight(G, t, held) {
@@ -96,10 +128,14 @@ export function levelPose(o, L) {
   o.tw_top = { p: [0, L.tow, 0] }; for (let b = 6; b < 10; b++) o[`bay${b}`] = show(b < [6, 7, 8, 10][i]); o.arms = show(L.boosters);
   ['winch', 'fuel', 'power'].forEach((n, k) => { o[`in_${n}`] = show(i > k); o[`plot_${n}`] = show(i === k); }); o.yard3 = show(i > 1); o.yard4 = show(i > 2);
 }
+// open: claw, back: how far the hand is slid back, loose: clamps between booster and ship
+function hands(o, L, open, back, loose, k) {
+  if (!L.boosters) return; const s = SIDE[k]; for (const q of ['a', 'b']) o[`claw_${k}${q}`] = { r: [0, (q === 'a' ? 1 : -1) * 46 * open, 0] }; o[`head_${k}`] = { p: [0, 0, FREE * back] }; for (const i of [0, 1]) o[`clamp_${k}${i}`] = { p: [s * CLAMP * loose, 0, 0] };
+}
 function rest(o, L, c = { dy: 0, l: 0, r: 0 }) {
   const y = L.top + c.dy, len = TOWER + 12 - CTOP; o.carriage = { p: [0, y, 0] };
   for (const k of ['l', 'r']) { const s = SIDE[k], q = solve(hand(c[k])); o[`cable_${k}`] = { s: [1, (len + L.tow - y) / len, 1] }; o[`arm_${k}`] = { r: [0, (s * (q.up - REST.up)) / RAD, 0] }; o[`fore_${k}`] = { r: [0, (s * (q.fore - q.up - REST.fore + REST.up)) / RAD, 0] }; }
-  o.counterweight = { p: [0, -c.dy, 0] }; o.winch = { r: [(c.dy / 10) / RAD, 0, 0] }; levelPose(o, L);
+  o.counterweight = { p: [0, -c.dy, 0] }; o.winch = { r: [(c.dy / 10) / RAD, 0, 0] }; levelPose(o, L); hands(o, L, 1, 1, 0, 'r'); hands(o, L, 1, 1, 0, 'l');
 }
 const frostOf = (L, ship, boost, tank) => ({ ship: ship * L.ship, boost: boost * L.boost, tank });
 
@@ -108,7 +144,7 @@ export function idlePose(fill, time = 0, load = 0, level = 2) {
   const L = LEVELS[level], o = {}, f = clamp(fill), K = clamp(load), trips = L.stands.length, n = K * trips, i = Math.min(trips - 1, Math.floor(n + 1e-6)), done = K >= 0.9999, busy = K > 0.0005 && !done, u = busy ? n - i : 0;
   const id = L.stands[i], A = STAND_A[id], zs = GZ + STAND_R[id], row = HOLD_Y + L.top + id * 24 + 26, at = 74, low = 6 + SLING, high = HOOK_REST + 46 + L.tow; rest(o, L); cradle(o, 0);
   if (busy) {
-    const y = u < 0.3 ? mix(high, low, ramp(u, 0.08, 0.29)) : u < 0.9 ? mix(low, row, ramp(u, 0.33, 0.62)) : mix(row, high, ramp(u, 0.95, 1));
+    const y = u < 0.3 ? mix(high, low, ramp(u, 0.08, 0.29)) : u < 0.9 ? mix(low, row, ramp(u, 0.33, 0.62)) : mix(row, high, ramp(u, 0.93, 1));
     const z = u < 0.3 ? mix(i ? at : PARK_Z, zs, ramp(u, 0, 0.1)) : mix(zs, at, ramp(u, 0.64, 0.82)), slew = A * (ramp(u, 0, 0.1) - ramp(u, 0.46, 0.63)), yaw = STAND_YAW[id] * (ramp(u, 0, 0.1) - ramp(u, 0.46, 0.63));
     crane(o, L, { hookY: y, z, slew, twist: yaw - slew }); const grab = u >= 0.31 && u < 0.86; o.sling = show(grab);
     if (grab) { const q = slew * RAD, d = z - GZ; o[`pal${id}`] = { p: [d * Math.sin(q) - STANDS[id][0], y - low, GZ + d * Math.cos(q) - STANDS[id][1]], r: [0, yaw - STAND_YAW[id], 0] }; }
@@ -131,15 +167,15 @@ export function launchPose(grade, t, next = 0, level = 2) {
   o.lever = { r: [mix(-28, 34, ramp(t, 0, 0.25)) - 62 * ramp(t, end - 1, end - 0.3), 0, 0] };
   const thrust = lin(t, I, F), quake = t > I && t < F ? (0.35 + thrust * 0.7) * (grade ? 1 : 0.6) : 0, jx = quake * Math.sin(t * 71), jz = quake * Math.cos(t * 83);
   const sh = shipFlight(G, t, c.dy); o.ship = { p: [sh.p[0] + jx, sh.p[1], sh.p[2] + jz], r: sh.r, ...(sh.seen ? {} : { s: HIDE }) };
-  const test = quick ? 0 : Math.sin(lin(t, F - 5.4, F - 4) * Math.PI * 4) * 16, glide = t > S - 18 && t < S - 8 ? 1 : 0; for (const k of ['l', 'r']) o[`flap_${k}`] = { r: [test * SIDE[k] + glide * 14 * Math.sin(t * 5 + (k === 'r' ? 0 : 1.7)) + 24 * (ramp(t, S - 18, S - 17) - ramp(t, S - 9, S - 7)), 0, 0] };
+  const test = quick ? 0 : Math.sin(ramp(t, F - 5.6, F - 3.8) * Math.PI * 4) * 16, glide = ramp(t, S - 18, S - 17) - ramp(t, S - 9, S - 7.5); for (const k of ['l', 'r']) o[`flap_${k}`] = { r: [test * SIDE[k] + glide * 14 * Math.sin(t * 5 + (k === 'r' ? 0 : 1.7)) + 24 * (ramp(t, S - 18, S - 17) - ramp(t, S - 9, S - 7)), 0, 0] };
   [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([sx, sz], i) => { const a = 9 * (ramp(t, F - 0.12, F + 0.04) - ramp(t, G.down[1] + 0.2, G.down[1] + 0.9)); o[`hold${i}`] = { p: [sx * a, 0, sz * a] }; });
   const flames = [];
   for (const k of ['l', 'r']) {
-    for (const q of ['a', 'b']) o[`claw_${k}${q}`] = { r: [0, (q === 'a' ? 1 : -1) * 46 * claw(G, k, t), 0] }; o[`head_${k}`] = { p: [0, 0, reach(G, k, t)] };
+    hands(o, L, claw(G, k, t), reach(G, k, t), clamps(G, k, t), k);
     if (!L.boosters) { o[`booster_${k}`] = show(false); continue; } if (!G.boosters) { o[`booster_${k}`] = {}; continue; }
     const s = SIDE[k], C = G.C + OFF[k]; o[`booster_${k}`] = t >= C ? onArm(k, c[k], c.dy) : t >= F ? boosterFlight(G, k, t) : { p: [jx, 0, jz], r: [0, 0, 0] };
-    const dep = ramp(t, G.Ts + 1.2, G.Ts + 2.4) - ramp(t, C + 4, C + 8), fly = ramp(t, G.Ts + 5, G.Ts + 6) * (1 - lin(t, C - 2, C - 0.6)); for (let i = 0; i < 4; i++) o[`gridfin_${k}${i}`] = { r: [88 * dep, 0, fly * 16 * Math.sin(t * 3.7 + i * 1.6 + s)] };
-    const v = t - G.Ts, burn = C - WARM, pow = t < I + 0.25 ? 0 : v < 0 ? lin(t, I + 0.25, F) * 0.35 + 0.65 * ramp(t, F - 0.25, F) : v < 0.02 ? 0 : v > 2 && v < 4 ? 0.5 : t > burn && t < C + 0.1 ? 0.85 - 0.4 * lin(t, burn, C - 2) : 0;
+    const dep = ramp(t, G.Ts + UPRIGHT[0], G.Ts + UPRIGHT[0] + 1.8) - ramp(t, C + 4, C + 8), fly = ramp(t, G.Ts + UPRIGHT[0] + 2, G.Ts + UPRIGHT[0] + 4) * (1 - ramp(t, C - 3, C - 0.6)); for (let i = 0; i < 4; i++) o[`gridfin_${k}${i}`] = { r: [88 * dep, 0, fly * 9 * Math.sin(t * 2.3 + i * 1.6 + s)] };
+    const v = t - G.Ts, burn = C - WARM, pow = t < I + 0.25 ? 0 : v < 0 ? lin(t, I + 0.25, F) * 0.35 + 0.65 * ramp(t, F - 0.25, F) : v < 0.02 ? 0 : v > BOOST[0] && v < BOOST[1] ? 0.6 * push(v, BOOST) : t > burn && t < C + 0.1 ? 0.85 - 0.4 * lin(t, burn, C - 2) : 0;
     if (pow) flames.push({ on: k, k: pow, land: t > burn });
   }
   const burn = S - SHIP_WARM, p = t < I ? 0 : t < F ? 0.3 + 0.5 * thrust + 0.2 * ramp(t, F - 0.3, F) : t - F < 10 ? 1 : t > burn - 0.4 && t < S + 0.1 ? 0.85 - 0.3 * lin(t, burn, S - 2) : 0;
@@ -161,7 +197,7 @@ export const lampBones = ({ frost, cd, wait }) => ({ ...Object.fromEntries([...A
 export function cues(grade, level = 2) {
   const G = timing(grade, level), { F, I, C, S, Ts, end } = G, l = [[0, 'lever'], [0.25, 'boom'], [I - 1, 'hoses'], [I, 'ignition'], [F, 'liftoff']];
   if (grade) l.push([F - 3.6, 'arms'], [I - 2.2, 'water']);
-  if (G.boosters) l.push([Ts, 'separation'], [Ts + 2, 'boostback'], [C - WARM - 0.6, 'boom2'], [C - WARM, 'burn'], [C, 'catch'], [C + OFF.l, 'catch2'], [G.hug[0], 'hug']);
+  if (G.boosters) l.push([Ts, 'separation'], [Ts + FLIP[0], 'flip'], [Ts + BOOST[0], 'boostback'], [C - WARM - 0.6, 'boom2'], [C - WARM, 'burn'], [C, 'catch'], [C + OFF.l, 'catch2'], [G.hug[0], 'hug'], [G.hug[1] + OFF.l * 4 + 1.4, 'clamps']);
   l.push([F + 9.5, 'gone'], [S - SHIP_WARM - 8, 'shipback'], [S - SHIP_WARM - 0.4, 'shipburn'], [S, 'shipcatch'], [G.down[0], 'down'], [G.down[1], 'seat'], [G.fuel[0], 'fuel'], [end - 0.4, 'done']);
   return l.sort((a, b) => a[0] - b[0]);
 }

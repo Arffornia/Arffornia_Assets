@@ -42,7 +42,7 @@ function site(o, q) { for (const [k, v] of Object.entries(groundPose({ ...q, hau
 function heatOf(G, t) {
   const { I, F, S, Ts, C } = G, cool = (since) => (t < since ? 1 : Math.exp(-(t - since) / 5)), up = (t0) => lin(t, t0, t0 + 1.4), one = (list) => list.reduce((h, [a, z]) => (t < a ? h : Math.max(h, up(a) * cool(z))), 0), r = {};
   r.c = r.s = one([[I, F + 10], [S - M.SHIP_WARM, S]]);
-  for (const k of ['r', 'l']) if (G.boosters) { const c = C + (k === 'l' ? 0.45 : 0); r[k] = one([[I + 0.25, Ts], [Ts + 2, Ts + 4], [c - M.WARM, c]]); }
+  for (const k of ['r', 'l']) if (G.boosters) { const c = C + (k === 'l' ? 0.45 : 0); r[k] = one([[I + 0.25, Ts], M.BOOST.map((v) => Ts + v), [c - M.WARM, c]]); }
   return r;
 }
 export function launchPose(grade, t, next = 0, level = 2) {
@@ -50,5 +50,5 @@ export function launchPose(grade, t, next = 0, level = 2) {
   const H = I - (big ? 2.6 : 1.2), back = ramp(t, F + 6, S - 4), gone = ramp(t, I - 2.2, F + 2), seat = ramp(t, G.down[1] - 0.2, G.down[1] + 0.3);
   life(p.bones, { weight: t < F ? 0.8 + 0.2 * lin(t, I, F) : 0.06 + 0.19 * seat + 0.55 * next * ramp(t, ...G.fuel), water: big ? 1 - 0.9 * gone + 0.9 * back : 1 - 0.35 * gone + 0.35 * back, pump: big ? 360 * 6 * (gone + back) : 360 * 2 * (gone + back), level, clock: t, lift: big ? ramp(t, G.fuel[0], G.fuel[0] + 14) - ramp(t, G.fuel[1] - 16, G.fuel[1] - 2) : 0, unlock: 1, plate: ramp(t, H - 0.5, H) - ramp(t, G.hoses[1] - 0.1, G.hoses[1] + 0.5), rime: t < H - 0.3 || t > G.fuel[0] + 2,
     lid: ramp(t, H + (big ? 1.2 : 0.7), H + (big ? 1.9 : 1)) - ramp(t, G.hoses[0] - 1, G.hoses[0] - 0.3), doorLatch: ramp(t, end - 2, end - 1.4), bells: heatOf(G, t) });
-  const fed = ramp(t, ...G.fuel); site(p.bones, { fill: next, level, t, cd: t < F + 12 ? F - t : null, pump: t > G.fuel[0] && t < G.fuel[1], tank: 1 - 0.88 * fed + 0.88 * next * fed, charge: t < I ? 1 : Math.max(next, 1 - lin(t, I, F + 1)) }); void end; void show; return p;
+  const fed = ramp(t, ...G.fuel); site(p.bones, { fill: next, level, t, cd: t < F + 12 ? F - t : null, armed: ramp(t, 0, 0.8) - ramp(t, F + 10.8, F + 12), pump: t > G.fuel[0] && t < G.fuel[1], tank: 1 - 0.88 * fed + 0.88 * next * fed, charge: t < I ? 1 : Math.max(next, 1 - lin(t, I, F + 1)) }); void end; void show; return p;
 }
