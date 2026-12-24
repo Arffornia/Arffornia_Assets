@@ -13,7 +13,7 @@ export function film(grade, t, level, bones, clock) {
   if (G.boosters && t < C + 4) {
     const r = b('booster_r'), f = flight(G, 'r'), v = t - Ts, far = Math.hypot(f.x.back, f.z.back), [nx, nz] = [f.x.back / far, f.z.back / far], heart = f.h / 16;
     const k = ramp(v, 0.8, 3.4), gap = 60 * Math.tanh((sh[1] - r[1]) / 60), cx = mix(0, r[0] + BX / 16, k), cy = r[1] + PAD / 16 + heart + gap * 0.3 * (1 - k), D = mix(mix(74, 96, ramp(v, 0, 0.8)), 46, k);
-    const a = [[cx + nz * D * mix(0.9, 1, k), cy - 6, r[2] - nx * D], [cx, cy, r[2]], 56], down = f.burn;
+    const a = [[cx + nz * D * mix(0.9, 1, k), cy + mix(-6, 9, k), r[2] - nx * D], [cx, cy, r[2]], 56], down = f.burn;
     if (v < BOOST[1]) return [a[0], a[1], a[2]];
     // it swings to the front of the tower while the booster comes upright, then waits by the hands
     const w = ramp(v, UPRIGHT[0], down + 1.5), stay = ramp(t, C - 4, C), ox = (r[0] + BX / 16) * 0.8 * (1 - ramp(t, C - 10, C - 4)), q = [[mix(16, sway * 2, stay) + ox, mix(r[1] + PAD / 16 + heart + 2, grip + 2, stay), 48], [ox, mix(r[1] + PAD / 16 + heart - 1, grip - 5, stay), -4], 62];
@@ -27,7 +27,7 @@ export function film(grade, t, level, bones, clock) {
   // no cut from here until the rocket stands on its pad: the ship comes down, the arms bring the boosters in, the clamps close, the hands let go, all goes down
   if (G.hug && t < down[1] + 2.5) {
     const tied = G.hug[1] + 1.8, low = sh[1] - up, near = ramp(t, G.hug[0] + 3, tied - 1), wide = ramp(t, down[0], down[0] + 14), pad = ramp(t, down[1] - 14, down[1] - 1), drop = Math.min(0, low);
-    const come = [[34, sh[1] + 56, 46], [0, sh[1] + 34, -2], 64], tall = (nose - foot) / 45, front = [[sway * 2, ring - 3, 50 * Math.max(1, tall)], [0, (nose + foot) / 2 + up, 0], 58], close = [[17 + sway, grip + 8 + drop, 17.5], [4.2, grip - 0.4 + drop, 0], 41], far = [[-30, foot - 5, 60], [0, foot + 11 + sh[1] * 0.8, 0], 58], seat = [[21, foot + 4.5, 18 + sway], [2, foot + 1 + sh[1] * 0.7, 0], 54];
+    const come = [[34, sh[1] + 56, 46], [0, sh[1] + 34, -2], 64], tall = (nose - foot) / 45, front = [[sway * 2, ring - 3, 50 * Math.max(1, tall)], [0, (nose + foot) / 2 + up, 0], 58], hands = ramp(t, tied + 1.4, tied + 3), close = blendShot([[5 + sway, grip + 6 + drop, 25], [0.4, grip - 1.6 + drop, 0], 40], [[17 + sway, grip + 8 + drop, 17.5], [4.4, grip - 0.2 + drop, 0], 38], hands), far = [[-30, foot - 5, 60], [0, foot + 11 + sh[1] * 0.8, 0], 58], seat = [[21, foot + 4.5, 18 + sway], [2, foot + 1 + sh[1] * 0.7, 0], 54];
     return blendShot(blendShot(blendShot(blendShot(come, front, ramp(t, S - 5, S + 1)), close, near), far, wide), seat, pad);
   }
   // beside the ship all the way down: the tower and its open jaws climb into the picture from below

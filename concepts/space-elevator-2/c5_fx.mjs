@@ -58,13 +58,13 @@ export function launchFx(grade, cap = CAPS.high, level = 2) {
       jet(190, Ts + BOOST[0], Ts + BOOST[1] - 0.1, PAD - 40, 26, 3.5, 1.1, 3.6, KIND.trail);
       // cold gas beside the nose: away from the ship, then to start the flip, and from the other side to end it. The gas leaves opposite to the way the nose goes
       const gas = PAD + 300 + Math.max(0, L.top), side = (from, len, n, way) => { for (let i = 0; i < N(n); i++) { const t = from + len * r(), tr = pose(t)[b], p = place(b, tr, [s * BX + way * RB, gas, 0]), o = place(b, tr, [s * BX, gas, 0]), q = place(b, pose(t + 0.05)[b], [s * BX + way * RB, gas, 0]), hard = R(9, 17); add(p, t, [0, 1, 2].map((j) => ((p[j] - o[j]) * 16 / RB) * hard + (q[j] - p[j]) * 20 + R(-1.2, 1.2)), R(0.35, 0.8), 0.22, R(0.8, 1.5), 1.6, 0, KIND.steam); } };
-      side(Ts + 0.05, 0.6, 60, -s); side(Ts + FLIP[0], 1.1, 80, s); side(Ts + FLIP[1] - 1.2, 1.1, 80, -s);
+      side(Ts + 0.05, 1.1, 130, -s); side(Ts + FLIP[0], 1.1, 80, s); side(Ts + FLIP[1] - 1.2, 1.1, 80, -s);
       // each puff is born with the speed of the booster plus the push of the jet, so the booster never falls into its own smoke
       jet(1000, t1, Ck - 3, PAD - 130, 20, 1.5, 0.5, 1.9, KIND.trail, 0.6, 0.3); jet(300, Ck - 3, Ck, PAD - 110, 24, 1.3, 0.45, 1.2, KIND.trail, 0.6, 0.6); jet(220, t1, Ck, PAD - 60, 30, 0.35, 0.9, 0.3, KIND.fire, 0.5, 0.3);
       const hy = (GRIP + L.top + L.lift) / 16, hx = (s * BX + home[0]) / 16, hz = home[2] / 16;
       for (let i = 0; i < N(90); i++) { const a = r() * 6.283; add([hx + Math.sin(a) * 1.9, hy + 0.2, hz + Math.cos(a) * 1.9], Ck - 0.04 + r() * 0.12, [Math.sin(a) * R(2, 9), R(1, 7), Math.cos(a) * R(2, 9)], R(0.4, 1.1), 0.14, 0.05, 0.4, 19, KIND.spark, 0); }
       // the clamps lock: a short breath and a few sparks between the booster and the ship, at both heights
-      const lock = G.hug[1] + (k === 'r' ? 0 : 1.8) + 1.3; for (const y of [PAD + 66, GRIP + L.top + 14]) for (let i = 0; i < N(26); i++) { const a = r() * 6.283, hot = i % 3 === 0; add([(s * (RS + 3)) / 16, (y + L.lift) / 16, 0.5], lock + r() * 0.2, [R(-0.6, 0.6), Math.sin(a) * R(1, 3), Math.abs(Math.cos(a)) * R(2, 5)], hot ? R(0.3, 0.7) : R(0.6, 1.2), hot ? 0.12 : 0.18, hot ? 0.05 : R(0.4, 0.8), hot ? 0.4 : 1.6, hot ? 14 : 0, hot ? KIND.spark : KIND.steam); }
+      const lock = G.hug[1] + (k === 'r' ? 0 : 1.8) + 1.3; for (const y of [PAD + 66, GRIP + L.top + 14]) for (let i = 0; i < N(80); i++) { const a = r() * 6.283, hot = i % 2 === 0; add([(s * (RS + 3)) / 16, (y + L.lift) / 16, 0.5], lock + r() * 0.2, [R(-0.6, 0.6), Math.sin(a) * R(1, 4), Math.abs(Math.cos(a)) * R(2, 7)], hot ? R(0.4, 0.9) : R(0.6, 1.2), hot ? 0.2 : 0.22, hot ? 0.05 : R(0.4, 0.8), hot ? 0.4 : 1.6, hot ? 14 : 0, hot ? KIND.spark : KIND.steam); }
       // engines off: a last breath under each bell, gone in three seconds
       for (let i = 0; i < N(50); i++) { const t = Ck + r() * 1.8, tr = pose(t)[b], p = place(b, tr, [s * BX, PAD - 10, 0]); add([p[0] + R(-1, 1), p[1], p[2] + R(-1, 1)], t, [R(-0.6, 0.6), R(-1.5, 0), R(-0.6, 0.6)], R(0.7, 1.2), 0.18, R(0.35, 0.8), 0.5, 5, KIND.steam); } }
   }

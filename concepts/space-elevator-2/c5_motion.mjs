@@ -21,7 +21,7 @@ export function timing(grade, level = 2) {
 const OFF = { r: 0, l: 0.45 }, SIDE = { r: 1, l: -1 }, WARM = 11, SHIP_WARM = 10; // the engines burn this long before the catch
 // Boosters, seconds after separation: one slow flip, the boost-back burn, then upright again. Same order as a real Falcon Heavy, about twelve times shorter:
 // separation 2:27, flip 2:31, boost-back 2:42 to 3:47, landing burn 7:30, touchdown 7:47 (https://www.spacex.com/launches/nrol97)
-export const FLIP = [0.9, 5.1], BOOST = [5.3, 8.3], UPRIGHT = [8.6, 14.6], DIVERT = [0.8, 7.8], PUSHED = [0, 1], PUSH = 7, LOW = 170;
+export const FLIP = [1.5, 5.3], BOOST = [5.5, 8.5], UPRIGHT = [8.6, 14.6], DIVERT = [0.8, 7.8], PUSHED = [0, 1], PUSH = 9, LOW = 170;
 const CLAMP = (BX - RS - RB) / 3, FREE = -18; // px a clamp slides back, px a hand slides back once it has let go
 
 const climb = (g, u) => (u <= 0 ? 0 : g ? 3 * u * u + 0.9 * u ** 3 : 3.8 * u * u + 1.5 * u ** 3) * B;
@@ -48,11 +48,11 @@ function carriage(G, t) {
   return { dy, r: open - shut('r'), l: open - shut('l') };
 }
 const caught = (G, k) => G.C + OFF[k], docked = (G, k) => G.hug[1] + OFF[k] * 4; // when the claw closes, when the arm has brought the booster against the ship
-// 1 while a hand holds its booster: from the catch until the clamps of the ship have it. On the pad the hands stay open
-const holds = (G, k, t, early, late) => (G.boosters ? ramp(t, caught(G, k) - early[0], caught(G, k) - early[1]) - ramp(t, docked(G, k) + late[0], docked(G, k) + late[1]) : 0);
-const claw = (G, k, t) => 1 - holds(G, k, t, [0.3, 0], [1.7, 2.5]);
+// 1 while a hand holds its booster: from the catch until the clamps of the ship have both. On the pad the hands stay open
+const holds = (G, k, t, early, late) => (G.boosters ? ramp(t, caught(G, k) - early[0], caught(G, k) - early[1]) - ramp(t, docked(G, 'l') + late[0], docked(G, 'l') + late[1]) : 0);
+const claw = (G, k, t) => 1 - holds(G, k, t, [0.3, 0], [2.4, 3.5]);
 // the hand reaches out for the catch, and slides back along its arm once it has let go
-const reach = (G, k, t) => 1 - holds(G, k, t, [1, 0.4], [2.6, 3.8]);
+const reach = (G, k, t) => 1 - holds(G, k, t, [1, 0.4], [3.6, 5.2]);
 // the two clamps between a booster and the ship: 1 is open
 const clamps = (G, k, t) => (G.boosters ? ramp(t, G.Ts - 0.45, G.Ts) - ramp(t, docked(G, k) + 0.3, docked(G, k) + 1.4) : 0);
 // jaws of the cradle: 0 closed round the ship, 1 folded back beside the tower. They travel closed.
@@ -175,7 +175,7 @@ export function launchPose(grade, t, next = 0, level = 2) {
     if (!L.boosters) { o[`booster_${k}`] = show(false); continue; } if (!G.boosters) { o[`booster_${k}`] = {}; continue; }
     const s = SIDE[k], C = G.C + OFF[k]; o[`booster_${k}`] = t >= C ? onArm(k, c[k], c.dy) : t >= F ? boosterFlight(G, k, t) : { p: [jx, 0, jz], r: [0, 0, 0] };
     const dep = ramp(t, G.Ts + UPRIGHT[0], G.Ts + UPRIGHT[0] + 1.8) - ramp(t, C + 4, C + 8), fly = ramp(t, G.Ts + UPRIGHT[0] + 2, G.Ts + UPRIGHT[0] + 4) * (1 - ramp(t, C - 3, C - 0.6)); for (let i = 0; i < 4; i++) o[`gridfin_${k}${i}`] = { r: [88 * dep, 0, fly * 9 * Math.sin(t * 2.3 + i * 1.6 + s)] };
-    const v = t - G.Ts, burn = C - WARM, pow = t < I + 0.25 ? 0 : v < 0 ? lin(t, I + 0.25, F) * 0.35 + 0.65 * ramp(t, F - 0.25, F) : v < 0.02 ? 0 : v > BOOST[0] && v < BOOST[1] ? 0.6 * push(v, BOOST) : t > burn && t < C + 0.1 ? 0.85 - 0.4 * lin(t, burn, C - 2) : 0;
+    const v = t - G.Ts, burn = C - WARM, pow = t < I + 0.25 ? 0 : v < 0 ? lin(t, I + 0.25, F) * 0.35 + 0.65 * ramp(t, F - 0.25, F) : v < 0.02 ? 0 : v > BOOST[0] && v < BOOST[1] ? push(v, BOOST) : t > burn && t < C + 0.1 ? 0.85 - 0.4 * lin(t, burn, C - 2) : 0;
     if (pow) flames.push({ on: k, k: pow, land: t > burn });
   }
   const burn = S - SHIP_WARM, p = t < I ? 0 : t < F ? 0.3 + 0.5 * thrust + 0.2 * ramp(t, F - 0.3, F) : t - F < 10 ? 1 : t > burn - 0.4 && t < S + 0.1 ? 0.85 - 0.3 * lin(t, burn, S - 2) : 0;
