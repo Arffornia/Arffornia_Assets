@@ -50,7 +50,7 @@ const jaws = (L) => (b) => {
     if (L > 9) { slab('coilcore', 27, 25, 36, metal('gm', 3, sheet(9))); for (const [i, z] of [[0, 27.6], [1, 33.4]]) { for (const q of [-1, 1]) { box(b, `coilh${s}${q}${i}`, [0, q * 30, s * z], [33, 3.4, 2.2], coil); box(b, `coilv${s}${q}${i}`, [q * 30, 0, s * z], [3.4, 26.6, 2.2], coil); } } }
     if (L > 10) { slab('iron', 46, 36, 43, iron()); slab('iron2', 41, 43, 46, dark); slab('iron3', 46, 46, 53, iron(-0.4)); for (const x of [-1, 1]) for (const y of [-1, 1]) box(b, `tie${s}${x}${y}`, [x * 41, y * 41, s * 44.5], [5.6, 5.6, 9.6], metal('gm', 4.2, sheet(10))); for (const [q, r, d] of [[0, 34, 54], [1, 20, 55]]) box(b, `step${s}${q}`, [0, 0, s * (d - 1)], [r, r, 1], q ? metal('or', 3.9, sheet(10)) : dark); for (const x of [-1, 1]) for (const y of [-1, 1]) box(b, `rib${s}${x}${y}`, [x * 25, y * 25, s * 54], [3, 13, 1.6], edge); box(b, `seamh${s}`, [0, 0, s * 35.6], [44, 2, 0.8], edge); box(b, `seamv${s}`, [0, 0, s * 35.4], [2, 44, 0.8], edge); }
     else { b.box(`stand${s}`, [-14, 7, s * 40], [14, C - 8, s * 52], frame); }
-    b.box(`cart${s}`, [-34, 6, s * 30], [34, 12, s * 53.4], edge); mouth(b, `m${s}`, s * 54.4, s, 7);
+    b.box(`cart${s}`, [-34, 6, s * 30], [34, 12, s * 53.4], edge); mouth(b, `m${s}`, s * 52.4, s, 7);
   }
   b.box('sledge', [-20, 3, -30], [20, 8, 30], frame); b.box('sledge2', [-34, 8, -24], [34, 15, 24], metal('gm', 4, sheet(11))); b.box('sledge3', [-27, 15, -15], [27, 22, 15], metal('or', 3.4, sheet(11))); b.box('sledge4', [-19, 22, -7.4], [19, 28, 7.4], metal('gm', 4, sheet(10))); burst(b, 0, 21, STAR);
 };
@@ -64,7 +64,7 @@ const stairs = (L) => (b) => {
   if (L > 8) { wall('crystal', 24, 7.5, 5, teal); for (const s of [-1, 1]) { box(b, `crystalrim${s}`, [s * 24.8, 0, 7.5], [1.6, 26, 5.8], metal('st', 4.2, rivets(6))); box(b, `crystaltop${s}`, [0, s * 24.8, 7.5], [23.2, 1.6, 5.79], metal('st', 4.2, rivets(6))); } leg('crystal', 26, 7.5, 5); }
   if (L > 9) { wall('magnet', 27, -10, 7, metal('gm', 3, sheet(10))); for (const [i, z] of [-5.4, -14.6].entries()) for (const s of [-1, 1]) { box(b, `coilh${i}${s}`, [0, s * 31, z], [35, 4, 3.6], coil); box(b, `coilv${i}${s}`, [s * 31, 0, z], [4, 27, 3.6], coil); } leg('magnet', 35, -10, 7); }
   if (L > 10) { for (const [i, [r, z]] of [[42, -26], [45, -36], [48, -46]].entries()) { box(b, `iron${i}`, [0, (r - 48) / 2, z], [r, (r + 48) / 2 - 0.0, 3.6], iron(i * 0.2 - 0.2)); if (i < 2) box(b, `gap${i}`, [0, (r - 52) / 2, z - 5], [r - 5, (r + 42) / 2, 1.5], dark); } for (const s of [-1, 1]) { box(b, `buttress${s}`, [s * 47, -20, -36], [3, 30, 15], metal('gm', 4, sheet(10))); box(b, `buttresstop${s}`, [s * 47, 11.4, -36], [3.6, 1.6, 15.6], edge); } }
-  mouth(b, 'in', 54, 1, 5); burst(b, 43, 9.4, STAR);
+  mouth(b, 'in', 52.3, 1, 5); burst(b, 43, 9.4, STAR);
   const end = L > 10 ? -51 : L > 9 ? -19 : L > 8 ? 1 : 13; mouth(b, 'back', end, -1, 6);
 };
 // D. the nine cases: a wall seven blocks wide, a window in the middle, eight drawers round it, an iron frame

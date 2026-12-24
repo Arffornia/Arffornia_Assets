@@ -22,7 +22,7 @@ window.still = async (S, w, h, N) => {
     gl.setRenderTarget(one); gl.render(scene, cam); gl.setRenderTarget(sum); gl.autoClear = false; quad.material = add; gl.render(qs, flat); gl.autoClear = true;
   }
   gl.setRenderTarget(null); quad.material = out; gl.render(qs, flat); cam.clearViewOffset(); cam.updateProjectionMatrix(); one.dispose(); sum.dispose();
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(gl.domElement, 0, 0); const u = h / 1000; x.font = `700 ${40 * u}px "Chakra Petch"`; x.textBaseline = 'middle';
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(gl.domElement, 0, 0); const u = h / 1000 * (S.big || 1); x.font = `700 ${40 * u}px "Chakra Petch"`; x.textBaseline = 'middle';
   for (const m of S.marks || []) { // a word and a line to the thing it names
     const p = V(...m.p).project(cam), X = (p.x + 1) / 2 * w, Y = (1 - p.y) / 2 * h, W = x.measureText(m.t).width + 28 * u, H = 58 * u, bx = Math.max(8, Math.min(w - W - 8, X + m.d[0] * u - W / 2)), by = Math.max(8, Math.min(h - H - 8, Y + m.d[1] * u - H / 2));
     if (m.d[0] || Math.abs(m.d[1]) > 40) { x.strokeStyle = '#120d18'; x.lineWidth = 6 * u; x.beginPath(); x.moveTo(X, Y); x.lineTo(bx + W / 2, by + H / 2); x.stroke(); x.fillStyle = '#120d18'; x.fillRect(X - 8 * u, Y - 8 * u, 16 * u, 16 * u); }
