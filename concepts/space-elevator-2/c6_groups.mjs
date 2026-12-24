@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // The bones of the two draws, for the export of the game. Which ones move is measured over the loading and the three flights, not guessed from names.
 // node c6_groups.mjs [--write]   writes models/c6_groups.json
+import { MODEL } from './c5_spec.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { GROUND, LEVEL_ONLY, isBone } from './c6_bones.mjs';
 import { timing, idlePose, launchPose } from './c6_motion.mjs';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname), j = JSON.parse(fs.readFileSync(path.join(HERE, 'models/c6_rocket.bbmodel'), 'utf8')), by = new Map(j.elements.map((e) => [e.uuid, e]));
+const HERE = path.dirname(new URL(import.meta.url).pathname), j = JSON.parse(fs.readFileSync(path.join(HERE, `models/${MODEL}_rocket.bbmodel`), 'utf8')), by = new Map(j.elements.map((e) => [e.uuid, e]));
 const info = new Map(), faces = (e) => Object.values(e.faces).filter((f) => f.texture !== null && f.texture !== undefined).length;
 const walk = (nodes, chain) => { let own = 0; for (const n of nodes) { if (typeof n === 'string') { own += faces(by.get(n)); continue; } const q = { name: n.name, chain, rot: (n.rotation || [0, 0, 0]).map((v) => +(+v).toFixed(2)) }; info.set(n.name, q); q.faces = walk(n.children, [...chain, n.name]); own += q.faces; } return own; };
 walk(j.outliner, []);
@@ -30,4 +31,4 @@ const idle = [...info.keys()].filter((n) => isBone(n) && !LEVEL_ONLY.test(n) && 
 // the 18 classes a game shader switches, the longest prefix wins; cd_on and tl_on are the countdown, badges and marks are chosen once per flight
 const CLASSES = ['red', 'fl', 'arm', 'ca', 'lever', 'house', 'dock', 'sign', 'guide', 'stand', 'yard', 'plot', 'gauge', 'cap', 'bay', 'go', 'warn', 'other'];
 const lamps = {}; for (const e of j.elements) if (/^lit_/.test(e.name)) { const k = e.name.slice(4).replace(/[-#\d].*/, ''), c = CLASSES.filter((q) => k.startsWith(q)).sort((a, b) => b.length - a.length)[0] || (/^(cd|tl)$/.test(k) ? 'countdown' : 'other'); (lamps[c] ||= new Set()).add(k); } for (const [c, v] of Object.entries(lamps)) lamps[c] = [...v]; console.log('lamp classes:', CLASSES.length, JSON.stringify(lamps));
-if (process.argv.includes('--write')) fs.writeFileSync(path.join(HERE, 'models/c6_groups.json'), JSON.stringify({ ...out, levelOnly, lampClasses: CLASSES, lamps }, null, 1) + '\n');
+if (process.argv.includes('--write')) fs.writeFileSync(path.join(HERE, `models/${MODEL}_groups.json`), JSON.stringify({ ...out, levelOnly, lampClasses: CLASSES, lamps }, null, 1) + '\n');

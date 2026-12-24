@@ -1,8 +1,10 @@
 // Concept 5, the numbers the model, the motion, the particles and the page share. Px, 16 = 1 block, front = +z.
 // LOOK picks the shape of the rocket (look_specs.mjs). Without it the fourth version is built. RS and RB are the radii the arms close on.
-export const LOOK = process.env.LOOK || '';
+export const LOOK = process.env.LOOK ?? '';
 // BASE picks what the rocket stands on (look_pad.mjs): the ground rises by UP, HILL is the height of the hill
 export const BASE = process.env.BASE || '', UP = { fosse: 224, butte: 192 }[BASE] || 0, HILL = BASE === 'butte' ? 112 : 0;
+// name of the built model, and of the files measured from it
+export const MODEL = LOOK ? `look_${LOOK}${BASE ? `_${BASE}` : ''}` : process.env.ROCKET || 'c6';
 // height in blocks where the fire leaves the trench, and how far out
 export const VENT = { fosse: [11.5, 7.6], butte: [13.6, 12.6] }[BASE] || [17.7, 7.4];
 export const PAD = 336, BX = 88, GZ = -142, GM = 36, RS = LOOK ? 36 : 44, RB = !LOOK ? 26 : LOOK === 'ariane' || LOOK === 'carotte' ? 27 : 30, BAY = 126.75;

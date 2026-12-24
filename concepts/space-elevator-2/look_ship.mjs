@@ -80,8 +80,8 @@ function top(b) {
   // flights and stages reached: two short rows of painted marks under the lugs
   for (const i of range(5)) b.group(`badge${i}`, [0, P(346), R], () => onto(b, `badge_p${i}`, o, -30, R - 0.5, 1, 5, P(367 + i * 6), P(371 + i * 6), flat('acc', 2), { hide: ['north'] }));
   for (const i of range(10)) b.group(`mark${i}`, [0, P(346), R], () => { const e = onto(b, `mark_p${i}`, o, 30, R - 0.5, 1, 2, P(367 + (i % 5) * 6), P(371 + (i % 5) * 6), flat('crb', 3), { hide: ['north'] }), d = i < 5 ? -2.5 : 1.5; e.from[0] += d; e.to[0] += d; });
-  for (const s of [-1, 1]) b.group(s > 0 ? 'flap_r' : 'flap_l', [s * R, P(L.flap === 'grid' ? 198 : 210), -6], () => {
-    if (L.flap === 'grid') { b.box(`flap${s}`, [s * (R + 1), P(188), -8], [s * (R + 5), P(214), 8], fin('gun')); b.box(`flap_root${s}`, [s * (R - 1), P(184), -4], [s * (R + 4), P(192), 4], flat('gun', 2), { hide: [s > 0 ? 'west' : 'east'] }); }
+  for (const s of [-1, 1]) b.group(s > 0 ? 'flap_r' : 'flap_l', [s * R, P(L.flap === 'grid' ? 204 : 210), L.flap === 'grid' ? 0 : -6], () => {
+    if (L.flap === 'grid') { b.box(`flap${s}`, [s * (R + 1), P(195), -6.5], [s * (R + 5), P(213), 6.5], fin('gun')); b.box(`flap_root${s}`, [s * (R - 1), P(200), -3], [s * (R + 2), P(208), 3], flat('gun', 2), { hide: [s > 0 ? 'west' : 'east'] }); }
     else if (L.flap === 'vane') b.box(`flap${s}`, [s * (R - 1), P(192), -2], [s * (R + 15), P(218), 2], flat('crb', 3), { hide: [s > 0 ? 'west' : 'east'] });
     else b.box(`flap${s}`, [s * (R - 1), P(216), -5], [s * (R + 3), P(226), 5], flat('tnk', 2), { hide: [s > 0 ? 'west' : 'east'] });
   });
@@ -98,7 +98,7 @@ export function lookBooster(b, s) {
     b.group(`bt_${k}`, [x, P(217), 0], () => {
       cyl(b, `b_neck${k}`, c, P(217), P(222), RB, B.skin, q); cyl(b, `b_collar${k}`, c, P(222), P(246), RB - 0.5, ribs('tnk', 2), q); cyl(b, `b_top${k}`, c, P(246), P(B.nose[0]), RB, B.top, q); nose(b, `b_nose${k}`, c, P(B.nose[0]), P(B.nose[1]), RB, B.noseSkin, B.nose[2], -s * (B.lean || 0));
       for (const i of range(4)) { const a = 45 + i * 90; b.group(`gf_yaw_${k}${i}`, [x, P(252), 0], () => { b.box(`gf_root${k}${i}`, [x - 4, P(246), RB - 1], [x + 4, P(251), RB + 1.8], flat('gun', 2), { hide: ['north'] }); b.group(`gridfin_${k}${i}`, [x, P(252), RB + 2], () => b.box(`gf${k}${i}`, [x - 9, P(252), RB - 0.2], [x + 9, P(270), RB + 2.2], fin(B.fins))); }, [0, a, 0]); }
-      for (const z of [-15, 15]) b.box(`b_link${k}${z}`, [x - s * (RB - 1), P(226), z - 1.5], [s * (R + 0.8), P(230), z + 1.5], flat('tnk', 2), { hide: EW });
+      for (const z of [-11, 11]) b.box(`b_link${k}${z}`, [x - s * (RB - 1), P(217), z - 1.5], [s * (R + 0.8), P(220), z + 1.5], flat('tnk', 2), { hide: EW });
     });
     for (const z of [-9, 9]) b.box(`b_strut${k}${z}`, [x - s * (RB - 1), P(56), z - 1.5], [s * (rCore + 0.8), P(60), z + 1.5], flat('tnk', 2), { hide: EW });
     b.box(`decal_emblem_b${k}`, [x - 6.4, P(250), RB - 0.5], [x + 6.4, P(263), RB + 0.4], X.blank, { hide: ['north', ...EW, ...UD] }); { const e = b.elements.at(-1); e.from[1] = P(190); e.to[1] = P(203); }

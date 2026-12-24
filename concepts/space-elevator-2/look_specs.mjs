@@ -14,7 +14,7 @@ export const SPECS = {
   // three equal white cores, black skirt between the stages, a fairing a little wider than the second stage
   trio: { skin: white, foot: ribs('crb', 2), flap: 'grid',
     body: at((t, H, i) => { const f = H - [128, 150, 185, 205][i], w = i > 1 ? 41 : 39; return [[45, 184 + t, R, R, white], [184 + t, 234 + t, R, R, black], [334 + t, f - 12, R, R, white], [f - 12, f, R, w, white], [f, H - 78, w, w, white]]; }),
-    nose: at((t, H, i) => [H - 78, H, i > 1 ? 41 : 39, white, 0.72]), booster: { skin: white, top: ribs('crb', 2), nose: [268, 336, 0.9], noseSkin: white, foot: ribs('crb', 2), fins: 'gun' } },
+    nose: at((t, H, i) => [H - 78, H, i > 1 ? 41 : 39, white, 0.72]), booster: { skin: white, top: ribs('crb', 2), nose: [262, 326, 0.9], noseSkin: white, foot: ribs('crb', 2), fins: 'gun' } },
   // the moon rocket: broad below, narrower above, black quarters, four fins, a capsule under its escape tower
   lune: { skin: white, foot: null, flap: 'pod', rBase: 44, fins: true,
     body: at((t, H, i) => { const c = 208 + t, W = [40, 44, 44, 44][i], m = Math.round(45 + (c - 45) * 0.56), rows = i ? [[45, 92, W, W, quarters('hul', 3)], [92, m - 22, W, W, white], [m - 22, m, W, W, i > 2 ? quarters('hul', 3, 1) : white], [m, c, W, W, white]] : [[45, 84, W, W, quarters('hul', 3)], [84, c, W, W, white]];

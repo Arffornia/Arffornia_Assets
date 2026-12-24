@@ -7,12 +7,12 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { Model } from '../../tools/da/kit.mjs';
 import { clip, range } from './lib.mjs';
-import { PAD, LEVELS } from './c5_spec.mjs';
+import { MODEL, LOOK, BASE, PAD, LEVELS } from './c5_spec.mjs';
 import { pack } from './c5_kit.mjs';
 import { GRADES, timing, idlePose, launchPose, lampBones, cues } from './c6_motion.mjs';
 import { launchFx, idleFx, peakAlive, CAPS } from './c5_fx.mjs';
 
-const SRC = process.env.ROCKET || 'c6', { build, meta } = await import(`./${SRC}_model.mjs`), ID = process.env.LOOK ? `look_${process.env.LOOK}${process.env.BASE ? `_${process.env.BASE}` : ''}` : SRC;
+const SRC = process.env.ROCKET || 'c6', { build, meta } = await import(`./${SRC}_model.mjs`), ID = MODEL;
 const HERE = path.dirname(new URL(import.meta.url).pathname), ROOT = path.resolve(HERE, '../..'), arg = (k) => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1]; };
 const b = new Model(`${ID}_rocket`, { kind: 'machine', status: 'concept', texelsPerBlock: 16, tier: 1, joints: {}, ...meta }); build(b);
 // clips sampled from the same functions the page runs
@@ -36,7 +36,7 @@ console.log(`${ID}_rocket: ${b.elements.length} cubes of ${full} (${twin} are th
 
 const page = arg('--page'); if (page) {
   const tmp = path.join(ROOT, 'out/space-elevator-2'); fs.mkdirSync(tmp, { recursive: true }); const js = path.join(tmp, 'c5.min.js');
-  execFileSync(arg('--esbuild') || 'esbuild', [path.join(HERE, 'c5_page/main.js'), '--bundle', '--format=iife', '--target=es2022', '--minify', `--define:process.env.LOOK=${JSON.stringify(process.env.LOOK || '')}`, `--define:process.env.BASE=${JSON.stringify(process.env.BASE || '')}`, `--outfile=${js}`, '--log-level=warning'], { stdio: 'inherit' });
+  execFileSync(arg('--esbuild') || 'esbuild', [path.join(HERE, 'c5_page/main.js'), '--bundle', '--format=iife', '--target=es2022', '--minify', `--define:process.env.LOOK=${JSON.stringify(LOOK)}`, `--define:process.env.BASE=${JSON.stringify(BASE)}`, `--outfile=${js}`, '--log-level=warning'], { stdio: 'inherit' });
   const font = (f, n, w, t) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/${t};base64,${fs.readFileSync(path.join(ROOT, 'ui/fonts', f)).toString('base64')})}`, model = (id, f, drop) => { const j = JSON.parse(fs.readFileSync(path.join(HERE, 'models', f), 'utf8')); if (drop) { delete j.arffornia; } j.animations = []; return `<script type="application/json" id="m-${id}">${JSON.stringify(j).replace(/<\//g, '<\\/')}</script>\n`; };
   const head = fs.readFileSync(path.join(HERE, 'c5_page/head.html'), 'utf8').replace('/*FONTS*/', () => font('ChakraPetch-Bold.ttf', 'Chakra Petch', 700, 'ttf') + font('Montserrat-400.woff2', 'Montserrat', 400, 'woff2') + font('Montserrat-600.woff2', 'Montserrat', 600, 'woff2'));
   fs.mkdirSync(path.dirname(page), { recursive: true }); fs.writeFileSync(page, head + model('c5', `${ID}_rocket.bbmodel`) + `<script>${fs.readFileSync(js, 'utf8').replace(/<\/script/g, '<\\/script')}</script></body></html>\n`); console.log(`page ${page}: ${(fs.statSync(page).size / 1e6).toFixed(1)} MB`);

@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Two drawn faces in one plane, looking the same way, flicker. Upright boxes only, at each level, at rest. node c6_flicker.mjs [smallest overlap in px2]
+import { MODEL } from './c5_spec.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { idlePose } from './c6_motion.mjs';
 
-const j = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'models/c6_rocket.bbmodel'), 'utf8')), by = new Map(j.elements.map((e) => [e.uuid, e])), MIN = +process.argv[2] || 2, GAP = 0.04, found = new Map();
+const j = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), `models/${MODEL}_rocket.bbmodel`), 'utf8')), by = new Map(j.elements.map((e) => [e.uuid, e])), MIN = +process.argv[2] || 2, GAP = 0.04, found = new Map();
 const T = (v) => new THREE.Matrix4().makeTranslation(...v), R = (r) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...r.map((v) => (v * Math.PI) / 180), 'ZYX')), neg = (v) => v.map((x) => -x), DIR = { east: [0, 1], west: [0, -1], up: [1, 1], down: [1, -1], south: [2, 1], north: [2, -1] };
 for (const L of [0, 1, 2, 3]) for (const load of [0, 1]) { const B = idlePose(1, 0, load, L).bones, planes = new Map();
   const walk = (nodes, m) => { for (const n of nodes) { if (typeof n !== 'string') { const b = B[n.name] || {}, s = b.s || [1, 1, 1]; if (s[0] < 0.011) continue; walk(n.children, m.clone().multiply(T(n.origin.map((v, i) => v + (b.p?.[i] || 0)))).multiply(R((n.rotation || [0, 0, 0]).map((v, i) => +v + (b.r?.[i] || 0)))).multiply(new THREE.Matrix4().makeScale(...s.map((v) => Math.max(v, 1e-3)))).multiply(T(neg(n.origin)))); continue; }

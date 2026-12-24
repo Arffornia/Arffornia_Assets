@@ -121,3 +121,8 @@ A draw holds 127 matrices, so the model is two draws. `models/c6_groups.json` gi
 - On its way up a side pallet turns back by `-STAND_YAW`, so all four enter the hold straight.
 - Lamps: 16 classes of the current export plus `go` (lights of the launch post) and `warn` (barrier beacons), 18 in all. `cd` and `tl` stay the two countdowns. The longest prefix wins, the rest is `other`.
 - `badge*` and `mark*` are chosen once per flight count and never move.
+
+## Slim rockets and other bases
+
+`LOOK=trio|acier|lune|ariane|carotte` picks a slim rocket (`look_specs.mjs` holds the shapes, `look_ship.mjs` builds them), `BASE=fosse|butte` the pad it stands on (`look_pad.mjs`). Without them the fourth version is built, byte for byte.
+Bones, pivots, groups and motion are the same for all. `node look_use.mjs trio` puts one in place of `models/c6_rocket.bbmodel`; the export of the mod then runs as usual. The two bases are sketches: the export does not know them yet, since the ground rises by `UP` and the tower keeps its height in the file.
