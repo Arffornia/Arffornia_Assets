@@ -65,7 +65,7 @@ export function pot(b, { today = false } = {}) {
     b.group('streaks', [0, 26.5, 0], () => { b.box('streak#1', [-4, 26.92, -4], [4, 27.1, 4], streaks(0), { hide: ['down', 'north', 'south', 'east', 'west'] }); b.box('streak#2', [-4, 26.91, -4], [4, 27.08, 4], streaks(Math.PI / 4), { origin: [0, 26.4, 0], rotation: [0, 45, 0], hide: ['down', 'north', 'south', 'east', 'west'] }); });
   });
   // the hot air that turns the wheel, seen as it goes up
-  b.meta.fx = [...(b.meta.fx || []), { id: 'heat', kind: 'steam', at: [0, 28, 0], anims: ['working'], color: '#e9e2d6', rise: 34, spread: 7, life: 1.8, count: 12, size: 0.75 }];
+  b.meta.fx = [...(b.meta.fx || []), { id: 'heat', kind: 'steam', at: [0, 28, 0], anims: ['start', 'working', 'blocked'], color: '#e9e2d6', rise: 34, spread: 7, life: 1.8, count: 12, size: 0.75 }];
   // ---------------------------------------------------------------- the metal that falls from each runner; the mod shows the sides that have one
   for (const [side, name] of Object.entries(FEED)) {
     const T = SIDES[side], box = (n, f, t, more) => { const p = T(f), q = T(t); b.box(`spill_${side}#${n}`, p.map((v, i) => Math.min(v, q[i])), p.map((v, i) => Math.max(v, q[i])), melt(name, side === 'east' || side === 'west' ? 'x' : 'y'), more); };

@@ -20933,7 +20933,9 @@
      0
     ],
     "anims": [
-     "working"
+     "start",
+     "working",
+     "blocked"
     ],
     "color": "#e9e2d6",
     "rise": 34,
