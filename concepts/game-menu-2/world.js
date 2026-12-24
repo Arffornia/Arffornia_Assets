@@ -4,7 +4,7 @@ export const hash = (i, j = 0, k = 0) => { const v = Math.sin(i * 127.1 + j * 31
 const DIR = { north: [0, 0, -1], south: [0, 0, 1], west: [-1, 0, 0], east: [1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
 const PARTIAL = /fence|wall$|pane|bars|lantern|chain|torch|ladder|door|carpet|lever|poppy|dandelion|bluet|tulip|short_grass|fern|wheat|carrots|campfire|poster|banner|slab|stairs|lectern|anvil|grindstone|bell|candle|water|rail|button|pressure|flower_pot|chest|dirt_path|farmland|stonecutter|composter|cauldron|brewing|rod/;
 const NEEDS_FLOOR = /torch$|carpet|poppy|dandelion|bluet|tulip|short_grass|fern|wheat|carrots|banner$|lectern|pressure|flower_pot|candle|rail$/, PLANT = /^(poppy|dandelion|azure_bluet|orange_tulip|short_grass|fern)$/;
-const SIZE = { furnace: [3, 3, 3], wheel: [4, 3, 3], assembler: [5, 4, 2], bell: [3, 3, 3], kettle: [3, 3, 3], turret: [5, 3, 3], crane: [4, 3, 3], globe: [4, 3, 2], smelter_beehive_s2: [3, 3, 3], conv_x: [1, 1, 1], conv_z: [1, 1, 1], conv_corner: [1, 1, 1] };
+const SIZE = { furnace: [3, 3, 3], wheel: [4, 3, 3], assembler: [5, 4, 2], bell: [3, 3, 3], kettle: [3, 3, 3], turret: [5, 3, 3], crane: [4, 3, 3], globe: [4, 3, 2], smelter_beehive_s2: [3, 3, 3], conv_x: [1, 1, 1], conv_z: [1, 1, 1], conv_corner: [1, 1, 1], arm_in: [1, 1, 1], arm_out: [1, 1, 1] };
 const key = (x, y, z) => `${x},${y},${z}`;
 export const parse = (s) => { const m = /^([a-z0-9_]+)(?:\[(.*)\])?$/.exec(s); return { name: m[1], props: Object.fromEntries((m[2] || '').split(',').filter(Boolean).map((p) => p.split('='))) }; };
 
