@@ -5,7 +5,7 @@ import { exitTracks, HIDDEN, itemExit, keysOf, metal, plated, rivets, SHOWN } fr
 import { hsh } from '../pix.mjs';
 import { BLEND, brass, COOL, ease, FALL, FOOT, held, iron, JAM, L, melt, METALS, off, once, paint, PUSH, RUN, upTo, WARM } from './alloy_parts.mjs';
 
-export const OUT = { face: 'south', cell: [0, 0], closing: 'curtain', item: { size: [8, 2.4, 4.4], metal: ['br', 5.4] } };
+export const OUT = { face: 'south', cell: [0, 0], closing: 'curtain', item: { size: [8, 2.4, 4.4], metal: ['br', 5] } };
 // Which metal falls on which side in these pictures. In the mod the recipe decides: tint the spill bones, and the streaks
 const FEED = { west: 'copper', east: 'tin', north: 'zinc', south: 'copper' }, SIDE = Object.keys(FEED);
 const TOP = 25.2, LOW = -6.4, R = 7.9, HALF = R * Math.tan(Math.PI / 8);
@@ -33,11 +33,12 @@ const cast = metal('gm', 2.4, (s, f) => { if (f === 'up' || f === 'down') return
 const hot = (tones) => paint((x, y, c) => { const v = ((c.h - 0.5 - y) / c.h) * (tones.length - 0.2) - 0.5, k = Math.floor(v), up = v - k > 0.25 + 0.5 * ((x + y) % 2); return tones[Math.max(0, Math.min(tones.length - 1, k + (up ? 1 : 0)))]; });
 const HEAT = [['#a8381a', '#8a2f19', '#6a2719', '#4c211b', '#38201f'], ['#ffd070', '#ffb24a', '#f78f30', '#dd6520', '#b8431c']];
 // what the window shows, one drawing after the other: three metals turning (0 to 3), half mixed (4, 5), the alloy (6), set (7)
+// layers that slide past each other, copper on every other one: at 5 x 5 texels anything rounder reads as a letter
 const curl = (turn, gold) => paint((x, y) => {
-  const k = (((x + y * 0.8 + Math.sin(y * 1.3 + turn) * 1.1 + turn) / 5) % 1) * 3, arm = Math.floor(k), part = hsh(x, y, 13);
-  return part < gold ? METALS.alloy[part < gold / 2 ? 2 : 3] : [METALS.copper[1], METALS.tin[3], METALS.zinc[0]][arm];
+  const part = hsh(x, y, 13), row = (y + turn + (Math.floor((x + turn) / 2) % 2)) % 4;
+  return part < gold ? METALS.alloy[part < gold / 2 ? 2 : 3] : [METALS.copper[2], METALS.tin[1], METALS.copper[1], METALS.zinc[1]][row];
 });
-const PANES = [...[0, 1, 2, 3].map((i) => curl(i * 1.25, 0)), curl(0.8, 0.5), curl(2.4, 0.75), paint((x, y, c) => METALS.alloy[hsh(x, y, 5) < 0.35 ? 3 : 2]), paint((x, y, c) => (y < 2 ? '#8a2f19' : '#b8431c'), 0.8)];
+const PANES = [...[0, 1, 2, 3].map((i) => curl(i, 0)), curl(0, 0.5), curl(2, 0.75), paint((x, y, c) => METALS.alloy[hsh(x, y, 5) < 0.35 ? 3 : 2]), paint((x, y, c) => (y < 2 ? '#8a2f19' : '#b8431c'), 0.8)];
 const ring = (b, name, r, t, y0, y1, mat, hide = ['east', 'west']) => { const h = r * Math.tan(Math.PI / 8); for (let i = 0; i < 8; i++) b.box(`${name}${i + 1}`, [-h, y0 + (i % 2) * 0.01, r - t], [h, y1 - (i % 2) * 0.01, r], mat, { hide, ...(i ? { origin: [0, y0, 0], rotation: [0, i * 45, 0] } : {}) }); };
 const disc = (b, name, r, y0, y1, mat, hide = []) => { const h = r * Math.tan(Math.PI / 8); [0, 45, 90, 135].forEach((a, i) => b.box(`${name}${i + 1}`, [-h, y0, -r], [h, y1 - i * 0.012, r], mat, { hide, ...(a ? { origin: [0, y0, 0], rotation: [0, a, 0] } : {}) })); };
 
