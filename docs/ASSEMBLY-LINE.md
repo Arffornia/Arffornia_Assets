@@ -1,25 +1,34 @@
 # Assembly line scene
 
-One scene for every place that shows our factory: ore goes in on the left, a rocket takes off on the right.
+One scene for every place that shows our factory. Iron ingots come up on the left, the Smelter makes blister steel, the
+Assembler makes steel gears, two gears fill a crate, and the crate is closed, screwed and taken down on the right.
 It replaces `scenes/factory-line.json` once the places below have switched.
+
+Both steps are recipes of the mod: `smelter/blister_steel` (2 iron ingots and 1 charcoal give 2 ingots) and
+`assembler/steel_gear`. The second is simplified: the game asks for 3 ingots and a cogwheel, the scene shows the one ingot
+that the Assembler's own `working` clip carries. The numbers of iron in and steel out are right.
 
 | File | Role |
 |---|---|
-| `tools/scenes/assembly-line/parts.mjs` | builds the arms, the rocket and the small machines into `scenes/assembly-line/*.bbmodel` |
-| `scenes/assembly-line/machines/` | copies of the Smelter, the Great wheel press and the Settling vat; refresh them when a machine changes |
+| `tools/scenes/assembly-line/layout.js` | where everything stands |
+| `tools/scenes/assembly-line/parts.mjs` | builds the arms, feeders, crate and deck into `scenes/assembly-line/*.bbmodel` |
 | `tools/scenes/assembly-line/arm.js` | arm linkage: two links, two hydraulic cylinders, a wrist that keeps the tool where it is asked |
 | `tools/scenes/assembly-line/scene.js` | who does what and when, a pure function of time |
-| `tools/scenes/assembly-line/check.mjs` | proves reach, cylinder travel, no part through another and a closed loop; runs in `npm test` |
+| `tools/scenes/assembly-line/jumps.mjs` | no item teleports, loop join included |
+| `tools/scenes/assembly-line/check.mjs` | proves reach, cylinder travel, no part through another and the check above; runs in `npm test` |
 | `tools/scenes/assembly-line/render.mjs` | frames with a transparent background, one camera per place in `stage.js` |
+| `tools/scenes/assembly-line/build.sh` | every file each place needs, into `out/assembly-line/` (not in git) |
 | `tools/scenes/assembly-line/tiles.py` | layers for the first game window, which can only paint pictures |
 
-Two clocks: the loop (8 s, one rocket per loop) and `--one`, which follows a single rocket from 0 to 100 %.
+The Smelter and the Assembler are read from `concepts/pix/`, with their own clips, smoke and steam (`FILES` in `scene.js`).
+There is no copy to refresh: change a machine, run the check, build again.
 
 ```bash
 node tools/scenes/assembly-line/parts.mjs
 node tools/scenes/assembly-line/check.mjs --fps 40
+CHROME_PATH=... tools/scenes/assembly-line/build.sh            # all places, or: build.sh hero login
 node tools/scenes/assembly-line/render.mjs out/line --view hero --size 960x400 --theme day --fps 20 --gpu
 ```
 
-The written size is twice `--size`. Views: `wide`, `early`, `splash`, `title`, `hero`, `tall`, `login`, `banner`.
-No glow, no bloom, no belt.
+The loop lasts 10 s and the machines turn twice in it. The written size is twice `--size`.
+Views: `wide`, `early`, `splash`, `title`, `hero`, `tall`, `login`, `banner`. No glow, no bloom, no belt.

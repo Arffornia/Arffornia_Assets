@@ -7,7 +7,7 @@
 export const LIGHT = { hs: 22, L1: 44, L2: 44, drop: 10.5, b1: [-10, -7], q1: 12.5, q2: 19, tail: 10, barrel1: 12.4, rod1: 12.4, barrel2: 17.5, rod2: 17.4 };
 export const HEAVY = { ...LIGHT, hs: 26, L1: 58, L2: 58, q2: 29, drop: 15, barrel2: 19, rod2: 18.8 };
 // distance from the tilt axis to the point that works
-export const TOOL = { jaw: 17, magnet: 15, torch: 19, driver: 19, yoke: 38 };
+export const TOOL = { jaw: 17, magnet: 15, driver: 19, beam: 16 };
 
 const D = 180 / Math.PI;
 const rot = (a, [x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
