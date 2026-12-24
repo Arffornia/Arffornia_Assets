@@ -7,7 +7,6 @@ export const COLORS = {
 };
 const BASE = { hull: COLORS.white[1], band: COLORS.orange[1], accent: COLORS.teal[1] };
 export const EMBLEMS = {
-  etoile: ['Étoile', '.....##..........##.........####........####....############.##########...########.....######.....########....###..###...###....###..#........#.'],
   eclair: ['Éclair', '......#####......#####......#####......#####......########...########........####.......####.......####........###........##..........#.........'],
   engrenage: ['Engrenage', '....####.....##.####.##..##########...########..####....#######......######......#######....####..########...##########..##.####.##.....####....'],
   flamme: ['Flamme', '.....#...........##..........###......#.####......######.#...#########...####.####..####..#####.###....####.###....####..###..####....#######...'],
@@ -28,6 +27,6 @@ export function paintLivery(px, W, slots, o) {
   // the long plate takes letters of twice the size, the short one of the small rockets takes them plain
   for (const [n, z] of [[slots.name, 2], [slots.name2, 1]]) { if (!n) continue; const name = cleanName(o.name || ''); for (let y = 0; y < n[3]; y++) for (let x = 0; x < n[2]; x++) LOOK ? wipe(n, x, y) : put(n, x, y, x === 0 || y === 0 ? band[4] : x === n[2] - 1 || y === n[3] - 1 ? band[0] : band[2]);
     const y0 = Math.floor((n[3] - name.length * 8 * z + z) / 2), x0 = Math.floor((n[2] - 5 * z) / 2); [...name].forEach((ch, k) => { const g = F[ch]; if (g) for (let c = 0; c < 5; c++) { const v = parseInt(g.slice(c * 2, c * 2 + 2), 16); for (let r = 0; r < 7; r++) if ((v >> r) & 1) for (let a = 0; a < z; a++) for (let b = 0; b < z; b++) put(n, x0 + c * z + a, y0 + k * 8 * z + r * z + b, LOOK ? dark : white); } }); }
-  const art = EMBLEMS[o.emblem]?.[1] || EMBLEMS.etoile[1]; for (const [k, s] of Object.entries(slots)) { if (!k.startsWith('emblem')) continue; const z = s[2] >= 24 ? 2 : 1, m = Math.floor((s[2] - 12 * z) / 2); for (let y = 0; y < s[3]; y++) for (let x = 0; x < s[2]; x++) { const u = Math.floor((x - m) / z), v = Math.floor((y - m) / z), on = u >= 0 && v >= 0 && u < 12 && v < 12 && art[v * 12 + u] === '#'; if (LOOK && !on) wipe(s, x, y); else put(s, x, y, on ? (v < 5 ? acc[3] : acc[2]) : dark); } }
+  const art = EMBLEMS[o.emblem]?.[1] || ''; for (const [k, s] of Object.entries(slots)) { if (!k.startsWith('emblem')) continue; const z = s[2] >= 24 ? 2 : 1, m = Math.floor((s[2] - 12 * z) / 2); for (let y = 0; y < s[3]; y++) for (let x = 0; x < s[2]; x++) { const u = Math.floor((x - m) / z), v = Math.floor((y - m) / z), on = u >= 0 && v >= 0 && u < 12 && v < 12 && art[v * 12 + u] === '#'; if (LOOK && !on) wipe(s, x, y); else put(s, x, y, on ? (v < 5 ? acc[3] : acc[2]) : dark); } }
   return px;
 }

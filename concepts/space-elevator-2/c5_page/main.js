@@ -15,7 +15,7 @@ import { stopsAt } from './near.js';
 import { COLORS, EMBLEMS, paintLivery, cleanName } from '../c5_livery.mjs';
 
 const $ = (q) => document.querySelector(q), data = (id) => JSON.parse($('#m-' + id).textContent), canvas = $('#c'), V = (...a) => new THREE.Vector3(...a);
-const S = { level: 2, grade: null, t: 0, fill: 0.5, load: 0, more: 0, real: false, playing: true, speed: 1, sky: 1, view: 'large', guided: true, flights: 6, stages: 2, livery: { hull: 'white', band: 'orange', accent: 'teal', emblem: 'etoile', name: 'ARFFO' }, q: 'high', filling: false, next: null, clock: 0, hudOn: false, near: -1 };
+const S = { level: 2, grade: null, t: 0, fill: 0.5, load: 0, more: 0, real: false, playing: true, speed: 1, sky: 1, view: 'large', guided: true, flights: 6, stages: 2, livery: { hull: 'white', band: 'orange', accent: 'teal', emblem: '', name: '' }, q: 'high', filling: false, next: null, clock: 0, hudOn: false, near: -1 };
 // the three settings of the computer: puffs alive at once, sharpness, shadows, how many lamps light the scene
 const QUALITY = { high: { cap: CAPS.high, idle: 1, px: 1.5, shadow: 4096, lamps: 9 }, medium: { cap: CAPS.medium, idle: 0.6, px: 1.15, shadow: 2048, lamps: 5 }, low: { cap: CAPS.low, idle: 0.3, px: 0.85, shadow: 0, lamps: 2 } }, Q = () => QUALITY[S.q];
 const R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.SHOT }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.06;

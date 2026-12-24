@@ -13,14 +13,14 @@ export const handwheel = wheel('sig');
 const water = mk((d) => d.fill((x, y) => ['lampT', y < 2 ? 4 : (x + (y >> 1)) % 6 === 0 ? 3 : 2])), sight = mk((d) => { d.fill((x, y) => ['gun', x === 0 ? 4 : 1]); for (let y = 2; y < d.h; y += 8) { d.hl(1, y, 3, 'pnt', 4); d.hl(1, y + 4, 2, 'pnt', 2); } });
 const tin = mk((d) => { d.fill(() => ['acc', 2]); d.hl(0, 0, d.w, 'acc', 4); d.hl(0, 2, d.w, 'acc', 0); if (d.w > 4) d.r((d.w >> 1) - 1, 2, 2, 2, 'chr', 3); });
 
-export function legs(b) {
+export function legs(b, approved = false) {
   loads.length = 0;
 
   for (const [k, sx, sz, yaw] of SIDES) { const cx = sx * 127, cz = sz * 127;
-    b.box(`foot_${k}_block`, [cx - 41, -2, cz - 41], [cx + 41, 6, cz + 41], conc, { hide: ['down'] });
-    b.group(`leg_${k}_pad`, [cx, 0, cz], () => { b.box(`leg_${k}_shoe`, [cx - 27, 6, cz - 27], [cx + 27, 13, cz + 27], base, { hide: ['down'] });
+    if (!approved) b.box(`foot_${k}_block`, [cx - 41, -2, cz - 41], [cx + 41, 6, cz + 41], conc, { hide: ['down'] });
+    if (!approved) b.group(`leg_${k}_pad`, [cx, 0, cz], () => { b.box(`leg_${k}_shoe`, [cx - 27, 6, cz - 27], [cx + 27, 13, cz + 27], base, { hide: ['down'] });
       for (const s of [-1, 1]) b.box(`leg_${k}_strap${s}`, [cx - 36, 6, cz + s * 17 - 5], [cx + 36, 9.5, cz + s * 17 + 5], orange, { hide: ['down'] }); });
-    b.group(`leg_${k}`, [0, 0, 0], () => b.group(`leg_${k}_beam`, [0, 14, FOOT], () => { const X = (n, x0, x1, y0, y1, z0, z1, m, hide = []) => b.box(`leg_${k}_${n}`, [x0, 14 + y0, FOOT + z0], [x1, 14 + y1, FOOT + z1], m, { hide });
+    if (!approved) b.group(`leg_${k}`, [0, 0, 0], () => b.group(`leg_${k}_beam`, [0, 14, FOOT], () => { const X = (n, x0, x1, y0, y1, z0, z1, m, hide = []) => b.box(`leg_${k}_${n}`, [x0, 14 + y0, FOOT + z0], [x1, 14 + y1, FOOT + z1], m, { hide });
       X('knuckle', -19, 19, -4, 24, -17, 17, orange, ['down']); X('pin', -23, 23, 5, 15, -5, 5, steel('chr'), ['north', 'south']);
       for (const s of [-1, 1]) { X(`rail${s}`, s * 9, s * 17, 24, 214, -12, 12, rail, ['up', 'down']); X(`shin${s}`, s * 17, s * 19.5, 32, 82, -10, 10, white, [s > 0 ? 'west' : 'east']); X(`thigh${s}`, s * 17, s * 19.5, 104, 184, -10, 10, shin, [s > 0 ? 'west' : 'east']); }
       X('web', -9, 9, 24, 214, -4, -1, web, ['up', 'down', 'east', 'west']);
@@ -33,7 +33,7 @@ export function legs(b) {
     // the load on each front leg: a bar that rises with the propellant and jumps when the engines push
     if (sz > 0) { const o = [cx, 14, cz], r = tilt([0, 14, FOOT], [TILT, 0, 0]), a = (yaw * Math.PI) / 180, c = Math.cos((31.4 * Math.PI) / 180), s = Math.sin((31.4 * Math.PI) / 180), out = 19.3 * c + 1 * s, up = 2 * c + 19.3 * s, at = [Math.sin(a) * (FOOT + out - 2 * s), 14 + up, Math.cos(a) * (FOOT + out - 2 * s)]; void o; void r; loads.push([k, at, yaw]); }
   }
-  for (const s of [-1, 1]) for (const q of [-1, 1]) { b.box(`gbeam_z${s}${q}`, [s * 127 - 8, -2, q > 0 ? 24 : -86], [s * 127 + 8, 4, q > 0 ? 86 : -24], conc, { hide: ['down', 'north', 'south'] }); b.box(`gbeam_x${s}${q}`, [q > 0 ? 70 : -86, -2, s * 127 - 8], [q > 0 ? 86 : -70, 4, s * 127 + 8], conc, { hide: ['down', 'east', 'west'] }); }
+  if (!approved) for (const s of [-1, 1]) for (const q of [-1, 1]) { b.box(`gbeam_z${s}${q}`, [s * 127 - 8, -2, q > 0 ? 24 : -86], [s * 127 + 8, 4, q > 0 ? 86 : -24], conc, { hide: ['down', 'north', 'south'] }); b.box(`gbeam_x${s}${q}`, [q > 0 ? 70 : -86, -2, s * 127 - 8], [q > 0 ? 86 : -70, 4, s * 127 + 8], conc, { hide: ['down', 'east', 'west'] }); }
   // seen only from close: someone's lunch, forgotten on the footing
   b.box('leg_lunch', [140, 6, 158], [150, 12, 164], tin, { hide: ['down'], origin: [145, 6, 161], rotation: [0, 24, 0] }); b.box('leg_flask', [154, 6, 156], [157, 14, 159], tube('sig', { plain: 1 }), { hide: ['down'] });
   trunk(b); collar(b);
