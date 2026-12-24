@@ -77,7 +77,7 @@ export function framed(b, face, at) {
 // mortar under it lies in its shadow. A brick is 7 x 3 texels with a joint of 1: three rows are the fewest that hold a lit
 // edge, a body and a shaded foot. Tones: [share, colour].
 export const BRICKS = {
-  orange: { mortar: '#6b4736', tones: [[30, '#b25c36'], [24, '#a04e2f'], [18, '#c26c42'], [12, '#8a4027'], [12, '#dc9468'], [7, '#6b3f33']] },
+  orange: { mortar: '#6b4736', tones: [[30, '#b25c36'], [24, '#a04e2f'], [18, '#c26c42'], [12, '#8a4027'], [9, '#cd8259'], [7, '#6b3f33']] },
   red: { mortar: '#5c3a30', tones: [[30, '#93392a'], [24, '#a5462f'], [18, '#7f3024'], [12, '#b85a3d'], [8, '#c97b57'], [8, '#5e3029']] },
   arch: { mortar: '#6b4736', tones: [[34, '#ab774f'], [30, '#9b6844'], [20, '#b78660'], [16, '#87583a']] },
   fire: { mortar: '#7a6048', tones: [[32, '#c9a571'], [26, '#b99160'], [18, '#d8ba87'], [12, '#a67c50'], [6, '#e6d0a4'], [6, '#80603f']] },
@@ -137,13 +137,13 @@ export const shades = (tone) => RAMP5.map((m) => `#${hexRgb(tone).map((v, i) => 
 // how black the smoke or the fire left the wall at p: 0 to 1. w.soot: [[x, y, z, radius], ...]
 const sootAt = (w, p) => (w.soot || []).reduce((a, [x, y, z, r]) => Math.max(a, 1 - Math.hypot(p[0] - x, (p[1] - y) * (p[1] > y ? 0.6 : 1.4), p[2] - z) / r), 0);
 const patch = (p, s) => hsh(Math.floor((p[0] + p[2] + 200) / 2), Math.floor((p[1] + 200) / 2), s);
-const jointOf = (w, p, deep) => shades(BRICKS[w.palette || 'orange'].mortar)[deep ? (patch(p, 71) < 0.4 ? 1 : 0) : sootAt(w, p) > 0.4 ? 0 : 2];
+const jointOf = (w, p, deep) => shades(BRICKS[w.palette || 'orange'].mortar)[deep ? (patch(p, 71) < 0.4 ? 1 : 0) : sootAt(w, p) > 0.4 ? 0 : 1];
 // The light on one brick: a lit upper edge, a body, a shaded foot and right end; then what makes it one brick among others:
 // a corner knocked off (null: the mortar shows), a dent, a scuff, a crack. Marks are two texels or more, never dots.
 function shadeOf(w, p, tone, r, side, i, len, j) {
   let k = side === 'up' ? 3 : side === 'down' ? 0 : 3 - j;
   if (side === 'side') {
-    const from = 1 + Math.floor(r(5) * (len - 4)), mark = len > 4 ? r(3) : 1;
+    const from = 1 + Math.floor(r(5) * (len - 4)), narrow = Math.min(w.to[0] - w.from[0], w.to[2] - w.from[2]) < 13, mark = len > 4 && !narrow ? r(3) : 1; // on a pier or a chimney the marks would drown the bond
     if (i === len - 1 && len > 3 && k > 1 && j > 0) k -= 1;
     if (j === 0 && r(1) < 0.45 && i < 2 + r(2) * 2) k = 4;
     if (mark < 0.16) { if (j === 0 && (r(4) < 0.5 ? len - 1 - i : i) < 2) return null; }
@@ -151,7 +151,7 @@ function shadeOf(w, p, tone, r, side, i, len, j) {
     else if (mark < 0.55) { if (j === 1 && i >= from && i < from + 3) k = 3; }
     else if (mark < 0.62 && len > 5 && i === from + 1 + (j > 1 ? 1 : 0)) k = 0;
   }
-  const s = sootAt(w, p); if (s > 0) { if (patch(p, 77) < s * 1.3) k -= 1; if (patch(p, 78) < s * 0.9 - 0.2) k -= 1; }
+  if (r(7) < sootAt(w, p) * 1.3) k -= 1; // soot takes whole bricks
   return shades(tone)[Math.max(0, k)];
 }
 // where a texel of a (turned) cube is in the model, and where its face looks
@@ -193,7 +193,7 @@ function proud(b, name, o, wall) {
   for (const q of all.sort((x, y) => x.r - y.r)) {
     if (n >= o.proud) break; const y1 = o.to[1] - q.c * COURSE, y0 = y1 - (COURSE - 1), at = (u, t) => [q.v[0] + q.d[0] * u + q.n[0] * t, q.v[1] + q.d[1] * u + q.n[1] * t], P = at(q.s, 0), Q = at(q.e, out);
     const f = [Math.min(P[0], Q[0]), y0, Math.min(P[1], Q[1])], t = [Math.max(P[0], Q[0]), y1, Math.max(P[1], Q[1])], hits = ([a, z]) => [0, 1, 2].every((i) => a[i] < t[i] + 0.4 && z[i] > f[i] - 0.4);
-    if ([...(o.clear || []), ...(o.openings || [])].some(hits) || taken.some(([k, c, s]) => k === q.k && Math.abs(c - q.c) < 2 && Math.abs(s - q.s) < 9)) continue;
+    if ([...(o.clear || []), ...(o.openings || [])].some(hits) || taken.some(([k, c, s]) => k === q.k && (c === q.c ? Math.abs(s - q.s) < 9 : Math.abs(c - q.c) < 2 && Math.abs(s - q.s) < 5))) continue;
     taken.push([q.k, q.c, q.s]); n++;
     const face = faceOf([q.n[0], 0, q.n[1]].map((x) => Math.round(x))), back = faceOf([-q.n[0], 0, -q.n[1]].map((x) => Math.round(x))), tone = toneOf(wall, q.c, q.id), m = shades(tone);
     b.box(`${name}#p${q.c}_${q.id}`, f, t, { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const [pt] = texelWorld(c, x, y, { from: f, to: t }), g = c.face === face ? brickAt(wall, pt, [q.n[0], 0, q.n[1]]) : null; c.put(x, y, hexRgb(g ? (g.joint ? tone : g.colour) : m[c.face === 'up' ? 4 : c.face === 'down' ? 0 : 1])); } } }, { hide: [back] });

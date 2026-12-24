@@ -84,7 +84,7 @@ export function build(b) {
     CORNERS.forEach(([sx, sz, a], i) => { const o = [sx * m, y, sz * m]; b.box(`${id}#${3 + i}`, [o[0] - s, y + 0.01, o[2] - 2], [o[0] + s, y + h - 0.02, o[2]], strap, { origin: o, rotation: [0, a, 0], hide: ['north', 'east', 'west', 'down'] }); });
   };
   band('hoop_1', 19.2, 16, 8, 1.6);
-  band('hoop_2', 27.4, 14, 7, 1.5);
+  band('hoop_2', 27.4, 14, 7, 1.6);
 
   chimney(b, 'chimney', { at: [17, -17], y0: 3, y1: 47.8, w: 7, top: 'crown', from: 'drum', cause: 'fire', bands: 1, seed: 6, door: 'north' });
   b.box('head_band', [12.6, 36.8, -21.4], [21.4, 38.1, -12.6], metal('gm', 3.5, rivets(4)));
@@ -95,16 +95,11 @@ export function build(b) {
   // ---------------------------------------------------------------- the back: what the stoker works at
   const beam = metal('gm', 3.5, (q, f) => { if (f !== 'north') return; for (let y = 3; y < q.h - 2; y += 6) bolt(q, q.w >> 1, y); }), hatch = metal('gm', 4, rivets(3));
   // buckstays: the iron posts that keep hot brickwork from bulging, held by the two hoops
-  for (const [i, x] of [-8.4, 6].entries()) { b.box(`stay${i}#1`, [x, 3, -17.8], [x + 2.4, 29.4, -16], beam); b.box(`stay${i}#2`, [x - 0.6, 3, -18.6], [x + 3, 5.4, -17.8], hatch); }
+  for (const [i, x] of [-8.4, 6].entries()) { b.box(`stay${i}#1`, [x, 3, -17.8], [x + 2.4, 29.4, -16], beam); b.box(`stay${i}#2`, [x - 0.6, 3, -18.6], [x + 3, 5.4, -17.8], hatch); b.box(`stay${i}#3`, [x - 0.6, 29.4, -18.4], [x + 3, 31, -13.6], hatch); }
   // the soot door in the shoulder
   b.box('soot_door#1', [-4.4, 21, -17], [4.4, 27.3, -14.8], hatch);
   b.box('soot_door#2', [-3.2, 21.8, -17.9], [3.2, 26.5, -17], metal('gm', 2.6, (q, f) => { if (f === 'north') for (const y of [1, 3]) q.shr(1, y, q.w - 2, 1, -2); }));
   b.box('soot_door#3', [-4, 23.6, -18.6], [-1.8, 24.7, -17.9], metal('br', 5)); for (const [i, y] of [22, 25.2].entries()) b.box(`soot_door#${4 + i}`, [2.4, y, -18.2], [4.8, y + 1.1, -16.9], metal('st', 4));
-  // the bucket the ash is raked into
-  const ash = ramp((x, y, c) => ['rock', hsh(x >> 1, y >> 1, c.seed) < 0.4 ? 1 : 2]);
-  b.box('ash_bucket#1', [-20.9, 2.2, -20.9], [-15.3, 8.4, -15.3], metal('gm', 3, (q, f) => { if (f !== 'up' && f !== 'down') q.shr(0, 2, q.w, 1, 1.4).shr(0, 3, q.w, 1, -1); }), { hide: ['up'] });
-  b.box('ash_bucket#2', [-21.4, 8.4, -21.4], [-14.8, 9.5, -14.8], metal('gm', 4.4, (q, f) => { if (f === 'up') q.shr(1, 1, q.w - 2, q.h - 2, -3); }));
-  b.box('ash', [-20.2, 9.4, -20.2], [-16, 10.4, -16], ash);
 
   // ---------------------------------------------------------------- ore in the mouth
   const oreFace = (level) => ramp((x, y, c) => { const h = hsh(x >> 1, y >> 1, c.seed); return h < 0.3 ? ['rock', c.face === 'up' ? 3 : 2] : ['ore', level + (c.face === 'up' ? 1 : 0) + (h > 0.8 ? 1 : 0)]; });

@@ -19,7 +19,7 @@ export const meta = {
 
 // [name, y0, y1, half width, corner cut, half width of the hollow, seed], the courses of the world model
 const COURSES = [['drum', 3, 19, 16, 8, 11, 2], ['dome_0', 19, 23, 15.7, 7.9, 10.8, 23], ['dome_1', 23, 27, 15, 7.5, 10.3, 24], ['dome_2', 27, 31, 14, 7, 9.6, 25], ['dome_3', 31, 35, 12.6, 6.2, 8.5, 26]];
-const HOOPS = [[19.2, 16, 8, 1.6], [27.4, 14, 7, 1.5]];
+const HOOPS = [[19.2, 16, 8, 1.6], [27.4, 14, 7, 1.6]];
 const REDRAWN = /^(plinth|drum|dome_\d|hoop_\d|arch_\w+)#/, FRONT = /^(port_fire|fire_|slag|hot_)/, MADE = /^(out_item|out_hot|out_warm|out_pusher)/;
 
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

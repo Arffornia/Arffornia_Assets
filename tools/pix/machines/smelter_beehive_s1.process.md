@@ -72,6 +72,5 @@ Export it with `node tools/pix/geckolib.mjs smelter_beehive_s3 --name smelter --
 | `arch_fire`, `arch_n`, `arch_w` | bricks on edge carry the wall over each opening |
 | `stay0`, `stay1` | iron posts hold the hot wall between the two hoops |
 | `soot_door`, the chimney's cleaning door | where the soot of the dome and of the flue is taken out |
-| `ash_bucket` | what the stoker rakes out of the back stoke hole |
 
 No bone, clip or port changed.
