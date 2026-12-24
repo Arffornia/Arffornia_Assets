@@ -1,17 +1,35 @@
 #!/usr/bin/env node
 // .bbmodel (free format, per-face UV) -> GeckoLib: <name>.geo.json, <name>.animation.json, <name>.png, <name>_glowmask.png
-//   node tools/pix/geckolib.mjs <id> [--name <asset name>] [--out <dir>]
+//   node tools/pix/geckolib.mjs <id> [--name <asset name>] [--out <dir>] [--prune]
+// --prune leaves out the cubes and faces nobody can see (prune.mjs).
 // Reads concepts/pix/<id>/ (written by build.mjs) and writes out/geckolib/<id>/ by default.
 // The conversion follows Blockbench's own Bedrock codec, so GeckoLib renders what the viewer and Blockbench show:
 // x is mirrored (Bedrock space), up/down UVs are stored from their far corner with a negative size, and keyframe
 // values are already in Blockbench's keyframe signs (the kit converts world sense when it records them).
 import fs from 'node:fs';
 import path from 'node:path';
+import { prune } from './prune.mjs';
 
 const LOOP = { loop: true, hold: 'hold_on_last_frame', once: false };
 const LERP = new Set(['linear', 'catmullrom']);
 const round = (v) => Math.round(v * 1e4) / 1e4 + 0;
 const vec = (a) => a.map(round);
+// GeckoLib searches a channel key by key on every frame: a key the line between its neighbours already gives is left out.
+// The tolerance is per axis, in the channel's unit (px, degrees, factor)
+const THIN = { position: 0.01, rotation: 0.02, scale: 0.001 };
+function thin(keys, tolerance) {
+  const kept = [];
+  for (let i = 0; i < keys.length;) {
+    kept.push(keys[i]);
+    let next = i + 1;
+    const [t0, v0] = keys[i], straight = (end) => keys.slice(i + 1, end).every(([t, v]) => v.every((c, k) => Math.abs(v0[k] + (keys[end][1][k] - v0[k]) * ((t - t0) / (keys[end][0] - t0)) - c) <= tolerance));
+    while (next + 1 < keys.length && straight(next + 1)) next++;
+    i = next;
+  }
+  return kept;
+}
+// GeckoLib plays keys in file order, and a JavaScript object lists "1" before "0.5" but not "1.0"
+const at = (t) => (Number.isInteger(t) ? t.toFixed(1) : String(t));
 const mirrorX = (p) => [round(-p[0]), round(p[1]), round(p[2])];
 const mirrorRot = (r) => [round(-r[0]), round(-r[1]), round(r[2])];
 const isZero = (v) => !v || v.every((x) => Math.abs(x) < 1e-9);
@@ -44,17 +62,26 @@ export function toGeckoLib(bb, name) {
   };
   const loose = bb.outliner.filter((c) => typeof c === 'string');
   if (loose.length) addBone({ name: 'body', pivot: [0, 0, 0], cubes: loose.map((u) => cube(byUuid.get(u))) });
+  const looseEls = loose.map((u) => byUuid.get(u));
+  // preview_* groups hold review stand-ins (an item on a locator bone): the mod draws the real thing there
+  const dropped = new Set(), exported = [];
+  const drop = (group) => { dropped.add(group.name); for (const c of group.children) if (typeof c === 'object') drop(c); };
   const walk = (group, parent) => {
+    if (group.name.startsWith('preview_')) { drop(group); return; }
     const bone = { name: group.name, ...(parent ? { parent } : {}), pivot: mirrorX(group.origin || [0, 0, 0]) };
     if (!isZero(group.rotation)) bone.rotation = mirrorRot(group.rotation);
-    const cubes = group.children.filter((c) => typeof c === 'string').map((u) => cube(byUuid.get(u)));
+    const own = group.children.filter((c) => typeof c === 'string').map((u) => byUuid.get(u));
+    exported.push(...own);
+    const cubes = own.map(cube);
     if (cubes.length) bone.cubes = cubes;
     addBone(bone);
     for (const child of group.children) if (typeof child === 'object') walk(child, group.name);
   };
   for (const node of bb.outliner) if (typeof node === 'object') walk(node, null);
+  for (const n of dropped) if (names.has(n)) throw new Error(`duplicate bone name ${n}: GeckoLib keys bones by name`);
 
-  const allFrom = bb.elements.map((e) => e.from), allTo = bb.elements.map((e) => e.to);
+  const kept = [...looseEls, ...exported];
+  const allFrom = kept.map((e) => e.from), allTo = kept.map((e) => e.to);
   const min = [0, 1, 2].map((k) => Math.min(...allFrom.map((p) => p[k]))), max = [0, 1, 2].map((k) => Math.max(...allTo.map((p) => p[k])));
   const geo = {
     format_version: '1.12.0',
@@ -75,6 +102,7 @@ export function toGeckoLib(bb, name) {
     const boneTracks = {};
     for (const animator of Object.values(a.animators || {})) {
       if (animator.type && animator.type !== 'bone') continue;
+      if (dropped.has(animator.name)) continue;
       if (!names.has(animator.name)) throw new Error(`animation ${a.name}: no bone named ${animator.name}`);
       const channels = {};
       for (const k of animator.keyframes) {
@@ -84,14 +112,20 @@ export function toGeckoLib(bb, name) {
         const ch = (channels[k.channel] ||= {});
         ch[String(round(k.time))] = k.interpolation === 'catmullrom' ? { post: vec(v), lerp_mode: 'catmullrom' } : vec(v);
       }
-      for (const ch of Object.values(channels)) {
-        const sorted = Object.entries(ch).sort((x, y) => Number(x[0]) - Number(y[0]));
+      for (const [channel, ch] of Object.entries(channels)) {
+        const all = Object.entries(ch).map(([t, v]) => [Number(t), v]).sort((x, y) => x[0] - y[0]);
+        const sorted = all.every(([, v]) => Array.isArray(v)) ? thin(all, THIN[channel]) : all;
         for (const key of Object.keys(ch)) delete ch[key];
-        for (const [t, v] of sorted) ch[t] = v;
+        for (const [t, v] of sorted) ch[at(t)] = v;
       }
       boneTracks[animator.name] = channels;
     }
-    animations[`animation.${name}.${a.name}`] = { loop: LOOP[a.loop], animation_length: round(a.length), bones: boneTracks };
+    // a puff of steam belongs to a moment of the clip: a particle keyframe, its place (model px, as in the source) as the locator
+    const puffs = {};
+    for (const { kind, at: vent, anims, when } of (bb.arffornia?.fx || []).filter((f) => f.kind === 'steam' && f.when && f.anims.includes(a.name))) {
+      for (const [t] of when) { let k = round(t); while (puffs[at(k)]) k = round(k + 0.001); puffs[at(k)] = { effect: kind, locator: vec(vent).join(' ') }; }
+    }
+    animations[`animation.${name}.${a.name}`] = { loop: LOOP[a.loop], animation_length: round(a.length), ...(Object.keys(puffs).length ? { particle_effects: puffs } : {}), bones: boneTracks };
   }
   return { geo, animation: { format_version: '1.8.0', animations } };
 }
@@ -102,7 +136,7 @@ function main(args) {
   if (!id) { console.error('usage: geckolib.mjs <id> [--name <asset name>] [--out <dir>]'); process.exit(2); }
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
   const name = opt('--name', id), src = path.join(root, 'concepts/pix', id), out = opt('--out', path.join(root, 'out/geckolib', id));
-  const bb = JSON.parse(fs.readFileSync(path.join(src, `${id}.bbmodel`), 'utf8'));
+  const full = JSON.parse(fs.readFileSync(path.join(src, `${id}.bbmodel`), 'utf8')), bb = args.includes('--prune') ? prune(full).json : full;
   const { geo, animation } = toGeckoLib(bb, name);
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, `${name}.geo.json`), JSON.stringify(geo, null, 1) + '\n');

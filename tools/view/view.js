@@ -146,7 +146,7 @@ export async function init(o) {
   const yaw = THREE.MathUtils.degToRad(o.yaw ?? 35), pitch = THREE.MathUtils.degToRad(o.pitch ?? (mode === 'hero' ? 24 : 30));
   const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
   // o.target ([x, y, z] in blocks) and o.dist frame a detail of a large scene, such as a block in front of the Elevator
-  const target = o.target ? new THREE.Vector3(...o.target) : ctr.clone(); if (o.targetDy) target.y += o.targetDy;
+  const target = o.target ? new THREE.Vector3(...o.target) : ctr.clone(); if (o.targetDy) target.y += o.targetDy; if (o.targetDx) target.x += o.targetDx; if (o.targetDz) target.z += o.targetDz;
   const radius = box.getBoundingSphere(new THREE.Sphere()).radius;
   if (mode === 'hero') {
     const fov = o.fov || 30; camera = new THREE.PerspectiveCamera(fov, w / h, 0.1, 400);

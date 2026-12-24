@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { lintModel } from './checks.mjs';
 import { density } from '../pix/density.mjs';
-import { png } from '../da/kit.mjs';
+import { Model, png } from '../da/kit.mjs';
+import { toGeckoLib } from '../pix/geckolib.mjs';
+import { shard } from './lint.mjs';
 
 const rules = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'rules.json'), 'utf8'));
 let uid = 0;
@@ -75,8 +77,44 @@ test('an animation that drives a part through another is caught, with its time',
   // ram rests on the base at y 4..? no: it floats at 8..12, so give it a guide rail
   const rail = cube('rail', [-2, 4, -8], [2, 8, 2]);
   const r = lintModel(model([base(), wall, rail, ram], { outliner: [base().uuid, wall.uuid, rail.uuid, bone], animations: [anim] }), rules);
-  const hit = r.findings.find((f) => f.check === 'sweep' && f.parts.includes('wall'));
+  const hit = r.findings.find((f) => f.check === 'clip' && f.parts.includes('wall'));
   assert.ok(hit, JSON.stringify(r.findings)); assert.ok(hit.t > 0.1 && hit.t < 0.9);
+});
+
+// a rod that slides up through a static crown plate (the assembler press, 2026-12-18)
+const pressRig = (allow, keys) => {
+  const crown = cube('crown', [-6, 20, -6], [6, 23, 6]);
+  const pillar = cube('pillar', [6, 4, -2], [10, 23, 2]);
+  const rod = cube('rod', [-1, 8, -1], [1, 18, 1]);
+  const foot = cube('foot', [-3, 4, -3], [3, 8, 3]);
+  const bone = { name: 'ram', origin: [0, 0, 0], uuid: 'b-ram', children: [rod.uuid] };
+  const k = keys || [[0, 0], [0.5, 4], [1, 0]];
+  const anim = { name: 'working', length: 1, loop: 'loop', animators: { 'b-ram': { name: 'ram', type: 'bone',
+    keyframes: k.map(([time, y]) => ({ channel: 'position', time, interpolation: 'linear', data_points: [{ x: 0, y, z: 0 }] })) } } };
+  return lintModel(model([base(), crown, pillar, foot, rod], { outliner: [base().uuid, crown.uuid, pillar.uuid, foot.uuid, bone], animations: [anim], meta: { lint: { allow } } }), rules);
+};
+
+test('clip: a moving rod through a static plate is an error even when a rest overlap waiver names the pair', () => {
+  const r = pressRig([{ a: 'rod', b: 'crown', check: 'overlap', why: 'rod in a bore' }]);
+
+  const hit = r.findings.find((f) => f.check === 'clip' && f.level === 'error');
+
+  assert.deepEqual(hit && hit.parts.sort(), ['crown', 'rod'], JSON.stringify(r.findings));
+});
+
+test('clip: an explicit clip waiver allows the moving pair', () => {
+  const r = pressRig([{ a: 'rod', b: 'crown', check: 'clip', why: 'the rod runs in a bronze bush in the crown' }]);
+
+  assert.deepEqual(checks(r).filter((c) => c === 'clip'), []);
+});
+
+test('clip: a spike that lives only between the 80 Hz samples is caught at its keyframe', () => {
+  // 0.4 and 0.4125 are uniform samples; the rod pokes into the crown only around the key at 0.4062
+  const r = pressRig([], [[0, 0], [0.4, 0], [0.4062, 4], [0.4124, 0], [1, 0]]);
+
+  const hit = r.findings.find((f) => f.check === 'clip');
+
+  assert.ok(hit && Math.abs(hit.t - 0.4062) < 1e-3, JSON.stringify(r.findings.filter((f) => f.level === 'error')));
 });
 
 test('ports must sit on the boundary, centred on a block cell', () => {
@@ -102,6 +140,18 @@ test('coplanar drawn faces of two parts z-fight', () => {
 test('budget: too many triangles for the footprint', () => {
   const many = Array.from({ length: 300 }, (_, i) => cube(`bolt${i}`, [-16 + (i % 30), 4, -16 + Math.floor(i / 30) * 3], [-15.5 + (i % 30), 5, -15 + Math.floor(i / 30) * 3]));
   assert.ok(checks(lintModel(model([base(), ...many]), rules)).includes('budget'));
+});
+
+test('budget: preview_* stand-in bones do not count as animated bones (the export drops them)', () => {
+  const spin = (name, id) => ({ name, type: 'bone', keyframes: [
+    { channel: 'scale', time: 0, interpolation: 'linear', data_points: [{ x: 1, y: 1, z: 1 }] },
+    { channel: 'scale', time: 1, interpolation: 'linear', data_points: [{ x: 1, y: 1, z: 1 }] }], id });
+  const bones = ['locator', 'preview_coat'].map((name, i) => ({ name, origin: [0, 0, 0], uuid: `pb${i}`, children: [] }));
+  const anim = { name: 'working', length: 1, loop: 'loop', animators: { pb0: spin('locator'), pb1: spin('preview_coat') } };
+
+  const r = lintModel(model([base()], { outliner: [base().uuid, ...bones], animations: [anim] }), rules);
+
+  assert.equal(r.stats.animatedBones, 1);
 });
 
 // ---------------------------------------------------------------- mechanics (tools/lint/mechanics.mjs)
@@ -288,4 +338,30 @@ test('density: the lint fails a smooth machine that declares it and warns about 
   assert.ok(run({ density: true }).includes('error'));
   assert.deepEqual(run({}), ['warn']);
   assert.deepEqual(run({ kind: 'scenery' }), []);
+});
+
+// the world model limits of spec 032 (tools/perf/budgets.json in Arffornia_Mods): 400 cubes and 48 bones, whatever the size
+const withBones = (n, prefix = 'g') => { const b = new Model('bones', { kind: 'machine', status: 'concept', footprint: [1, 1], height: 1 }); for (let i = 0; i < n; i++) b.group(`${prefix}_${i}`, [0, 0, 0], () => b.box(`${prefix}_${i}#1`, [-1, 0, -1], [1, 1 + i / 100, 1], { paint: (c) => c.fill?.(0) })); return lintModel(b.build().bbmodel, rules).findings.filter((f) => f.check === 'budget' && f.level === 'error').map((f) => f.msg).join(); };
+test('budget: 48 bones pass and 49 do not, on a machine of one block', () => {
+  assert.equal(withBones(48), ''); assert.match(withBones(49), /bones 49 .*\(48\)/);
+});
+test('budget: preview bones, which the export leaves out, cost nothing', () => {
+  assert.equal(withBones(60, 'preview'), '');
+});
+test('budget: loose cubes cost the `body` bone that the export makes for them', () => {
+  const run = (n) => { const b = new Model('bones', { kind: 'machine', status: 'concept', footprint: [1, 1], height: 1 }), paint = { paint: (c) => c.fill?.(0) }; b.box('base', [-4, 0, -4], [4, 1, 4], paint); for (let i = 0; i < n; i++) b.group(`g_${i}`, [0, 0, 0], () => b.box(`g_${i}#1`, [-1, 1, -1], [1, 2 + i / 100, 1], paint)); const { bbmodel } = b.build(); return [lintModel(bbmodel, rules).stats.bones, toGeckoLib(bbmodel, 'bones').geo['minecraft:geometry'][0].bones.length]; };
+
+  assert.deepEqual(run(47), [48, 48]);
+});
+const elevatorSized = (name) => { const m = model(Array.from({ length: 420 }, (_, i) => cube(`rib${i}`, [-150 + (i % 30) * 10, 0, -150 + Math.floor(i / 30) * 10], [-146 + (i % 30) * 10, 4, -146 + Math.floor(i / 30) * 10])), { meta: { footprint: [19, 19] } }); m.name = name; return lintModel(m, rules).findings.filter((f) => f.check === 'budget' && f.level === 'error').map((f) => f.msg).join(); };
+test('budget: only the Space Elevator may pass 400 cubes, not every structure of its size', () => {
+  assert.equal(elevatorSized('space_elevator'), ''); assert.match(elevatorSized('launch_tower'), /cubes 420 .*\(400\)/);
+});
+test('shards of the lint cover every model once', () => {
+  const list = Array.from({ length: 11 }, (_, i) => ({ id: `m${i}` }));
+
+  assert.deepEqual([1, 2, 3].flatMap((i) => shard(list, `${i}/3`)).map((m) => m.id).sort(), list.map((m) => m.id).sort());
+});
+for (const bad of ['0/3', '4/3', '1', 'a/b', undefined]) test(`a shard of ${bad} is refused instead of checking nothing`, () => {
+  assert.throws(() => shard([], bad), /--shard/);
 });

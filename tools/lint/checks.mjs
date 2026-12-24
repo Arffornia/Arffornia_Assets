@@ -19,10 +19,11 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   const add = (check, level, msg, parts = [], extra = {}) => findings.push({ check, level, msg, parts, ...extra });
   const sk = skeleton(json);
   const waivers = ((meta.lint || {}).allow || []).map((w) => ({ ...w, ra: glob(w.a), rb: glob(w.b || '*'), used: 0 }));
-  const waived = (a, b, check) => waivers.find((w) => (!w.check || w.check === check) && ((w.ra.test(a) && w.rb.test(b)) || (w.ra.test(b) && w.rb.test(a))));
+  // a clip waiver (a part that runs through another while it moves) also covers their overlap at rest
+  const waived = (a, b, check) => waivers.find((w) => (!w.check || w.check === check || (check === 'overlap' && w.check === 'clip')) && ((w.ra.test(a) && w.rb.test(b)) || (w.ra.test(b) && w.rb.test(a))));
   const waivedOne = (name, check) => { const w = waivers.find((x) => x.check === check && x.ra.test(name)); if (w) w.used++; return w; };
   // on a model of the kit a contact declared with its reason counts for the sweep too, so it is written once
-  const contacts = (meta.kit ? meta.contacts || [] : []).filter((c) => c.why).map((c) => ({ ra: glob(c.a), rb: glob(c.b || '*'), used: 0 })), declared = (a, b) => contacts.find((c) => (c.ra.test(a) && c.rb.test(b)) || (c.ra.test(b) && c.rb.test(a)));
+  const contacts = (meta.kit ? meta.contacts || [] : []).filter((c) => c.why).map((c) => ({ from: c, ra: glob(c.a), rb: glob(c.b || '*'), used: 0 })), declared = (a, b) => contacts.find((c) => (c.ra.test(a) && c.rb.test(b)) || (c.ra.test(b) && c.rb.test(a)));
   const EMBED = rules.embedPx * PX;
 
   if (!fp) add('meta', 'error', 'arffornia.footprint is missing: the lint cannot check the block grid.');
@@ -136,11 +137,17 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   checkFoot(rest, boxes, null);
   checkRelief({ rest, boxes, n, near, lightNames, rules, add, waivedOne });
 
-  // 6. animation sweep: moving parts must not pass through anything, nor come loose
+  // 6. animation sweep: moving parts must not pass through anything, nor come loose.
+  // A moving part inside a static one is a `clip` (press rod through the crown, 2026-12-18): only an explicit
+  // motion waiver (`check: 'clip'` or `'sweep'`) allows it, because a rest-pose `overlap` waiver says nothing about
+  // the travel. Samples: every 1/sweepHz s plus every keyframe time, so a step key between samples is seen too.
   const movers = new Set(sk.elements.map((e) => e.mover).filter(Boolean));
+  const motionWaiver = (a, b) => waivers.find((w) => (w.check === 'clip' || w.check === 'sweep') && ((w.ra.test(a) && w.rb.test(b)) || (w.ra.test(b) && w.rb.test(a))));
+  const keyTimes = (an) => Object.values(an.animators || {}).flatMap((x) => (x.keyframes || []).map((k) => Number(k.time))).filter((t) => t >= 0 && t <= (an.length || 0));
   for (const an of anims) {
     const hits = new Map();
-    const times = sampleTimes(an, rules.sweepHz);
+    const uniform = sampleTimes(an, rules.sweepHz);
+    const times = [...new Set([...uniform, ...keyTimes(an)].map((t) => +t.toFixed(6)))].sort((p, q) => p - q);
     for (const t of times) {
       poseAt(sk, Math.max(0, Math.min(t, (an.length || 0) - 1e-6)), an.name);
       const O = obbs(sk); const B = O.map(aabb); grow(B); checkFoot(O, B, t);
@@ -152,9 +159,10 @@ export function lintModel(json, rules, { id = json.name } = {}) {
         const a = O[i].name, b = O[j].name;
         if (lightNames.has(a) || lightNames.has(b)) continue;
         if (stemOf(a) === stemOf(b) && a.includes('#')) continue;
-        const w = waived(a, b, 'sweep') || waived(a, b, 'overlap') || declared(a, b); if (w) { w.used++; continue; }
+        const clip = !mi || !mj;
+        const w = clip ? motionWaiver(a, b) || declared(a, b) : waived(a, b, 'sweep') || waived(a, b, 'overlap') || declared(a, b); if (w) { w.used++; continue; }
         const key = `${a}|${b}`; const h = hits.get(key);
-        if (!h || pen > h.pen) hits.set(key, { a, b, pen, t, first: h ? h.first : t });
+        if (!h || pen > h.pen) hits.set(key, { a, b, pen, t, first: h ? h.first : t, clip, moving: mi ? a : b, still: mi ? b : a });
       }
       if (Math.abs(t * rules.detachHz - Math.round(t * rules.detachHz)) < 1e-6) {
         for (const grp0 of components(O, B)) { const grp = solid(grp0); if (grp.length && !levitating(grp) && grp.some((nm) => sk.elements.find((e) => e.name === nm)?.mover)) {
@@ -165,6 +173,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     }
     for (const h of hits.values()) {
       if (h.detach) add('sweep', 'error', `${an.name}: ${h.detach.slice(0, 4).join(', ')} come loose at ${fmtT(h.t)} (no contact with the machine).`, h.detach, { t: h.t, anim: an.name });
+      else if (h.clip) add('clip', 'error', `${an.name}: moving ${h.moving} passes through static ${h.still} (up to ${px(h.pen)} px at ${fmtT(h.t)}, first at ${fmtT(h.first)}). Move or cut the static part, or allow it with { a, b, check: 'clip', why } if it really runs through it (a rod in a bore).`, [h.a, h.b], { t: h.t, anim: an.name, depthPx: px(h.pen) });
       else add('sweep', 'error', `${an.name}: ${h.a} passes through ${h.b} (up to ${px(h.pen)} px at ${fmtT(h.t)}, first at ${fmtT(h.first)}).`, [h.a, h.b], { t: h.t, anim: an.name, depthPx: px(h.pen) });
     }
   }
@@ -270,19 +279,23 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   }
 
   // 8c. the shared kit (docs/KIT.md): its rules bind a model as soon as it uses one part
-  if (meta.kit) findings.push(...lintKit(json, rules));
+  if (meta.kit) findings.push(...lintKit(json, rules, undefined, (w) => { const i = meta.lint?.allow?.indexOf(w) ?? -1; if (i >= 0) waivers[i].used++; else { const c = contacts.find((q) => q.from === w); if (c) c.used++; } }));
   else if (meta.density && meta.kind === 'machine') add('kit', 'warn', 'no part comes from the shared kit (docs/KIT.md), so its rules are not checked. See `node tools/lint/kit-report.mjs <file>`.');
 
   // 9. budget
   const facesDrawn = sk.elements.reduce((s, x) => s + Object.values(x.el.faces || {}).filter((f) => f && f.texture !== null && f.texture !== undefined).length, 0);
   const area = fp ? fp[0] * fp[1] : 1;
-  const cls = rules.budgets.find((b) => area <= b.maxArea) || rules.budgets[rules.budgets.length - 1];
+  const size = rules.budgets.find((b) => area <= b.maxArea) || rules.budgets[rules.budgets.length - 1], exception = rules.budgetExceptions?.[json.name], cls = exception ? { ...size, ...exception, name: json.name } : size;
   const texPx = (json.textures || []).reduce((s, t) => s + (t.width || res.width) * (t.height || res.height), 0);
-  const stats = { elements: sk.elements.length, tris: facesDrawn * 2, bones: sk.bones.size, animatedBones: sk.animated.size, texturePx: texPx, animations: anims.length, budgetClass: cls.name };
+  // the mod counts what the export holds: preview_* groups are review stand-ins that it leaves out
+  const inPreview = (o) => { for (let n = o; n; n = n.parent) if (n.name?.startsWith('preview_')) return true; return false; };
+  const cubes = sk.elements.filter((x) => !inPreview(x.obj)).length, body = json.outliner.some((c) => typeof c === 'string') ? 1 : 0, bones = [...sk.bones.values()].filter((g) => !inPreview(g)).length + body; // the export puts loose cubes in a bone of its own, `body`
+  const stats = { elements: cubes, tris: facesDrawn * 2, bones, animatedBones: [...sk.animated].filter((n) => !inPreview(sk.bones.get(n))).length, texturePx: texPx, animations: anims.length, budgetClass: cls.name };
   const over = (val, max, what) => { if (val > max) add('budget', 'error', `${what} ${val} over the ${cls.name} budget (${max}).`); else if (val > max * 0.8) add('budget', 'warn', `${what} ${val} is above 80% of the ${cls.name} budget (${max}).`); };
-  over(stats.tris, cls.tris, 'triangles'); over(stats.elements, cls.elements, 'elements'); over(stats.animatedBones, cls.animatedBones, 'animated bones'); over(texPx, cls.texturePx, 'texture pixels');
+  over(stats.tris, cls.tris, 'triangles'); over(stats.elements, cls.elements, 'cubes'); over(stats.bones, cls.bones, 'bones'); over(texPx, cls.texturePx, 'texture pixels');
 
   for (const w of waivers) if (!w.used) add('meta', 'warn', `waiver ${w.a} / ${w.b || '*'} matches nothing: remove it.`);
+  for (const c of contacts) if (!c.used) add('meta', 'warn', `contact ${c.from.a} / ${c.from.b || '*'} matches nothing: remove it.`);
   stats.size = [0, 1, 2].map((k) => +(env.max[k] - env.min[k]).toFixed(3));
   stats.texelMedian = +med.toFixed(1);
   const gating = meta.status !== 'mock';

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Model, png } from '../da/kit.mjs';
-import { chimney, exitTracks, fireTracks, itemExit, keysOf, metal, pipe, port } from '../pix/kit.mjs';
+import { brick, chimney, exitTracks, fireTracks, floor, itemExit, keysOf, metal, pipe, port } from '../pix/kit.mjs';
 import * as corner from '../pix/machines/kit_corner.mjs';
 import { readPng } from '../pix/png.mjs';
 import { lintModel } from './checks.mjs';
@@ -28,6 +28,21 @@ test('a part of the kit moved by hand is refused', () => {
   const json = example(); json.elements.find((e) => e.name === 'port_ore#22').to[1] += 1;
 
   assert.match(check(json, 'copy').join(), /ore says it comes from the kit, but port_ore#22 was moved/);
+});
+test('a turned part of the kit whose pivot was moved is refused', () => {
+  const json = example(), turned = json.elements.find((e) => e.name.startsWith('port_') && e.rotation?.some(Boolean)) || json.elements.find((e) => e.name.startsWith('chimney') && e.rotation?.some(Boolean)); turned.origin[0] += 2;
+
+  assert.match(check(json, 'copy').join(), new RegExp(`but ${turned.name} was moved`));
+});
+test('a cube added by hand under the name of a kit part is refused', () => {
+  const extra = (name) => { const json = example(), e = structuredClone(json.elements.find((q) => q.name === 'port_ore#22')); e.name = name; e.uuid = `extra-${name}`; e.from = [-2, 40, -2]; e.to = [2, 44, 2]; json.elements.unshift(e); json.outliner.push(e.uuid); return check(json, 'copy').join(); };
+
+  for (const name of ['port_ore#99', 'port_ore#22', 'port_ore']) assert.match(extra(name), /port_ore.* is not a cube the kit makes/, name);
+});
+test('the ore that lies behind the port called ore, and a shelf beside it, are parts of the machine', () => {
+  const json = small((b) => { port(b, 'ore', { kind: 'energy_in', face: 'south', cell: [0, 0] }); b.box('ore_shelf', [-8, 0, -8], [8, 3, -6], metal()); b.box('ore#1', [-2, 0, -2], [2, 3, 2], metal()); });
+
+  assert.deepEqual(check(json, 'copy'), []);
 });
 test('a brick with a second colour is refused', () => {
   const json = example(), tex = json.textures[0], img = readPng(Buffer.from(tex.source.slice(22), 'base64')), [x, y] = json.elements.find((e) => e.name === 'hearth#1').faces.south?.uv || [], data = new Uint8Array(img.data);
@@ -58,7 +73,7 @@ test('a puff with nothing moving before it is refused', () => {
 test('a chimney that smokes with its fire out is refused', () => {
   const json = make('kit_corner', structuredClone(corner.meta), corner.build); for (const a of json.animations) for (const [id, bone] of Object.entries(a.animators)) if (/^fire_/.test(bone.name)) delete a.animators[id];
 
-  assert.match(check(json, 'pipes').join(), /chimney lets go at .* but fire does not move/);
+  assert.match(check(json, 'pipes').join(), /chimney smokes at .* the flames of fire stand still/);
 });
 for (const key of ['carries', 'from', 'to', 'cause']) test(`a pipe that does not say its ${key} is refused`, () => {
   const json = example(); delete json.arffornia.pipes.find((p) => p.name === 'main')[key];
@@ -150,4 +165,93 @@ for (const closing of ['curtain', 'flap']) for (const face of ['south', 'east', 
   const o = { ...OUT, face, cell: [0, 0], closing }, json = small((b) => { itemExit(b, 'out', o); b.anim('working', 6, exitTracks(b, 'out', o, { L: 6, t0: 1, gone: 5 })); });
 
   assert.deepEqual([...check(json, 'item'), ...check(json, 'through')], []);
+});
+const vented = (turn) => small((b) => { b.group('shaft', [0, 4, 0], () => b.box('shaft', [-2, 2, -2], [2, 6, 2], metal())); pipe(b, 'line', { path: [[0, 6, 0], [0, 14, 0]], carries: 'steam', from: 'shaft', to: 'air', cause: 'shaft', when: [[1, 1.5]] }); b.meta.fx = [{ kind: 'steam', at: [0, 14, 0] }]; b.anim('working', 2, { shaft: { rotation: turn } }); });
+test('a centred part that turns slowly counts as a cause that moves', () => {
+  for (const axis of [0, 1, 2]) assert.deepEqual(check(vented([[0, [0, 0, 0]], [2, [0, 1, 2].map((k) => (k === axis ? 60 : 0))]]), 'pipes'), []);
+});
+test('a centred part that stands still is not a cause', () => {
+  assert.match(check(vented([[0, [0, 30, 0]], [2, [0, 30, 0]]]), 'pipes').join(), /line lets go at 1\.00 s, but shaft does not move/);
+});
+test('a part that moved only long before the puff is not a cause', () => {
+  const json = vented([[0, [0, 0, 0]], [0.4, [0, 60, 0]], [2, [0, 60, 0]]]); json.arffornia.pipes[0].when = [[1.6, 1.9]];
+
+  assert.match(check(json, 'pipes').join(), /shaft does not move in the second before/);
+});
+const named = (name) => check(small((b) => b.box(name, [-8, 4, -1], [8, 6, 1], metal())), 'pipes').join();
+for (const name of ['main', 'main#1', 'steam_main', 'outlet', 'steam_outlet', 'feed', 'feed2', 'water_feed', 'water_feed#3', 'branch', 'safety', 'ex', 'mains', 'steam_mains', 'outlets', 'feeds', 'branches', 'pipes', 'steam_pipes', 'vents', 'ducts', 'tubes', 'flues', 'chimneys', 'exhausts', 'stacks', 'risers', 'manifolds', 'main_run', 'safety_lip']) test(`a part called ${name} is taken for a pipe`, () => {
+  assert.match(named(name), /nothing says what goes through/);
+});
+for (const name of ['main_shaft', 'mainframe', 'domain', 'feeder', 'feed_table', 'branch_shelf', 'safety_rail', 'exit', 'index', 'stacker']) test(`a part called ${name} is not taken for a pipe`, () => {
+  assert.equal(named(name), '');
+});
+const waiverNotes = (allow, build = () => {}) => lintModel(small((b) => { port(b, 'ore', { kind: 'energy_in', face: 'south', cell: [0, 0] }); build(b); b.meta.lint = { allow: [...(b.meta.lint?.allow || []), ...allow] }; }), rules, { id: 'small' }).findings.map((f) => f.msg).filter((m) => /^waiver .* matches nothing/.test(m));
+test('a waiver that silences the pipe rule is not reported as unused', () => {
+  assert.deepEqual(waiverNotes([{ a: 'flue_rack', check: 'kit-pipes', why: 'a rack for flue brushes' }], (b) => b.box('flue_rack', [-8, 0, -4], [8, 3, -2], metal())), []);
+});
+test('a waiver of the pipe rule that silences nothing is still reported', () => {
+  assert.deepEqual(waiverNotes([{ a: 'crate', check: 'kit-pipes', why: 'not needed' }], (b) => b.box('crate', [-8, 0, -4], [8, 3, -2], metal())), ['waiver crate / * matches nothing: remove it.']);
+});
+test('a waiver that lets a clip through is not reported as unused', () => {
+  const swing = (b) => { b.box('bar', [-1, 0, -13], [1, 20, -11], metal()); b.group('arm', [-10, 10, -10], () => b.box('arm', [-12, 9, -8], [12, 12, -5], metal())); b.anim('working', 1, { arm: { position: [[0, [0, 0, 0]], [0.01, [0, 0, -12]], [0.02, [0, 0, 0]], [1, [0, 0, 0]]] } }); };
+
+  assert.deepEqual(waiverNotes([{ a: 'arm', b: 'bar', check: 'clip', why: 'a test' }], swing), []);
+});
+test('an exhaust that names a clip the machine does not have is refused', () => {
+  const json = example(); json.arffornia.pipes.find((p) => p.name === 'spent').clips = ['blocked'];
+
+  assert.match(check(json, 'pipes').join(), /spent .* clip blocked/);
+});
+const cut = (more = () => {}) => small((b) => { port(b, 'tar', { kind: 'fluid_in', face: 'north', cell: [0, 0], depth: 7 }); more(b); });
+test('a cut port of a kind the kit does not know is a finding, not a crash', () => {
+  const json = cut(); json.arffornia.kit[0].o.kind = 'nope';
+
+  assert.match(check(json, 'copy').join(), /the kit refuses port/);
+});
+test('a cut port whose depth was made too small by hand is refused', () => {
+  const json = cut(); json.arffornia.kit[0].o.depth = 4;
+
+  assert.match(check(json, 'copy').join(), /the kit refuses port tar: depth 4 is neither 16, the whole block, nor between 7 and 10.6/);
+});
+test('a cut port that lost the plate behind it is refused', () => {
+  const json = cut(); json.elements = json.elements.filter((e) => e.name !== 'port_tar#0');
+
+  const found = check(json, 'ports').join();
+
+  assert.match(found, /tar: [\d.]+% of its front is not the block/); assert.match(found, /the player sees through it/);
+});
+test('a cube inside the drawn part of a cut port is refused, and one behind it is not', () => {
+  const inside = cut((b) => b.box('rod', [-10, 6, -13], [-6, 10, -4], metal())), behind = cut((b) => b.box('rod', [-10, 6, -9], [-6, 10, -4], metal()));
+
+  assert.match(check(inside, 'ports').join(), /rod goes 4\.0 px into the 7 px/); assert.deepEqual(check(behind, 'ports'), []);
+});
+test('a part that moves through the drawn part of a cut port is refused', () => {
+  const json = cut((b) => { b.group('arm', [-8, 8, -4], () => b.box('arm#1', [-10, 6, -8], [-6, 10, -4], metal())); b.anim('working', 1, { arm: { position: [[0, [0, 0, 0]], [0.5, [0, 0, -5]], [1, [0, 0, 0]]] } }); });
+
+  assert.match(check(json, 'ports').join(), /arm#1 goes [\d.]+ px into the 7 px that are drawn \(working/);
+});
+
+const smoking = (tracks, when) => { const b = new Model('small', { kind: 'machine', status: 'concept', footprint: [2, 2], height: 3, density: true }); floor(b, 'floor', { holes: [[1, 1]] }); port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 0] }); brick(b, 'hearth', { from: [1, 3, -13], to: [15, 15, -0.1] }); chimney(b, 'stack', { at: [8, -8], y0: 15, y1: 44, w: 8, foot: false, from: 'hearth', cause: 'fire', when }); b.anim('working', 4, tracks); return JSON.parse(JSON.stringify(b.build().bbmodel)); };
+test('smoke above a fire that burns is accepted although no mechanism moves', () => {
+  assert.deepEqual(check(smoking(fireTracks('fire', 4)), 'pipes'), []);
+});
+test('smoke above flames that stand still is refused', () => {
+  assert.match(check(smoking({ stub: { position: [[0, [0, 0, 0]], [4, [0, 0, 0]]] } }), 'pipes').join(), /flames of fire stand still/);
+});
+test('smoke that goes on long after the fire went out is refused, smoke that stops with it is not', () => {
+  const lit = fireTracks('fire', 4, (t) => t < 1.5);
+
+  assert.match(check(smoking(lit, [[0.5, 3.5]]), 'pipes').join(), /stack smokes at .* fire has not burned/); assert.deepEqual(check(smoking(lit, [[0.5, 2]]), 'pipes'), []);
+});
+const contactNotes = (contacts, build = () => {}) => lintModel(small((b) => { b.meta.contacts = contacts; port(b, 'ore', { kind: 'energy_in', face: 'south', cell: [0, 0] }); build(b); }), rules, { id: 'small' }).findings.filter((f) => f.check === 'meta' && /^contact/.test(f.msg)).map((f) => `${f.level} ${f.msg}`);
+test('a declared contact that matches nothing is reported', () => {
+  assert.deepEqual(contactNotes([{ a: 'arm', b: 'rod', why: 'a test' }]), ['warn contact arm / rod matches nothing: remove it.']);
+});
+test('a declared contact that lets a part through is not reported', () => {
+  const swing = (b) => { b.box('bar', [-1, 0, -13], [1, 20, -11], metal()); b.group('arm', [-10, 10, -10], () => b.box('arm', [-12, 9, -8], [12, 12, -5], metal())); b.anim('working', 1, { arm: { position: [[0, [0, 0, 0]], [0.5, [0, 0, -5]], [1, [0, 0, 0]]] } }); };
+
+  assert.deepEqual(contactNotes([{ a: 'arm', b: 'bar', why: 'a test' }], swing), []);
+});
+test('a contact that a part of the kit declares itself is never reported', () => {
+  assert.deepEqual(contactNotes([], (b) => itemExit(b, 'out', { face: 'north', cell: [1, 0] })), []);
 });

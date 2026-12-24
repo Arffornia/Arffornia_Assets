@@ -32,7 +32,32 @@ const OFF = {
   west: (p, a, b) => [(p[2] - a[2]) / (b[2] - a[2]), (b[1] - p[1]) / (b[1] - a[1])], east: (p, a, b) => [(b[2] - p[2]) / (b[2] - a[2]), (b[1] - p[1]) / (b[1] - a[1])],
   up: (p, a, b) => [(p[0] - a[0]) / (b[0] - a[0]), (p[2] - a[2]) / (b[2] - a[2])], down: (p, a, b) => [(p[0] - a[0]) / (b[0] - a[0]), (b[2] - p[2]) / (b[2] - a[2])],
 };
-export { ON as facePoint };
+export { ON as facePoint, OFF as faceUv };
+
+const BACK = 0.6; // px, thickness of the plate that closes a cut block
+// Why the block cannot be cut to its front `depth` px, or null. The rim has to keep 1 px, and a slanted cube would stick
+// out of the cut.
+export function cannotCut(block, depth) {
+  const { elements } = blockModel(block), rim = Math.max(...elements.slice(1, 5).map((e) => e.from[2])), min = rim + 1, max = Math.max(...elements.filter((e) => e.faces.north).map((e) => e.from[2])) + BACK;
+  if (elements.some((e) => e.rotation)) return `${block} has slanted cubes, so it is only drawn whole`;
+  return Number.isFinite(depth) && depth >= min && depth <= max ? null : `depth ${depth} is neither 16, the whole block, nor between ${min} and ${max}: the rim of ${block} starts ${rim} px behind its front and nothing closes it further back than ${max} px`;
+}
+// The pixel seen from the front at block point (x, y), past everything that starts before `from`
+function pixelBehind(block, x, y, from) {
+  const model = blockModel(block), hit = model.elements.filter((e) => e.faces.north && e.from[2] >= from && x > e.from[0] && x < e.to[0] && y > e.from[1] && y < e.to[1]).sort((p, q) => p.from[2] - q.from[2])[0];
+  if (!hit) throw new Error(`${block}: nothing closes the front at ${x}, ${y}`);
+  const f = hit.faces.north, t = blockTexture(model.textures[f.texture.slice(1)].split('/').pop()), [a, e] = OFF.north([x, y, 0], hit.from, hit.to), [u0, v0, u1, v1] = f.uv;
+  const k = (Math.min(t.h - 1, Math.floor(((v0 + e * (v1 - v0)) / 16) * t.h)) * t.w + Math.min(t.w - 1, Math.floor(((u0 + a * (u1 - u0)) / 16) * t.w))) * 4;
+  return [t.data[k], t.data[k + 1], t.data[k + 2]];
+}
+// Closes the opening of a block cut at `depth`: a plate that shows, pixel for pixel, what stands behind the cut
+export function cutPlate(b, name, block, face, c, depth, back) {
+  const T = TURN[face], thick = BACK, p = T.fwd([-6, -6, depth - thick - 8]).map((v, k) => v + c[k]), q = T.fwd([6, 6, depth - 8]).map((v, k) => v + c[k]), lo = p.map((v, k) => Math.min(v, q[k])), hi = p.map((v, k) => Math.max(v, q[k]));
+  b.box(name, lo, hi, { paint(g) {
+    if (g.face !== face) { back.paint(g); return; }
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const l = T.inv(ON[g.face]((x + 0.5) / g.w, (y + 0.5) / g.h, lo, hi).map((v, k) => v - c[k])).map((v) => v + 8); g.put(x, y, pixelBehind(block, l[0], l[1], depth - thick)); }
+  } }, { hide: Object.keys(NORMAL).filter((f) => f !== face && f !== faceOf(NORMAL[face].map((v) => -v + 0))) });
+}
 
 // Places the elements of `block` with its front towards `face` around the block centre `c` (px).
 // o.keep(el, i): which elements; o.clip([lo, hi]) in model px trims plain boxes that run into the machine's wall.

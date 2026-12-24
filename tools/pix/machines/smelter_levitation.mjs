@@ -39,8 +39,8 @@ export const meta = {
   },
   lint: { allow: [
     { a: 'coil_*', b: 'core#*', check: 'overlap', why: 'the induction turns are wound round the coil former' },
-    { a: 'charge#*', b: 'pyro_beam', check: 'overlap', why: 'the pyrometer beam is light aimed at the molten charge' },
-    { a: 'upper#*', b: 'yoke#2', check: 'overlap', why: 'the shoulder pin passes through the hub of the upper arm' },
+    { a: 'charge#*', b: 'pyro_beam', check: 'clip', why: 'the pyrometer beam is light aimed at the molten charge' },
+    { a: 'upper#*', b: 'yoke#2', check: 'clip', why: 'the shoulder pin passes through the hub of the upper arm' },
     { a: 'fore#2', b: 'wrist#1', check: 'overlap', why: 'the wrist knuckle turns on the end pin of the forearm' },
     { a: 'pyro*', check: 'cantilever', why: 'the pyrometer beam is light and carries no load' },
     { a: 'charge*', check: 'cantilever', why: 'the charge is held up by the induction field, not by the beam' },
