@@ -19,6 +19,11 @@ test('a packed model shows the same texels and the same glow on every face, in a
     assert.deepEqual(texels(is, r.json.elements[i].faces[face].uv), texels(was, f.uv), `${el.name}.${face}`);
   }
 });
+test('UVs made for another texture size are refused', () => {
+  const { bbmodel, texPng, glowPng } = built(); bbmodel.resolution.width *= 2;
+
+  assert.throws(() => pack(bbmodel, texPng, glowPng), /UVs are for/);
+});
 test('a glow mask of another size is refused', () => {
   const { bbmodel, texPng } = built(), small = new Model('s', { kind: 'machine', status: 'concept', texelsPerBlock: 16, footprint: [1, 1], height: 1, atlasMin: 16 }); floor(small, 'floor');
 

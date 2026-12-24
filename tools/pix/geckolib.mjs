@@ -134,7 +134,7 @@ export function toGeckoLib(bb, name) {
 
 function main(args) {
   const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-  const id = args.find((a, i) => !a.startsWith('--') && !(args[i - 1] || '').startsWith('--'));
+  const id = args.find((a, i) => !a.startsWith('--') && !['--name', '--out'].includes(args[i - 1]));
   if (!id) { console.error('usage: geckolib.mjs <id> [--name <asset name>] [--out <dir>] [--prune] [--pack]'); process.exit(2); }
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
   const name = opt('--name', id), src = path.join(root, 'concepts/pix', id), out = opt('--out', path.join(root, 'out/geckolib', id));

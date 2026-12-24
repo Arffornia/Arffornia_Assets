@@ -109,7 +109,7 @@ export function brickAt(w, p, normal) {
   const edges = V.map((v, k) => { const q = V[(k + 1) % n], len = Math.hypot(q[0] - v[0], q[1] - v[1]), d = [(q[0] - v[0]) / len, (q[1] - v[1]) / len]; return { k, len, d, u: (p[0] - v[0]) * d[0] + (p[2] - v[1]) * d[1], in: (p[0] - v[0]) * d[1] - (p[2] - v[1]) * d[0], out: [-d[1], d[0]] }; });
   const height = whole(w.to[1] - w.from[1]), row = up ? 0 : down ? Math.floor((height - 1) / COURSE) : Math.min(height - 1, Math.max(0, Math.floor(w.to[1] - p[1]))), course = up || down ? row : Math.floor(row / COURSE), j = up || down ? 0 : row - course * COURSE;
   const joint = (deep) => ({ joint: true, colour: jointOf(w, p, deep) });
-  const name = (id, i, len, mid) => { const tone = toneOf(w, course, id), colour = shadeOf(w, p, tone, (q) => hsh(key(id), course, (w.seed || 0) + 40 + q), up ? 'up' : down ? 'down' : 'side', i, len, j, sootAt(w, mid), id[0] !== 'c'); return { id: `${course}:${id}`, tone, chip: !colour, colour: colour || jointOf(w, p, false) }; };
+  const name = (id, i, len, mid) => { const tone = toneOf(w, course, id), colour = shadeOf(tone, (q) => hsh(key(id), course, (w.seed || 0) + 40 + q), up ? 'up' : down ? 'down' : 'side', i, len, j, sootAt(w, mid), id[0] !== 'c'); return { id: `${course}:${id}`, tone, chip: !colour, colour: colour || jointOf(w, p, false) }; };
   if (!up && !down && j === COURSE - 1) return joint(true);
   let e;
   if (up || down) {
@@ -141,7 +141,7 @@ const jointOf = (w, p, deep) => shades(BRICKS[w.palette || 'orange'].mortar)[dee
 // The light on one brick: a lit upper row, a shaded lower one, a darker right end. Then its flaw, if it has one, always two texels
 // or more and in its own shades, never a dot: a corner knocked off (null: the mortar shows), a brick that sits back in the shadow
 // of the wall, one that comes forward, one burnt at an end. Smoke blackens whole bricks.
-function shadeOf(w, p, tone, r, side, i, len, j, smoke, chips) {
+function shadeOf(tone, r, side, i, len, j, smoke, chips) {
   let k = side === 'up' ? 3 : side === 'down' ? 0 : j === 0 ? 3 : 1;
   if (side === 'side') {
     const flaw = r(3), left = r(4) < 0.5, d = left ? i : len - 1 - i;
@@ -427,7 +427,7 @@ const itemOf = (o) => ({ size: [5.6, 2.2, 4.4], metal: ['st', 4], ...o.item });
 // at `gone`. Merge the result into the machine's clip. o is the option object the exit was made with.
 export function exitTracks(b, name, o, { L, t0, gone = Math.min(L - 0.2, t0 + 3), ready = 0.6, g = 90 }) {
   const f = framed(b, o.face, [0, 0, 0]), [, h, l] = itemOf(o).size, travel = SHELF - 1 - l / 2 + EDGE[1], PUSH = 1.1, BACK = PUSH + 1.05, v = 5.4, S = Math.SQRT1_2, end = 9.15 - 0.55 - l / 2;
-  const T1 = t0 + PUSH, sOf = (t) => (t <= t0 ? -travel : t <= T1 ? -travel + travel * smooth((t - t0) / PUSH) ** 1 : Math.min(end, (t - T1) * v * 0.35 + fallen(t - T1, g * S)));
+  const T1 = t0 + PUSH, sOf = (t) => (t <= t0 ? -travel : t <= T1 ? -travel + travel * smooth((t - t0) / PUSH) : Math.min(end, (t - T1) * v * 0.35 + fallen(t - T1, g * S)));
   const tilt = (s) => 45 * smooth(s / 1.4), at = (t) => {
     const s = sOf(t), a = (tilt(s) * Math.PI) / 180, c = [EDGE[0] - Math.max(0, s) * Math.sin(a), EDGE[1] + s * Math.cos(a)];
     return { s, a: tilt(s), d: [0, c[0] - EDGE[0], c[1] - EDGE[1] + travel] };
@@ -445,7 +445,7 @@ export function exitTracks(b, name, o, { L, t0, gone = Math.min(L - 0.2, t0 + 3)
     const reach = Math.min(1, near), leave = 1 - smooth((back - 0.6) / 2.8); return need * reach * leave;
   };
   const swing = (t) => { const late = t - T1 - 0.45, sway = late > 0 ? 9 * Math.exp(-3.2 * late) * Math.sin(9 * late) * clamp01(late * 6) : 0; return f.dir([-(lift(t) + Math.max(-6, sway)), 0, 0]); };
-  const settle = Math.min(L, T1 + 2.2), push = (t) => f.dir([0, 0, travel - l / 2 - 0 > 0 ? (travel - 0.2) * (t < T1 ? smooth((t - t0) / PUSH) : 1 - smooth((t - T1 - 0.15) / 0.9)) : 0]);
+  const settle = Math.min(L, T1 + 2.2), push = (t) => f.dir([0, 0, travel - l / 2 > 0 ? (travel - 0.2) * (t < T1 ? smooth((t - t0) / PUSH) : 1 - smooth((t - T1 - 0.15) / 0.9)) : 0]);
   const cool = T2 + 0.45 * (gone - T2);
   return {
     ...(itemOf(o).hot ? { [`${name}_hot`]: { scale: step([[0, SHOWN], [T2 + 0.15, HIDDEN], [gone, SHOWN]]) }, [`${name}_warm`]: { scale: step([[0, SHOWN], [cool, HIDDEN], [gone, SHOWN]]) } } : {}),
@@ -566,9 +566,9 @@ const tube = (skin, level, k, f, t, seed, green) => ({ paint(c) {
     c.put(x, y, n ? col.map((w, i) => Math.round(w * 0.3 + VERDIGRIS[i] * light * 0.7)) : col);
   } }));
 } });
-const run = (put, p, q, r, skin, seed, lit = 0) => { // a round pipe as three crossed boxes
+const run = (put, p, q, r, skin, seed) => { // a round pipe as three crossed boxes
   const k = [0, 1, 2].findIndex((i) => Math.abs(p[i] - q[i]) > 1e-6), [u, v] = [0, 1, 2].filter((i) => i !== k);
-  [[1, 0.46], [0.46, 1], [0.8, 0.8]].forEach(([a, c], n) => { const e = n * 0.01, f = [...p], t = [...q], lo = Math.min(p[k], q[k]) + e, hi = Math.max(p[k], q[k]) - e; f[k] = lo; t[k] = hi; f[u] -= r * a; t[u] = p[u] + r * a; f[v] -= r * c; t[v] = p[v] + r * c; put(f, t, tube(skin[0], skin[1] + lit, k, f, t, seed, skin[0] === 'cu'), { hide: [['west', 'east'], ['down', 'up'], ['north', 'south']][k] }); });
+  [[1, 0.46], [0.46, 1], [0.8, 0.8]].forEach(([a, c], n) => { const e = n * 0.01, f = [...p], t = [...q], lo = Math.min(p[k], q[k]) + e, hi = Math.max(p[k], q[k]) - e; f[k] = lo; t[k] = hi; f[u] -= r * a; t[u] = p[u] + r * a; f[v] -= r * c; t[v] = p[v] + r * c; put(f, t, tube(skin[0], skin[1], k, f, t, seed, skin[0] === 'cu'), { hide: [['west', 'east'], ['down', 'up'], ['north', 'south']][k] }); });
 };
 const ring = (put, c, axis, r, thick, mat) => { const k = AXES.indexOf(axis), f = c.map((v, i) => v - (i === k ? thick / 2 : r)), t = c.map((v, i) => v + (i === k ? thick / 2 : r)); put(f, t, mat); };
 // o: path [[x, y, z], ...] with right angles, r (half width, 1.5), carries, from, to, cause, clear [[x, y, z], ...]:
@@ -658,7 +658,7 @@ export const chimney = define('chimney', (b, name, o) => {
   const base = o.foot === false ? y0 : y0 + 6;
   if (base > y0) { brick(b, `${name}_foot`, { ...sq(1.5, y0, base - 0.8), palette, seed: seed + 1 }); box('sill', sq(2, base - 0.8, base + 0.4), metal('gm', 3.5, rivets(4))); }
   brick(b, `${name}_body`, { ...sq(0, base + (base > y0 ? 0.4 : 0), yb), palette, seed, soot: black });
-  const strap = metal('gm', 3.5, rivets(4)), tall = yb - base, DOOR = 8; let bands = o.bands ?? Math.max(0, Math.round(tall / 16) - 0), low = base;
+  const strap = metal('gm', 3.5, rivets(4)), tall = yb - base, DOOR = 8; let bands = o.bands ?? Math.max(0, Math.round(tall / 16)), low = base;
   if (o.door && tall < DOOR + 0.5) throw new Error(`${name}: ${tall.toFixed(1)} px of brickwork is too short for a door (at least ${DOOR + 0.5})`);
   // a band has the depth of the door: when the first one would cross it, all of them share the wall above the door
   if (o.door && bands && tall / (bands + 1) - 0.8 <= DOOR) { low = base + DOOR; bands = Math.max(0, Math.min(bands, Math.floor((yb - low) / 2.4) - 1)); }

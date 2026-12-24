@@ -3,12 +3,14 @@
 import { png } from '../da/kit.mjs';
 import { readPng } from './png.mjs';
 
-const GUTTER = 1; // the border of a face is repeated round it: a pixel that samples a hair outside finds the same colour
+const GUTTER = 1; // texels between two faces, painted with the border of the one placed last, as in the atlas of tools/da/kit.mjs.
+// A gutter for each would push the Smelter's cutaway to twice the size
 
 /** Returns { json, texture, glowmask, before: [w, h], after: [w, h] }: a copy of the model with new UVs and its two PNG files. */
 export function pack(json, texture, glowmask) {
   const out = structuredClone(json), base = readPng(texture), glow = readPng(glowmask), islands = new Map();
   if (base.w !== glow.w || base.h !== glow.h) throw new Error(`the texture is ${base.w}x${base.h} and its glow mask ${glow.w}x${glow.h}`);
+  if (json.resolution.width !== base.w || json.resolution.height !== base.h) throw new Error(`the UVs are for ${json.resolution.width}x${json.resolution.height}, the texture is ${base.w}x${base.h}`);
   for (const el of out.elements) for (const [face, f] of Object.entries(el.faces || {})) {
     if (f.texture === null || f.texture === undefined || !f.uv) continue;
     const [u0, v0, u1, v1] = f.uv, x = Math.min(u0, u1), y = Math.min(v0, v1), w = Math.abs(u1 - u0), h = Math.abs(v1 - v0);
