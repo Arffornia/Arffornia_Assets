@@ -58,10 +58,9 @@ The GPU is not the limit. The limits are the memory and the CPU cost of one `dra
 
 ## Files to change here first
 - `bake.mjs`: an `--game` output with JPEG and PNG, 12-frame strips, the plates and the shade, and the two JSON files.
-- `package.json`: run `check.test.mjs` in `npm test`, so that a block without support fails CI.
 
 ## Steps, each ends with a commit
-1. Game output of the bake, and the physics check in `npm test`.
+1. Game output of the bake. The physics check already runs in `npm test`.
 2. `TitleTextures`, `TitlePlace`, `TitlePlaces`, with tests. Show one place under today's tiles.
 3. `TitleLayout` and `SplashLayout`, with tests at 1920x1080, 1680x1050, 2560x1080, 3440x1440, 854x480: the splash touches neither the title nor a tile, no tile leaves the window.
 4. `TitleTiles`, focus, scene switch, config.
