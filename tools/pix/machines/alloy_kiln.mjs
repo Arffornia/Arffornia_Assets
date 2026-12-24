@@ -1,13 +1,14 @@
 // Alloy Furnace, kiln: a small beehive kiln descended from the Smelter, one per metal. Its tap looks north, at the runner.
 // Process sheet: alloy_furnace.process.md
-import { chimney, fireClips, fireTracks, floor, HIDDEN, itemExit, metal, port, rivets, SHOWN } from '../kit.mjs';
+import { beltTracks, chimney, fireClips, fireTracks, floor, framed, gauge, gaugeTracks, HIDDEN, itemExit, metal, onBelt, port, rivets, SHOWN, SLAT_STEP, valve, valveTracks } from '../kit.mjs';
 import { hsh } from '../pix.mjs';
-import { BRICK, JAM, L, melt, off, on, once, paint, RUN, WARM, stone, wall, upTo } from './alloy_parts.mjs';
+import { BRICK, COOL, ease, JAM, L, melt, off, on, once, paint, RUN, WARM, stone, wall, upTo } from './alloy_parts.mjs';
 
 const HOLES = [[[8, 16, -8], [24, 32, 8]], [[-8, 16, 8], [8, 32, 24]]], WEST = [[-24, 16, -8], [-8, 32, 8]];
 // [name, y0, y1, half width, corner cut]
 const COURSES = [['dome_1', 34, 40, 13.4, 6.2], ['dome_2', 40, 44, 10, 4.6]];
 const TAP = -15;
+const METAL = { kind: 'item_in', face: 'east', cell: [1, 1] }, DIAL = { at: [0, 38.1, 13.4], face: 'south' }, TAP_VALVE = { at: [0, 44.1, -14.8], pipe: 'tap', face: 'east', r: 1, wheel: 3.05, stem: 3.6 };
 // Band and lintel take the colour of the metal, so each kiln says from every side what it melts. Only the texture changes:
 // the mod picks it by ingredient, and the plain iron one while the furnace waits
 const TRIM = { copper: ['cu', 3.4], tin: ['iv', 3.6], zinc: ['st', 4.6] };
@@ -18,10 +19,11 @@ export const metaOf = (metal, today) => ({
     { name: 'metal mouth', parts: ['port_metal#*', 'charge#*'] }, { name: 'firebox', parts: ['port_fire#*', 'fire_*'] }, { name: 'tap', parts: ['tap#*', 'melt#*'] }, ...(today ? [] : [{ name: 'stoke hole', parts: ['stoke#*', 'stoke_fire'] }]),
     ...(today ? [{ name: 'output port', parts: ['port_out#*'] }] : []),
   ],
-  joints: { ...(today ? {} : { glow: { type: 'free', light: true, drawing: true, why: 'the fire behind the stoke hole' } }), melt: { type: 'free', light: true, drawing: true, why: 'the metal that runs out of the tap' }, charge: { type: 'free', light: true, drawing: true, why: 'the metal that waits in the mouth, shown while the furnace works' } },
+  joints: { ...(today ? {} : { glow: { type: 'free', light: true, drawing: true, why: 'the fire behind the stoke hole' } }), melt: { type: 'free', light: true, drawing: true, why: 'the metal that runs out of the tap' }, charge: { type: 'free', light: true, drawing: true, why: 'the bars on the belt, shown while the furnace works: alike, so they start again with the belt' } },
   lint: { allow: [
     { a: 'hoop#*', b: '*', check: 'overlap', why: 'an iron band round the brickwork' }, { a: 'flue#*', b: '*', check: 'overlap', why: 'the brick flue is built into the kiln and the chimney' },
     ...(today ? [] : [{ a: 'stoke_fire', check: 'thin', why: 'fire' }]), { a: 'tap#*', b: 'drum#*', check: 'overlap', why: 'the tap frame is bedded in the wall' },
+    { a: 'tap_valve_wheel#*', check: 'thin', why: 'a hand wheel' },
     { a: 'melt#*', check: 'thin', why: 'metal, not a driving part' },
     { a: 'port_*', b: 'drum#*', check: 'overlap', why: 'the port stands in the wall' },
   ] },
@@ -29,7 +31,7 @@ export const metaOf = (metal, today) => ({
 
 export function kiln(b, name, { today = false } = {}) {
   floor(b, 'floor', { variant: 'slabs', tone: 'dark', holes: [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => [i, j])).filter(([i, j]) => i !== 1 || j !== 0), seed: 3 });
-  port(b, 'metal', { kind: 'item_in', face: 'east', cell: [1, 1] });
+  port(b, 'metal', METAL);
   // its own bone: the mod hides it when an energy or Create port takes the firebox's place
   b.group('drive_firebox', [0, 24, 16], () => port(b, 'fire', { kind: 'firebox', face: 'south', cell: [1, 1] }));
   if (today) itemExit(b, 'out', { face: 'west', cell: [1, 1], shallow: true });
@@ -68,7 +70,11 @@ export function kiln(b, name, { today = false } = {}) {
 
   // ---------------------------------------------------------------- the metal it eats, in its mouth
   const bar = { copper: ['cu', 4], tin: ['iv', 4], zinc: ['st', 4] }[name], skin = metal(...bar);
-  b.group('charge', [20, 25.5, 0], () => { b.box('charge#1', [16.6, 22.4, -4.4], [19.6, 25.2, 1.4], skin); b.box('charge#2', [17.2, 24.6, -1], [20, 27, 4.6], skin, { origin: [18.6, 25.8, 1.8], rotation: [0, 14, 0] }); });
+  const mouth = framed(b, 'east', [16, 24, 0]), [heelY, heelZ] = onBelt(0);
+  b.group('charge', [20, 22, 0], () => [0, 1, 2].forEach((i) => mouth.box(`charge#${i + 1}`, [-3, heelY, heelZ - i * SLAT_STEP - 1.4], [2.6, heelY + 1.7, heelZ - i * SLAT_STEP - 0.1], skin, { origin: [0, heelY, heelZ], rotation: [45, 0, 0] })));
+
+  // ---------------------------------------------------------------- the heat of the kiln, and the valve of its tap
+  gauge(b, 'heat', DIAL); valve(b, 'tap_valve', TAP_VALVE);
 
   clips(b, today);
 }
@@ -76,14 +82,17 @@ export function kiln(b, name, { today = false } = {}) {
 function clips(b, today) {
   const flicker = (D) => ({ scale: Array.from({ length: D * 4 + 1 }, (_, i) => [i / 4, [1, i % (D * 4) ? 0.88 + 0.12 * hsh(i, 1, 3) : 1, 1]]) }), glow = (track) => (today ? {} : { glow: track });
   const melted = { scale: [[0, HIDDEN], [RUN[0] - 0.01, HIDDEN], [RUN[0], [0.5, 0.1, 1]], [RUN[0] + 0.4, SHOWN], ...Array.from({ length: 8 }, (_, i) => [1 + i * 0.4, [0.94 + 0.06 * hsh(i, 2, 5), 0.96 + 0.04 * hsh(i, 1, 5), 1]]).filter(([t]) => t < RUN[1] - 0.55), [RUN[1] - 0.5, [0.8, 0.9, 1]], [RUN[1], [0.4, 0.1, 1]], [RUN[1] + 0.05, HIDDEN], [L, HIDDEN]] };
-  b.anim('working', L, { ...fireTracks('fire', L), melt: melted, charge: on, ...glow(flicker(L)) });
-  once(b, 'start', WARM, { melt: off, charge: on });
-  once(b, 'stop', WARM, { melt: off, charge: on });
-  const wait = { melt: off, charge: on };
-  once(b, 'jam', JAM, { melt: upTo(melted, JAM), charge: on }); b.anim('blocked', 1, wait);
+  // the bars go in once the last casting has cooled, the needle falls while the metal runs out and climbs back
+  const feed = beltTracks(b, 'metal', METAL, L, [[COOL[0], L]]), heat = (t) => 0.7 - 0.22 * (ease(t, ...RUN) - ease(t, RUN[1] + 0.5, L)) + 0.02 * Math.sin(Math.PI * t);
+  const needle = (D, value) => gaugeTracks(b, 'heat', DIAL, D, value), pour = valveTracks(b, 'tap_valve', TAP_VALVE, L, [[RUN[0] + 0.15, RUN[1]]]);
+  b.anim('working', L, { ...feed, ...needle(L, heat), ...pour, ...fireTracks('fire', L), melt: melted, charge: { ...on, ...feed.metal_belt }, ...glow(flicker(L)) });
+  once(b, 'start', WARM, { ...needle(WARM, (t) => heat(0) * ease(t, 0, WARM)), melt: off, charge: on });
+  once(b, 'stop', WARM, { ...needle(WARM, (t) => heat(0) * (1 - ease(t, 0, WARM))), melt: off, charge: on });
+  const LOW = 0.2, wait = { ...needle(1, () => LOW), melt: off, charge: on };
+  once(b, 'jam', JAM, { ...needle(JAM, (t) => heat(t) + (LOW - heat(t)) * ease(t, 7, JAM)), tap_valve_wheel: upTo(pour.tap_valve_wheel, JAM), melt: upTo(melted, JAM), charge: on }); b.anim('blocked', 1, wait);
   const GLOWS = { fire: flicker(3), light: { scale: [[0, HIDDEN], [0.5, HIDDEN], [0.51, SHOWN], [1, SHOWN]] }, die: { scale: [[0, SHOWN], [1.2, SHOWN], [1.21, HIDDEN], [1.5, HIDDEN]] }, cold: off };
   fireClips(b, 'fire', (clip) => glow(GLOWS[clip]));
-  b.anim('idle', 1, { melt: off, charge: off, ...glow(off), ...Object.fromEntries([0, 1, 2].map((i) => [`fire_fire${i}`, off])) });
+  b.anim('idle', 1, { ...needle(1, () => 0), melt: off, charge: off, ...glow(off), ...Object.fromEntries([0, 1, 2].map((i) => [`fire_fire${i}`, off])) });
 }
 
 export const meta = metaOf('copper');
