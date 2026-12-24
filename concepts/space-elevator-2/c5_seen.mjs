@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Finds the faces a player can never see, from the page built with `c5_build.mjs --full`. node c5_seen.mjs <page.html>  -> c5_seen.json
+import { MODEL } from './c5_spec.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,4 +31,4 @@ let hit; for (const [o, cams] of jobs) hit = await pg.evaluate(([a, c]) => windo
 const meta = await pg.evaluate(() => { const j = JSON.parse(document.querySelector('#m-c5').textContent); return { print: j.arffornia.print, ground: j.arffornia.anchors.ground, names: j.elements.map((e) => e.name) }; }); await br.close();
 const sums = meta.names.map((_, e) => range(6).reduce((q, f) => q + hit[e * 6 + f + 1], 0)); if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify(meta.names.map((nm, e) => [nm, sums[e]])));
 const n = meta.names.length * 6, bits = Buffer.alloc(Math.ceil(n / 8)); let kept = 0, was = 0; for (let i = 0; i < n; i++) { const nm = meta.names[Math.floor(i / 6)], keep = (hit[i + 1] >= 4 && (Math.floor(i / 6) >= meta.ground || sums[Math.floor(i / 6)] >= 12000 || /^(bell|bb_|bay_beacon|pal|un\d|port_block|badge|mark|load|gf|rope|cable|arm|fg_|jw_|cl|pod|pt|gear)/.test(nm))) || /^(frost|soot|decal|lit)_/.test(meta.names[Math.floor(i / 6)]); if (hit[i + 1]) was++; if (keep) { bits[i >> 3] |= 1 << (i & 7); kept++; } }
-fs.writeFileSync(path.join(HERE, `${process.env.ROCKET || 'c6'}_seen.json`), JSON.stringify({ print: meta.print, seen: bits.toString('base64') }) + '\n'); console.log(`${was} faces seen from ${jobs.reduce((s, j) => s + j[1].length, 0)} places, ${kept} kept`);
+fs.writeFileSync(path.join(HERE, `${MODEL}_seen.json`), JSON.stringify({ print: meta.print, seen: bits.toString('base64') }) + '\n'); console.log(`${was} faces seen from ${jobs.reduce((s, j) => s + j[1].length, 0)} places, ${kept} kept`);

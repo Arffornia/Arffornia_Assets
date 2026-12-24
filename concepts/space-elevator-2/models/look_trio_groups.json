@@ -1,0 +1,1925 @@
+{
+ "core": [
+  {
+   "name": "mv_load",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_pump",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_water",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "soot_pit1",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "soot_pit2",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "hold0",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "hold1",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "hold2",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "hold3",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_lift",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "carriage",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "jaw_l",
+   "parent": "carriage",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "finger_l",
+   "parent": "jaw_l",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "jaw_r",
+   "parent": "carriage",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "finger_r",
+   "parent": "jaw_r",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "arm_l",
+   "parent": "carriage",
+   "levels": [
+    3,
+    4
+   ],
+   "rotation": [
+    0,
+    -73.31,
+    0
+   ]
+  },
+  {
+   "name": "mv_ram_l",
+   "parent": "arm_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_rod_l",
+   "parent": "mv_ram_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "fore_l",
+   "parent": "arm_l",
+   "levels": [
+    3,
+    4
+   ],
+   "rotation": [
+    0,
+    87.4,
+    0
+   ]
+  },
+  {
+   "name": "head_l",
+   "parent": "fore_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "claw_lb",
+   "parent": "head_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "claw_la",
+   "parent": "head_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "arm_r",
+   "parent": "carriage",
+   "levels": [
+    3,
+    4
+   ],
+   "rotation": [
+    0,
+    73.31,
+    0
+   ]
+  },
+  {
+   "name": "mv_ram_r",
+   "parent": "arm_r",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_rod_r",
+   "parent": "mv_ram_r",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "fore_r",
+   "parent": "arm_r",
+   "levels": [
+    3,
+    4
+   ],
+   "rotation": [
+    0,
+    -87.4,
+    0
+   ]
+  },
+  {
+   "name": "head_r",
+   "parent": "fore_r",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "claw_rb",
+   "parent": "head_r",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "claw_ra",
+   "parent": "head_r",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_fan",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "winch",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "cable_l",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "cable_r",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "counterweight",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "slew",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "boom",
+   "parent": "slew",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "trolley",
+   "parent": "boom",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "hang",
+   "parent": "trolley",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "rope",
+   "parent": "hang",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "hook",
+   "parent": "hang",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_lock",
+   "parent": "hook",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "sling",
+   "parent": "hook",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "hose_fuel",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rotation": [
+    0,
+    24,
+    0
+   ]
+  },
+  {
+   "name": "mv_qd_fuel",
+   "parent": "hose_fuel",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "hose_ox",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "rotation": [
+    0,
+    -24,
+    0
+   ]
+  },
+  {
+   "name": "mv_qd_ox",
+   "parent": "hose_ox",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_rime",
+   "parent": "hose_ox",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "ship",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_hot2_c",
+   "parent": "ship",
+   "levels": [
+    1
+   ]
+  },
+  {
+   "name": "mv_hot1_c",
+   "parent": "ship",
+   "levels": [
+    1
+   ]
+  },
+  {
+   "name": "mv_hot2_s",
+   "parent": "ship",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_hot1_s",
+   "parent": "ship",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_lid",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load0",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load1",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load2",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load3",
+   "parent": "ship",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load4",
+   "parent": "ship",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load5",
+   "parent": "ship",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load6",
+   "parent": "ship",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load7",
+   "parent": "ship",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load8",
+   "parent": "ship",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load9",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load10",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "load11",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "door_l",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "door_r",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_dlatch",
+   "parent": "door_r",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "flap_l",
+   "parent": "ship",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "flap_r",
+   "parent": "ship",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "soot_ship",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "frost_ship",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "booster_l",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_hot2_l",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_hot1_l",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "gridfin_l0",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "gf_yaw_l0"
+   ]
+  },
+  {
+   "name": "gridfin_l1",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "gf_yaw_l1"
+   ]
+  },
+  {
+   "name": "gridfin_l2",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "gf_yaw_l2"
+   ]
+  },
+  {
+   "name": "gridfin_l3",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "gf_yaw_l3"
+   ]
+  },
+  {
+   "name": "soot_l",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "soot2_l",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "frost_l",
+   "parent": "booster_l",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "booster_r",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_hot2_r",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_hot1_r",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "gridfin_r0",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "gf_yaw_r0"
+   ]
+  },
+  {
+   "name": "gridfin_r1",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "gf_yaw_r1"
+   ]
+  },
+  {
+   "name": "gridfin_r2",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "gf_yaw_r2"
+   ]
+  },
+  {
+   "name": "gridfin_r3",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "gf_yaw_r3"
+   ]
+  },
+  {
+   "name": "soot_r",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "soot2_r",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "frost_r",
+   "parent": "booster_r",
+   "levels": [
+    3,
+    4
+   ]
+  }
+ ],
+ "ground": [
+  {
+   "name": "cur0_0",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "cur0_1",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "cur0_2",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "scale0",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "pal0",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "unit0_0",
+   "parent": "pal0",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "unit0_1",
+   "parent": "pal0",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "unit0_2",
+   "parent": "pal0",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "cur1_0",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "stand1"
+   ]
+  },
+  {
+   "name": "cur1_1",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "stand1"
+   ]
+  },
+  {
+   "name": "cur1_2",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "stand1"
+   ]
+  },
+  {
+   "name": "scale1",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "stand1"
+   ]
+  },
+  {
+   "name": "pal1",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "rotation": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "name": "unit1_0",
+   "parent": "pal1",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "unit1_1",
+   "parent": "pal1",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "unit1_2",
+   "parent": "pal1",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "cur2_0",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "stand2"
+   ]
+  },
+  {
+   "name": "cur2_1",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "stand2"
+   ]
+  },
+  {
+   "name": "cur2_2",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "stand2"
+   ]
+  },
+  {
+   "name": "scale2",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "stand2"
+   ]
+  },
+  {
+   "name": "pal2",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "rotation": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "name": "unit2_0",
+   "parent": "pal2",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "unit2_1",
+   "parent": "pal2",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "unit2_2",
+   "parent": "pal2",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "cur3_0",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "cur3_1",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "cur3_2",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "scale3",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "pal3",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "unit3_0",
+   "parent": "pal3",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "unit3_1",
+   "parent": "pal3",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "unit3_2",
+   "parent": "pal3",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "miss0",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "miss1",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "miss2",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "miss3",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "lever",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "lv_guard",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "bar_l_arm",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "turnedBy": [
+    "bar_l"
+   ]
+  },
+  {
+   "name": "bar_r_arm",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "turnedBy": [
+    "bar_r"
+   ]
+  },
+  {
+   "name": "wheel",
+   "parent": null,
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "pinion",
+   "parent": null,
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "portk_gear",
+   "parent": null,
+   "levels": [
+    2,
+    3,
+    4
+   ],
+   "turnedBy": [
+    "portk"
+   ]
+  },
+  {
+   "name": "lvl_a",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "pump",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "cap_0",
+   "parent": null,
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "cap_1",
+   "parent": null,
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "cap_2",
+   "parent": null,
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "amps",
+   "parent": null,
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "knife",
+   "parent": null,
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "lvl_rs",
+   "parent": null,
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "frost_tl",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "frost_tr",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "sheave",
+   "parent": null,
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "rope_g",
+   "parent": null,
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "psi",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "lp_q0_arm",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "lp_q1_arm",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "lp_q1"
+   ]
+  },
+  {
+   "name": "lp_q2_arm",
+   "parent": null,
+   "levels": [
+    3,
+    4
+   ],
+   "turnedBy": [
+    "lp_q2"
+   ]
+  },
+  {
+   "name": "lp_q3_arm",
+   "parent": null,
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ ],
+ "levelOnly": [
+  {
+   "name": "bst",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "bay6",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "bay7",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "bay8",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "bay9",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "arms",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "bell1",
+   "levels": [
+    1
+   ]
+  },
+  {
+   "name": "bell3",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "mv_l0",
+   "levels": [
+    1
+   ]
+  },
+  {
+   "name": "mv_l1",
+   "levels": [
+    2
+   ]
+  },
+  {
+   "name": "mv_l2",
+   "levels": [
+    3
+   ]
+  },
+  {
+   "name": "mv_l3",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "nm_long",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "nm_short",
+   "levels": [
+    1
+   ]
+  },
+  {
+   "name": "stand1",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "stand2",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "ground_1",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "ground_2",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "ground_3",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "kerb_3_3",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "kerb_1_2",
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "name": "kerb_1_3",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "kerb_2_3",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "kerb_1_1",
+   "levels": [
+    2
+   ]
+  },
+  {
+   "name": "kerb_0_1",
+   "levels": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "kerb_0_0",
+   "levels": [
+    1
+   ]
+  },
+  {
+   "name": "kerb_2_2",
+   "levels": [
+    3
+   ]
+  },
+  {
+   "name": "in_winch",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "in_fuel",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "in_power",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "in_reserve",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "pipes_winch",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "pipes_fuel",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "pipes_reserve",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "pipes_power",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "plot_winch",
+   "levels": [
+    1
+   ]
+  },
+  {
+   "name": "plot_fuel",
+   "levels": [
+    2
+   ]
+  },
+  {
+   "name": "plot_power",
+   "levels": [
+    3
+   ]
+  },
+  {
+   "name": "plot_reserve",
+   "levels": [
+    3
+   ]
+  },
+  {
+   "name": "lp_q1",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "lp_q2",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "lp_w1",
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "name": "lp_w2",
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "name": "lp_w3",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "lp_w4",
+   "levels": [
+    4
+   ]
+  },
+  {
+   "name": "lp_back",
+   "levels": [
+    3,
+    4
+   ]
+  }
+ ],
+ "lampClasses": [
+  "red",
+  "fl",
+  "arm",
+  "ca",
+  "lever",
+  "house",
+  "dock",
+  "sign",
+  "guide",
+  "stand",
+  "yard",
+  "plot",
+  "gauge",
+  "cap",
+  "bay",
+  "go",
+  "warn",
+  "other"
+ ],
+ "lamps": {
+  "bay": [
+   "bay_strip"
+  ],
+  "other": [
+   "load_se",
+   "load_sw",
+   "water",
+   "lf_call",
+   "lf_edge",
+   "lf_lamp",
+   "hook",
+   "um",
+   "bell",
+   "hold_s",
+   "hold",
+   "board",
+   "board_got",
+   "board_d",
+   "board_lv",
+   "ready",
+   "pict_bar_l",
+   "pict_bar_r",
+   "pict_winch",
+   "pict_fuel",
+   "pict_power",
+   "lens_lp_q"
+  ],
+  "countdown": [
+   "cd",
+   "tl"
+  ],
+  "dock": [
+   "dock"
+  ],
+  "red": [
+   "red_tw",
+   "red_mast",
+   "red_h",
+   "red_boom",
+   "red_rp",
+   "red_py"
+  ],
+  "ca": [
+   "ca",
+   "ca_jl",
+   "ca_jr"
+  ],
+  "arm": [
+   "arml",
+   "armr"
+  ],
+  "house": [
+   "house",
+   "house_fu",
+   "house_pww",
+   "house_pw",
+   "house_rl",
+   "house_rs"
+  ],
+  "fl": [
+   "flhl",
+   "flhr",
+   "flgl",
+   "flgr",
+   "fl_ml",
+   "fl_mr"
+  ],
+  "guide": [
+   "guide"
+  ],
+  "stand": [
+   "stand"
+  ],
+  "go": [
+   "go"
+  ],
+  "lever": [
+   "lever"
+  ],
+  "sign": [
+   "sign"
+  ],
+  "warn": [
+   "warn_bar_l_t",
+   "warn_bar_l",
+   "warn_bar_r_t",
+   "warn_bar_r"
+  ],
+  "yard": [
+   "yard_sgwinch",
+   "yard_sgfuel",
+   "yard_sgpower",
+   "yard_pt",
+   "yard_lp_q",
+   "yard_lp_gate",
+   "yard_lp_gatet",
+   "yard_lp_gatex",
+   "yard_lp_w",
+   "yard_lp_back",
+   "yard_lp_backt",
+   "yard_lp_backx"
+  ],
+  "gauge": [
+   "gauge_sa",
+   "gauge_a",
+   "gauge_pw",
+   "gauge_oil",
+   "gauge_srs",
+   "gauge_rs",
+   "gauge_sfl",
+   "gauge_fl",
+   "gauge_sfr",
+   "gauge_fr",
+   "gauge_p"
+  ],
+  "cap": [
+   "cap"
+  ],
+  "plot": [
+   "plot_winch",
+   "plot_fuel",
+   "plot_power",
+   "plot_reserve"
+  ]
+ }
+}

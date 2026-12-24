@@ -1,6 +1,6 @@
 // Launch table and flame pit: the splitter throws the fire to both sides, the mains flood it, the clamps let go only when the thrust is there.
 import { mk, beam, plate, armour, tube, chrome, chequer, grating, railing, steel, hazard, lamp, black, bar, range, DECK, pick } from './c6_kit.mjs';
-import { PAD, BX } from './c5_spec.mjs';
+import { PAD, BX, RS } from './c5_spec.mjs';
 import { handwheel } from './c6_legs.mjs';
 
 const white = beam('pnt', { s: 30, solid: 1 }), orange = plate('sig', { worn: 1 }), gun = plate('gun', { s: 28 }), main = tube('oxy', { s: 22 });
@@ -46,8 +46,8 @@ export function deck(b) {
   for (const x of [-122, -57, 57, 122]) b.box(`tb_beam${x}`, [x - 7, top + 1, -57], [x + 7, PAD - 1, 57], pick({ up: chequer('gun'), all: burnt }), { hide: ['north', 'south'] });
   for (const s of [-1, 1]) b.box(`tb_long${s}`, [-50, top + 1.1, s * 47], [50, PAD - 3.1, s * 57], pick({ up: chequer('gun'), all: burnt }), { hide: ['east', 'west'] });
   // clamps: two cheeks cut to a slope, a hook on a round pin that bites the foot of the fin, the ram that pulls it back, and the lever that must fall over first
-  for (const [i, sx, sz] of [[0, 1, 1], [1, 1, -1], [2, -1, -1], [3, -1, 1]]) { const yaw = (Math.atan2(sx, sz) * 180) / Math.PI, q = { origin: [0, PAD, 0], rotation: [0, yaw, 0] }, R = 75, spin = (y, z, pitch) => ({ origin: [Math.sin((yaw * Math.PI) / 180) * z, y, Math.cos((yaw * Math.PI) / 180) * z], rotation: [pitch, yaw, 0] }), pin = (y, z, x, h, d, l, p) => { const o = spin(y, z, p); return [[o.origin[0] + x[0], y + h[0], o.origin[2] + d[0]], [o.origin[0] + x[1], y + h[1], o.origin[2] + d[1]], l, o]; }, part = (n, ...v) => { const [f, t, m, o] = pin(...v); b.box(`${n}${i}`, f, t, m, o); };
-    b.group(`hold${i}`, [sx * 53, PAD - 4, sz * 53], () => { b.box(`hd_body${i}`, [-9, PAD - 2.4, R - 6], [9, PAD + 1.6, R + 15], hazard, { ...q, hide: ['down'] });
+  for (const [i, sx, sz] of [[0, 1, 1], [1, 1, -1], [2, -1, -1], [3, -1, 1]]) { const yaw = (Math.atan2(sx, sz) * 180) / Math.PI, q = { origin: [0, PAD, 0], rotation: [0, yaw, 0] }, R = RS + 31, spin = (y, z, pitch) => ({ origin: [Math.sin((yaw * Math.PI) / 180) * z, y, Math.cos((yaw * Math.PI) / 180) * z], rotation: [pitch, yaw, 0] }), pin = (y, z, x, h, d, l, p) => { const o = spin(y, z, p); return [[o.origin[0] + x[0], y + h[0], o.origin[2] + d[0]], [o.origin[0] + x[1], y + h[1], o.origin[2] + d[1]], l, o]; }, part = (n, ...v) => { const [f, t, m, o] = pin(...v); b.box(`${n}${i}`, f, t, m, o); };
+    b.group(`hold${i}`, [sx * (RS + 9), PAD - 4, sz * (RS + 9)], () => { b.box(`hd_body${i}`, [-9, PAD - 2.4, R - 6], [9, PAD + 1.6, R + 15], hazard, { ...q, hide: ['down'] });
       for (const s of [-1, 1]) b.box(`hd_cheek${i}${s}`, [s * 9, PAD + 1.6, R - 7], [s * 6.4, PAD + 15, R + 13], cheek, { ...q, hide: ['down', 'north', 'south', 'up'] }); b.box(`hd_back${i}`, [-6.4, PAD + 1.6, R + 7], [6.4, PAD + 6, R + 12], orange, { ...q, hide: ['down', 'east', 'west'] });
       for (const p of [0, 45]) part(`hd_pin${p}_`, PAD + 11, R - 1, [-10.6, 10.6], [-3, 3], [-1.25, 1.25], steel('chr'), p), part(`hd_pinb${p}_`, PAD + 11, R - 1, [-10.5, 10.5], [-1.25, 1.25], [-3, 3], steel('chr'), p);
       // the hook: a beam that leans down to the fin, its toe turned over the shoe, chafed bright

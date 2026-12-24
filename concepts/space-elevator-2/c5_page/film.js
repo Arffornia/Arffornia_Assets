@@ -3,7 +3,7 @@ import { timing, ramp, mix, WARM, SHIP_WARM } from '../c5_motion.mjs';
 import { PAD, GRIP } from '../c5_spec.mjs';
 export function film(grade, t, level, bones, clock) {
   const G = timing(grade, level), { F, I, C, Ts, S, L, g, down, fuel, end } = G, b = (k) => (bones[k].p || [0, 0, 0]).map((v) => v / 16), sh = b('ship'), sway = Math.sin(clock * 0.35) * 0.6;
-  const foot = 21, nose = (PAD + 508 + L.top) / 16, mid = (foot + nose) / 2, up = L.lift / 16, ring = (PAD + 345 + L.top) / 16 + up, grip = (GRIP + L.top) / 16 + up, orbit = (a, r, y, ty, f) => [[Math.sin(a) * r, y, Math.cos(a) * r], [0, ty, 0], f];
+  const foot = 21, nose = (PAD + (L.tip || 508 + L.top)) / 16, mid = (foot + nose) / 2, up = L.lift / 16, ring = (PAD + 345 + L.top) / 16 + up, grip = (GRIP + L.top) / 16 + up, orbit = (a, r, y, ty, f) => [[Math.sin(a) * r, y, Math.cos(a) * r], [0, ty, 0], f];
   if (t < I - (g ? 2 : 0.9)) return [[-30 + t * 0.9, 9 + t * 0.35, 54 - t * 0.6], [0, mid - 4 + t * 0.3, 0], 60];
   if (t < I + (g ? 0.35 : 0.2)) return [[24, 23.5, 13 + sway], [0, 21.5, -1], 52];
   if (t < F + 1.7) return [[15 + sway, 1.62, 36 + (t - I) * 0.8], [0, 23 + sh[1] * 0.6, 0], 74];

@@ -1,6 +1,6 @@
 // Concept 5 particles: every puff is four vectors drawn once from a seed, then moved by age alone (see the vertex shader in c5_page/fx.js).
 // birth = x y z t0 | vel = vx vy vz life | size = s0 s1 drag gravity | misc = seed kind floor roll.   Blocks and seconds.
-import { PAD, BX, GRIP, HOSE_Y, FROST, RS, RB, LEVELS } from './c5_spec.mjs';
+import { BASE, UP, VENT, PAD, BX, GRIP, HOSE_Y, FROST, RS, RB, LEVELS } from './c5_spec.mjs';
 import { timing, onArm, launchPose, WARM, SHIP_WARM } from './c5_motion.mjs';
 
 export const KIND = { smoke: 0, steam: 1, water: 2, ice: 3, fire: 4, spark: 5, trail: 6, dust: 7 };
@@ -24,7 +24,7 @@ function budget(d, cap) {
 }
 export function launchFx(grade, cap = CAPS.high, level = 2) {
   const G = timing(grade, level), { F, I, S, C, Ts, g, L } = G, r = random(11 + grade), B = bank(), pw = [0.6, 1, 1.3][g] * L.power, N = (n) => Math.round(n), R = (a, b) => a + (b - a) * r(), end = 17.7;
-  const add = (p, t, v, life, s0, s1, drag, grav, kind, floor = 0, roll = 0) => B.add(p, t, v, life, s0, s1, drag, grav, kind, floor, roll, r), pose = (t) => launchPose(grade, t, 0, level).bones;
+  const add = (p, t, v, life, s0, s1, drag, grav, kind, floor = 0, roll = 0) => { if (BASE) { if (kind !== KIND.ice && kind !== KIND.trail && p[1] > 16.4 && p[1] < 21.1 && Math.abs(p[0]) < 14 && t < F + 9.5) { const out = Math.abs(p[0]) >= 7 ? Math.sign(p[0]) * (VENT[1] - 7.4) : 0; p = [p[0] + out, p[1] >= 20 ? (BASE === 'fosse' ? UP / 16 + 0.3 : p[1]) : p[1] - 17.7 + VENT[0], p[2]]; if (BASE === 'fosse' && out && kind !== KIND.water) v = [v[0] * 0.8, Math.abs(v[1]) + Math.abs(v[0]) * 0.55, v[2]]; } floor = floor < 16 ? floor + UP / 16 : floor; } B.add(p, t, v, life, s0, s1, drag, grav, kind, floor, roll, r); }, pose = (t) => launchPose(grade, t, 0, level).bones;
   // fire thrown out of both ends of the trench
   for (let i = 0; i < N(520 * pw); i++) { const s = i % 2 ? 1 : -1; add([s * R(7.4, 8.4), end + R(-0.7, 0.9), R(-3.3, 3.3)], R(I, F + 1.3), [s * R(22, 42) * Math.min(1, 0.55 + 0.45 * pw), R(-2, 7), R(-5, 5)], R(0.25, 0.7), R(1, 1.7), R(0.3, 0.9), 2.2, -4, KIND.fire); }
   // the two wings of smoke: thrown out, falling off the deck, rolling over the ground
