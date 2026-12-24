@@ -515,6 +515,16 @@
    ]
   },
   {
+   "name": "mv_lid",
+   "parent": "ship",
+   "levels": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
    "name": "load0",
    "parent": "ship",
    "levels": [
@@ -665,16 +675,6 @@
    "name": "flap_r",
    "parent": "ship",
    "levels": [
-    2,
-    3,
-    4
-   ]
-  },
-  {
-   "name": "mv_lid",
-   "parent": "ship",
-   "levels": [
-    1,
     2,
     3,
     4
@@ -1556,40 +1556,6 @@
    ]
   },
   {
-   "name": "sg_extra",
-   "levels": [
-    4
-   ]
-  },
-  {
-   "name": "sg_long",
-   "levels": [
-    2,
-    3,
-    4
-   ]
-  },
-  {
-   "name": "sg_pods",
-   "levels": [
-    2
-   ]
-  },
-  {
-   "name": "sg_cap",
-   "levels": [
-    1
-   ]
-  },
-  {
-   "name": "sg_inter",
-   "levels": [
-    2,
-    3,
-    4
-   ]
-  },
-  {
    "name": "mv_l0",
    "levels": [
     1
@@ -1614,12 +1580,6 @@
    ]
   },
   {
-   "name": "mv_l3b",
-   "levels": [
-    4
-   ]
-  },
-  {
    "name": "nm_long",
    "levels": [
     2,
@@ -1631,12 +1591,6 @@
    "name": "nm_short",
    "levels": [
     1
-   ]
-  },
-  {
-   "name": "mv_l3f",
-   "levels": [
-    4
    ]
   },
   {
@@ -1876,8 +1830,7 @@
  ],
  "lamps": {
   "bay": [
-   "bay_strip",
-   "bay"
+   "bay_strip"
   ],
   "other": [
    "load_se",
@@ -1889,13 +1842,8 @@
    "hook",
    "um",
    "bell",
-   "core",
    "hold_s",
    "hold",
-   "port",
-   "l",
-   "corel",
-   "corer",
    "board",
    "board_got",
    "board_d",
@@ -1920,9 +1868,6 @@
    "red_mast",
    "red_h",
    "red_boom",
-   "red_l",
-   "red_bl",
-   "red_br",
    "red_rp",
    "red_py"
   ],
