@@ -23,7 +23,7 @@ function line() {
   for (const [x, y, z] of [[1, 0, 0], [2, 0, 0], [1, 1, 0], [9, 0, 0], [10, 0, 0], [11, 0, 0], [10, 1, 0], [19, 0, 0], [20, 0, 0], [0, 0, 8], [0, 0, 9], [0, 1, 8], [0, 0, 15]]) w.set(barrel(pick(['up', 'south', 'east'], x, y, z)), x, y, z);
   w.set('crafting_table', 0, 0, 11).set('smithing_table', 0, 0, 12).set('copper_block', 14, 0, 0).set('copper_block', 15, 0, 0).set('iron_block', 14, 1, 0).set('raw_iron_block', 4, 0, 1).set('raw_iron_block', 5, 0, 1).set('raw_iron_block', 5, 0, 0).set('raw_iron_block', 4, 0, 0).set('raw_iron_block', 5, 1, 0).set('chest[facing=south]', 10, 0, 10).set('chest[facing=south]', 12, 0, 10);
   lamp(w, 2, 0, 3); lamp(w, 9, 0, 4); lamp(w, 3, 0, 10); lamp(w, 10, 0, 12);
-  w.machine('arm_in', 8, 0, 9, 90).machine('arm_out', 20, 0, 9, 90); w.player('steve', 6.5, 0, 9.5, { yaw: 190, arms: [-55, 0] }).player('zuri', 3.5, 0, 8.5, { yaw: 110, arms: [0, -25] }).player('alex', 14.5, 0, 9.5, { yaw: 170, arms: [-30, -10] });
+  w.machine('arm_in', 8, 0, 9, 90).machine('arm_out', 20, 0, 9, 270); w.player('steve', 6.5, 0, 9.5, { yaw: 190, arms: [-55, 0] }).player('zuri', 3.5, 0, 8.5, { yaw: 110, arms: [0, -25] }).player('alex', 14.5, 0, 9.5, { yaw: 170, arms: [-30, -10] });
   w.front(() => { w.set(barrel(), 15, 0, 12).set(barrel('south'), 16, 0, 12).set(barrel('south'), 16, 0, 13).set('raw_iron_block', 17, 0, 12).set('lantern', 16, 1, 12); });
   return w;
 }
@@ -40,7 +40,7 @@ function beehive() {
   for (const [x, y, z] of [[2, 0, 0], [3, 0, 0], [4, 0, 0], [3, 1, 0], [10, 0, 0], [11, 0, 0], [16, 0, 0], [0, 0, 4], [0, 0, 5], [0, 1, 4], [0, 0, 12], [0, 0, 13]]) w.set(barrel(pick(['up', 'south', 'east'], x, y, z)), x, y, z);
   w.set('crafting_table', 0, 0, 10).set('coal_block', 1, 0, 9).set('coal_block', 0, 0, 9).set('raw_copper_block', 10, 0, 5).set('raw_copper_block', 11, 0, 5).set('raw_copper_block', 11, 1, 5).set('raw_iron_block', 11, 0, 4).set('chest[facing=south]', 11, 0, 8).set('chest[facing=south]', 12, 0, 8);
   lamp(w, 5, 0, 10); lamp(w, 10, 0, 12); lamp(w, 2, 0, 5); w.player('kai', 11.5, 0, 10.5, { yaw: 235, arms: [-60, 0] }).player('noor', 3.5, 0, 13.5, { yaw: 140, arms: [-20, 15] }).player('steve', 13.5, 5, 1.5, { yaw: 10, arms: [-15, -15] });
-  w.machine('arm_out', 5, 0, 12).machine('arm_in', 4, 0, 9, 90);
+  w.machine('arm_out', 5, 0, 12, 180).machine('arm_in', 4, 0, 9, 90);
   w.front(() => { w.set('raw_copper_block', 13, 0, 12).set('raw_copper_block', 14, 0, 12).set('copper_block', 13, 0, 13).set('raw_copper_block', 14, 1, 12).set(barrel(), 15, 0, 12).set('lantern', 15, 1, 12); });
   return w;
 }
