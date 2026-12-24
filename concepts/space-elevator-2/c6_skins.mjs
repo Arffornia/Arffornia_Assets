@@ -23,11 +23,11 @@ function sheet(d, x, y, w, h, r, k) {
   if (w < 9 || h < 12) return; const a = Math.min(8, w - 5); d.hl(x + 2, y + 3, a, r, k + 1); d.hl(x + 2, y + 4, Math.max(2, a - 3), r, k + 1); d.hl(x + w - 2 - a, y + h - 5, a, r, k - 1); d.hl(x + w - a + 1, y + h - 6, a - 3, r, k - 1);
 }
 const FEATURE = {
-  hatch(d, x, y, w, r) { d.relief(x, y, 11, 13, r, 3); d.r(x + 7, y + 5, 2, 4, 'irn', 1); d.p(x + 7, y + 5, 'stm', 4); for (const j of [2, 9]) { d.r(x - 1, y + j, 2, 2, 'irn', 3); } },
+  hatch(d, x, y, w, r) { d.relief(x, y, 11, 13, r, 3); d.r(x + 7, y + 5, 2, 4, 'brx', 2); d.p(x + 7, y + 5, 'brx', 4); for (const j of [2, 9]) { d.r(x - 1, y + j, 2, 2, 'irn', 3); } },
   vent(d, x, y, w, r) { d.r(x, y, 11, 11, r, 1); for (let j = 1; j < 10; j += 3) { d.hl(x + 1, y + j, 9, r, 4); d.hl(x + 1, y + j + 1, 9, 'irn', 0); } },
   patch(d, x, y, w, r) { d.relief(x, y, 10, 9, 'stm', 2); for (const [a, b] of [[1, 1], [8, 1], [1, 6], [8, 6]]) bolt(d, x + a, y + b, 'stm'); },
-  gauge(d, x, y) { d.art(x, y, ['.bbbbbb.', 'bwwwwwwb', 'bwwwwrwb', 'bwwwrwwb', 'bwwkwwgb', 'bwgwwggb', '.bbbbbb.'], { b: ['brx', 2], w: ['hul', 4], r: ['bnd', 2], g: ['acc', 3], k: ['irn', 0] }); } };
-const PLAN = [null, 'hatch', null, null, 'vent', null, null, 'patch', null, 'gauge', null, null];
+};
+const PLAN = [null, 'hatch', null, null, 'vent', null, null, 'patch', null, null, null, null];
 // hull of riveted iron plates in courses; every other course is cut once, so that the joints never line up
 export const panel = (o = {}) => mkc((d, c) => {
   const R = o.ramp || 'hul', S = o.sides || 12; if (!d.side) { d.fill((x, y) => [R, y === 0 ? 4 : 2]); return; }
@@ -69,17 +69,17 @@ export const frost = mkc((d, c) => { const i = sideOf(c, 4) % 2; d.fill((x, y) =
 // a leaning plate cut along its two slanted edges, one texel a step, so that a nose has clean corners: r0 at the foot, r1 at the top
 export const slope = (m, r0, r1, S) => ({ paint(c) { m.paint(c); if (c.face !== 'south') return; const t = Math.tan(Math.PI / S); for (let y = 0; y < c.h; y++) { const hw = (r1 + (r0 - r1) * ((y + 0.5) / c.h)) * t; for (let x = 0; x < c.w; x++) if (Math.abs(x + 0.5 - c.w / 2) > hw + 0.55) c.put(x, y, [0, 0, 0], 0); } } });
 // container door: folded steel sheet in a frame, a striped sill. `half` paints the sign of the hold, an arrow into a box: 0 none, -1 or 1 one of its halves
-const CRATE = ['......................', '......................', '..........ww..........', '..........ww..........', '..........ww..........', '..........ww..........', '......ww..ww..ww......', '.......wwwwwwww.......', '........wwwwww........', '.........wwww.........', '..ww......ww......ww..', '..ww..............ww..', '..ww..............ww..', '..ww..............ww..', '..ww..............ww..', '..wwwwwwwwwwwwwwwwww..', '..wwwwwwwwwwwwwwwwww..', '......................', '......................'];
+const CRATE = ['................', '................', '.......ww.......', '.......ww.......', '.......ww.......', '.......ww.......', '....w..ww..w....', '....wwwwwwww....', '.....wwwwww.....', '......wwww......', '..ww...ww...ww..', '..ww........ww..', '..ww........ww..', '..ww........ww..', '..wwwwwwwwwwww..', '..wwwwwwwwwwww..', '................', '................'];
 export const leaf = (half) => mk((d) => { if (!d.side || d.w < 6) { d.fill(() => ['irn', 2]); return; }
   d.fill((x, y) => { const u = x % 6; return ['bnd', u === 0 ? 4 : u < 3 ? 3 : u === 3 ? 2 : u === 4 ? 1 : 0]; }); for (const y of [0, d.h - 12]) { d.r(0, y, d.w, 5, 'irn', 2); d.hl(0, y, d.w, 'irn', 4); d.hl(0, y + 4, d.w, 'irn', 0); for (let x = 3; x < d.w; x += 7) bolt(d, x, y + 2, 'irn'); }
   d.fill((x, y) => (y > d.h - 8 ? ((x + y) % 10 < 5 ? ['sig', y === d.h - 7 ? 4 : 3] : ['blk', y === d.h - 7 ? 3 : 1]) : null));
-  if (half) d.art(half > 0 ? 0 : d.w - 11, 30, CRATE.map((l) => (half > 0 ? l.slice(11) : l.slice(0, 11))), { w: ['hul', 4], '.': ['irn', 1] }); });
+  if (half) d.art(half > 0 ? 0 : d.w - 8, 30, CRATE.map((l) => (half > 0 ? l.slice(8) : l.slice(0, 8))), { w: ['hul', 4], '.': ['irn', 1] }); });
 // inside of the hold: ribbed iron with a brass net rail, pale enough for the goods to stand out
 export const lining = mk((d) => { d.fill((x, y) => { const u = x % 12, v = y % 24; if (v === 11) return ['brx', 3]; if (v === 12) return ['brx', 1]; if (u === 0) return ['stm', 3]; if (u === 1) return ['stm', 1]; if (u === 11) return ['stm', 0]; return ['stm', v === 0 ? 2 : v === 23 || v === 13 ? 0 : 1]; }); for (let y = 11; y < d.h; y += 24) for (let x = 6; x < d.w; x += 12) bolt(d, x, y, 'brx'); });
-// the long orange plate of the front: a column of bare steel plates, left quiet for the name of the team
-export const nameplate = mk((d) => { d.fill((x, y) => ['bnd', y === 0 || x === 0 ? 4 : y === d.h - 1 ? 0 : x === d.w - 1 ? 1 : 2]); if (!d.side || d.w < 8) return; const m = 12, H = d.h - 2 * m, n = Math.round(H / 20); for (let k = 0; k < n; k++) { const y = m + Math.round((k * H) / n), h = m + Math.round(((k + 1) * H) / n) - y; d.r(2, y, d.w - 4, h, 'stm', 1); d.hl(2, y, d.w - 4, 'stm', k ? 3 : 0); d.hl(2, y + h - 1, d.w - 4, 'stm', 0); d.vl(2, y, h, 'stm', 2); d.hl(4, y + 3, 4, 'stm', 2); } for (const y of [4, d.h - 7]) { bolt(d, 3, y, 'bnd'); bolt(d, d.w - 4, y, 'bnd'); } });
-// the empty place of the emblem: a bare steel plate held by four bolts
-export const field = mk((d) => { sheet(d, 0, 0, d.w, d.h, 'stm', 1); if (d.side && d.w > 9) for (const x of [2, d.w - 3]) for (const y of [2, d.h - 4]) bolt(d, x, y, 'stm'); });
+// the long orange plate of the front: a column of hull plates, left quiet for the name of the team
+export const nameplate = mk((d) => { d.fill((x, y) => ['bnd', y === 0 || x === 0 ? 4 : y === d.h - 1 ? 0 : x === d.w - 1 ? 1 : 2]); if (!d.side || d.w < 8) return; const m = 12, H = d.h - 2 * m, n = Math.round(H / 20); for (let k = 0; k < n; k++) { const y = m + Math.round((k * H) / n), h = m + Math.round(((k + 1) * H) / n) - y; d.r(2, y, d.w - 4, h, 'hul', 2); d.hl(2, y, d.w - 4, 'hul', k ? 4 : 1); d.hl(2, y + h - 1, d.w - 4, 'hul', 0); d.vl(2, y, h, 'hul', 3); d.vl(d.w - 3, y, h, 'hul', 1); bolt(d, d.w >> 1, y + (h >> 1) - 1, 'hul'); } for (const y of [4, d.h - 7]) { bolt(d, 3, y, 'bnd'); bolt(d, d.w - 4, y, 'bnd'); } });
+// the empty place of the emblem: a hull plate held by four bolts
+export const field = mk((d) => { sheet(d, 0, 0, d.w, d.h, 'hul', 2); if (d.side && d.w > 9) for (const x of [2, d.w - 3]) for (const y of [2, d.h - 4]) bolt(d, x, y, 'hul'); });
 // one pane of the grid fins: deep square cells, seen through
-export const grille = mk((d) => { const n = Math.min(d.w, d.h); if (n < 6) { const v = d.h > d.w; d.fill((x, y) => { const a = (v ? y : x) % 6, e = v ? x : y; return ['stm', a === 0 ? 4 : a === 5 ? 1 : e === 0 ? 3 : 2]; }); return; } const cx = Math.round((d.w - 1) / 6), cy = Math.round((d.h - 1) / 6), at = (q, L, m) => { const s = (L - 1) / m, k = Math.floor(q / s + 1e-6); return q - Math.round(k * s); }; d.fill((x, y) => { const u = at(x, d.w, cx), v = at(y, d.h, cy); return v === 0 ? ['stm', 4] : u === 0 ? ['stm', 3] : v === 1 ? ['irn', 0] : u === 1 ? ['irn', 1] : null; }); });
+export const grille = mk((d) => { const n = Math.min(d.w, d.h); if (n < 6) { const v = d.h > d.w; d.fill((x, y) => { const a = (v ? y : x) % 6, e = v ? x : y; return ['stm', a === 0 ? 4 : a === 5 ? 1 : e === 0 ? 3 : 2]; }); return; } const cx = Math.round((d.w - 1) / 7), cy = Math.round((d.h - 1) / 7), at = (q, L, m) => { const s = (L - 1) / m, k = Math.floor(q / s + 1e-6); return q - Math.round(k * s); }; d.fill((x, y) => { const u = at(x, d.w, cx), v = at(y, d.h, cy); return v === 0 ? ['stm', 4] : u === 0 ? ['stm', 3] : v === 1 ? ['irn', 0] : u === 1 ? ['irn', 1] : null; }); });
 export { bolt, wrap };

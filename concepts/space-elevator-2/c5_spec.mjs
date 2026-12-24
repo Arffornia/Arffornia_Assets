@@ -16,8 +16,8 @@ export const STAND_A = STANDS.map(([x, z]) => (Math.atan2(x, z - GZ) * 180) / Ma
 // The site grows by level. top: shift of the hold and nose, and of the booster collar, since one carriage holds both; tow: shift of the tower head; lift: how far above the pad the tower catches; frost: share of the shells in use
 // tip: height of the nose above the pad
 export const LEVELS = [
-  { id: 'start', name: 'Départ', top: -70, tip: 413, tow: -2 * BAY, lift: 140, boosters: false, bells: 1, stands: [0, 3], ship: 88 / 330, boost: 0, power: 0.5 },
-  { id: 'stage2', name: 'Étape 2', top: 30, tip: 553, tow: -BAY, lift: 174, boosters: false, bells: 3, stands: [0, 3], ship: 150 / 330, boost: 0, power: 0.72 },
-  { id: 'middle', name: 'Milieu', top: 90, tip: 651, tow: 0, lift: 240, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 208 / 330, boost: 250 / 390, power: 1 },
-  { id: 'end', name: 'Fin', top: 230, tip: 822, tow: 2 * BAY, lift: 350, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 1, boost: 1, power: 1.35 },
+  { id: 'start', name: 'Départ', top: -70, tip: 403, tow: -2 * BAY, lift: 140, boosters: false, bells: 1, stands: [0, 3], ship: 88 / 330, boost: 0, power: 0.5 },
+  { id: 'stage2', name: 'Étape 2', top: 30, tip: 525, tow: -BAY, lift: 174, boosters: false, bells: 3, stands: [0, 3], ship: 150 / 330, boost: 0, power: 0.72 },
+  { id: 'middle', name: 'Milieu', top: 90, tip: 612, tow: 0, lift: 240, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 208 / 330, boost: 250 / 390, power: 1 },
+  { id: 'end', name: 'Fin', top: 230, tip: 800, tow: 2 * BAY, lift: 350, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 1, boost: 1, power: 1.35 },
 ].map((l, i) => ({ ...l, i }));

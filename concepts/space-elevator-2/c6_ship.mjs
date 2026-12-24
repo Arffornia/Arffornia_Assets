@@ -25,7 +25,7 @@ export function ship(b) {
     const back = tiles, ring = (n, y0, y1) => { cyl(b, `tank${n}`, o, PAD + y0, PAD + y1, RS - 4, isogrid, { back, cap: 'none' }); for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].filter((i) => i % 2 === 0 || i === 11 || i === 1)) onto(b, `rib${n}${i}`, o, 15 + i * 30, RS - 5, 6.4, 5, PAD + y0, PAD + y1, beam('hul', { s: 32, solid: 1 }), { hide: ['north', ...UD] }); };
     const race = (n, y0, y1) => { for (const a of [-52, 52]) onto(b, `race${n}${a}`, o, a, RS - 5, 9.4, 8, PAD + y0, PAD + y1, a < 0 ? tube('cpp', { s: 21 }) : beam('irn', { s: 32, solid: 1 }), { hide: ['north', ...UD] }); };
     ring('a', 54, 119); race('a', 56, 118); for (const a of [-52, 52]) onto(b, `race_cap${a}`, o, a, RS - 5, 11.5, 11, PAD + 76, PAD + 88, plate('acc'), { hide: ['north'] });
-    const hoop = (n, y, r = 'stm') => cyl(b, `hoop_${n}`, o, PAD + y - 1, PAD + y + 5, RS + 1.4, band(r));
+    const hoop = (n, y, r = 'stm') => cyl(b, `hoop_${n}`, o, PAD + y - 1, PAD + y + 5, RS + 1.4, band(r)) || [-52, 52].forEach((a) => onto(b, `hoop_clip${n}${a}`, o, a, RS - 5, 9.4, 13, PAD + y - 1.6, PAD + y + 5.6, plate(r), { hide: ['north'] }));
     // level by level the tank gets longer: what fills the space under sg_long, which rises with the hold
     b.group('sg_mid', [0, PAD + 119, 0], () => { ring('m', 119, 164); race('m', 119, 164); ring('n', 164, 209); race('n', 164, 209); hoop('m', 119, 'acc'); hoop('n', 164); });
     b.group('sg_extra', [0, PAD + 119, 0], () => { [119, 177, 234, 292].forEach((y, i, l) => { ring(`x${i}`, y, l[i + 1] || 349); race(`x${i}`, y, l[i + 1] || 349); hoop(`x${i}`, y, i % 2 ? 'stm' : 'acc'); }); });
@@ -51,8 +51,8 @@ export function ship(b) {
     b.group('frost_ship', [0, FROST.ship[0], 0], () => cyl(b, 'frost_s', o, FROST.ship[0], FROST.ship[0] + FROST.ship[1], RS - 3.3, frost, { cap: 'none' }));
     // last level: swept fins on the four shoulders of the foot
     b.group('mv_l3f', [0, PAD, 0], () => {
-      // two more tanks on the front shoulders, above the fins
-      for (const s of [-1, 1]) { const q = [s * 41, 41], k = s > 0 ? 'r' : 'l'; cone(b, `l3_foot${k}`, q, PAD + 80, PAD + 92, 7, 12, plate('gun'), { ...q8, hide: ['up'] }); cyl(b, `l3_tank${k}`, q, PAD + 92, PAD + 214, 11.5, drum('foam'), { ...q8, cap: 'none' }); for (const y of [94, 150, 206]) cyl(b, `l3_ring${k}${y}`, q, PAD + y, PAD + y + 7, 12.6, band('bnd'), q8); cone(b, `l3_nose${k}`, q, PAD + 213, PAD + 226, 11.5, 7.5, slope(band('stm', 2), 11.5, 7.5, 8), { ...q8, hide: UD }); b.box(`l3_step${k}`, [q[0] - 8.5, PAD + 226, q[1] - 8.5], [q[0] + 8.5, PAD + 230, q[1] + 8.5], steel('bnd')); } for (const a of [45, 135, 225, 315]) b.box(`l3_fin${a}`, [-2.6, PAD + 22, 65], [2.6, PAD + 66, 76], band('acc'), { origin: [0, PAD, 0], rotation: [0, a, 0], hide: ['north'] }); });
+      // two more tanks on the rear shoulders, above the fins
+      for (const s of [-1, 1]) { const q = [s * 41, -41], k = s > 0 ? 'r' : 'l'; cone(b, `l3_foot${k}`, q, PAD + 132, PAD + 144, 7, 12, plate('gun'), { ...q8, hide: ['up'] }); cyl(b, `l3_tank${k}`, q, PAD + 144, PAD + 266, 11.5, drum('foam'), { ...q8, cap: 'none' }); for (const y of [146, 202, 258]) cyl(b, `l3_ring${k}${y}`, q, PAD + y, PAD + y + 7, 12.6, band('bnd'), q8); cone(b, `l3_nose${k}`, q, PAD + 265, PAD + 278, 11.5, 7.5, slope(band('stm', 2), 11.5, 7.5, 8), { ...q8, hide: UD }); b.box(`l3_step${k}`, [q[0] - 8.5, PAD + 278, q[1] - 8.5], [q[0] + 8.5, PAD + 282, q[1] + 8.5], steel('bnd')); for (const y of [150, 262]) b.box(`l3_link${k}${y}`, [-4, PAD + y, -48.5], [4, PAD + y + 6, -40], steel('stm'), { origin: [0, PAD, 0], rotation: [0, -s * 45, 0], hide: ['north', 'south'] }); } for (const a of [45, 135, 225, 315]) b.box(`l3_fin${a}`, [-2.6, PAD + 22, 65], [2.6, PAD + 66, 76], band('acc'), { origin: [0, PAD, 0], rotation: [0, a, 0], hide: ['north'] }); });
   });
 }
 
