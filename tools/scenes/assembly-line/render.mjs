@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Frames of the assembly line. The stage draws at twice the size, magick brings it down.
 //   node tools/scenes/assembly-line/render.mjs <outdir> --size 960x540 [--fps 20] [--theme night|day] [--view wide]
-//        [--camera '{"yaw":20}'] [--times 0,1,2] [--gpu]
+//        [--camera '{"yaw":20}'] [--times 0,1,2] [--from 7.2] [--gpu]
 import { chromium } from 'playwright';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -18,6 +18,6 @@ const pg = await browser.newPage({ viewport: { width: 64, height: 64 } }); pg.on
 await pg.goto(`http://127.0.0.1:${server.address().port}/tools/scenes/assembly-line/stage.html`); await pg.waitForFunction(() => window.LINE);
 const { T } = await pg.evaluate((o) => window.LINE.init(o), { size, ss, theme: opt('theme', 'night'), view: opt('view', 'wide'), camera: JSON.parse(opt('camera', '{}')) });
 const fps = Number(opt('fps', 20)), n = Math.round(T * fps);
-const times = opt('times') ? opt('times').split(',').map(Number) : Array.from({ length: n }, (_, i) => (i / n) * T);
+const times = opt('times') ? opt('times').split(',').map(Number) : Array.from({ length: n }, (_, i) => ((i / n) * T + Number(opt('from', 0))) % T);
 for (const [i, t] of times.entries()) fs.writeFileSync(path.join(out, `f${String(i).padStart(4, '0')}.png`), Buffer.from(await pg.evaluate((a) => window.LINE.frame(a), t), 'base64'));
 await browser.close(); server.close(); console.log(`${times.length} frames in ${out}`);

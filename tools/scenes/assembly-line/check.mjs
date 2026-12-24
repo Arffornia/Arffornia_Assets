@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Proves the assembly line: every arm reaches its points, the cylinders never come apart, items never jump, loop join included, and
-// nothing goes through anything (more than SEAT px, every cube against every cube that moves relative to it).
-//   node tools/scenes/assembly-line/check.mjs [--fps 20]
+// the steel stays cold once it has cooled, and nothing goes through anything (more than SEAT px, every cube against every cube that
+// moves relative to it).
+//   node tools/scenes/assembly-line/check.mjs [--fps 400]
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
@@ -12,8 +13,8 @@ import { solve } from './arm.js';
 const DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../../scenes/assembly-line');
 const load = async (n) => { const j = JSON.parse(fs.readFileSync(path.join(DIR, `${n}.bbmodel`), 'utf8')); return { ...j, textures: [] }; };
 const SEAT = 0.35, CLIP = -15.4;
-const JUMP_FPS = 400; // the longest step allowed is that of the fastest item, 0.65 px here: a coarser clock would let small jumps through
-export async function check({ fps = 20 } = {}) {
+const CLOCK = 400; // the longest step allowed is that of the fastest item, 0.65 px here: a coarser clock would let small jumps through
+export async function check({ fps = CLOCK } = {}) {
   const L = await create(load), out = new Map(), say = (k, v, t, unit = 'px') => { const c = out.get(k); if (!c || v > c.v) out.set(k, { v, t, unit }); };
   // cylinders
   for (const [k, c] of Object.entries(L.C)) for (let t = 0; t < c.period; t += 0.02) { const q = tipAt(c, t); let a; try { a = solve(c.spec, c.len, [q.tip[0] - c.foot[0], q.tip[1], q.tip[2] - c.foot[1]], q.head, q.tilt); } catch (e) { say(`${k}: ${e.message}`, 1, t, ''); continue; }
@@ -23,15 +24,17 @@ export async function check({ fps = 20 } = {}) {
   const still = new Set(['deck', 'feed_iron', 'feed_lid', 'store']), arms = new Set(Object.keys(L.C)), skip = (a, b) => (a.m === b.m && !arms.has(a.m.label)) || (still.has(a.m.label) && still.has(b.m.label));
   const jawOk = (a, b) => /jaw|tool|bit/.test(a.n.name) && /^(iron|ingot)/.test(b.m.label);
   const smoke = /^glow|flame|stream|curtain|^hot|ember|_hot#|_tar#|straw/; const N = Math.round(T * fps);
+  const heat = cubes.filter((q) => q.m.label === 'ingot' && /_(hot|warm)#/.test(q.n.name));
   for (let f = 0; f <= N; f++) {
     const t = f / fps; L.pose(t); const B = [];
+    if (heat.some((q) => shown(q.n))) say('the carried ingot is hot again', 1, t, '');
     for (const q of cubes) { if (smoke.test(q.n.name) || !shown(q.n)) continue; const e = q.n.matrixWorld.elements, ax = [0, 1, 2].map((i) => { const v = new THREE.Vector3(e[i * 4], e[i * 4 + 1], e[i * 4 + 2]); return v.normalize(); }), c = q.c.clone().applyMatrix4(q.n.matrixWorld).multiplyScalar(16), h = q.h.toArray().map((v) => v * 16);
       const r = [0, 1, 2].map((i) => Math.abs(ax[0].getComponent(i)) * h[0] + Math.abs(ax[1].getComponent(i)) * h[1] + Math.abs(ax[2].getComponent(i)) * h[2]); const lo = c.toArray().map((v, i) => v - r[i]), hi = c.toArray().map((v, i) => v + r[i]); if (q.m.under && hi[1] < CLIP) continue; B.push({ q, ax, c, h, lo, hi }); }
     // moving models only: a machine against itself is judged by its own lint
     B.sort((a, b) => a.lo[0] - b.lo[0]);
     for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length && B[j].lo[0] < B[i].hi[0]; j++) { const a = B[i], b = B[j]; if (a.lo[1] >= b.hi[1] || b.lo[1] >= a.hi[1] || a.lo[2] >= b.hi[2] || b.lo[2] >= a.hi[2]) continue; if (skip(a.q, b.q) || eaten(a, b) || eaten(b, a) || (/^pit/.test(a.q.n.name) && b.q.m.under) || (/^pit/.test(b.q.n.name) && a.q.m.under)) continue; if (a.q.m === b.q.m && sameLink(a.q.n, b.q.n)) continue; const d = depth(a, b); const lim = jawOk(a.q, b.q) || jawOk(b.q, a.q) ? 0.6 : SEAT; if (d > lim) say([a, b].map((k) => `${k.q.m.label}:${k.q.n.name}`).sort().join(' x '), d, t); }
   }
-  for (const j of jumps(L, { T, fps: JUMP_FPS, kindOf, gates: GATES })) say(j, 1, 0, '');
+  for (const j of jumps(L, { T, fps: CLOCK, kindOf, gates: GATES })) say(j, 1, 0, '');
   return [...out].sort((a, b) => b[1].v - a[1].v);
 }
 // what a machine swallows is cut at the bottom of its mouth, as the stage draws it
@@ -41,6 +44,6 @@ function sameLink(a, b) { const bone = (n) => { let p = n.parent; while (p && !p
 function depth(a, b) { const d = b.c.clone().sub(a.c); let min = 1e9; const axes = [...a.ax, ...b.ax]; for (const p of a.ax) for (const q of b.ax) { const c = p.clone().cross(q); if (c.lengthSq() > 1e-6) axes.push(c.normalize()); }
   for (const x of axes) { const ra = a.h.reduce((s, h, i) => s + h * Math.abs(a.ax[i].dot(x)), 0), rb = b.h.reduce((s, h, i) => s + h * Math.abs(b.ax[i].dot(x)), 0), o = ra + rb - Math.abs(d.dot(x)); if (o <= 0) return 0; min = Math.min(min, o); } return min; }
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
-  const i = process.argv.indexOf('--fps'); const r = await check({ fps: i > 0 ? Number(process.argv[i + 1]) : 20 });
+  const i = process.argv.indexOf('--fps'); const r = await check({ fps: i > 0 ? Number(process.argv[i + 1]) : undefined });
   for (const [k, { v, t, unit }] of r.slice(0, 60)) console.log(`${v.toFixed(2)} ${unit} at ${t.toFixed(2)} s  ${k}`); console.log(r.length ? `${r.length} problems` : 'the line is clean'); process.exitCode = r.length ? 1 : 0;
 }

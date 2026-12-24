@@ -60,7 +60,7 @@ function clips() {
       { t: INGOT.drop - BEAT - 0.08, ...hatch(13.6) }, { t: INGOT.drop - BEAT + 0.15, ...hatch(13.6) }, { t: 1.15, ...hatch(27), via: true }, { t: 1.9, at: [90, 42, 32], head: 110, tilt: 55, via: true }, { t: 2.6, at: [90, 28, 16], head: 30, tilt: 45, via: true }, { t: 3.3, at: away(I, 9), head: I.head, tilt: I.tilt },
       { t: INGOT.grab - 0.12, at: I.at, head: I.head, tilt: I.tilt }, { t: INGOT.grab + 0.1, at: I.at, head: I.head, tilt: I.tilt }, { t: 4.3, at: away(I, 13), head: I.head, tilt: I.tilt, via: true }, { t: 4.7, at: [98, 40, 22], head: 70, tilt: 62, via: true }, { t: 5.0 - 0.02, at: [102, 41, 31], head: 90, tilt: 85, via: true }] },
     arm3: { spec: LIGHT, model: 'arm_magnet', len: TOOL.magnet, period: T, keys: [
-      { t: 0.05, ...port(10, 2.5), via: true }, { t: 0.6, ...over(1, 36), via: true }, { t: GEAR[1].drop - T - 0.1, ...over(1, top) }, { t: GEAR[1].drop - T + 0.1, ...over(1, top) }, { t: 1.75, ...over(1, 38), via: true }, { t: 3.6, ...port(9) },
+      { t: 0.05, ...port(10, 2.5), via: true }, { t: 0.6, ...over(1, 38), via: true }, { t: GEAR[1].drop - T - 0.1, ...over(1, top) }, { t: GEAR[1].drop - T + 0.1, ...over(1, top) }, { t: 1.75, ...over(1, 38), via: true }, { t: 3.6, ...port(9) },
       { t: GEAR[0].grab - 0.12, ...port(0) }, { t: GEAR[0].grab + 0.08, ...port(0) }, { t: 5.05, ...port(10, 2.5), via: true }, { t: 5.6, ...over(0, 36), via: true }, { t: GEAR[0].drop - 0.1, ...over(0, top) }, { t: GEAR[0].drop + 0.1, ...over(0, top) }, { t: 6.75, ...over(0, 38), via: true }, { t: 8.6, ...port(9) },
       { t: GEAR[1].grab - 0.12, ...port(0) }, { t: GEAR[1].grab + 0.08, ...port(0) }] },
     arm4: { spec: HEAVY, model: 'arm_beam', len: TOOL.beam, period: T, keys: [
@@ -102,12 +102,12 @@ export async function create(load, opts = {}) {
   const several = async (label, name, n) => { const out = []; for (let i = 0; i < n; i++) out.push(await add(`${label}${i}`, name, null, { under: true })); return out; };
   // a machine without the heap that fills its mouth: here the iron falls in for real
   const bare = (name, drop) => { const j = structuredClone(lib[name]); for (const e of j.elements) if (drop.test(e.name)) e.visibility = false; return j; };
-  const only = (name, bone) => { const j = structuredClone(lib[name]); j.outliner = [findBone(j.outliner, bone)]; j.outliner[0].name = 'item'; j.animations = []; return j; };
+  const only = (name, bone, without = /^$/) => { const j = structuredClone(lib[name]), item = findBone(j.outliner, bone); item.name = 'item'; item.children = item.children.filter((c) => !without.test(c.name)); j.outliner = [item]; j.animations = []; return j; };
   const M = {
     deck: await add('deck', 'deck'), smelter: await add('smelter', 'smelter', PLACE.smelter, { json: bare('smelter', /^ore#/) }), assembler: await add('assembler', 'assembler', PLACE.assembler),
     feed_iron: await add('feed_iron', 'feed_iron', PLACE.iron), feed_lid: await add('feed_lid', 'feed_lid', PLACE.lids), store: await add('store', 'store', PLACE.store),
     table1: await add('table1', 'table', PLACE.s1, { under: true }), table3: await add('table3', 'table', PLACE.s3, { under: true }),
-    iron: await add('iron', 'iron'), irons: await several('irons', 'iron', IRON.n), lids: await several('lids', 'lid', LID.n), ingot: await add('ingot', '', null, { json: only('smelter', 'out_item') }), crates: [],
+    iron: await add('iron', 'iron'), irons: await several('irons', 'iron', IRON.n), lids: await several('lids', 'lid', LID.n), ingot: await add('ingot', '', null, { json: only('smelter', 'out_item', /^out_(hot|warm)$/) }), crates: [],
   };
   const gear = only('assembler', 'preview_item_slot_2');
   for (let i = 0; i < 3; i++) M.crates.push({ pallet: await add(`pallet${i}`, 'pallet', null, { under: true }), crate: await add(`crate${i}`, 'crate', null, { under: true }), lid: await add(`lid${i}`, 'lid', null, { under: true }), gears: [await add(`gear${i}a`, '', null, { json: gear, under: true }), await add(`gear${i}b`, '', null, { json: gear, under: true })] });
