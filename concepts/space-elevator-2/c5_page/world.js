@@ -1,11 +1,13 @@
 // The place round the tower: blocky ground, trees, sky, clouds, a few players. Everything reacts to `sky` (0 day, 1 dusk, 2 night).
 import * as THREE from 'three';
+import { BASE, UP } from '../c5_spec.mjs';
 export const hash = (i, j = 0) => { const v = Math.sin(i * 127.1 + j * 311.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
 const tex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { x.fillStyle = fn(i, j); x.fillRect(i, j, 1, 1); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 const pick = (a, i, j) => a[Math.floor(hash(i, j) * a.length)], lam = (o) => new THREE.MeshLambertMaterial(o);
 const vn = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, s = (t) => t * t * (3 - 2 * t), a = hash(i, j), b = hash(i + 1, j), c = hash(i, j + 1), d = hash(i + 1, j + 1); return a + (b - a) * s(u) + (c - a) * s(v) + (a - b - c + d) * s(u) * s(v); };
 const WATER = -2;
 export function heightAt(x, z) {
+  if (BASE === 'fosse' && Math.abs(x) < 13 && Math.abs(z) < 4) return -6;
   const r = Math.hypot(x, z), k = Math.min(1, Math.max(0, (r - 50) / 80)), lake = Math.hypot((x - 74) / 1.25, z + 30), n = vn(x / 52 + 9, z / 52 + 4) * 0.72 + vn(x / 21, z / 21) * 0.28;
   let h = k * (Math.max(0, n - 0.3) * 24) + Math.max(0, (r - 170) / 7) * (0.25 + n); if (lake < 34) h = Math.min(h, -5 + (lake / 34) ** 2 * 5); return Math.floor(h + 0.001);
 }
@@ -41,9 +43,9 @@ const C = (h) => new THREE.Color(h), LOOK = [
   { top: '#26305e', low: '#f0996a', sun: '#ff9d5c', si: 2.1, hs: '#8f98d8', hg: '#6a5048', hi: 1.15, cloud: '#e39a86', ca: 0.8, star: 0.45, sunY: 0.3, haze: 1 },
   { top: '#070a1a', low: '#1b2444', sun: '#8fa8ea', si: 0.62, hs: '#5468a8', hg: '#26283a', hi: 0.62, cloud: '#3c4668', ca: 0.6, star: 1, sunY: 1.05, haze: 0 }];
 export function buildWorld(scene) {
-  scene.add(terrain(), arrival(), ...trees());
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(110, 90), new THREE.MeshPhongMaterial({ color: '#2f63a8', transparent: true, opacity: 0.78, shininess: 90, specular: '#99a6bb', map: tex(32, 32, (i, j) => pick(['#e8f0ff', '#d5e4ff', '#f6faff'], i >> 1, j)) })); water.material.map.repeat.set(26, 22); water.rotation.x = -Math.PI / 2; water.position.set(74, WATER + 0.85, -30); water.receiveShadow = true; scene.add(water);
-  const crew = [['#2f6f7a', 4.2, 21.5, 196], ['#8a4a2a', -4.4, 12.8, 150], ['#5a4a8a', 17, 27, 212]].map(([c, x, z, r]) => { const p = player(c); p.position.set(x, 0, z); p.rotation.y = (r * Math.PI) / 180; scene.add(p); return p; });
+  const land = new THREE.Group(); land.position.y = UP / 16; scene.add(land); land.add(terrain(), arrival(), ...trees());
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(110, 90), new THREE.MeshPhongMaterial({ color: '#2f63a8', transparent: true, opacity: 0.78, shininess: 90, specular: '#99a6bb', map: tex(32, 32, (i, j) => pick(['#e8f0ff', '#d5e4ff', '#f6faff'], i >> 1, j)) })); water.material.map.repeat.set(26, 22); water.rotation.x = -Math.PI / 2; water.position.set(74, WATER + 0.85, -30); water.receiveShadow = true; land.add(water);
+  const crew = [['#2f6f7a', 4.2, 21.5, 196], ['#8a4a2a', -4.4, 12.8, 150], ['#5a4a8a', 17, 27, 212]].map(([c, x, z, r]) => { const p = player(c); p.position.set(x, 0, z); p.rotation.y = (r * Math.PI) / 180; land.add(p); return p; });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1400, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: C('#000') }, low: { value: C('#000') }, sd: { value: new THREE.Vector3() }, sc: { value: C('#fff') }, hz: { value: 0 } }, vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 d; uniform vec3 top, low, sd, sc; uniform float hz; void main(){ vec3 n = normalize(d); float h = pow(clamp(n.y / .55, 0., 1.), .62); vec3 c = mix(low, top, h); vec2 f = normalize(vec2(n.x, n.z)); float g = pow(max(0., dot(f, normalize(sd.xz))), 3.); c = mix(c, vec3(1., .62, .36), hz * g * exp(-max(0., n.y) * 5.) * .75); gl_FragColor = vec4(c, 1.); #include <colorspace_fragment>\n}'.replace('; #include', ';\n#include') })); sky.renderOrder = -10; scene.add(sky);
   const sp = [], sc = []; for (let i = 0; i < 900; i++) { const a = hash(i, 31) * 6.283, e = Math.asin(hash(i, 32) * 0.97 + 0.03); sp.push(Math.sin(a) * Math.cos(e) * 1300, Math.sin(e) * 1300, Math.cos(a) * Math.cos(e) * 1300); const b = 0.4 + 0.6 * hash(i, 33); sc.push(b * 0.92, b * 0.95, b); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3)); const stars = new THREE.Points(sg, new THREE.PointsMaterial({ size: 2.4, sizeAttenuation: false, vertexColors: true, transparent: true, fog: false, depthWrite: false })); stars.renderOrder = -9; scene.add(stars);
