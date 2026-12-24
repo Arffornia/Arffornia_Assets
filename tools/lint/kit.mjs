@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Model } from '../da/kit.mjs';
 import { readPng } from '../pix/png.mjs';
 import { faceUv, hasBlock } from '../pix/blockpart.mjs';
-import { brickAt, PARTS, port, portBox } from '../pix/kit.mjs';
+import { brickAt, BRICKS, PARTS, port, portBox, shades, toneOf } from '../pix/kit.mjs';
 import { PX, TOL, skeleton, poseAt, obbs, aabb, sat, stemOf } from './geom.mjs';
 
 const glob = (pat) => new RegExp(`^${pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
@@ -83,25 +83,26 @@ function checkCutPorts({ json, meta, add, read, parts, sk }) {
   }
 }
 
-// One brick, one colour, on all its faces (K3, K4).
+// One brick, one fired colour on all its faces, in its five shades; mortar where a corner is chipped (K3, K4, R8).
 function checkBrick({ json, meta, add, read, made }) {
   if (!read) return;
   const walls = meta.masonry || [], owned = new Set();
+  const family = (tone) => new Set(shades(tone).map((c) => parseInt(c.slice(1), 16)));
   for (const w of walls) {
-    const seen = new Map(), bad = new Set(), V = [w.from[0], w.to[0], w.from[2], w.to[2]];
+    const mortar = family(BRICKS[w.palette || 'orange'].mortar), seen = new Map(), bad = new Set(), V = [w.from[0], w.to[0], w.from[2], w.to[2]];
     for (const el of json.elements.filter((e) => e.name.startsWith(`${w.name}#`))) {
       owned.add(el.name);
       const a = ((el.rotation?.[1] || 0) * Math.PI) / 180, turn = ([X, Y, Z]) => [X * Math.cos(a) + Z * Math.sin(a), Y, Z * Math.cos(a) - X * Math.sin(a)];
       for (const [face, f] of drawn(el)) {
-        const t = read(f), n = turn(NORMAL[face]);
+        const t = read(f), n = turn(NORMAL[face]), proud = /#p(\d+)_(.+)$/.exec(el.name); // a brick that stands out is one cube
         for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) {
           const p0 = pointOn(face, (x + 0.5) / t.w, (y + 0.5) / t.h, el.from, el.to), q = a ? turn(p0.map((v, i) => v - el.origin[i])).map((v, i) => v + el.origin[i]) : p0;
           const o = [q[0] + n[0] * 0.1, q[2] + n[2] * 0.1]; if (w.hollow && !NORMAL[face][1] && Math.min(o[0] - V[0], V[1] - o[0], o[1] - V[2], V[3] - o[1]) > 0) continue; // the sooty inside of a flue
-          const k = brickAt(w, q, n), id = k.joint ? 'joint' : k.id, col = t.get(x, y); if (!seen.has(id)) seen.set(id, col); else if (seen.get(id) !== col) bad.add(id);
+          const k = proud ? { id: `${proud[1]}:${proud[2]}`, tone: toneOf(w, Number(proud[1]), proud[2]) } : brickAt(w, q, n), id = k.joint ? 'joint' : k.id, col = t.get(x, y); if (!seen.has(id)) seen.set(id, k.joint ? mortar : family(k.tone)); if (!seen.get(id).has(col) && !mortar.has(col)) bad.add(id);
         }
       }
     }
-    if (bad.size) add('brick', `${w.name}: ${bad.size} of ${seen.size - 1} bricks have more than one colour. A brick has one flat colour on all its faces.`, [w.name]);
+    if (bad.size) add('brick', `${w.name}: ${bad.size} of ${seen.size - 1} bricks show a colour that is not theirs. A brick has the shades of one fired colour on all its faces.`, [w.name]);
   }
   // brickwork painted by hand: dark joints every 3 to 5 texels on a red or orange face
   const stems = new Map();
@@ -113,7 +114,7 @@ function checkBrick({ json, meta, add, read, made }) {
     }
   }
   const list = [...stems].filter(([, s]) => s.bricks >= 4), sum = list.reduce((a, [, s]) => [a[0] + s.bricks, a[1] + s.mixed], [0, 0]);
-  if (list.length) add('brick', `brick painted by hand on ${names(list.map(([n]) => n))}: ${Math.round((100 * sum[1]) / sum[0])}% of its ${sum[0]} bricks have several colours, and none turns the corner. Use brick().`, list.map(([n]) => n));
+  if (list.length) add('brick', `brick painted by hand on ${names(list.map(([n]) => n))}: ${Math.round((100 * sum[1]) / sum[0])}% of its ${sum[0]} bricks have several colours. Use brick(): its bricks keep their fired colour round the corners.`, list.map(([n]) => n));
 }
 const names = (list) => `${list.slice(0, 6).join(', ')}${list.length > 6 ? ` (+${list.length - 6})` : ''}`;
 function courses(t) {

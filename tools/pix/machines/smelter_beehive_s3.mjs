@@ -4,7 +4,8 @@
 // the mould rolls under its hood, drops the ingot into the port, and it leaves through the curtain just below.
 import { addRamp, GLOW, hsh, RAMPS } from '../pix.mjs';
 import { blockTexture } from '../blockpart.mjs';
-import { brick, chimney, exitTracks, fallen, fireClips, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, port, rivets, SHOWN } from '../kit.mjs';
+import { bolt } from '../../../concepts/hand-blocks/v3/material.mjs';
+import { arch, brick, chimney, exitTracks, fallen, fireClips, fireTracks, floor, HIDDEN, itemExit, keysOf, metal, port, rivets, SHOWN } from '../kit.mjs';
 
 addRamp('amber', ['#5c1c04', '#b4460c', '#ff8a1e', '#ffc24e', '#fff2c4'], null, { glow: true });
 addRamp('flame', ['#c42e1a', '#d0661c', '#dd7b2a', '#f1a652', '#fad290'], null, { glow: true });
@@ -16,8 +17,8 @@ const L = 6;
 const OUT = { face: 'east', cell: [1, 0], closing: 'curtain', item: { size: [5.6, 2.2, 4.4], metal: ['st', 5], hot: true } };
 const POUR = [0.3, 1.7], ROLL = [2.2, 2.95], DROP = 3.02, BACK = [3.45, 4.4], TRAVEL = 8;
 // [name, y0, y1, half width, corner cut]
-const COURSES = [['dome_1', 21, 27, 15.4, 7.7], ['dome_2', 27, 33, 14.2, 7.1], ['dome_3', 33, 39, 12.4, 6]];
-const CROWN = { from: [-10.2, 39, -10.2], to: [10.2, 45, 10.2], cut: 4.2, palette: 'orange', seed: 9 };
+const COURSES = [['dome_0', 19, 23, 15.7, 7.9], ['dome_1', 23, 27, 15, 7.5], ['dome_2', 27, 31, 14, 7], ['dome_3', 31, 35, 12.6, 6.2]];
+const CROWN = { from: [-10.2, 35, -10.2], to: [10.2, 45, 10.2], cut: 4.2, palette: 'orange', seed: 9 };
 const CORNERS = [[1, 1, 45], [1, -1, 135], [-1, -1, 225], [-1, 1, 315]];
 
 export const meta = {
@@ -42,6 +43,7 @@ export const meta = {
     { a: 'crown#*', b: 'port_ore#*', check: 'overlap', why: 'the ore port is sunk in the crown' },
     { a: 'ore#*', b: 'port_ore#*', check: 'overlap', why: 'the ore lies on the slope of the mouth' },
     { a: 'port_out#*', b: 'drum*', check: 'overlap', why: 'the port stands in the wall' },
+    ...['port_out#*', 'port_fire#*'].map((a) => ({ a, b: 'plinth#*', check: 'overlap', why: 'the foot of the kiln closes round the port' })),
     { a: 'port_out#*', b: 'bench#*', check: 'overlap', why: 'the bench lies on the roof of the port' },
     { a: 'slag_spout', b: 'drum*', check: 'overlap', why: 'the slag notch runs through the wall' },
     { a: 'flue#*', b: '*', check: 'overlap', why: 'the brick flue is built into the kiln and the chimney' },
@@ -67,22 +69,42 @@ export function build(b) {
 
   // ---------------------------------------------------------------- the kiln
   // the walls go round the port blocks
-  brick(b, 'drum', { from: [-16, 3, -16], to: [16, 21, 16], cut: 8, palette: 'orange', seed: 2, openings: [[[-8, 0, 8], [8, 15, 24]], [[8, 0, -8], [24, 15, 8]]] });
-  COURSES.forEach(([name, y0, y1, r, cut], i) => brick(b, name, { from: [-r, y0, -r], to: [r, y1, r], cut, palette: 'orange', seed: 3 + i }));
-  brick(b, 'crown', { ...CROWN, openings: [[[-8, 0, -8], [8, 48, 8]]] });
+  const HOLES = [[[-8, 0, 8], [8, 15, 24]], [[8, 0, -8], [24, 15, 8]]], palette = 'orange';
+  const soot = [[0, 17, 17, 9], [0, 15, -17, 9], [-17, 15, 0, 9], [0, 46, 0, 12]]; // over the fire, the stoke holes and the mouth
+  // no brick stands out where iron or a port lies on the wall
+  const clear = [[[-25, 18.6, -25], [25, 21.2, 25]], [[-25, 26.9, -25], [25, 29.4, 25]], [[8, 3, -10], [25, 28, 11]], [[-9, 3, 15], [16, 20, 25]], [[-9, 3, -19], [9, 30, -13]], [[-19, 3, -6.4], [-15, 19, 6.4]], [[8, 3, -25], [25, 50, -8]]];
+  brick(b, 'plinth', { from: [-16.9, 3, -16.9], to: [16.9, 7, 16.9], cut: 8.9, palette, seed: 14, openings: [...HOLES, [[-9, 0, -20], [9, 9, -12]], [[-20, 0, -5.4], [-12, 9, 5.4]]] });
+  brick(b, 'drum', { from: [-16, 7, -16], to: [16, 19, 16], cut: 8, palette, seed: 2, openings: HOLES, soot, proud: 9, clear });
+  COURSES.forEach(([name, y0, y1, r, cut], i) => brick(b, name, { from: [-r, y0, -r], to: [r, y1, r], cut, palette, seed: 23 + i, soot, proud: 4, clear }));
+  brick(b, 'crown', { ...CROWN, openings: [[[-8, 0, -8], [8, 48, 8]]], soot, proud: 4 });
+  arch(b, 'arch_fire', { at: [0, 16, 16], face: 'south', w: 15.8, h: 2.98, seed: 2 }); arch(b, 'arch_n', { at: [0, 14.7, -16], face: 'north', w: 12, h: 3.4, seed: 3 }); arch(b, 'arch_w', { at: [-16, 14.7, 0], face: 'west', w: 12, h: 3.4, seed: 4 });
   const band = (id, y, r, q, h) => {
     const strap = metal('gm', 3.5, rivets(7)), w = r + 0.5, s = q / Math.SQRT2 + 0.3, m = r - q / 2 + 0.36;
     b.box(`${id}#1`, [-(r - q) - 0.1, y, -w], [r - q + 0.1, y + h, w], strap, { hide: ['east', 'west'] }); b.box(`${id}#2`, [-w, y + 0.01, -(r - q) - 0.1], [w, y + h - 0.01, r - q + 0.1], strap, { hide: ['north', 'south'] });
     CORNERS.forEach(([sx, sz, a], i) => { const o = [sx * m, y, sz * m]; b.box(`${id}#${3 + i}`, [o[0] - s, y + 0.01, o[2] - 2], [o[0] + s, y + h - 0.02, o[2]], strap, { origin: o, rotation: [0, a, 0], hide: ['north', 'east', 'west', 'down'] }); });
   };
   band('hoop_1', 19.2, 16, 8, 1.6);
-  band('hoop_2', 31.3, 14.2, 7.1, 1.5);
+  band('hoop_2', 27.4, 14, 7, 1.5);
 
-  chimney(b, 'chimney', { at: [17, -17], y0: 3, y1: 47.8, w: 7, top: 'crown', from: 'drum', cause: 'fire', bands: 1, seed: 6 });
-  b.box('head_band', [12.6, 38.8, -21.4], [21.4, 40.1, -12.6], metal('gm', 3.5, rivets(4)));
+  chimney(b, 'chimney', { at: [17, -17], y0: 3, y1: 47.8, w: 7, top: 'crown', from: 'drum', cause: 'fire', bands: 1, seed: 6, door: 'north' });
+  b.box('head_band', [12.6, 36.8, -21.4], [21.4, 38.1, -12.6], metal('gm', 3.5, rivets(4)));
   b.box('link_band#1', [11.2, 23.5, -16.5], [12.7, 30.5, -8.5], metal('gm', 3.5, rivets(4)));
   b.box('link_band#2', [9.3, 23.5, -16.5], [10.4, 30.5, -8.5], metal('gm', 3.5, rivets(4)));
   brick(b, 'flue', { from: [8, 24, -16], to: [15, 30, -9], palette: 'orange', seed: 8 });
+
+  // ---------------------------------------------------------------- the back: what the stoker works at
+  const beam = metal('gm', 3.5, (q, f) => { if (f !== 'north') return; for (let y = 3; y < q.h - 2; y += 6) bolt(q, q.w >> 1, y); }), hatch = metal('gm', 4, rivets(3));
+  // buckstays: the iron posts that keep hot brickwork from bulging, held by the two hoops
+  for (const [i, x] of [-8.4, 6].entries()) { b.box(`stay${i}#1`, [x, 3, -17.8], [x + 2.4, 29.4, -16], beam); b.box(`stay${i}#2`, [x - 0.6, 3, -18.6], [x + 3, 5.4, -17.8], hatch); }
+  // the soot door in the shoulder
+  b.box('soot_door#1', [-4.4, 21, -17], [4.4, 27.3, -14.8], hatch);
+  b.box('soot_door#2', [-3.2, 21.8, -17.9], [3.2, 26.5, -17], metal('gm', 2.6, (q, f) => { if (f === 'north') for (const y of [1, 3]) q.shr(1, y, q.w - 2, 1, -2); }));
+  b.box('soot_door#3', [-4, 23.6, -18.6], [-1.8, 24.7, -17.9], metal('br', 5)); for (const [i, y] of [22, 25.2].entries()) b.box(`soot_door#${4 + i}`, [2.4, y, -18.2], [4.8, y + 1.1, -16.9], metal('st', 4));
+  // the bucket the ash is raked into
+  const ash = ramp((x, y, c) => ['rock', hsh(x >> 1, y >> 1, c.seed) < 0.4 ? 1 : 2]);
+  b.box('ash_bucket#1', [-20.9, 2.2, -20.9], [-15.3, 8.4, -15.3], metal('gm', 3, (q, f) => { if (f !== 'up' && f !== 'down') q.shr(0, 2, q.w, 1, 1.4).shr(0, 3, q.w, 1, -1); }), { hide: ['up'] });
+  b.box('ash_bucket#2', [-21.4, 8.4, -21.4], [-14.8, 9.5, -14.8], metal('gm', 4.4, (q, f) => { if (f === 'up') q.shr(1, 1, q.w - 2, q.h - 2, -3); }));
+  b.box('ash', [-20.2, 9.4, -20.2], [-16, 10.4, -16], ash);
 
   // ---------------------------------------------------------------- ore in the mouth
   const oreFace = (level) => ramp((x, y, c) => { const h = hsh(x >> 1, y >> 1, c.seed); return h < 0.3 ? ['rock', c.face === 'up' ? 3 : 2] : ['ore', level + (c.face === 'up' ? 1 : 0) + (h > 0.8 ? 1 : 0)]; });

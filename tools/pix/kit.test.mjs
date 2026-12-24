@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Model } from '../da/kit.mjs';
 import { lintModel } from '../lint/checks.mjs';
-import { brick, brickAt, BRICKS, chimney, exitTracks, fallen, fireTracks, floor, itemExit, port, PORTS } from './kit.mjs';
+import { arch, brick, brickAt, BRICKS, chimney, exitTracks, fallen, fireTracks, floor, itemExit, port, PORTS, shades } from './kit.mjs';
 
+const fired = ({ id, tone }) => ({ id, tone });
 const model = () => new Model('t', { kind: 'machine', status: 'concept', texelsPerBlock: 16, footprint: [3, 3], height: 3 });
 
 for (const kind of Object.keys(PORTS)) for (const face of ['north', 'south', 'east', 'west']) test(`a ${kind} port facing ${face} is drawn and declared`, () => {
@@ -19,18 +20,37 @@ for (const kind of Object.keys(PORTS)) for (const face of ['north', 'south', 'ea
 test('a brick keeps its colour from one face to the next around a corner', () => {
   const wall = { from: [0, 0, 0], to: [20, 30, 14] };
 
-  for (let row = 0; row < 10; row++) {
-    const y = 30 - row * 3 - 0.5, south = brickAt(wall, [19.5, y, 14], [0, 0, 1]), east = brickAt(wall, [20, y, 13.5], [1, 0, 0]);
-    assert.deepEqual(south, east);
+  for (let row = 0; row < 7; row++) {
+    const y = 30 - row * 4 - 0.5, south = brickAt(wall, [19.5, y, 14], [0, 0, 1]), east = brickAt(wall, [20, y, 13.5], [1, 0, 0]);
+    assert.deepEqual(fired(south), fired(east));
   }
 });
 
-test('a brick has one colour of its palette and nothing else', () => {
-  const wall = { from: [0, 0, 0], to: [30, 30, 30], palette: 'red' }, colours = new Map();
+test('a brick has the five shades of one fired colour and mortar where it is chipped', () => {
+  const wall = { from: [0, 0, 0], to: [30, 30, 30], palette: 'red' }, tones = new Map(), mortar = shades(BRICKS.red.mortar);
 
-  for (let x = 0.5; x < 30; x++) for (let y = 0.5; y < 30; y++) { const q = brickAt(wall, [x, y, 30], [0, 0, 1]); if (q.joint) continue; assert.equal(colours.get(q.id) ?? q.colour, q.colour); colours.set(q.id, q.colour); }
+  for (let x = 0.5; x < 30; x++) for (let y = 0.5; y < 30; y++) { const q = brickAt(wall, [x, y, 30], [0, 0, 1]); if (q.joint) continue; assert.equal(tones.get(q.id) ?? q.tone, q.tone); tones.set(q.id, q.tone); assert.ok([...shades(q.tone), ...mortar].includes(q.colour)); }
 
-  assert.ok(new Set(colours.values()).size >= 4 && [...colours.values()].every((c) => BRICKS.red.tones.some(([, t]) => t === c)));
+  assert.ok(new Set(tones.values()).size >= 4 && [...tones.values()].every((c) => BRICKS.red.tones.some(([, t]) => t === c)));
+});
+test('a brick is lit on its upper row and shaded on its lower one', () => {
+  const wall = { from: [0, 0, 0], to: [30, 30, 30] }, light = (c) => [1, 3, 5].reduce((s, i) => s + parseInt(c.slice(i, i + 2), 16), 0), sum = [0, 0, 0];
+
+  for (let x = 0.5; x < 30; x++) for (let row = 0; row < 7; row++) for (let j = 0; j < 3; j++) sum[j] += light(brickAt(wall, [x, 29.5 - row * 4 - j, 30], [0, 0, 1]).colour);
+
+  assert.ok(sum[0] > sum[1] && sum[1] > sum[2]);
+});
+test('bricks that stand out keep clear of openings, bands and corners', () => {
+  const b = model(), hole = [[-8, 3, 0], [8, 16, 20]], band = [[-20, 18, -20], [20, 21, 20]]; floor(b, 'floor'); brick(b, 'wall', { from: [-15, 3, -15], to: [15, 27, 15], openings: [hole], clear: [band], proud: 12 });
+  const out = b.build().bbmodel.elements.filter((e) => e.name.startsWith('wall#p')), meets = (e, [f, t]) => [0, 1, 2].every((k) => e.from[k] < t[k] && e.to[k] > f[k]);
+
+  assert.ok(out.length > 4 && out.length <= 12); assert.ok(out.every((e) => !meets(e, hole) && !meets(e, band)));
+  assert.deepEqual(errors(b), []);
+});
+test('an arch over an opening passes the lint', () => {
+  const b = model(); floor(b, 'floor'); brick(b, 'wall', { from: [-15, 3, -15], to: [15, 27, 15] }); arch(b, 'over', { at: [0, 14, 15], face: 'south', w: 12 });
+
+  assert.deepEqual(errors(b), []);
 });
 
 test('a part let go covers more ground in each new tenth of a second', () => {
@@ -50,7 +70,7 @@ test('the item of an exit is either hidden or at its full size', () => {
 test('a brick turns every corner of a wall with cut corners', () => {
   const wall = { from: [0, 0, 0], to: [24, 30, 24], cut: 6 };
 
-  for (let row = 0; row < 10; row++) { const y = 30 - row * 3 - 0.5; assert.deepEqual(brickAt(wall, [24, y, 6.2], [1, 0, 0]), brickAt(wall, [23.8, y, 5.8], [Math.SQRT1_2, 0, -Math.SQRT1_2])); }
+  for (let row = 0; row < 7; row++) { const y = 30 - row * 4 - 0.5; assert.deepEqual(fired(brickAt(wall, [24, y, 6.2], [1, 0, 0])), fired(brickAt(wall, [23.8, y, 5.8], [Math.SQRT1_2, 0, -Math.SQRT1_2]))); }
 });
 
 test('cut corners that leave too short a side are refused', () => {
@@ -121,8 +141,8 @@ for (const [x, z] of [[2, 14], [14, 2], [2.9, 14], [1, 1]]) test(`a wall of ${x}
 test('a brick turns every corner of the thinnest walls accepted', () => {
   for (const [x, z] of [[3, 14], [14, 3], [3, 3], [3.4, 9]]) {
     const wall = { from: [0, 0, 0], to: [x, 30, z] }; wallOf(x, z)();
-    for (let row = 0; row < 10; row++) for (const [X, Z, nx, nz] of [[x, z, 1, 1], [0, z, -1, 1], [x, 0, 1, -1], [0, 0, -1, -1]]) {
-      const y = 30 - row * 3 - 0.5; assert.deepEqual(brickAt(wall, [X - nx * 0.1, y, Z], [0, 0, nz]), brickAt(wall, [X, y, Z - nz * 0.1], [nx, 0, 0]));
+    for (let row = 0; row < 7; row++) for (const [X, Z, nx, nz] of [[x, z, 1, 1], [0, z, -1, 1], [x, 0, 1, -1], [0, 0, -1, -1]]) {
+      const y = 30 - row * 4 - 0.5; assert.deepEqual(fired(brickAt(wall, [X - nx * 0.1, y, Z], [0, 0, nz])), fired(brickAt(wall, [X, y, Z - nz * 0.1], [nx, 0, 0])));
     }
   }
 });
@@ -151,7 +171,7 @@ test('a chimney too short for its door is refused', () => {
   assert.throws(() => stackOf({ y1: 20, door: 'south' }), /too short for a door/);
 });
 test('a chimney without room for a band above its door has no band and no waiver for one', () => {
-  const json = stackOf({ y1: 26, door: 'south' });
+  const json = stackOf({ y1: 28, door: 'south' });
 
   assert.ok(!json.elements.some((e) => e.name.startsWith('c_band')) && !(json.arffornia.lint?.allow || []).some((w) => w.a === 'c_band*'));
 });

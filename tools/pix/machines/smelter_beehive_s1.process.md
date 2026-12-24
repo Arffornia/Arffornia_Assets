@@ -63,3 +63,15 @@ The kiln's lower wall and crown go round three port blocks: `brick()` with `open
 the chute (`item.hot`).
 
 Export it with `node tools/pix/geckolib.mjs smelter_beehive_s3 --name smelter --prune`.
+
+### Brick and back (2026-12-24, owner's point R8, waits for the owner)
+
+| Part | Why it is there |
+|---|---|
+| `plinth`, four stepped rings `dome_0` to `dome_3`, bricks that stand out | the wall has relief of its own, in the game's light too, which casts no shadow |
+| `arch_fire`, `arch_n`, `arch_w` | bricks on edge carry the wall over each opening |
+| `stay0`, `stay1` | iron posts hold the hot wall between the two hoops |
+| `soot_door`, the chimney's cleaning door | where the soot of the dome and of the flue is taken out |
+| `ash_bucket` | what the stoker rakes out of the back stoke hole |
+
+No bone, clip or port changed.

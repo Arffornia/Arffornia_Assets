@@ -44,11 +44,11 @@ test('the ore that lies behind the port called ore, and a shelf beside it, are p
 
   assert.deepEqual(check(json, 'copy'), []);
 });
-test('a brick with a second colour is refused', () => {
+test('a brick with a colour of another brick is refused', () => {
   const json = example(), tex = json.textures[0], img = readPng(Buffer.from(tex.source.slice(22), 'base64')), [x, y] = json.elements.find((e) => e.name === 'hearth#1').faces.south?.uv || [], data = new Uint8Array(img.data);
   data.set([9, 9, 9, 255], (y * img.w + x) * 4); tex.source = `data:image/png;base64,${png(img.w, img.h, data).toString('base64')}`;
 
-  assert.match(check(json, 'brick').join(), /hearth: 1 of \d+ bricks have more than one colour/);
+  assert.match(check(json, 'brick').join(), /hearth: 1 of \d+ bricks show a colour that is not theirs/);
 });
 test('a machine without a floor of the kit is refused', () => {
   const json = small((b) => b.box('plinth', [-16, 0, -16], [16, 3, 16], metal()));

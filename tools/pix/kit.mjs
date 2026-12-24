@@ -72,14 +72,17 @@ export function framed(b, face, at) {
 }
 
 // ------------------------------------------------------------------ brick
-// Owner, 2026-12-23 (K3, K4): the brick of the Assembler's chimney, one colour per brick on all its faces, no speckles.
-// A brick is 5 x 2 texels with a joint of 1. Colours: [share, colour]; the joint is the last entry.
+// Owner, 2026-12-23 (K3, K4): bricks of several colours, a dark brick is dark on all its faces, no black dots. 2026-12-24 (R8):
+// flat bricks look too simple and have no relief. So a brick has one fired colour in five shades, lit from above, and the
+// mortar under it lies in its shadow. A brick is 7 x 3 texels with a joint of 1: three rows are the fewest that hold a lit
+// edge, a body and a shaded foot. Tones: [share, colour].
 export const BRICKS = {
-  orange: { joint: '#3a1a10', tones: [[30, '#b25c36'], [24, '#a04e2f'], [18, '#c26c42'], [12, '#8a4027'], [12, '#dc9468'], [7, '#6b3f33']] },
-  red: { joint: '#2c1310', tones: [[30, '#93392a'], [24, '#a5462f'], [18, '#7f3024'], [12, '#b85a3d'], [8, '#c97b57'], [8, '#5e3029']] },
-  fire: { joint: '#4a3524', tones: [[32, '#c9a571'], [26, '#b99160'], [18, '#d8ba87'], [12, '#a67c50'], [6, '#e6d0a4'], [6, '#80603f']] },
+  orange: { mortar: '#6b4736', tones: [[30, '#b25c36'], [24, '#a04e2f'], [18, '#c26c42'], [12, '#8a4027'], [12, '#dc9468'], [7, '#6b3f33']] },
+  red: { mortar: '#5c3a30', tones: [[30, '#93392a'], [24, '#a5462f'], [18, '#7f3024'], [12, '#b85a3d'], [8, '#c97b57'], [8, '#5e3029']] },
+  arch: { mortar: '#6b4736', tones: [[34, '#ab774f'], [30, '#9b6844'], [20, '#b78660'], [16, '#87583a']] },
+  fire: { mortar: '#7a6048', tones: [[32, '#c9a571'], [26, '#b99160'], [18, '#d8ba87'], [12, '#a67c50'], [6, '#e6d0a4'], [6, '#80603f']] },
 };
-const LONG = 5, SHORT = 2, PITCH = 6, COURSE = 3;
+const LONG = 7, SHORT = 3, PITCH = LONG + 1, COURSE = 4;
 // Corners of a wall seen from above, counter-clockwise from the south-west, with cut corners if asked.
 const outline = ({ from: [x0, , z0], to: [x1, , z1], cut = 0 }) => (cut
   ? [[x0 + cut, z1], [x1 - cut, z1], [x1, z1 - cut], [x1, z0 + cut], [x1 - cut, z0], [x0 + cut, z0], [x0, z0 + cut], [x0, z1 - cut]]
@@ -100,32 +103,56 @@ const halves = (len, a, z, shift) => { const half = Math.max(1, Math.ceil((len -
 const split = (start, mid, k) => { const n = Math.max(1, Math.round((mid + 1) / PITCH)); return Array.from({ length: n }, (_, i) => [start + Math.round((i * (mid + 1)) / n), `${k}.${i}`]); };
 const key = (s) => { let h = 11; for (const c of s) h = (h * 33 + c.charCodeAt(0)) | 0; return h & 0xffff; };
 
-// The brick under point p of wall w, seen from `normal`: { id, colour } or { joint }. The lint uses it too.
+// The brick under point p of wall w, seen from `normal`: { id, tone, colour } or { joint, colour }. The lint uses it too.
 export function brickAt(w, p, normal) {
   const V = outline(w), n = V.length, up = normal[1] > 0.5, down = normal[1] < -0.5, whole = (v) => Math.max(1, Math.round(v));
   const edges = V.map((v, k) => { const q = V[(k + 1) % n], len = Math.hypot(q[0] - v[0], q[1] - v[1]), d = [(q[0] - v[0]) / len, (q[1] - v[1]) / len]; return { k, len, d, u: (p[0] - v[0]) * d[0] + (p[2] - v[1]) * d[1], in: (p[0] - v[0]) * d[1] - (p[2] - v[1]) * d[0], out: [-d[1], d[0]] }; });
-  const height = whole(w.to[1] - w.from[1]), row = up ? 0 : down ? Math.floor((height - 1) / COURSE) : Math.min(height - 1, Math.floor(w.to[1] - p[1])), course = up || down ? row : Math.floor(row / COURSE), joint = { joint: true, colour: BRICKS[w.palette || 'orange'].joint };
-  const name = (id) => ({ id: `${course}:${id}`, colour: toneOf(w, course, id) });
-  if (!up && !down && row % COURSE === COURSE - 1) return joint;
+  const height = whole(w.to[1] - w.from[1]), row = up ? 0 : down ? Math.floor((height - 1) / COURSE) : Math.min(height - 1, Math.max(0, Math.floor(w.to[1] - p[1]))), course = up || down ? row : Math.floor(row / COURSE), j = up || down ? 0 : row - course * COURSE;
+  const joint = (deep) => ({ joint: true, colour: jointOf(w, p, deep) });
+  const name = (id, i, len) => { const tone = toneOf(w, course, id); return { id: `${course}:${id}`, tone, colour: shadeOf(w, p, tone, (q) => hsh(key(id), course, (w.seed || 0) + 40 + q), up ? 'up' : down ? 'down' : 'side', i, len, j) || jointOf(w, p, false) }; };
+  if (!up && !down && j === COURSE - 1) return joint(true);
   let e;
   if (up || down) {
     e = edges.reduce((a, q) => (Math.abs(q.in) < Math.abs(a.in) ? q : a));
     const depth = Math.floor(Math.abs(e.in));
-    if (depth === SHORT + 1) return joint;
-    if (depth > SHORT + 1) { const r = Math.floor((p[2] + 400) / COURSE), x = Math.floor(p[0] + 400 + (r % 2 ? COURSE : 0)); return Math.floor(p[2] + 400) % COURSE === 2 || x % PITCH === LONG ? joint : name(`i${r}.${Math.floor(x / PITCH)}`); }
+    if (depth === SHORT + 1) return joint(false);
+    if (depth > SHORT + 1) { const r = Math.floor((p[2] + 400) / (SHORT + 1)), x = Math.floor(p[0] + 400 + (r % 2 ? COURSE : 0)); return Math.floor(p[2] + 400) % (SHORT + 1) === SHORT || x % PITCH === LONG ? joint(false) : name(`i${r}.${Math.floor(x / PITCH)}`, x % PITCH, LONG); }
   } else e = edges.reduce((a, q) => (q.out[0] * -normal[0] + q.out[1] * -normal[2] > a.out[0] * -normal[0] + a.out[1] * -normal[2] ? a : q));
-  const L = whole(e.len), u = Math.max(0, Math.min(L - 1, Math.floor((e.u / e.len) * L))), bricks = courseOf(e.k, n, L, course), i = bricks.findLastIndex(([s]) => s <= u);
-  if (i < bricks.length - 1 && bricks[i + 1][0] === u + 1) return joint;
+  const L = whole(e.len), u = Math.max(0, Math.min(L - 1, Math.floor((e.u / e.len) * L))), bricks = courseOf(e.k, n, L, course), i = bricks.findLastIndex(([s]) => s <= u), end = i < bricks.length - 1 ? bricks[i + 1][0] - 1 : L;
+  if (u === end) return joint(false);
   let id = bricks[i][1];
   // a brick right across the next edge is one brick for both its corners
   if (id[0] === 'c') { const c = parseInt(id.slice(1), 10), span = (q) => { const g = edges[(q + n) % n]; return courseOf(g.k, n, whole(g.len), course).length === 1; }; id = span(c) ? `c${c}` : span(c - 1) ? `c${(c - 1 + n) % n}` : `c${c}`; }
-  return name(id);
+  return name(id, u - bricks[i][0], end - bricks[i][0]);
 }
-function toneOf(w, course, id) {
+export function toneOf(w, course, id) {
   const { tones } = BRICKS[w.palette || 'orange'], total = tones.reduce((s, [q]) => s + q, 0);
   let r = hsh(key(id), course, (w.seed || 0) + 3) * total;
   for (const [q, c] of tones) { if (r < q) return c; r -= q; }
   return tones[0][1];
+}
+// Five shades of one fired colour, darkest first: shadows lean to violet, lights to yellow.
+const RAMP5 = [[0.52, 0.48, 0.55], [0.76, 0.72, 0.77], [1, 1, 1], [1.17, 1.17, 1.1], [1.33, 1.33, 1.18]];
+export const shades = (tone) => RAMP5.map((m) => `#${hexRgb(tone).map((v, i) => Math.min(255, Math.round(v * m[i])).toString(16).padStart(2, '0')).join('')}`);
+// how black the smoke or the fire left the wall at p: 0 to 1. w.soot: [[x, y, z, radius], ...]
+const sootAt = (w, p) => (w.soot || []).reduce((a, [x, y, z, r]) => Math.max(a, 1 - Math.hypot(p[0] - x, (p[1] - y) * (p[1] > y ? 0.6 : 1.4), p[2] - z) / r), 0);
+const patch = (p, s) => hsh(Math.floor((p[0] + p[2] + 200) / 2), Math.floor((p[1] + 200) / 2), s);
+const jointOf = (w, p, deep) => shades(BRICKS[w.palette || 'orange'].mortar)[deep ? (patch(p, 71) < 0.4 ? 1 : 0) : sootAt(w, p) > 0.4 ? 0 : 2];
+// The light on one brick: a lit upper edge, a body, a shaded foot and right end; then what makes it one brick among others:
+// a corner knocked off (null: the mortar shows), a dent, a scuff, a crack. Marks are two texels or more, never dots.
+function shadeOf(w, p, tone, r, side, i, len, j) {
+  let k = side === 'up' ? 3 : side === 'down' ? 0 : 3 - j;
+  if (side === 'side') {
+    const from = 1 + Math.floor(r(5) * (len - 4)), mark = len > 4 ? r(3) : 1;
+    if (i === len - 1 && len > 3 && k > 1 && j > 0) k -= 1;
+    if (j === 0 && r(1) < 0.45 && i < 2 + r(2) * 2) k = 4;
+    if (mark < 0.16) { if (j === 0 && (r(4) < 0.5 ? len - 1 - i : i) < 2) return null; }
+    else if (mark < 0.4) { if (j === 1 && i >= from && i < from + 3) k = 1; }
+    else if (mark < 0.55) { if (j === 1 && i >= from && i < from + 3) k = 3; }
+    else if (mark < 0.62 && len > 5 && i === from + 1 + (j > 1 ? 1 : 0)) k = 0;
+  }
+  const s = sootAt(w, p); if (s > 0) { if (patch(p, 77) < s * 1.3) k -= 1; if (patch(p, 78) < s * 0.9 - 0.2) k -= 1; }
+  return shades(tone)[Math.max(0, k)];
 }
 // where a texel of a (turned) cube is in the model, and where its face looks
 export function texelWorld(c, x, y, el) {
@@ -154,13 +181,31 @@ function buried(list, i) {
     return !left.some(([p, q]) => q[u] - p[u] > 0.03 && q[v] - p[v] > 0.03);
   }).map(([f]) => f);
 }
-// a mass of brick. o: from, to, cut (size of the cut corners), palette, seed, hide (world faces), openings [[from, to], ...]:
+// Bricks that stand out of the wall, one cube each, painted as the brick they are. o.proud: how many; o.clear: [[from, to], ...]
+// where none may stand (bands, frames, ports)
+function proud(b, name, o, wall) {
+  const V = outline(o), all = [], H = o.to[1] - o.from[1], out = 1;
+  V.forEach((v, k) => {
+    const q = V[(k + 1) % V.length], len = Math.hypot(q[0] - v[0], q[1] - v[1]), d = [(q[0] - v[0]) / len, (q[1] - v[1]) / len]; if (Math.abs(d[0] * d[1]) > 1e-6) return;
+    const L = Math.round(len); for (let c = 0; (c + 1) * COURSE - 1 <= H; c++) { const list = courseOf(k, V.length, L, c); list.forEach(([s, id], i) => { if (id[0] === 'c') return; const e = i < list.length - 1 ? list[i + 1][0] - 1 : L; all.push({ k, c, id, s, e, v, d, n: [-d[1], d[0]], r: hsh(key(id), c, (o.seed || 0) + 90) }); }); }
+  });
+  const taken = []; let n = 0;
+  for (const q of all.sort((x, y) => x.r - y.r)) {
+    if (n >= o.proud) break; const y1 = o.to[1] - q.c * COURSE, y0 = y1 - (COURSE - 1), at = (u, t) => [q.v[0] + q.d[0] * u + q.n[0] * t, q.v[1] + q.d[1] * u + q.n[1] * t], P = at(q.s, 0), Q = at(q.e, out);
+    const f = [Math.min(P[0], Q[0]), y0, Math.min(P[1], Q[1])], t = [Math.max(P[0], Q[0]), y1, Math.max(P[1], Q[1])], hits = ([a, z]) => [0, 1, 2].every((i) => a[i] < t[i] + 0.4 && z[i] > f[i] - 0.4);
+    if ([...(o.clear || []), ...(o.openings || [])].some(hits) || taken.some(([k, c, s]) => k === q.k && Math.abs(c - q.c) < 2 && Math.abs(s - q.s) < 9)) continue;
+    taken.push([q.k, q.c, q.s]); n++;
+    const face = faceOf([q.n[0], 0, q.n[1]].map((x) => Math.round(x))), back = faceOf([-q.n[0], 0, -q.n[1]].map((x) => Math.round(x))), tone = toneOf(wall, q.c, q.id), m = shades(tone);
+    b.box(`${name}#p${q.c}_${q.id}`, f, t, { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const [pt] = texelWorld(c, x, y, { from: f, to: t }), g = c.face === face ? brickAt(wall, pt, [q.n[0], 0, q.n[1]]) : null; c.put(x, y, hexRgb(g ? (g.joint ? tone : g.colour) : m[c.face === 'up' ? 4 : c.face === 'down' ? 0 : 1])); } } }, { hide: [back] });
+  }
+}
+// a mass of brick. o: from, to, cut (size of the cut corners), palette, seed, soot, proud, clear, hide (world faces), openings [[from, to], ...]:
 // boxes left empty, for the cells of the ports a wall is built round
 export const brick = define('brick', (b, name, o) => {
   if (o.cut && Math.min(o.cut * Math.SQRT2, o.to[0] - o.from[0] - 2 * o.cut, o.to[2] - o.from[2] - 2 * o.cut) < 3) throw new Error(`${name}: cut ${o.cut} leaves a side under 3 px, too short for a brick to turn the corner`);
   if (!o.cut && Math.min(o.to[0] - o.from[0], o.to[2] - o.from[2]) < 3 - 1e-6) throw new Error(`${name}: a wall under 3 px is too thin for a brick to turn its corners`);
   const { from: [x0, y0, z0], to: [x1, y1, z1], cut = 0 } = o, hide = o.hide || ['down'], wall = { ...o, name };
-  push(b, 'masonry', wall);
+  push(b, 'masonry', wall); if (o.proud) proud(b, name, o, wall);
   const put = (n, from, to, more = {}) => { const el = { from, to, ...more }; b.box(`${name}#${n}`, from, to, { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, hexRgb(brickAt(wall, ...texelWorld(c, x, y, el)).colour)); } }, { ...more, hide: [...hide, ...(more.hide || [])] }); };
   if (o.hollow) { // a flue: four walls round a real hole, sooty inside
     const t = o.hollow, w = (n, from, to, f) => { const el = { from, to }; b.box(`${name}#${n}`, from, to, { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, c.face === f ? rgb(`gm:${y < 2 ? 0.8 : 0}`) : hexRgb(brickAt(wall, ...texelWorld(c, x, y, el)).colour)); } }, { hide: [...hide, ...(n > 2 ? ['north', 'south'] : [])] }); };
@@ -182,6 +227,20 @@ export const brick = define('brick', (b, name, o) => {
   put(1, [x0 + cut, y0, z0], [x1 - cut, y1, z1], { hide: ['east', 'west'] });
   put(2, [x0, y0, z0 + cut], [x1, y1 - 0.01, z1 - cut], { hide: ['north', 'south'] });
   [[x1 - cut, z1 - cut, 45], [x1 - cut, z0 + cut, 135], [x0 + cut, z0 + cut, 225], [x0 + cut, z1 - cut, 315]].forEach(([x, z, a], i) => put(3 + i, [x - s, y0, z - s], [x + s, y1 - 0.02, z + s], { origin: [x, y0, z], rotation: [0, a, 0], hide: ['north', 'east', 'west'] }));
+});
+
+// A flat arch of bricks on edge over an opening, with a keystone. o: at (middle of its foot, on the wall), face, w, h (3), palette, seed, soot
+export const arch = define('arch', (b, name, o) => {
+  const f = framed(b, o.face, o.at), { w, h = 3, palette = 'arch', seed = 1 } = o, key = 2;
+  const stones = (n) => ({ paint(c) {
+    for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+      const k = n === 3 ? 90 : Math.floor(x / 3), tone = toneOf({ palette, seed }, n, `s${k}`), m = shades(tone), side = c.face !== 'up' && c.face !== 'down';
+      const lv = n === 3 ? (c.face === 'up' ? 4 : c.face === 'down' ? 0 : y === 0 ? 4 : y >= c.h - 1 ? 1 : x === c.w - 1 ? 2 : 3) : c.face === 'up' ? 3 : c.face === 'down' ? 0 : y === 0 ? 3 : y === c.h - 1 ? 1 : 2;
+      c.put(x, y, hexRgb(n < 3 && c.w > 3 && x % 3 === 2 ? shades(BRICKS[palette].mortar)[side ? 1 : 2] : m[lv]));
+    }
+  } });
+  f.box(`${name}#1`, [-w / 2, 0, -0.4], [-key, h, 0.8], stones(1), { hide: ['north'] }); f.box(`${name}#2`, [key, 0, -0.4], [w / 2, h, 0.8], stones(2), { hide: ['north'] });
+  f.box(`${name}#3`, [-key, -0.5, -0.4], [key, h + 0.6, 1.2], stones(3), { hide: ['north'] });
 });
 
 // ------------------------------------------------------------------ ports: the very blocks the player places (K2)
@@ -563,12 +622,12 @@ export const lampTracks = (name, L, lit) => { const on = (t) => lit.some(([a, z]
 // o: at [x, z], y0, y1 (top of the head), w (8), palette, top 'crown' | 'cowl' | 'pot', door (face of the cleaning door),
 // from (what it empties), cause (the fire: a port or a bone), foot (default true: a wider base course), when [[t0, t1], ...] if the fire is not lit all the time
 export const chimney = define('chimney', (b, name, o) => {
-  const { at: [x, z], y0, y1, w = 8, palette = 'orange', top = 'crown' } = o, sq = (g, a, c) => ({ from: [x - w / 2 - g, a, z - w / 2 - g], to: [x + w / 2 + g, c, z + w / 2 + g] }), H = { crown: 7.8, cowl: 9.4, pot: 8 }[top], yb = y1 - H, seed = o.seed || 1;
+  const { at: [x, z], y0, y1, w = 8, palette = 'orange', top = 'crown' } = o, sq = (g, a, c) => ({ from: [x - w / 2 - g, a, z - w / 2 - g], to: [x + w / 2 + g, c, z + w / 2 + g] }), H = { crown: 9.8, cowl: 9.4, pot: 8 }[top], yb = y1 - H, seed = o.seed || 1, black = [[x, y1, z, 15]];
   if (!H) throw new Error(`${name}: no chimney top called ${top}`);
   const box = (id, { from, to }, mat, more) => b.box(`${name}_${id}`, from, to, mat, more), ringOf = (id, g, t, a, c, mat, inner = mat) => { const { from: [X0, , Z0], to: [X1, , Z1] } = sq(g, a, c); let n = 0; const p = (f, q, side) => b.box(`${name}_${id}#${++n}`, f, q, { paint: (k) => (k.face === side ? inner : mat).paint(k) }); p([X0, a, Z1 - t], [X1, c, Z1], 'north'); p([X0, a, Z0], [X1, c, Z0 + t], 'south'); p([X0, a, Z0 + t], [X0 + t, c, Z1 - t], 'east'); p([X1 - t, a, Z0 + t], [X1, c, Z1 - t], 'west'); };
   const base = o.foot === false ? y0 : y0 + 6;
   if (base > y0) { brick(b, `${name}_foot`, { ...sq(1.5, y0, base - 0.8), palette, seed: seed + 1 }); box('sill', sq(2, base - 0.8, base + 0.4), metal('gm', 3.5, rivets(4))); }
-  brick(b, `${name}_body`, { ...sq(0, base + (base > y0 ? 0.4 : 0), yb), palette, seed });
+  brick(b, `${name}_body`, { ...sq(0, base + (base > y0 ? 0.4 : 0), yb), palette, seed, soot: black });
   const strap = metal('gm', 3.5, rivets(4)), tall = yb - base, DOOR = 8; let bands = o.bands ?? Math.max(0, Math.round(tall / 16) - 0), low = base;
   if (o.door && tall < DOOR + 0.5) throw new Error(`${name}: ${tall.toFixed(1)} px of brickwork is too short for a door (at least ${DOOR + 0.5})`);
   // a band has the depth of the door: when the first one would cross it, all of them share the wall above the door
@@ -579,9 +638,9 @@ export const chimney = define('chimney', (b, name, o) => {
   const soot = metal('gm', 0.6), t = w / 2 - 2;
   let mouth = y1;
   if (top === 'crown') { // the brick steps out twice, then a stone ring
-    brick(b, `${name}_step1`, { ...sq(1, yb, yb + 3), palette, seed: seed + 2, hide: [] });
-    brick(b, `${name}_step2`, { ...sq(2, yb + 3, yb + 6), palette, seed: seed + 3, hollow: t + 2, hide: [] });
-    box('hole', sq(0.2 - t, yb + 3, yb + 3.4), dark); ringOf('rim', 2.6, t + 1.3, yb + 6, y1, metal('stone', 2.4), soot);
+    brick(b, `${name}_step1`, { ...sq(1, yb, yb + 4), palette, seed: seed + 2, soot: black, hide: [] });
+    brick(b, `${name}_step2`, { ...sq(2, yb + 4, yb + 8), palette, seed: seed + 3, soot: black, hollow: t + 2, hide: [] });
+    box('hole', sq(0.2 - t, yb + 4, yb + 4.4), dark); ringOf('rim', 2.6, t + 1.3, yb + 8, y1, metal('stone', 2.4), soot);
   } else if (top === 'cowl') { // an iron collar, four legs and a lid: rain stays out, smoke leaves on the sides
     box('collar#1', sq(0.9, yb, yb + 1.4), metal('gm', 4, rivets(3))); ringOf('collar_top', 0.5, 1.4, yb + 1.4, yb + 3, metal('st', 3), soot); box('hole', sq(-0.9, yb + 1.4, yb + 1.7), dark);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.box(`${name}_leg${sx}${sz}`, [x + sx * (w / 2 - 0.3) - 0.8, yb + 3, z + sz * (w / 2 - 0.3) - 0.8], [x + sx * (w / 2 - 0.3) + 0.8, yb + 6, z + sz * (w / 2 - 0.3) + 0.8], metal('gm', 4));
