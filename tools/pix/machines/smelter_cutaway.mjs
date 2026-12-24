@@ -20,7 +20,7 @@ export const meta = {
 // [name, y0, y1, half width, corner cut, half width of the hollow, seed], the courses of the world model
 const COURSES = [['drum', 3, 21, 16, 8, 11, 2], ['dome_1', 21, 27, 15.4, 7.7, 10.5, 23], ['dome_2', 27, 33, 14.2, 7.1, 9.7, 24], ['dome_3', 33, 39, 12.4, 6, 8.4, 25]];
 const HOOPS = [[19.2, 16, 8, 1.6], [31.3, 14.2, 7.1, 1.5]];
-const REDRAWN = /^(plinth|drum|dome_\d|hoop_\d|arch_\w+)#/, FRONT = /^(port_fire|fire_|slag|hot_)/, MADE = /^(out_item|out_hot|out_warm|out_pusher)/;
+const REDRAWN = /^(plinth|drum|dome_\d|hoop_\d|arch_\w+)#/, FRONT = /^(port_fire|fire_|slag|hot_|heat_)/, MADE = /^(out_item|out_hot|out_warm|out_pusher)/;
 
 const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const paint = (pick) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const p = pick(x, y, c), colour = Array.isArray(p) && typeof p[0] === 'string' ? hexRgb(RAMPS[p[0]][Math.max(0, Math.min(4, p[1]))]) : p; c.put(x, y, colour); } } });
@@ -119,10 +119,10 @@ export function build(b, P) {
   for (const [name, at] of Object.entries(LOC)) b.group(name, at, () => {});
 
   // ---------------------------------------------------------------- clips the screen samples at its own clock
-  const L = 6, kept = (tracks) => Object.fromEntries(Object.entries(tracks).filter(([n]) => ['stream', 'ingot_hot', 'mould', 'out_curtain'].includes(n)));
+  const L = 6, kept = (tracks) => Object.fromEntries(Object.entries(tracks).filter(([n]) => ['stream', 'ingot_hot', 'mould', 'out_curtain', 'ore_belt', 'ore_ride', 'tap_valve_wheel'].includes(n)));
   const flicker = { scale: Array.from({ length: L * 4 + 1 }, (_, q) => [q / 4, [1, q % (L * 4) ? 0.8 + 0.32 * hsh(q, 3, 7) : 1, 1]]) };
   const pouring = { scale: [[0, SHOWN], [1.8, SHOWN], [2, HIDDEN], [L - 0.2, HIDDEN], [L, SHOWN]] };
-  const off = { scale: [[0, HIDDEN], [1, HIDDEN]] };
+  const off = { scale: [[0, HIDDEN], [1, HIDDEN]] }, still = { rotation: [[0, [0, 0, 0]], [1, [0, 0, 0]]] };
   b.anim('working', L, { ...kept(clips.working), flames: flicker, run: pouring, shell_front: { scale: [[0, HIDDEN], [L, HIDDEN]] }, crust: { scale: [[0, HIDDEN], [L, HIDDEN]] } });
-  b.anim('idle', 1, { heat_needle: clips.idle.heat_needle, stream: off, ingot_hot: off, run: off, shell_front: off, mould: { position: [[0, [0, 0, 0]], [1, [0, 0, 0]]] } });
+  b.anim('idle', 1, { out_curtain: still, tap_valve_wheel: still, stream: off, ingot_hot: off, run: off, shell_front: off, mould: { position: [[0, [0, 0, 0]], [1, [0, 0, 0]]] } });
 }
