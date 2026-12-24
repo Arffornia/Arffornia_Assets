@@ -6,6 +6,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
 OUT=${OUT:-$ROOT/out/assembly-line}
 F=$OUT/frames
+ROOM=${ROOM-atelier} # the room round the line for the site and the launcher; ROOM= builds them without one
 declare -A PAGE=([night]=161017 [day]=f5eef1) PANEL=([night]=1a1422 [maquette]=ece6f5)
 START=${START:-7.2} # videos start here and it is their poster: every machine works, one crate is being filled and one is closed
 
@@ -15,6 +16,7 @@ frames() { # <name> <view> <WxH, half the written size> <theme> <fps> [render.mj
   rm -rf "${F:?}/$1"
   node "$HERE/render.mjs" "$F/$1" --view "$2" --size "$3" --theme "$4" --fps "$5" ${GPU:+--gpu} "${@:6}"
 }
+room() { [ -z "$ROOM" ] || printf -- '--room %s --page #%s' "$ROOM" "$1"; } # <page colour>
 # <frames> <fps> <page colour> <WxH> <out> <encoder options>: the loop on the colour of the page it sits in
 video() {
   ffmpeg -loglevel error -y -framerate "$2" -i "$F/$1/f%04d.png" -f lavfi -i "color=c=0x$3:s=$4:r=$2" \
@@ -30,7 +32,7 @@ still() { # <frames> <page colour> <WxH> <out>
 hero() { # Arffornia_Website public/images/hero/line/
   for theme in night day; do
     local dir=$OUT/website/line bg=${PAGE[$theme]}; [ "$theme" = day ] && dir=$dir/day; mkdir -p "$dir"
-    frames "hero-$theme" hero 1920x800 "$theme" 15 --from "$START"; frames "tall-$theme" tall 624x480 "$theme" 15 --from "$START"
+    frames "hero-$theme" hero 1920x800 "$theme" 15 --from "$START" $(room "$bg"); frames "tall-$theme" tall 624x480 "$theme" 15 --from "$START" $(room "$bg")
     for s in 3840x1600 2560x1066 1920x800; do video "hero-$theme" 15 "$bg" $s "$dir/wide-${s%x*}.webm" "${AV1[@]}"; video "hero-$theme" 15 "$bg" $s "$dir/wide-${s%x*}.mp4" "${H264[@]}"; still "hero-$theme" "$bg" $s "$dir/wide-${s%x*}.webp"; done
     for s in 1248x960 832x640; do video "tall-$theme" 15 "$bg" $s "$dir/tall-${s%x*}.webm" "${AV1[@]}"; video "tall-$theme" 15 "$bg" $s "$dir/tall-${s%x*}.mp4" "${H264[@]}"; still "tall-$theme" "$bg" $s "$dir/tall-${s%x*}.webp"; done
   done
@@ -38,7 +40,7 @@ hero() { # Arffornia_Website public/images/hero/line/
 launcher() { # Arffornia_Launcher src/renderer/src/assets/hero/line*: above the news, which starts at 70 % of the window
   mkdir -p "$OUT/launcher"
   for theme in night day; do local name=line; [ "$theme" = day ] && name=line-day
-    frames "launcher-$theme" launcher 1920x800 "$theme" 15 --from "$START"; video "launcher-$theme" 15 "${PAGE[$theme]}" 1920x800 "$OUT/launcher/$name.mp4" "${H264[@]}"; still "launcher-$theme" "${PAGE[$theme]}" 1920x800 "$OUT/launcher/$name.webp"; done
+    frames "launcher-$theme" launcher 1920x800 "$theme" 15 --from "$START" $(room "${PAGE[$theme]}"); video "launcher-$theme" 15 "${PAGE[$theme]}" 1920x800 "$OUT/launcher/$name.mp4" "${H264[@]}"; still "launcher-$theme" "${PAGE[$theme]}" 1920x800 "$OUT/launcher/$name.webp"; done
 }
 login() { # keycloak-theme-arffornia src/login/assets/da/
   mkdir -p "$OUT/login"
@@ -47,8 +49,8 @@ login() { # keycloak-theme-arffornia src/login/assets/da/
 }
 splash() { # Arffornia_Launcher src/renderer/splash/
   mkdir -p "$OUT/splash"
-  frames splash splash 854x480 night 20 --from "$START"; video splash 20 0b1116 1708x960 "$OUT/splash/line.webm" "${AV1[@]}"; still splash 0b1116 1708x960 "$OUT/splash/line.webp"
-  for card in smelter assembler crates; do frames "card-$card" "card_$card" 320x136 night 20 --from "$START"; video "card-$card" 20 0b1116 640x272 "$OUT/splash/$card.webm" "${AV1[@]}" -crf 46; still "card-$card" 0b1116 640x272 "$OUT/splash/$card.webp"; done
+  frames splash splash 854x480 night 20 --from "$START" $(room 0b1116); video splash 20 0b1116 1708x960 "$OUT/splash/line.webm" "${AV1[@]}"; still splash 0b1116 1708x960 "$OUT/splash/line.webp"
+  for card in smelter assembler crates; do frames "card-$card" "card_$card" 320x136 night 20 --from "$START" $(room 0b1116); video "card-$card" 20 0b1116 640x272 "$OUT/splash/$card.webm" "${AV1[@]}" -crf 46; still "card-$card" 0b1116 640x272 "$OUT/splash/$card.webp"; done
 }
 banner() { # Arffornia/docs profile/line.<theme>.webp: a sheet of 10 columns, read by scripts/profile_banner.py
   mkdir -p "$OUT/banner"

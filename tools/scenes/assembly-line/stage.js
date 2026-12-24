@@ -2,8 +2,13 @@
 // No glow and no bloom (owner's rule): fire, hot metal and sparks are plain bright texels.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildModel } from '../../../render/bbmodel.js';
+import { DECK } from './layout.js';
+import { ROOM, ROOMS } from './rooms.js';
 import { create, smelt, T } from './scene.js';
 
+// quiet: the room pales between these two parts of the width, since the page writes over the left side, and at the foot if the
+// third number is 1. The line itself is never touched.
 // yaw 0 looks at the front, target and height in blocks; offset moves the picture right and down, in blocks
 const MID = [9.7, 1.6, 2.2];
 export const VIEWS = {
@@ -11,9 +16,9 @@ export const VIEWS = {
   early: { yaw: 27, pitch: 31, target: MID, height: 22, offset: [0, -4.2] },
   splash: { yaw: 27, pitch: 31, target: MID, height: 21.6, offset: [4.3, -1.7] },
   title: { yaw: 40, pitch: 30, target: MID, height: 23, offset: [-8.4, 3.8] },
-  launcher: { yaw: 36, pitch: 31, target: MID, height: 22.2, offset: [11.2, -3.2] },
-  hero: { yaw: 36, pitch: 31, target: MID, height: 17, offset: [7.1, -1.3] },
-  tall: { yaw: 40, pitch: 31, target: MID, height: 17, offset: [0, -1.4] },
+  launcher: { yaw: 36, pitch: 31, target: MID, height: 22.2, offset: [11.2, -3.2], quiet: [0.3, 0.45, 0] },
+  hero: { yaw: 36, pitch: 31, target: MID, height: 17, offset: [7.1, -1.3], quiet: [0.4, 0.56, 1] },
+  tall: { yaw: 40, pitch: 31, target: MID, height: 17, offset: [0, -1.4], quiet: [-1, 0, 1] },
   login: { yaw: 52, pitch: 31, target: MID, height: 25, offset: [-0.4, -1.8] },
   banner: { yaw: 27, pitch: 29, target: MID, height: 16, offset: [-0.2, 0.5] },
   // close-ups for the launcher's "Did you know?" card
@@ -22,14 +27,14 @@ export const VIEWS = {
   card_crates: { yaw: -12, pitch: 32, target: [13.8, 1.3, 3.8], height: 3.9 },
 };
 const THEMES = {
-  night: { sky: '#aebfd6', ground: '#4a3d36', hemi: 1.5, key: '#ffeedb', keyI: 3.0, rim: '#7fb0e8', rimI: 1.1, smoke: '#8d8a88', steam: '#dfe5ea' },
-  day: { sky: '#eef4fb', ground: '#8f857a', hemi: 2.3, key: '#fff1dc', keyI: 3.3, rim: '#cfe2f7', rimI: 0.7, smoke: '#8f8b88', steam: '#c3ccd6' },
+  night: { sky: '#aebfd6', ground: '#4a3d36', hemi: 1.5, key: '#ffeedb', keyI: 3.0, rim: '#7fb0e8', rimI: 1.1, left: [12, 30], quiet: 0.45, smoke: '#8d8a88', steam: '#dfe5ea' },
+  day: { sky: '#eef4fb', ground: '#8f857a', hemi: 2.3, key: '#fff1dc', keyI: 3.3, rim: '#cfe2f7', rimI: 0.7, left: [7, 23], quiet: 0.85, smoke: '#8f8b88', steam: '#c3ccd6' },
 };
 const hash = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }, mod = (v, m) => ((v % m) + m) % m;
 let R, scene, cam, L, fx, theme;
 
 async function init(o) {
-  const [w, h] = o.size, ss = o.ss || 2; theme = THEMES[o.theme || 'night'];
+  const [w, h] = o.size, ss = o.ss || 2, look = ROOMS[o.room]; theme = { ...THEMES[o.theme || 'night'], ...look?.[o.theme || 'night'] };
   R = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: true });
   R.setPixelRatio(1); R.setSize(w * ss, h * ss, false); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.localClippingEnabled = true; R.toneMapping = THREE.NoToneMapping;
   scene = new THREE.Scene(); const cache = new Map();
@@ -39,13 +44,43 @@ async function init(o) {
   for (const m of L.all) m.root.traverse((n) => { if (!n.isMesh) return; const lit = /flame|^glow|stream|^hot|ember|coals|out_hot|hearth_glow/.test(n.name); n.material = [].concat(n.material).map((q) => { const c = lit ? new THREE.MeshBasicMaterial({ map: q.map }) : q.clone(); if (m.under) { c.clippingPlanes = [pit]; c.clipShadows = true; } return c; }); if (lit) n.castShadow = false; });
   // what a machine swallows is cut at its mouth, along y or along z
   for (const m of [L.M.iron, L.M.ingot]) { m.plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e3); m.root.traverse((n) => { if (n.isMesh) for (const q of n.material) q.clippingPlanes = [m.plane]; }); }
-  merge(L.root); scene.add(new THREE.HemisphereLight(theme.sky, theme.ground, theme.hemi));
-  const c = new THREE.Vector3(MID[0], 0, MID[2]), key = new THREE.DirectionalLight(theme.key, theme.keyI); key.position.set(c.x - 9, 16, c.z + 13); key.target.position.copy(c); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02; Object.assign(key.shadow.camera, { left: -14, right: 14, top: 11, bottom: -11, near: 0.5, far: 60 }); scene.add(key, key.target);
+  merge(L.root); if (look) await room(load, `${o.room}_${o.theme || 'night'}`, look, o.page || '#161017', VIEWS[o.view || 'wide'].quiet || [-1, 0, 0], [w * ss, h * ss]); scene.add(new THREE.HemisphereLight(theme.sky, theme.ground, theme.hemi));
+  const c = new THREE.Vector3(MID[0], 0, MID[2]), key = new THREE.DirectionalLight(theme.key, theme.keyI); key.position.set(c.x - 9, 16, c.z + 13); key.target.position.copy(c); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02; Object.assign(key.shadow.camera, look ? { left: -18, right: 18, top: 14, bottom: -14, near: 0.5, far: 60 } : { left: -14, right: 14, top: 11, bottom: -11, near: 0.5, far: 60 }); scene.add(key, key.target);
   const rim = new THREE.DirectionalLight(theme.rim, theme.rimI); rim.position.set(c.x + 14, 7, c.z - 8); scene.add(rim, rim.target); rim.target.position.copy(c);
   const V = { ...VIEWS[o.view || 'wide'], ...o.camera }, yaw = V.yaw * Math.PI / 180, pitch = V.pitch * Math.PI / 180, H = V.height, W = H * w / h, tgt = new THREE.Vector3(...V.target);
   cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 200); cam.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(60).add(tgt); cam.lookAt(tgt);
   const [sx, sy] = [(V.offset || [0, 0])[0], (V.offset || [0, 0])[1]]; cam.left -= sx; cam.right -= sx; cam.top += sy; cam.bottom += sy; cam.updateProjectionMatrix();
   effects(); R.compile(scene, cam); return { T };
+}
+// the room round the line. It never moves, so it costs the video one picture. `page` is the colour of the page it melts into
+async function room(load, name, look, page, quiet, size) {
+  const g = new THREE.Group(), add = async (n, at = [0, 0, 0]) => { const m = await buildModel(await load(n), { emissive: false, material: { roughness: 0.95, metalness: 0 } }); m.root.position.set(...at.map((v) => v / 16)); g.add(m.root); return m.root; };
+  await add(`room_${name}`); for (const [x, z] of look.stock) await add('store', [x, ROOM.floor, z]);
+  g.traverse((n) => {
+    if (!n.isMesh) return; const lit = /^glow|^pane/.test(n.name), wide = /^(back|side|floor|far|foot|cap|pillarz|pillar_z|pier_z|w?[xz]\d|sill|ring|pz|grate|lamp_z)/.test(n.name);
+    n.material = [].concat(n.material).map((q) => melt(lit ? new THREE.MeshBasicMaterial({ map: q.map, color: n.name.startsWith('pane') ? theme.pane : '#ffffff' }) : Object.assign(q.clone(), { color: new THREE.Color(theme.room) }), look.fade, page, quiet, size)); n.castShadow = !lit && !wide; n.receiveShadow = !lit;
+  });
+  merge(g); scene.add(g);
+  for (const [at, colour, power, reach] of look.lamps) { const l = new THREE.PointLight(colour, power * (theme.lamps ?? 1), reach, 2); l.position.set(...at.map((v) => v / 16)); scene.add(l); }
+}
+// Darker where two surfaces meet, then the room goes into the page colour towards the roof and far to the left, under the title
+function melt(m, [low, high], page, quiet, size) {
+  const [near, far] = theme.left;
+  const c = new THREE.Color(page).convertLinearToSRGB(), box = (a, b, z0, z1) => `vec4(${[a, b, z0, z1].map((v) => (v / 16).toFixed(3)).join(',')})`;
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uPage = { value: new THREE.Vector3(c.r, c.g, c.b) };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoom;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoom = (modelMatrix * vec4(position, 1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vRoom; uniform vec3 uPage;
+float gap(vec4 b) { return length(max(max(b.xz - vRoom.xz, vRoom.xz - b.yw), 0.0)); }
+float meet(float d) { return 1.0 - 0.5 * exp(-max(d, 0.0) / 0.55); }`).replace('#include <color_fragment>', `#include <color_fragment>
+float up = vRoom.y - ${(ROOM.floor / 16).toFixed(3)}, dx = vRoom.x - ${(ROOM.x / 16).toFixed(3)}, dz = vRoom.z - ${(ROOM.z / 16).toFixed(3)};
+if (up < 0.02) diffuseColor.rgb *= meet(min(gap(${box(DECK.x0, DECK.step[0], DECK.z0, DECK.step[1])}), gap(${box(DECK.step[0], DECK.x1, DECK.z0, DECK.z1)}))) * meet(dx) * meet(abs(dz)); else diffuseColor.rgb *= meet(up) * (dz < 0.05 ? meet(dx) : 1.0) * (dx < 0.05 ? meet(dz) : 1.0);`).replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+gl_FragColor.rgb = mix(gl_FragColor.rgb, uPage, max(smoothstep(${low.toFixed(1)}, ${high.toFixed(1)}, up), smoothstep(${near.toFixed(1)}, ${far.toFixed(1)}, vRoom.z)));
+vec2 at = gl_FragCoord.xy / vec2(${size.map((v) => v.toFixed(1)).join(', ')});
+gl_FragColor.rgb = mix(gl_FragColor.rgb, uPage, ${theme.quiet} * max(1.0 - smoothstep(${quiet[0].toFixed(2)}, ${quiet[1].toFixed(2)}, at.x), ${quiet[2].toFixed(1)} * (1.0 - smoothstep(0.08, 0.24, at.y))));`);
+  };
+  m.customProgramCacheKey = () => `melt${low}${high}`; return m;
 }
 // one draw call per bone and material instead of six per cube: the frames come out many times faster
 function merge(root) {
@@ -54,7 +89,7 @@ function merge(root) {
     const buckets = new Map();
     for (const c of p.children.filter((n) => n.isMesh)) {
       c.updateMatrix(); const mats = c.material, geo = c.geometry, groups = geo.groups.length ? geo.groups : [{ start: 0, count: geo.index.count, materialIndex: 0 }];
-      for (const g of groups) { const q = mats[g.materialIndex] || mats[0]; if (!q || q.visible === false) continue; const key = [q.type, q.map?.uuid, q.side, q.transparent, q.alphaTest, c.castShadow, c.receiveShadow].join(); const part = geo.clone(); part.setIndex([...geo.index.array.slice(g.start, g.start + g.count)]); part.clearGroups(); part.applyMatrix4(c.matrix); if (!buckets.has(key)) buckets.set(key, { q, c, parts: [] }); buckets.get(key).parts.push(part); }
+      for (const g of groups) { const q = mats[g.materialIndex] || mats[0]; if (!q || q.visible === false) continue; const key = [q.type, q.map?.uuid, q.color?.getHex(), q.side, q.transparent, q.alphaTest, c.castShadow, c.receiveShadow].join(); const part = geo.clone(); part.setIndex([...geo.index.array.slice(g.start, g.start + g.count)]); part.clearGroups(); part.applyMatrix4(c.matrix); if (!buckets.has(key)) buckets.set(key, { q, c, parts: [] }); buckets.get(key).parts.push(part); }
       p.remove(c);
     }
     for (const { q, c, parts } of buckets.values()) { const m = new THREE.Mesh(mergeGeometries(parts), q); m.castShadow = c.castShadow; m.receiveShadow = c.receiveShadow; p.add(m); }
