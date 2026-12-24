@@ -30,7 +30,7 @@ export const VIEWS = {
 };
 const THEMES = {
   night: { sky: '#aebfd6', ground: '#4a3d36', hemi: 1.5, key: '#ffeedb', keyI: 3.0, rim: '#7fb0e8', rimI: 1.1, left: [12, 30], quiet: 0.45, smoke: '#8d8a88', steam: '#dfe5ea' },
-  day: { sky: '#eef4fb', ground: '#8f857a', hemi: 2.3, key: '#fff1dc', keyI: 3.3, rim: '#cfe2f7', rimI: 0.7, left: [7, 23], quiet: 0.85, smoke: '#8f8b88', steam: '#c3ccd6' },
+  day: { sky: '#f4f1ea', ground: '#a88f70', hemi: 1.75, key: '#ffedcf', keyI: 3.9, rim: '#dfe6ee', rimI: 0.5, left: [7, 23], quiet: 0.85, smoke: '#8f857a', steam: '#cfc9c0' },
 };
 const hash = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }, mod = (v, m) => ((v % m) + m) % m;
 let R, scene, cam, L, fx, theme;
@@ -42,12 +42,12 @@ async function init(o) {
   R.setPixelRatio(1); R.setSize(w * ss, h * ss, false); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.localClippingEnabled = true; R.toneMapping = THREE.NoToneMapping;
   scene = new THREE.Scene(); const cache = new Map();
   const load = async (n) => { if (!cache.has(n)) cache.set(n, await (await fetch(new URL(`../../../scenes/assembly-line/${n}.bbmodel`, import.meta.url))).json()); return cache.get(n); };
-  L = await create(load, { material: { roughness: 0.85, metalness: 0 } }); scene.add(L.root);
+  L = await create(load, { day: o.theme === 'day', material: { roughness: 0.85, metalness: 0 } }); scene.add(L.root);
   const pit = new THREE.Plane(new THREE.Vector3(0, 1, 0), 15.4 / 16);
   for (const m of L.all) m.root.traverse((n) => { if (!n.isMesh) return; const lit = /flame|^glow|stream|^hot|ember|coals|out_hot|hearth_glow/.test(n.name); n.material = [].concat(n.material).map((q) => { const c = lit ? new THREE.MeshBasicMaterial({ map: q.map }) : q.clone(); if (m.under) { c.clippingPlanes = [pit]; c.clipShadows = true; } return c; }); if (lit) n.castShadow = false; });
   // what a machine swallows is cut at its mouth, along y or along z
   for (const m of [L.M.iron, L.M.ingot]) { m.plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 1e3); m.root.traverse((n) => { if (n.isMesh) for (const q of n.material) q.clippingPlanes = [m.plane]; }); }
-  merge(L.root); if (look) await room(load, `${o.room}_${o.theme || 'night'}`, look, o.page || (o.theme === 'day' ? '#f5eef1' : '#161017'), VIEWS[o.view || 'wide'].quiet || [-1, 0, 0], [w * ss, h * ss]); scene.add(new THREE.HemisphereLight(theme.sky, theme.ground, theme.hemi));
+  merge(L.root); if (look) await room(load, `${o.room}_${o.theme || 'night'}`, look, o.page || (o.theme === 'day' ? '#f0e4d0' : '#161017'), VIEWS[o.view || 'wide'].quiet || [-1, 0, 0], [w * ss, h * ss]); scene.add(new THREE.HemisphereLight(theme.sky, theme.ground, theme.hemi));
   const c = new THREE.Vector3(MID[0], 0, MID[2]), key = new THREE.DirectionalLight(theme.key, theme.keyI); key.position.set(c.x - 9, 16, c.z + 13); key.target.position.copy(c); key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0005; key.shadow.normalBias = 0.02; Object.assign(key.shadow.camera, look ? { left: -18, right: 18, top: 14, bottom: -14, near: 0.5, far: 60 } : { left: -14, right: 14, top: 11, bottom: -11, near: 0.5, far: 60 }); scene.add(key, key.target);
   const rim = new THREE.DirectionalLight(theme.rim, theme.rimI); rim.position.set(c.x + 14, 7, c.z - 8); scene.add(rim, rim.target); rim.target.position.copy(c);
   const V = { ...VIEWS[o.view || 'wide'], ...o.camera }, yaw = V.yaw * Math.PI / 180, pitch = V.pitch * Math.PI / 180, H = V.height, W = H * w / h, tgt = new THREE.Vector3(...V.target);

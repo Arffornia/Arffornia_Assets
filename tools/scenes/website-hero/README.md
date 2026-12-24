@@ -18,7 +18,8 @@ leaves a chest in a claw rides the belt and is picked again exactly where the be
 item model as the belt, square to the world, so nothing changes at a hand-off.
 
 Each scene is lit two ways: `night` for the site's dark theme (dark brick room, lamp light) and `day` for the light
-theme (a daylit room of light blocks with windows, warm light, the page's light colour around it and darker smoke).
+theme (a daylit room of warm stone and wood with windows, shadows cast by the sun, no lamp glow, and the page's light colour,
+`--ui-bg` of the site's `theme.css`, around it).
 Only the room blocks and the lighting differ (`day` in `SCENES`, `THEMES` in `factory.js`); the machines, arms,
 items and camera are the same. Open `scene.html?...&theme=day` to see the day room.
 

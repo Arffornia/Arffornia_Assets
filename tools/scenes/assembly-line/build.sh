@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Every file each place needs, into out/assembly-line/ (not in git: docs/SPEC.md D3 keeps video out of the repo).
-# Usage: tools/scenes/assembly-line/build.sh [hero] [launcher] [login] [splash] [banner] [game]   (all by default; CHROME_PATH on NixOS)
+# Usage: tools/scenes/assembly-line/build.sh [hero] [launcher] [login] [splash] [banner] [game]   (all by default; CHROME_PATH on NixOS; THEMES=day for the light loops of the site and launcher only)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
 OUT=${OUT:-$ROOT/out/assembly-line}
 F=$OUT/frames
 ROOM=${ROOM-atelier} # the room round the line for the site, the launcher and the login page; ROOM= builds them without one
-declare -A PAGE=([night]=161017 [day]=f5eef1)
+declare -A PAGE=([night]=161017 [day]=f0e4d0)
 # A room weighs more than an empty page: these keep each file within 20 % of the line alone (crf for videos, quality for pictures)
 declare -A Q=()
 GOP=150 WEBP=()
@@ -46,7 +46,7 @@ still() { # <frames> <page colour> <WxH> <out>
 }
 
 hero() { # Arffornia_Website public/images/hero/line/
-  for theme in night day; do
+  for theme in ${THEMES:-night day}; do
     local dir=$OUT/website/line bg=${PAGE[$theme]}; [ "$theme" = day ] && dir=$dir/day; mkdir -p "$dir"
     frames "hero-$theme" hero 1920x800 "$theme" 15 --from "$START" $(room "$bg"); frames "tall-$theme" tall 624x480 "$theme" 15 --from "$START" $(room "$bg")
     for s in 3840x1600 2560x1066 1920x800; do video "hero-$theme" 15 "$bg" $s "$dir/wide-${s%x*}.webm" "${AV1[@]}"; video "hero-$theme" 15 "$bg" $s "$dir/wide-${s%x*}.mp4" "${H264[@]}"; still "hero-$theme" "$bg" $s "$dir/wide-${s%x*}.webp"; done
@@ -55,7 +55,7 @@ hero() { # Arffornia_Website public/images/hero/line/
 }
 launcher() { # Arffornia_Launcher src/renderer/src/assets/hero/line*: above the news, which starts at 70 % of the window
   mkdir -p "$OUT/launcher"
-  for theme in night day; do local name=line; [ "$theme" = day ] && name=line-day
+  for theme in ${THEMES:-night day}; do local name=line; [ "$theme" = day ] && name=line-day
     frames "launcher-$theme" launcher 1920x800 "$theme" 15 --from "$START" $(room "${PAGE[$theme]}"); video "launcher-$theme" 15 "${PAGE[$theme]}" 1920x800 "$OUT/launcher/$name.mp4" "${H264[@]}"; still "launcher-$theme" "${PAGE[$theme]}" 1920x800 "$OUT/launcher/$name.webp"; done
 }
 login() { # keycloak-theme-arffornia src/login/assets/da/
