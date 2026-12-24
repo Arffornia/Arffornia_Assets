@@ -38,7 +38,8 @@ Open a model live: serve the repo root (`npx serve .`) and visit
 - [Art direction research: 5 machines × 3 directions + the synthesis](docs/DA.md) (round 1, rejected: see the pipeline)
 - [Concept-to-model pipeline: concept images first, then Blockbench](docs/PIPELINE.md) and its tools in `tools/concepts/`
 - [Website hero pipeline](tools/scenes/website-hero/README.md) and the approved site design, direction 6 (`docs/website/`)
-- Concepts: `concepts/<direction>/<machine>/` (generated, lint-gated, not shipped)
+- Concepts: `concepts/<direction>/<machine>/` (lint-gated). The game's models are here too: `concepts/pix/`
+  (`smelter_beehive_s3`, `assembler`, `space_elevator`) and `concepts/hand-blocks/`.
 - Models: `models/` (the six tier 0–3 machine mocks from the loading-screen previews: Miner,
   Smelter, Constructor, Foundry, Assembler, Space Elevator)
 
