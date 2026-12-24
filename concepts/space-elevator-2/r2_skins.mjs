@@ -15,8 +15,6 @@ const DRAW = {
   gauge(d, x, y, w) { const X = x + (w >> 1) - 4; d.art(X, y + 4, ['.kkkkkk.', 'kwwwwwwk', 'kwwwwrwk', 'kwwwrwwk', 'kwwkwwgk', 'kwgwwggk', '.kkkkkk.'], { k: ['gun', 1], w: ['pnt', 4], r: ['bnd', 2], g: ['oxy', 3] }); },
   dent(d, x, y, w, r) { d.relief(x + 3, y + 3, w - 6, 10, r, 1, false); } };
 // `mix` puts another metal on a share of the plates; `plan` lists what a plate may carry, one in `rare`
-// quarters of two metals, turned at every joint: seen from far the roll of the ship can be read
-export const checker = (a, b, h = 48) => ({ paint(c) { const q = ((sideOf(c, 8) + 1) >> 1) % 2, put = c.put.bind(c), row = (y) => Math.floor((c.y1 - y - 0.5) / h) % 2; b.paint(c); a.paint(Object.create(c, { put: { value: (x, y, ...v) => { if ((row(y) + q) % 2) put(x, y, ...v); } } })); } });
 export const blocks = (ramp, o = {}) => mkc((d, c) => {
   const S = o.sides || 8, k0 = o.k ?? 2, i = sideOf(c, S) % 4, cs = o.s || 16;
   if (!d.side) { d.fill((x, y) => [ramp, x % 16 === 0 || y % 16 === 0 ? 0 : x % 16 === 1 || y % 16 === 1 ? 3 : dice(x >> 1, y, 5) < 0.2 ? k0 - 1 : k0]); return; }
@@ -32,9 +30,11 @@ export const blocks = (ramp, o = {}) => mkc((d, c) => {
 export const worn = (m, metal = 'iro') => mk2((d, c) => { m.paint(c); if (!d.side) return; for (let y = 0; y < c.h; y += 16) for (let x = 0; x < c.w; x += 16) { const q = dice(x, y + (c.y1 | 0), c.w); if (q > 0.4) continue; const X = Math.min(c.w - 4, x + (q > 0.2 ? 0 : 11)), hx = P.RAMPS[metal]; for (const [a, b, k] of [[0, 0, 3], [1, 0, 3], [2, 0, 2], [0, 1, 3], [1, 1, 1], [0, 2, 1]]) if (X + a < c.w && y + b < c.h) c.put(q > 0.2 ? X + a : X + 3 - a, y + b, rgb(hx[k])); } });
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mk2 = (fn) => ({ paint(c) { fn({ side: c.face !== 'up' && c.face !== 'down' }, c); } });
-// ribbed insulation of the big tank: courses that swell and sink, a strap every two blocks
-export const foamRib = (ramp) => mkc((d, c) => { const i = sideOf(c, 8) % 2; d.fill((x, y) => { if (!d.side) return [ramp, 2]; const h = up(c, y), v = 7 - wrap(h, 8), row = Math.floor(h / 8), g = dice((x + row * 3) >> 2, y, i); if (wrap(h, 64) > 61) return ['slt', wrap(h, 64) === 63 ? 4 : 1]; if (x === 0) return [ramp, 3]; if (x === d.w - 1) return [ramp, 1]; const k = v === 0 ? 4 : v < 3 ? 3 : v < 6 ? 2 : v === 6 ? 1 : 0; return [ramp, cl(g < 0.12 ? k - 1 : g > 0.93 ? k + 1 : k)]; }); });
+// pressed ribs of the big tank: even metal, one crease every twelve px, no grain, so that it is not taken for planks
+export const foamRib = (ramp) => mkc((d, c) => { d.fill((x, y) => { if (!d.side) return [ramp, 2]; const h = up(c, y), v = 11 - wrap(h, 12); if (wrap(h, 96) > 93) return ['slt', wrap(h, 96) === 95 ? 4 : 1]; if (x === 0) return [ramp, 3]; if (x === d.w - 1) return [ramp, 1]; return [ramp, v === 0 ? 4 : v < 3 ? 3 : v < 10 ? 2 : v === 10 ? 1 : 0]; }); });
 // cut-out of a leaning plate: nothing is drawn outside the slanted edges, so the corners of a nose are clean steps of one texel
+// swept wing: everything above the line from the root (h0) to the tip (h1) is cut away on both faces
+export const swept = (m, h0, h1, side) => ({ paint(c) { m.paint(c); if (c.face !== 'south' && c.face !== 'north') return; const flip = (c.face === 'south') === (side > 0); for (let x = 0; x < c.w; x++) { const u = (x + 0.5) / c.w, h = h0 + (h1 - h0) * (flip ? u : 1 - u); for (let y = 0; y < c.h - h; y++) c.put(x, y, [0, 0, 0], 0); } } });
 export const trim = (m, [a0, a1], [b0, b1]) => ({ paint(c) { m.paint(c); if (c.face !== 'south') return; for (let y = 0; y < c.h; y++) { const u = (y + 0.5) / c.h, l = b0 + (a0 - b0) * u, r = b1 + (a1 - b1) * u; for (let x = 0; x < c.w; x++) if (x + 0.5 < l - 0.55 || x + 0.5 > r + 0.55) c.put(x, y, [0, 0, 0], 0); } } });
 // a rectangle kept for the name or the emblem of the team: nothing shows until something is painted in it
 export const ghost = { paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, [0, 0, 0], 1); } };
