@@ -25,13 +25,13 @@ export const iron = metal('gm', 3.5, rivets(6)), steel = metal('st', 4, rivets(6
 
 // ------------------------------------------------------------------ one casting, 10 s: the time of a craft (200 ticks)
 export const L = 10;
-export const RUN = [0.3, 4.6]; // the kilns give their metal
-export const BLEND = [4.6, 6]; // the streaks melt into one colour
-export const POUR = [6.1, 7.3]; // the pot is full: the siphon starts and empties it
-export const PUSH = 7.5;
-// The wheel turns 108 degrees a second. Its looks repeat every 180 (two paddle arms), so start and stop end on a multiple of 180:
-// no jump to the next clip. JAM is when the pusher is home again. All parts share these lengths and stay together
-export const SPIN = 108, SPIN_UP = 10 / 3, JAM = 9.7;
+export const RUN = [0.3, 3.9]; // the kilns give their metal
+export const BLEND = [3.9, 5.1]; // the streaks boil into one colour
+export const COOL = [5.2, 7]; // the alloy sets: glow, then dull red, then dark
+export const FALL = [7, 7.3]; // the set alloy drops into the port
+export const PUSH = 7.4;
+// How long the fire takes to light or die, and when the pusher is home again. All parts share these lengths and stay together
+export const WARM = 2, JAM = 9.7;
 export const off = { scale: [[0, HIDDEN], [1, HIDDEN]] }, on = { scale: [[0, SHOWN], [1, SHOWN]] };
 export const ease = (t, a, z) => { const u = Math.max(0, Math.min(1, (t - a) / (z - a))); return u * u * (3 - 2 * u); };
 export const once = (b, clip, D, tracks) => { b.anim(clip, D, tracks); b.anims.at(-1).loop = 'once'; };

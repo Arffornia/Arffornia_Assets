@@ -1,0 +1,639 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "free",
+  "box_uv": false
+ },
+ "name": "alloy_apron",
+ "model_identifier": "",
+ "visible_box": [
+  1,
+  1,
+  0
+ ],
+ "variable_placeholders": "",
+ "variable_placeholder_buttons": [],
+ "timeline_setups": [],
+ "unhandled_root_fields": {},
+ "resolution": {
+  "width": 256,
+  "height": 64
+ },
+ "elements": [
+  {
+   "name": "slab#1",
+   "from": [
+    -6.6,
+    0,
+    -8
+   ],
+   "to": [
+    -0.2,
+    1.5,
+    6.6
+   ],
+   "origin": [
+    -3.4,
+    0.75,
+    -0.7000000000000002
+   ],
+   "uuid": "278681f7-dd36-06ad-a203-0608b2f96516",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "up": {
+     "uv": [
+      22,
+      0,
+      28,
+      15
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      29,
+      0,
+      35,
+      15
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      172,
+      0,
+      187,
+      2
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      188,
+      0,
+      203,
+      2
+     ],
+     "texture": 0
+    },
+    "north": {
+     "uv": [
+      224,
+      0,
+      230,
+      2
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      231,
+      0,
+      237,
+      2
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "slab#2",
+   "from": [
+    0.2,
+    0,
+    -8
+   ],
+   "to": [
+    6.6,
+    1.5,
+    1.4
+   ],
+   "origin": [
+    3.4,
+    0.75,
+    -3.3
+   ],
+   "uuid": "4acc573a-c8a3-bc1d-2f9b-405a2b4ba8be",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "up": {
+     "uv": [
+      36,
+      0,
+      42,
+      9
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      43,
+      0,
+      49,
+      9
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      204,
+      0,
+      213,
+      2
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      214,
+      0,
+      223,
+      2
+     ],
+     "texture": 0
+    },
+    "north": {
+     "uv": [
+      238,
+      0,
+      244,
+      2
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      245,
+      0,
+      251,
+      2
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "slab#3",
+   "from": [
+    0.2,
+    0,
+    1.8
+   ],
+   "to": [
+    6.6,
+    1.5,
+    6.6
+   ],
+   "origin": [
+    3.4,
+    0.75,
+    4.2
+   ],
+   "uuid": "9e91ac63-c60c-0807-7cad-dde6fe9a5f5d",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "up": {
+     "uv": [
+      50,
+      0,
+      56,
+      5
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      57,
+      0,
+      63,
+      5
+     ],
+     "texture": 0
+    },
+    "north": {
+     "uv": [
+      0,
+      17,
+      6,
+      19
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      7,
+      17,
+      13,
+      19
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      14,
+      17,
+      19,
+      19
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      20,
+      17,
+      25,
+      19
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "slab#4",
+   "from": [
+    -6.58,
+    0,
+    -7.98
+   ],
+   "to": [
+    6.58,
+    1,
+    6.58
+   ],
+   "origin": [
+    0,
+    0.5,
+    -0.7000000000000002
+   ],
+   "uuid": "fdbc17a5-2b96-ee29-bdbb-19fb48bbc925",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "south": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "texture": null
+    },
+    "up": {
+     "uv": [
+      8,
+      0,
+      21,
+      15
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "kerb#1",
+   "from": [
+    -8,
+    0,
+    -8
+   ],
+   "to": [
+    -6.6,
+    2.6,
+    8
+   ],
+   "origin": [
+    -7.3,
+    1.3,
+    0
+   ],
+   "uuid": "c6c0156b-c14f-a26f-cbc8-05a91e897a9d",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      1,
+      16
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      2,
+      0,
+      3,
+      16
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      64,
+      0,
+      80,
+      3
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      81,
+      0,
+      97,
+      3
+     ],
+     "texture": 0
+    },
+    "north": {
+     "uv": [
+      160,
+      0,
+      161,
+      3
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      162,
+      0,
+      163,
+      3
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "kerb#2",
+   "from": [
+    6.6,
+    0,
+    -8
+   ],
+   "to": [
+    8,
+    2.6,
+    8
+   ],
+   "origin": [
+    7.3,
+    1.3,
+    0
+   ],
+   "uuid": "c05431d3-36f3-2655-45a0-74502aa96587",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "up": {
+     "uv": [
+      4,
+      0,
+      5,
+      16
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      6,
+      0,
+      7,
+      16
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      98,
+      0,
+      114,
+      3
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      115,
+      0,
+      131,
+      3
+     ],
+     "texture": 0
+    },
+    "north": {
+     "uv": [
+      164,
+      0,
+      165,
+      3
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      166,
+      0,
+      167,
+      3
+     ],
+     "texture": 0
+    }
+   }
+  },
+  {
+   "name": "kerb#3",
+   "from": [
+    -6.6,
+    0,
+    6.6
+   ],
+   "to": [
+    6.6,
+    2.59,
+    8
+   ],
+   "origin": [
+    0,
+    1.295,
+    7.3
+   ],
+   "uuid": "3c5c401d-631f-3857-6be2-2f2d5d7dcb34",
+   "type": "cube",
+   "box_uv": false,
+   "rescale": false,
+   "autouv": 0,
+   "color": 0,
+   "faces": {
+    "north": {
+     "uv": [
+      132,
+      0,
+      145,
+      3
+     ],
+     "texture": 0
+    },
+    "south": {
+     "uv": [
+      146,
+      0,
+      159,
+      3
+     ],
+     "texture": 0
+    },
+    "east": {
+     "uv": [
+      168,
+      0,
+      169,
+      3
+     ],
+     "texture": 0
+    },
+    "west": {
+     "uv": [
+      170,
+      0,
+      171,
+      3
+     ],
+     "texture": 0
+    },
+    "up": {
+     "uv": [
+      26,
+      17,
+      39,
+      18
+     ],
+     "texture": 0
+    },
+    "down": {
+     "uv": [
+      40,
+      17,
+      53,
+      18
+     ],
+     "texture": 0
+    }
+   }
+  }
+ ],
+ "outliner": [
+  "278681f7-dd36-06ad-a203-0608b2f96516",
+  "4acc573a-c8a3-bc1d-2f9b-405a2b4ba8be",
+  "9e91ac63-c60c-0807-7cad-dde6fe9a5f5d",
+  "fdbc17a5-2b96-ee29-bdbb-19fb48bbc925",
+  "c6c0156b-c14f-a26f-cbc8-05a91e897a9d",
+  "c05431d3-36f3-2655-45a0-74502aa96587",
+  "3c5c401d-631f-3857-6be2-2f2d5d7dcb34"
+ ],
+ "textures": [
+  {
+   "path": "",
+   "name": "alloy_apron.png",
+   "folder": "",
+   "namespace": "",
+   "id": "0",
+   "width": 256,
+   "height": 64,
+   "uv_width": 256,
+   "uv_height": 64,
+   "particle": false,
+   "render_mode": "default",
+   "render_sides": "auto",
+   "visible": true,
+   "internal": true,
+   "saved": true,
+   "uuid": "b6b7e63f-6f4d-664b-1617-f309a208847c",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAABACAYAAAD1Xam+AAACT0lEQVR42u3cPWsUURQA0P0NKoqthSBWKWyiFgk2IggKwUYQEbRIJYKkEUSwEVGxshG1sJZgESRdOn/Vhjdwl7cvM87MfpndPQcuMzszd3azmXvn7cLbwfePe8NnD3eqSOv54wd371Rx49rmKG5vbZ+IfH+KP4eHVfza3x9+/fZjLD58+lzF6zdvh89fvByLyCtz8rwyZ5q8g5/vqnj/arcx4j3JI98/z3O05c3zHIvI6xvpeoprKv6vXSKuhVnltx3f97i619Nl3yTPPSjt7T4aFXJazx9vXN2o4vKlK53j/NmLY0Wex+MnT0dx7/7OWGxev3kiL9br8mK9Lq/r88Xfm5rd0dHvUeOLSNvimIj8uPw9W9Q58m3/4xzltmnyym1tUf4PRf9YigYQuXHnzvMiNy23tm9N1QDyUUx67eXIpm1bem/W/RyzyusSClgD0ADWuAGkGDBb824AqYDrCjkVYSrgukKO45saQJlX7s+PS/v/Fa4ANAANADSA09IAIi+WdXmxVMiwgg2gz2d5DQBOYQPIh/JlIedD+ShkQ3lYwQZQdyePws7v5BoArFgDaBrKl8N5hQwr+B2Az/KgAWgAoAFoALA0DSAVc984d+aCL/NgWaTpvnGnj+m/8VgDgDVtAGlOcVrW5aR9fbb/PfgyUWGnOeCT5Jk0Ah1N8sMCTfuatqcGkKKcF98W8UMQZo3BnCxiDrIGAGvcAGp/iAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGbsGNKn+7Y9/hB7AAAAAElFTkSuQmCC"
+  }
+ ],
+ "animations": [],
+ "arffornia": {
+  "kind": "machine",
+  "status": "concept",
+  "texelsPerBlock": 16,
+  "title": "Alloy Furnace, floor under the spout",
+  "note": "Where the ingot lands. Tier 1.",
+  "footprint": [
+   1,
+   1
+  ],
+  "height": 1,
+  "tier": 1,
+  "density": true,
+  "process": [
+   {
+    "name": "tray",
+    "parts": [
+     "slab#*",
+     "kerb#*"
+    ]
+   }
+  ],
+  "joints": {}
+ }
+}

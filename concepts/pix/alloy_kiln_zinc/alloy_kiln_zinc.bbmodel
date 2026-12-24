@@ -20080,8 +20080,8 @@
          "z": 1
         }
        ],
-       "uuid": "8bb05fe1-b53f-10e3-8f5d-873261b6047a",
-       "time": 4.1,
+       "uuid": "e673d606-e2d1-b493-c04f-37e5217a8fb9",
+       "time": 3.4,
        "color": -1,
        "interpolation": "linear"
       },
@@ -20094,8 +20094,8 @@
          "z": 1
         }
        ],
-       "uuid": "d283a8c3-4fb1-822b-c26e-1564ccf67e22",
-       "time": 4.6,
+       "uuid": "0ba23365-2f82-61f9-2edd-8b90f4e2ca26",
+       "time": 3.9,
        "color": -1,
        "interpolation": "linear"
       },
@@ -20108,8 +20108,8 @@
          "z": 0.02
         }
        ],
-       "uuid": "61c3124f-86c1-5b72-db3c-3886dadcefc4",
-       "time": 4.6499999999999995,
+       "uuid": "9e48e6d9-0898-8fc9-e109-bf572d6ed7ad",
+       "time": 3.9499999999999997,
        "color": -1,
        "interpolation": "linear"
       },
@@ -20750,7 +20750,7 @@
    "name": "start",
    "loop": "once",
    "override": false,
-   "length": 3.3333333333333335,
+   "length": 2,
    "snapping": 20,
    "selected": false,
    "anim_time_update": "",
@@ -20833,7 +20833,7 @@
    "name": "stop",
    "loop": "once",
    "override": false,
-   "length": 3.3333333333333335,
+   "length": 2,
    "snapping": 20,
    "selected": false,
    "anim_time_update": "",
@@ -21105,8 +21105,8 @@
          "z": 1
         }
        ],
-       "uuid": "25fb025f-9bdf-e252-a4c4-0f5cc4bef89e",
-       "time": 4.1,
+       "uuid": "e0bc5ca1-648e-5eb6-71c4-57dcaee9ea9b",
+       "time": 3.4,
        "color": -1,
        "interpolation": "linear"
       },
@@ -21119,8 +21119,8 @@
          "z": 1
         }
        ],
-       "uuid": "324a5b08-6a31-57f3-14ae-bc8669a5aeec",
-       "time": 4.6,
+       "uuid": "9aa7a5d8-564a-ef99-fc25-84e478ee0aa3",
+       "time": 3.9,
        "color": -1,
        "interpolation": "linear"
       },
@@ -21133,8 +21133,8 @@
          "z": 0.02
         }
        ],
-       "uuid": "69a63362-81db-af06-ec11-15fa02e412de",
-       "time": 4.6499999999999995,
+       "uuid": "6579332a-e9c7-5670-0f5b-1c7e4c9d186a",
+       "time": 3.9499999999999997,
        "color": -1,
        "interpolation": "linear"
       },

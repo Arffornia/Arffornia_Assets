@@ -15,9 +15,10 @@ const load = (id) => { const f = path.join(dir, id, id); return { model: JSON.pa
 // [metal, side of the pot, turn of the kiln]
 const KILNS = [['', [-1, 0], -90, 'west'], ['_tin', [1, 0], 90, 'east'], ['_zinc', [0, -1], 180, 'north'], ['', [0, 1], 0, 'south']].slice(0, count);
 const items = KILNS.flatMap(([m, [x, z], yaw]) => [{ ...load(`alloy_kiln${today ? '_today' : ''}${m}`), at: [x * 3, z * 3], yaw }, { ...load(z === 1 ? 'alloy_runner_exit' : `alloy_runner${m}`), at: [x, z], yaw }]);
-const pot = load(today ? 'alloy_pot_today' : 'alloy_pot'), dry = ['west', 'east', 'north', 'south'].filter((s) => !KILNS.some((k) => k[3] === s)).map((s) => `spill_${s}`);
+const pot = load(today ? 'alloy_pot_today' : 'alloy_pot'), dry = ['west', 'east', 'north', 'south'].filter((s) => !KILNS.some((k) => k[3] === s)).flatMap((s) => [`spill_${s}`, `bubble_${s}`]);
 for (const an of pot.model.animations) for (const a of Object.values(an.animators)) if (dry.includes(a.name)) for (const k of a.keyframes) if (k.channel === 'scale') Object.assign(k.data_points[0], { x: 0.02, y: 0.02, z: 0.02 });
 items.push({ ...pot, at: [0, 0], yaw: 0 });
+if (!today && fs.existsSync(path.join(dir, 'alloy_apron'))) items.push({ ...load('alloy_apron'), at: [0, 1], yaw: 0 });
 fs.mkdirSync(out, { recursive: true });
 const v = await openViewer({ page: 'concepts/vessel-press/stage/stage.html' }), frames = Number(opt('--gif', '0')), fps = Number(opt('--fps', '12')), list = frames ? Array.from({ length: frames }, (_, i) => times[0] + i / fps) : times;
 try {

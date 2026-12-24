@@ -1,35 +1,39 @@
-// Alloy Furnace, pot: stands where the player puts the crucible, on the output port. The heat that rises from the bath turns a
-// wheel, the wheel turns the paddle. A bent siphon empties the pot by itself once the metal is above its elbow.
+// Alloy Furnace, cauldron: stands where the player puts the crucible, on the output port. The metals fall into it, mix as they
+// boil, set, and the ingot drops out below. Nothing is driven: heat and gravity do the work.
 // Process sheet: alloy_furnace.process.md
 import { exitTracks, HIDDEN, itemExit, keysOf, metal, plated, rivets, SHOWN } from '../kit.mjs';
 import { hsh } from '../pix.mjs';
-import { BLEND, brass, ease, held, iron, JAM, L, melt, METALS, off, once, paint, POUR, PUSH, RUN, steel, upTo, SPIN, SPIN_UP } from './alloy_parts.mjs';
+import { BLEND, brass, COOL, ease, FALL, held, iron, JAM, L, melt, METALS, off, once, paint, PUSH, RUN, upTo, WARM } from './alloy_parts.mjs';
 
-export const OUT = { face: 'south', cell: [0, 0], closing: 'curtain', item: { size: [8, 2.4, 4.4], metal: ['br', 4.4] } };
+export const OUT = { face: 'south', cell: [0, 0], closing: 'curtain', item: { size: [8, 2.4, 4.4], metal: ['br', 4.4], hot: true } };
 // Which metal falls on which side in these pictures. In the mod the recipe decides: tint the spill bones, and the streaks
-const FEED = { west: 'copper', east: 'tin', north: 'zinc', south: 'copper' };
-const LOW = -5.6, SIDES = { north: ([x, y, z]) => [x, y, z], south: ([x, y, z]) => [-x, y, -z], west: ([x, y, z]) => [z, y, -x], east: ([x, y, z]) => [-z, y, x] };
+const FEED = { west: 'copper', east: 'tin', north: 'zinc', south: 'copper' }, SIDE = Object.keys(FEED);
+const TOP = 25.2, LOW = -6.4, R = 7.9, HALF = R * Math.tan(Math.PI / 8);
+const SIDES = { north: ([x, y, z]) => [x, y, z], south: ([x, y, z]) => [-x, y, -z], west: ([x, y, z]) => [z, y, -x], east: ([x, y, z]) => [-z, y, x] };
+const light = (why) => ({ type: 'free', light: true, drawing: true, why });
 
 export const metaOf = (today) => ({
-  title: 'Alloy Furnace, pot', note: 'Mixes the metals of the kilns and casts the alloy. Tier 1.', footprint: [1, 1], height: 4, tier: 1, density: true,
-  process: [{ name: 'pot', parts: ['bowl#*', 'bath#*'] }, { name: 'stirrer', parts: ['stirrer#*'] }, { name: 'siphon', parts: ['siphon#*', 'pour#*'] }, { name: 'output', parts: [today ? 'mould#*' : 'port_out#*'] }],
-  sources: [{ bone: 'stir', why: 'a wheel of slanted vanes turned by the hot air that rises from the bath, like the smoke jack of an old kitchen' }],
+  title: 'Alloy Furnace, cauldron', note: 'The metals of the kilns fall in, mix, set, and drop out as an ingot. Tier 1.', footprint: [1, 1], height: 4, tier: 1, density: true,
+  process: [{ name: 'cauldron', parts: ['bowl#*', 'bath#*'] }, { name: 'hood', parts: ['hood#*'] }, { name: 'output', parts: [today ? 'mould#*' : 'port_out#*'] }],
   joints: {
-    stir: { type: 'revolute', axis: 'y' }, bath: { type: 'free', light: true, drawing: true, why: 'the level of the metal' }, streaks: { type: 'free', light: true, drawing: true, why: 'the colours of the metals, drawn into each other by the paddle' },
-    pour: { type: 'free', light: true, why: 'the alloy that leaves the siphon' }, ...Object.fromEntries(Object.keys(FEED).map((s) => [`spill_${s}`, { type: 'free', light: true, drawing: true, why: 'metal that falls from a runner into the pot' }])),
+    bath: light('the level of the metal'), streaks: light('the colours of the metals, drawn into each other as they boil'), crust: light('the skin of the alloy once it has set'),
+    heat_1: light('the iron of the cauldron, dull red'), heat_2: light('the iron of the cauldron, orange'), shine: light('the light of the bath under the hood'),
+    ...Object.fromEntries(SIDE.flatMap((s) => [[`spill_${s}`, light('metal that falls from a channel into the cauldron')], [`bubble_${s}`, light('the metal boils where it falls in')]])), bubble_mix: light('the alloy boils'),
   },
-  contacts: [{ a: 'stirrer#*', b: 'beam#*', why: 'the shaft turns in its bearing' }],
-  lint: { allow: [
-    { a: 'stirrer#*', b: 'beam#*', check: 'overlap', why: 'the shaft turns in its bearing' }, { a: 'stirrer#*', b: 'beam#*', check: 'clip', why: 'the shaft turns in its bearing' },
-    ...['spill_*', 'streak#*', 'bath#*', 'pour#*'].map((a) => ({ a, check: 'thin', why: 'metal, not a driving part' })),
-  ] },
+  lint: { allow: ['streak#*', 'bath#*', 'crust#*', 'heat_*', 'shine', 'bubble_*'].flatMap((a) => [{ a, check: 'thin', why: 'light or metal, not a driving part' }]) },
 });
 
-// arms of the three metals wound round the shaft, over the gold of the alloy
+// arms of the three metals wound round the middle, over the gold of the alloy
 const streaks = (turn) => paint((x, y, c) => {
   const u = x - (c.w - 1) / 2, v = y - (c.h - 1) / 2, r = Math.hypot(u, v), a = Math.atan2(v, u) + turn - r * 0.5, k = ((a / (2 * Math.PI)) * 6 + 60) % 6, arm = Math.floor(k / 2);
   return k % 2 < 1.25 ? METALS[['copper', 'tin', 'zinc'][arm % 3]][r > 3.4 ? 2 : 1 + (hsh(x, y, 4) < 0.4 ? 1 : 0)] : METALS.alloy[r < 2 ? 3 : 2];
 });
+const cast = metal('gm', 2.4, (s, f) => { if (f === 'up' || f === 'down') return; s.shr(0, 0, s.w, 1, 1.2).shr(0, s.h - 1, s.w, 1, -0.8); });
+// iron that glows from its foot up: rows of colour, the join between two rows broken up
+const hot = (tones) => paint((x, y, c) => { const v = ((c.h - 0.5 - y) / c.h) * (tones.length - 0.2) - 0.5, k = Math.floor(v), up = v - k > 0.25 + 0.5 * ((x + y) % 2); return tones[Math.max(0, Math.min(tones.length - 1, k + (up ? 1 : 0)))]; });
+const HEAT = [['#a8381a', '#8a2f19', '#6a2719', '#4c211b', '#38201f'], ['#ffd070', '#ffb24a', '#f78f30', '#dd6520', '#b8431c']];
+const ring = (b, name, r, t, y0, y1, mat, hide = ['east', 'west']) => { const h = r * Math.tan(Math.PI / 8); for (let i = 0; i < 8; i++) b.box(`${name}${i + 1}`, [-h, y0 + (i % 2) * 0.01, r - t], [h, y1 - (i % 2) * 0.01, r], mat, { hide, ...(i ? { origin: [0, y0, 0], rotation: [0, i * 45, 0] } : {}) }); };
+const disc = (b, name, r, y0, y1, mat, hide = []) => { const h = r * Math.tan(Math.PI / 8); [0, 45, 90, 135].forEach((a, i) => b.box(`${name}${i + 1}`, [-h, y0, -r], [h, y1 - i * 0.012, r], mat, { hide, ...(a ? { origin: [0, y0, 0], rotation: [0, a, 0] } : {}) })); };
 
 export function pot(b, { today = false } = {}) {
   // ---------------------------------------------------------------- the foot: the output port, or a closed mould for the structure of today
@@ -38,62 +42,61 @@ export function pot(b, { today = false } = {}) {
     b.box('mould#1', [-8, 0, -8], [8, 2, 8], metal('gm', 3.5)); b.box('mould#2', [-7, 2, -7], [7, 14, 7], metal('gm', 2.5, plated(8)), { hide: ['up', 'down'] }); b.box('mould#3', [-8, 14, -8], [8, 16, 8], metal('gm', 3.5, rivets(5)));
     for (const [i, [x, z]] of [[-1, -1], [1, -1], [-1, 1], [1, 1]].entries()) b.box(`mould#${4 + i}`, [Math.min(x * 5.6, x * 8), 2, Math.min(z * 5.6, z * 8)], [Math.max(x * 5.6, x * 8), 14, Math.max(z * 5.6, z * 8)], metal('gm', 4), { hide: ['up', 'down'] });
   }
-  // ---------------------------------------------------------------- the pot on its two posts and two short feet
-  const X = 16;
-  for (const [i, [x, z, y]] of [[1, -1, 43], [-1, 1, 43], [-1, -1, 21.4]].entries()) b.box(`post${i}`, [Math.min(x * 5, x * 7.8), X, Math.min(z * 5, z * 7.8)], [Math.max(x * 5, x * 7.8), y, Math.max(z * 5, z * 7.8)], iron, { hide: ['down'] });
-  // a real hollow: the level of the metal is seen to rise and fall in it
-  const R = 7.6, half = R * Math.tan(Math.PI / 8), iron2 = metal('gm', 2.4, (s, f) => { if (f === 'up') return; s.shr(0, 0, s.w, 2, 2).shr(0, 2, s.w, 1, -1).shr(0, s.h - 1, s.w, 1, -0.8); });
-  for (let i = 0; i < 8; i++) b.box(`bowl#${i + 1}`, [-half, 20.4 + (i % 2) * 0.01, R - 1.6], [half, 27.6 - (i % 2) * 0.01, R], iron2, { hide: ['east', 'west', 'down'], ...(i ? { origin: [0, 20, 0], rotation: [0, i * 45, 0] } : {}) });
-  for (const i of [0, 1]) b.box(`bowl#${9 + i}`, [-5, 20.2 + i * 0.01, -5], [5, 21.4 - i * 0.01, 5], metal('gm', 1.4), { origin: [0, 20, 0], ...(i ? { rotation: [0, 45, 0] } : {}) });
-  // ---------------------------------------------------------------- the siphon, on the free corner in front
-  const S = 6.3;
-  const tube = metal('gm', 3.8);
-  b.box('siphon#1', [S - 1, 22.6, S - 1], [S + 1, 27.8, S + 1], tube); b.box('siphon#4', [3, 23, 3], [4.4, 27.7, 4.4], tube); b.box('siphon#2', [2.99, 27.6, 2.99], [S + 0.99, 29, S + 0.99], tube); b.box('siphon#3', [S - 1.4, 21.8, S - 1.4], [S + 1.5, 23, S + 1.5], steel);
-  b.box('funnel', [2.6, 16.02, 2.6], [8, 17.2, 8], metal('st', 3, (s, f) => { if (f === 'up') s.shr(1, 1, s.w - 2, s.h - 2, -3); }));
-  b.group('pour', [S, 28.2, S], () => {
-    b.box('pour#1', [S - 1.1, 17, S - 1.1], [S + 1.1, 21.8, S + 1.1], melt('alloy'));
-    b.box('pour#2', [S - 0.5, 23, S - 0.5], [S + 1.06, 28.2, S + 0.5], melt('alloy'), { hide: ['west', 'north', 'south', 'up', 'down'] }); b.box('pour#3', [S - 0.5, 23, S - 0.5], [S + 0.5, 28.2, S + 1.06], melt('alloy'), { hide: ['west', 'north', 'east', 'up', 'down'] }); // seen through the slot of the tube
-  });
-  // ---------------------------------------------------------------- the bath, its level and its colours
-  b.group('bath', [0, 26.4, 0], () => { for (const i of [0, 1]) b.box(`bath#${i + 1}`, [-5.2, 25.9, -5.2], [5.2, 26.9 - i * 0.02, 5.2], paint((x, y, c) => METALS.alloy[hsh(x >> 1, y >> 1, c.seed) < 0.3 ? 1 : 2]), { hide: ['down', 'north', 'south', 'east', 'west'], ...(i ? { origin: [0, 26, 0], rotation: [0, 45, 0] } : {}) }); });
-  // ---------------------------------------------------------------- what turns: wheel, shaft, paddle
-  b.box('beam#1', [-9.2, 43, -1.7], [9.2, 45.6, 1.7], metal('gm', 4, rivets(4)), { origin: [0, 43, 0], rotation: [0, 45, 0] }); b.box('beam#2', [-2.6, 42.4, -2.6], [2.6, 46.6, 2.6], metal('gm', 4.6));
-  b.group('stir', [0, 44, 0], () => {
-    b.box('stirrer#1', [-1.5, 22.4, -1.5], [1.5, 58, 1.5], steel); b.box('stirrer#2', [-3.8, 22.6, -1.1], [3.8, 28.6, 1.1], metal('gm', 4));
-    b.box('stirrer#3', [-2.4, 48.4, -2.4], [2.4, 55.4, 2.4], brass);
-    for (let i = 0; i < 6; i++) { const a = i * 60, t = (a * Math.PI) / 180, m = [Math.cos(t) * 4.5, 52, -Math.sin(t) * 4.5]; b.box(`stirrer#${4 + i}`, [m[0] - 2.7, 51.2, m[2] - 3], [m[0] + 2.5, 52.8, m[2] + 3], metal('br', 3.6), { origin: m, rotation: [42, a, 0] }); }
-    b.group('streaks', [0, 26.5, 0], () => { b.box('streak#1', [-4, 26.92, -4], [4, 27.1, 4], streaks(0), { hide: ['down', 'north', 'south', 'east', 'west'] }); b.box('streak#2', [-4, 26.91, -4], [4, 27.08, 4], streaks(Math.PI / 4), { origin: [0, 26.4, 0], rotation: [0, 45, 0], hide: ['down', 'north', 'south', 'east', 'west'] }); });
-  });
-  // the hot air that turns the wheel, seen as it goes up
-  b.meta.fx = [...(b.meta.fx || []), { id: 'heat', kind: 'steam', at: [0, 28, 0], anims: ['start', 'working', 'stop', 'jam', 'blocked'], color: '#e9e2d6', rise: 34, spread: 7, life: 1.8, count: 12, size: 0.75 }];
-  // ---------------------------------------------------------------- the metal that falls from each runner; the mod shows the sides that have one
-  for (const [side, name] of Object.entries(FEED)) {
-    const T = SIDES[side], box = (n, f, t, more) => { const p = T(f), q = T(t); b.box(`spill_${side}#${n}`, p.map((v, i) => Math.min(v, q[i])), p.map((v, i) => Math.max(v, q[i])), melt(name, side === 'east' || side === 'west' ? 'x' : 'y'), more); };
-    b.group(`spill_${side}`, T([0, 29.6, -7]), () => { box(1, [-2.4, 28.8, -8], [2.4, 29.7, -5]); box(2, [-2.2, 25.6, -5], [2.2, 29.69, -4]); });
+  // ---------------------------------------------------------------- the cauldron: a neck on the port, a belly, a thick rim, a real hollow
+  b.box('bowl#17', [-4.4, 16, -4.4], [4.4, 18, 4.4], metal('gm', 3, rivets(4)), { hide: ['down'] });
+  disc(b, 'bowl#2', 6.6, 17.6, 19, metal('gm', 1.4), ['down']);
+  ring(b, 'bowl#', R - 0.5, 1.6, 18.6, 24.6, cast, ['east', 'west', 'down']);
+  ring(b, 'bowl#3', R, 2, 24.2, 26, metal('gm', 4.4));
+  const skin = (n, tones) => b.group(`heat_${n}`, [0, 18.4, 0], () => ring(b, `heat_${n}#`, R - 0.5 + 0.05 * n, 0.4, 18.4, 24.2, hot(tones), ['east', 'west', 'north', 'up', 'down']));
+  skin(1, HEAT[0]); skin(2, HEAT[1]);
+  // ---------------------------------------------------------------- the metal in it
+  const flat = ['down', 'north', 'south', 'east', 'west'];
+  b.group('bath', [0, TOP, 0], () => disc(b, 'bath#', 6.2, TOP - 1, TOP, paint((x, y, c) => METALS.alloy[hsh(x >> 1, y >> 1, c.seed) < 0.3 ? 1 : 2]), flat));
+  b.group('crust', [0, TOP, 0], () => disc(b, 'crust#', 6.2, TOP - 1, TOP + 0.08, paint((x, y, c) => { const r = Math.hypot(x - (c.w - 1) / 2, y - (c.h - 1) / 2); return ['#c98a3a', '#a86c2c', '#875225', '#6d4122'][Math.min(3, Math.floor(r / 1.9))]; }), flat));
+  b.group('streaks', [0, TOP, 0], () => { b.box('streak#1', [-4.8, TOP + 0.02, -4.8], [4.8, TOP + 0.16, 4.8], streaks(0), { hide: flat }); b.box('streak#2', [-4.8, TOP, -4.8], [4.8, TOP + 0.14, 4.8], streaks(Math.PI / 4), { origin: [0, TOP, 0], rotation: [0, 45, 0], hide: flat }); });
+  // ---------------------------------------------------------------- the hood that takes the heat away, on four posts
+  for (const [i, [x, z]] of [[-1, -1], [1, -1], [-1, 1], [1, 1]].entries()) b.box(`hood#${10 + i}`, [Math.min(x * 5.7, x * 7.9), 16, Math.min(z * 5.7, z * 7.9)], [Math.max(x * 5.7, x * 7.9), 38, Math.max(z * 5.7, z * 7.9)], iron, { hide: ['down', 'up'] });
+  for (const [i, [x, z]] of [[-1, -1], [1, -1], [-1, 1], [1, 1]].entries()) b.box(`hood#${14 + i}`, [Math.min(x * 3.6, x * 8), 16, Math.min(z * 3.6, z * 8)], [Math.max(x * 3.6, x * 8), 17.4, Math.max(z * 3.6, z * 8)], metal('gm', 4.4, rivets(3)), { hide: ['down'] });
+  const sheet = metal('gm', 3.4, (s, f) => { if (f === 'down') return; if (f !== 'up') { s.shr(0, 0, s.w, 1, 1).shr(0, s.h - 1, s.w, 1, -1.2); s.shr(s.w >> 1, 0, 1, s.h, -1.6); } }), step = (n, r, y0, y1, m) => b.box(`hood#${n}`, [-r, y0, -r], [r, y1, r], m);
+  for (const [i, [f, t]] of [[[-8, 37, 6.4], [8, 40, 8]], [[-8, 37, -8], [8, 40, -6.4]], [[-8, 37, -6.4], [-6.4, 40, 6.4]], [[6.4, 37, -6.4], [8, 40, 6.4]]].entries()) b.box(`hood#${i + 1}`, f, t, brass);
+  step(5, 6.9, 39, 42.4, sheet); step(6, 5.2, 42.4, 45.8, sheet); step(7, 3.4, 45.8, 55, metal('gm', 3.4, (s, f) => { if (f !== 'up' && f !== 'down') s.shr(0, 4, s.w, 1, -1.8).shr(0, 5, s.w, 1, 0.8); })); step(8, 4.2, 53.4, 55.6, brass);
+  b.box('hood#9', [-2.6, 55.6, -2.6], [2.6, 55.7, 2.6], metal('gm', 0.2), { hide: ['down'] });
+  b.group('shine', [0, 39, 0], () => b.box('shine', [-6.3, 38.8, -6.3], [6.3, 38.95, 6.3], paint((x, y, c) => { const q = Math.min(x, y, c.w - 1 - x, c.h - 1 - y); return ['#8a3a14', '#c65c1c', '#ef8f34', '#ffbd5a'][Math.min(3, q)]; }), { hide: ['up', 'north', 'south', 'east', 'west'] }));
+  // ---------------------------------------------------------------- the metal that falls from each channel; the mod shows the sides that have one
+  for (const [k, [side, name]] of Object.entries(FEED).entries()) {
+    const T = SIDES[side], box = (n, f, t, more) => { const p = T(f), q = T(t); b.box(n, p.map((v, i) => Math.min(v, q[i])), p.map((v, i) => Math.max(v, q[i])), more?.mat || melt(name, side === 'east' || side === 'west' ? 'x' : 'y'), more?.o); };
+    b.group(`spill_${side}`, T([0, 29.8, -7]), () => { box(`spill_${side}#1`, [-3, 28.1, -8], [3, 29.8, -5.6]); box(`spill_${side}#2`, [-2.6, 24.4, -5.6], [2.6, 29.4, -3.4], { mat: melt(name) }); });
+    b.group(`bubble_${side}`, T([1, TOP, -1.6]), () => { box(`bubble_${side}#1`, [-0.6, TOP, -3], [2.2, TOP + 2.2 + k * 0.03, -0.2 + k * 0.03], { o: { hide: ['down'] } }); box(`bubble_${side}#2`, [-3.4, TOP, -2.6], [-1.6, TOP + 1.4 + k * 0.03, -0.8 + k * 0.03], { o: { hide: ['down'] } }); });
   }
+  b.group('bubble_mix', [0, TOP, 0], () => [[-2, 1.6, 3], [2.4, 1.4, 2.4], [0.6, -2.6, 2.8], [-3.4, -2, 2], [0.4, 3.8, 1.8]].forEach(([x, z, s], i) => b.box(`bubble_mix#${i + 1}`, [x - s / 2, TOP, z - s / 2], [x + s / 2, TOP + s * 0.8, z + s / 2 + 0.05], melt('alloy'), { hide: ['down'] })));
+  // the heat that leaves while the alloy sets, out of the cauldron and up the flue
+  const cooling = { kind: 'steam', anims: ['working', 'jam'], when: [[COOL[0] - 0.1, COOL[1]]] };
+  b.meta.fx = [...(b.meta.fx || []), { ...cooling, id: 'cool', at: [0, 26, 0], rise: 12, spread: 9, life: 0.9, count: 12, size: 0.8 }, { ...cooling, id: 'flue', at: [0, 56, 0], rise: 34, spread: 3, life: 1.8, count: 14, size: 1.3 }];
   clips(b, today);
 }
 
 function clips(b, today) {
-  const sides = Object.keys(FEED), LEAD = 0.25, a = RUN[0] + LEAD, z = RUN[1] + LEAD;
-  const full = (t) => ease(t, a, z) - ease(t, ...POUR), level = (t) => [0, LOW * (1 - full(t)), 0];
-  const spill = { scale: [[0, HIDDEN], [a - 0.15, HIDDEN], [a - 0.14, [0.6, 0.05, 1]], [a + 0.25, SHOWN], ...Array.from({ length: 7 }, (_, i) => [1.2 + i * 0.4, [0.9 + 0.1 * hsh(i, 3, 8), 1, 0.9 + 0.1 * hsh(i, 4, 8)]]), [z - 0.6, [0.8, 1, 1]], [z - 0.1, [0.3, 1, 0.6]], [z, HIDDEN], [L, HIDDEN]] };
-  const swirl = { position: keysOf(level, 0, L), scale: [[0, HIDDEN], [a + 0.05, HIDDEN], [a + 0.06, SHOWN], [BLEND[0], SHOWN], [BLEND[1], [0.05, 1, 0.05]], [BLEND[1] + 0.01, HIDDEN], [L, HIDDEN]] };
-  const turning = { rotation: [[0, [0, 0, 0]], [L, [0, SPIN * L, 0]]] };
-  const pour = { scale: [[0, HIDDEN], [POUR[0], [1, 0.05, 1]], [POUR[0] + 0.12, SHOWN], [POUR[1] - 0.15, SHOWN], [POUR[1], [0.4, 1, 0.4]], [POUR[1] + 0.1, HIDDEN], [L, HIDDEN]] };
-  const working = { stir: turning, bath: { position: keysOf(level, 0, L) }, streaks: swirl, pour, ...Object.fromEntries(sides.map((s) => [`spill_${s}`, spill])) };
-  const cast = today ? {} : exitTracks(b, 'out', OUT, { L, t0: PUSH, gone: 9.85, ready: 0.1 });
-  b.anim('working', L, { ...working, ...cast });
-  const empty = { position: [[0, [0, LOW, 0]], [1, [0, LOW, 0]]] }, quiet = { streaks: { ...off }, pour: off, ...Object.fromEntries(sides.map((s) => [`spill_${s}`, off])), ...(today ? {} : { out_item: off }) };
-  // the wheel gathers speed as the heat rises and joins the loop at its speed; it dies down the same way
-  const W = SPIN, T = SPIN_UP, up = (t) => (W * t * t) / (2 * T), down = (t) => W * t - (W * t * t) / (2 * T);
-  once(b, 'start', T, { ...quiet, bath: { position: [[0, [0, LOW, 0]], [T, [0, LOW, 0]]] }, stir: { rotation: keysOf((t) => [0, up(t) - up(T), 0], 0, T) } });
-  once(b, 'stop', T, { ...quiet, bath: { position: [[0, [0, LOW, 0]], [T, [0, LOW, 0]]] }, stir: { rotation: keysOf((t) => [0, down(t), 0], 0, T) } });
-  // output full: the last ingot stays on the chute, the pot is empty and the wheel goes on
-  const jam = { ...Object.fromEntries(Object.entries({ ...working, ...cast }).map(([bone, track]) => [bone, upTo(track, JAM)])) };
-  once(b, 'jam', JAM, jam);
-  b.anim('blocked', L, { ...Object.fromEntries(Object.entries(jam).map(([bone, track]) => [bone, held(track)])), stir: { rotation: [[0, [0, SPIN * JAM, 0]], [L, [0, SPIN * (JAM + L), 0]]] } });
-  b.anim('idle', 1, { ...quiet, bath: empty, stir: { rotation: [[0, [0, 0, 0]], [1, [0, 0, 0]]] } });
+  const LEAD = 0.25, a = RUN[0] + LEAD, z = RUN[1] + LEAD, shown = (t0, t1, from = SHOWN) => ({ scale: [[0, HIDDEN], [t0 - 0.0125, HIDDEN], [t0, from], [t1 - 0.0125, SHOWN], [t1, HIDDEN], [L, HIDDEN]] });
+  const level = (t) => [0, LOW * (1 - ease(t, a, z) + ease(t, ...FALL)), 0], sunk = { position: keysOf(level, 0, L) };
+  const spill = { scale: [[0, HIDDEN], [a - 0.15, HIDDEN], [a - 0.14, [0.6, 0.05, 1]], [a + 0.25, SHOWN], ...Array.from({ length: 6 }, (_, i) => [1.2 + i * 0.4, [0.9 + 0.1 * hsh(i, 3, 8), 1, 0.9 + 0.1 * hsh(i, 4, 8)]]), [z - 0.5, [0.8, 1, 1]], [z - 0.1, [0.3, 1, 0.6]], [z, HIDDEN], [L, HIDDEN]] };
+  // a bubble swells and bursts, again and again; n shifts it so the sides do not beat together
+  const boil = (t0, t1, n, D = 0.62) => { const s = [[0, HIDDEN], [t0 - 0.0125, HIDDEN]]; for (let t = t0 + (n % 4) * 0.13; t + D <= t1; t += D) { const k = 0.75 + 0.35 * hsh(n, Math.round(t * 10), 6); s.push([t, [0.3, 0.05, 0.3]], [t + D * 0.7, [k, k, k]], [t + D * 0.85, [k * 1.15, 0.1, k * 1.15]], [t + D - 0.02, HIDDEN]); } s.push([L, HIDDEN]); return { position: keysOf(level, 0, L), scale: s }; };
+  const working = {
+    bath: sunk, spill, crust: { ...sunk, ...shown(COOL[0] + 0.9, FALL[1] + 0.1) },
+    streaks: { position: sunk.position, rotation: [[0, [0, 0, 0]], [BLEND[1], [0, 300, 0]], [L, [0, 360, 0]]], scale: [[0, HIDDEN], [a + 0.05, HIDDEN], [a + 0.06, SHOWN], [BLEND[0], SHOWN], [BLEND[1], [0.05, 1, 0.05]], [BLEND[1] + 0.01, HIDDEN], [L, HIDDEN]] },
+    heat_1: shown(a + 0.7, COOL[0] + 1.6), heat_2: shown(a + 1.9, COOL[0] + 0.7), shine: { scale: [[0, HIDDEN], [a, HIDDEN], [a + 0.01, [0.3, 1, 0.3]], [z, SHOWN], [COOL[0], SHOWN], [COOL[0] + 1.1, [0.3, 1, 0.3]], [COOL[0] + 1.11, HIDDEN], [L, HIDDEN]] },
+    bubble_mix: boil(BLEND[0] - 0.5, COOL[0] + 0.2, 1, 0.5),
+  };
+  delete working.spill;
+  SIDE.forEach((s, i) => { working[`spill_${s}`] = spill; working[`bubble_${s}`] = boil(a + 1.6, BLEND[0] + 0.6, i); });
+  const exit = today ? {} : exitTracks(b, 'out', OUT, { L, t0: PUSH, gone: 9.9, ready: 0.1 });
+  b.anim('working', L, { ...working, ...exit });
+  const dry = (T) => ({ ...Object.fromEntries(Object.keys(working).map((k) => [k, off])), ...(today ? {} : { out_item: off }), bath: { position: [[0, [0, LOW, 0]], [T, [0, LOW, 0]]] } });
+  once(b, 'start', WARM, dry(WARM)); once(b, 'stop', WARM, dry(WARM));
+  // output full: the last ingot stays on the chute, the cauldron is empty and cold
+  const jam = Object.fromEntries(Object.entries({ ...working, ...exit }).map(([bone, track]) => [bone, upTo(track, JAM)]));
+  once(b, 'jam', JAM, jam); b.anim('blocked', 1, Object.fromEntries(Object.entries(jam).map(([bone, track]) => [bone, held(track)])));
+  b.anim('idle', 1, dry(1));
 }
 
 export const meta = metaOf(false);

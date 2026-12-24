@@ -2,7 +2,7 @@
 // Process sheet: alloy_furnace.process.md
 import { metal, rivets, HIDDEN, SHOWN } from '../kit.mjs';
 import { hsh } from '../pix.mjs';
-import { iron, JAM, L, melt, METALS, off, once, paint, RUN, SPIN_UP, upTo, wall } from './alloy_parts.mjs';
+import { iron, JAM, L, melt, METALS, off, once, paint, RUN, WARM, upTo, wall } from './alloy_parts.mjs';
 
 export const metaOf = (name, straight = true) => ({
   title: `Alloy Furnace, runner (${name})`, note: 'Carries one molten metal from its kiln to the pot. Tier 1.', footprint: [1, 1], height: 2, tier: 1, density: true,
@@ -33,7 +33,7 @@ export function runner(b, name, arms = ['north', 'south'], { pier = true } = {})
   wave.scale.push([wave.scale.at(-1)[0] + 0.02, HIDDEN], [L, HIDDEN]); wave.position.push([L, [0, 0, 5.4]]);
   const dry = straight ? { flow: off, wave: off } : { flow: off };
   b.anim('working', L, straight ? { flow, wave } : { flow });
-  once(b, 'start', SPIN_UP, dry); once(b, 'stop', SPIN_UP, dry); once(b, 'jam', JAM, Object.fromEntries(Object.entries(straight ? { flow, wave } : { flow }).map(([bone, track]) => [bone, upTo(track, JAM)]))); b.anim('blocked', 1, dry); b.anim('idle', 1, dry);
+  once(b, 'start', WARM, dry); once(b, 'stop', WARM, dry); once(b, 'jam', JAM, Object.fromEntries(Object.entries(straight ? { flow, wave } : { flow }).map(([bone, track]) => [bone, upTo(track, JAM)]))); b.anim('blocked', 1, dry); b.anim('idle', 1, dry);
 }
 export const meta = metaOf('copper');
 export const build = (b) => runner(b, 'copper');

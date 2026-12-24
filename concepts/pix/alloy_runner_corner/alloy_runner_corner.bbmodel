@@ -1451,8 +1451,8 @@
          "z": 1
         }
        ],
-       "uuid": "99780d7d-a4d7-f85e-b6f1-276a3d9b0f14",
-       "time": 4.3,
+       "uuid": "8642851c-9680-2dd3-d041-9eec9ddb28b3",
+       "time": 3.6,
        "color": -1,
        "interpolation": "linear"
       },
@@ -1465,8 +1465,8 @@
          "z": 1
         }
        ],
-       "uuid": "261ef038-6911-0ffd-f0be-ddde8b8216d2",
-       "time": 4.8,
+       "uuid": "f178789e-92f7-14b1-f842-45615fc49eac",
+       "time": 4.1,
        "color": -1,
        "interpolation": "linear"
       },
@@ -1479,8 +1479,8 @@
          "z": 0.02
         }
        ],
-       "uuid": "b0c00c3e-9362-6a12-7c31-ed2801a71856",
-       "time": 4.85,
+       "uuid": "72f7768b-83d6-b2c6-3c3e-43f784216a3b",
+       "time": 4.15,
        "color": -1,
        "interpolation": "linear"
       },
@@ -1507,7 +1507,7 @@
    "name": "start",
    "loop": "once",
    "override": false,
-   "length": 3.3333333333333335,
+   "length": 2,
    "snapping": 20,
    "selected": false,
    "anim_time_update": "",
@@ -1556,7 +1556,7 @@
    "name": "stop",
    "loop": "once",
    "override": false,
-   "length": 3.3333333333333335,
+   "length": 2,
    "snapping": 20,
    "selected": false,
    "anim_time_update": "",
@@ -1780,8 +1780,8 @@
          "z": 1
         }
        ],
-       "uuid": "79c6c4b9-8844-c69f-a5b1-b268a65e585e",
-       "time": 4.3,
+       "uuid": "852170e2-f7c2-d663-caca-f1558290c3d7",
+       "time": 3.6,
        "color": -1,
        "interpolation": "linear"
       },
@@ -1794,8 +1794,8 @@
          "z": 1
         }
        ],
-       "uuid": "1a57a00b-e083-db9c-7385-341a5ceca873",
-       "time": 4.8,
+       "uuid": "f0a7963e-d2d6-03a9-4705-534d3f767e8b",
+       "time": 4.1,
        "color": -1,
        "interpolation": "linear"
       },
@@ -1808,8 +1808,8 @@
          "z": 0.02
         }
        ],
-       "uuid": "31fc94c2-2fd6-cac0-ebda-f02b8f63e863",
-       "time": 4.85,
+       "uuid": "61ce817d-745f-a73a-7a7b-a4dcd66cc173",
+       "time": 4.15,
        "color": -1,
        "interpolation": "linear"
       },
