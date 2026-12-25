@@ -48,8 +48,13 @@ const FLAT = NOSE === 3, SIDE = [0, 0, 0, -7, 0, 3][NOSE];
 function nose(b, id, level, r) { const p = NOSES[NOSE](b, id, P(NOSE_Y[level]), NOSE_K[level], r / 44); rcs(b, id, FLAT ? r - 8 : r, NOSE_Y[level] + 5); return p; }
 const rcs = (b, id, r, y) => { for (const a of [-105, 105]) onto(b, `${id}_rcs${a}`, o, a, r - 2, 6, 12, P(y), P(y + 12), thruster, { hide: ['north'] }); };
 const glassRing = (b, id, y0, y1, r, window_) => { cyl(b, `${id}_sill`, o, P(401), P(y0 + 1), r + 3, band('bnd')); cyl(b, `${id}_glass`, o, P(y0), P(y1), r, window_, { back: tiles, cap: 'none' }); for (const a of [-75, -45, -15, 15, 45, 75]) onto(b, `${id}_mull${a}`, o, a, (r / Math.cos(Math.PI / 12)) - 3, 4, 4, P(y0 + 1), P(y1), beam('hul', { solid: 1 }), { hide: ['north', ...UD] }); };
-// stepped side wing: root, three blades, each thinner and shorter
-const wings = (b, id, y, blades, z = 8) => { for (const s of [-1, 1]) { const side = s > 0 ? 'west' : 'east'; blades.forEach(([x0, x1, h], i) => b.box(`${id}_wing${s}${i}`, [s * (x0 + SIDE - (i ? 0 : 12)), P(y), z - 3 + i * 0.5], [s * (x1 + SIDE), P(y + h), z + 3 - i * 0.5], i === blades.length - 1 ? band('acc') : wing, { hide: [side] })); b.box(`${id}_root${s}`, [s * (blades[0][0] + SIDE - 10), P(y - 2), z - 5], [s * (blades[0][0] + SIDE + 5), P(y + blades[0][2] * 0.45), z + 5], beam('irn', { s: 20 }), { hide: [side] }); } };
+// stepped side flap: a root bracket, a hinge that stands proud of both faces, three blades, each thinner and shorter, under a teal lip
+const wings = (b, id, y, blades, z = 8) => { const rod = blades[0][0] + 6, tall = blades[0][2]; for (const s of [-1, 1]) {
+  const side = s > 0 ? 'west' : 'east', X = (x) => s * (x + SIDE);
+  blades.forEach(([x0, x1, h], i) => { const t = 3 - i * 0.5; b.box(`${id}_wing${s}${i}`, [X(x0 - (i ? 0 : 12)), P(y), z - t], [X(x1), P(y + h), z + t], i === blades.length - 1 ? band('acc') : wing, { hide: [side] }); if (i < blades.length - 1) b.box(`${id}_lip${s}${i}`, [X(i ? x0 : rod + 3), P(y + h - 1), z - t - 1], [X(x1 + 1), P(y + h + 2), z + t + 1], band('acc'), { hide: [side] }); });
+  b.box(`${id}_root${s}`, [X(blades[0][0] - 10), P(y - 2), z - 5], [X(blades[0][0] + 5), P(y + tall * 0.45), z + 5], beam('irn', { s: 20 }), { hide: [side] });
+  b.box(`${id}_pin${s}`, [X(rod - 2.5), P(y - 3), z - 4.5], [X(rod + 2.5), P(y + tall + 3), z + 4.5], plate('stm')); for (const [i, h] of [0.12, 0.72].entries()) b.box(`${id}_knuckle${s}${i}`, [X(rod - 4), P(y + tall * h), z - 6], [X(rod + 4), P(y + tall * h + 6), z + 6], plate('bnd'));
+} };
 
 export function first(b) {
   cyl(b, 'l0_sill', o, P(401), P(407), RS + 1.5, band('bnd')); cyl(b, 'l0_brow', o, P(407), P(415), RS + 2.4, band('acc'));
@@ -57,11 +62,11 @@ export function first(b) {
 }
 export function second(b, { window_ }) {
   glassRing(b, 'l1', 404, 424, RS - 2.5, window_); cyl(b, 'l1_brow', o, P(424), P(431), RS + 2.4, band('acc'));
-  nose(b, 'l1', 1, 44); wings(b, 'l1', 435, [[38, 50, 19], [50, 58, 12]]);
+  nose(b, 'l1', 1, 44); wings(b, 'l1', 435, [[38, 53, 24], [53, 64, 15]]);
 }
 export function third(b, { window_ }) {
   glassRing(b, 'l2', 404, 426, RS - 2.5, window_); cyl(b, 'l2_brow', o, P(426), P(434), RS + 2.4, band('acc'));
-  nose(b, 'l2', 2, 44); wings(b, 'l2', 440, [[38, 52, 29], [52, 63, 21], [63, 70, 13]]);
+  nose(b, 'l2', 2, 44); wings(b, 'l2', 440, [[38, 56, 37], [56, 69, 27], [69, 78, 16]]);
 }
 // last level: the bridge stands out on an open truss between two teal rings, and the nose has one storey more
 export function fourth(b, { window_ }) {
@@ -69,5 +74,5 @@ export function fourth(b, { window_ }) {
   cyl(b, 'l3_glass', o, P(433), P(453), 47, window_, { back: tiles, cap: 'none' }); for (const a of [-75, -45, -15, 15, 45, 75, 105, 135, 165, 195, 225, 255]) onto(b, `l3_mull${a}`, o, a, 46, 4, 4, P(433), P(453), beam('hul', { solid: 1 }), { hide: ['north', ...UD] });
   cyl(b, 'l3_brow', o, P(453), P(460), 51.5, band('acc')); cyl(b, 'lit_l3', o, P(455.4), P(457.6), 52.1, lamp('lampT'), { cap: 'none' });
   const p = nose(b, 'l3', 3, 48), h = 52 * NOSE_K[3], x = radius(p, h); for (const q of [-1, 1]) b.box(`lit_red_l3${q}`, [q * x - 2.5, P(460 + h), -2], [q * x + 2.5, P(464 + h), 2], lamp('lampR'));
-  wings(b, 'l3', 464, [[42, 60, 34], [60, 72, 25], [72, 81, 15]]);
+  wings(b, 'l3', 464, [[42, 66, 43], [66, 81, 31], [81, 91, 18]]);
 }
