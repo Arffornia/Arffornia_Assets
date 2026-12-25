@@ -14,10 +14,14 @@ export const BELLS = [[0, 24], [-21, -12], [21, -12]];
 export const STANDS = [[-112, 240], [-240, 96], [240, 96], [112, 240]], STAND_YAW = [0, -90, 90, 0], DECK_Y = 6, UNIT = 19, PARK_Z = 200, INSIDE = -24;
 export const STAND_A = STANDS.map(([x, z]) => (Math.atan2(x, z - GZ) * 180) / Math.PI), STAND_R = STANDS.map(([x, z]) => Math.hypot(x, z - GZ)), TROLLEY_Z = GZ + 400;
 // The site grows by level. top: shift of the hold and nose, and of the booster collar, since one carriage holds both; tow: shift of the tower head; lift: how far above the pad the tower catches; frost: share of the shells in use
+// NOSE picks the nose of the ship: 1 short cone, 2 bullet with four blades, 3 four-sided point, 4 steel point, 5 petals. NOSE=3 node c5_build.mjs tries another one.
+export const NOSE = +(process.env.NOSE || 1);
+// height of each nose in px at level 3, foot of the nose above the carriage and size, by level
+export const NOSE_H = [0, 97, 87, 95, 104, 98][NOSE], NOSE_Y = [415, 431, 434, 460], NOSE_K = [0.74, 0.88, 1, 1.14];
 // tip: height of the nose above the pad
 export const LEVELS = [
-  { id: 'start', name: 'Départ', top: -70, tip: 403, tow: -2 * BAY, lift: 140, boosters: false, bells: 1, stands: [0, 3], ship: 88 / 330, boost: 0, power: 0.5 },
-  { id: 'stage2', name: 'Étape 2', top: 30, tip: 525, tow: -BAY, lift: 174, boosters: false, bells: 3, stands: [0, 3], ship: 150 / 330, boost: 0, power: 0.72 },
-  { id: 'middle', name: 'Milieu', top: 90, tip: 612, tow: 0, lift: 240, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 208 / 330, boost: 250 / 390, power: 1 },
-  { id: 'end', name: 'Fin', top: 230, tip: 800, tow: 2 * BAY, lift: 350, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 1, boost: 1, power: 1.35 },
-].map((l, i) => ({ ...l, i }));
+  { id: 'start', name: 'Départ', top: -70, tow: -2 * BAY, lift: 140, boosters: false, bells: 1, stands: [0, 3], ship: 88 / 330, boost: 0, power: 0.5 },
+  { id: 'stage2', name: 'Étape 2', top: 30, tow: -BAY, lift: 174, boosters: false, bells: 3, stands: [0, 3], ship: 150 / 330, boost: 0, power: 0.72 },
+  { id: 'middle', name: 'Milieu', top: 90, tow: 0, lift: 240, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 208 / 330, boost: 250 / 390, power: 1 },
+  { id: 'end', name: 'Fin', top: 230, tow: 2 * BAY, lift: 350, boosters: true, bells: 3, stands: [0, 1, 2, 3], ship: 1, boost: 1, power: 1.35 },
+].map((l, i) => ({ ...l, i, tip: Math.round(l.top + NOSE_Y[i] + NOSE_H * NOSE_K[i]) }));
