@@ -48,7 +48,7 @@ export class Model {
   box(name, from, to, mat, o = {}) {
     const f = [Math.min(from[0], to[0]), Math.min(from[1], to[1]), Math.min(from[2], to[2])], t = [Math.max(from[0], to[0]), Math.max(from[1], to[1]), Math.max(from[2], to[2])];
     if (t.some((v, i) => v - f[i] < 0.01)) return null;
-    const el = { name, from: f, to: t, origin: o.origin || [(f[0] + t[0]) / 2, (f[1] + t[1]) / 2, (f[2] + t[2]) / 2], uuid: this.uuid(name), type: 'cube', box_uv: false, rescale: false, autouv: 0, color: 0, faces: {}, _mat: mat, _hide: new Set(o.hide || []), _decal: o.decal };
+    const el = { name, from: f, to: t, origin: o.origin || [(f[0] + t[0]) / 2, (f[1] + t[1]) / 2, (f[2] + t[2]) / 2], uuid: this.uuid(name), type: 'cube', box_uv: false, rescale: false, autouv: 0, color: 0, faces: {}, _mat: mat, _hide: new Set(o.hide || []), _decal: o.decal, _twin: o.twin };
     if (o.rotation) el.rotation = o.rotation;
     this.elements.push(el); this.stack[this.stack.length - 1].push(el.uuid); return el;
   }
@@ -102,6 +102,7 @@ export class Model {
       const sz = [0, 1, 2].map((k) => el.to[k] - el.from[k]);
       for (const face of Object.keys(DIMS)) {
         if (el._hide.has(face)) { el.faces[face] = { uv: [0, 0, 0, 0], texture: null }; continue; }
+        if (el._twin) continue;
         const [i, j] = DIMS[face];
         const w = Math.max(1, Math.round(sz[i] * td)), h = Math.max(1, Math.round(sz[j] * td));
         islands.push({ el, face, w, h, pw: sz[i], ph: sz[j] });
@@ -132,8 +133,14 @@ export class Model {
       for (let py = -1; py <= q.h; py++) for (const px of [-1, q.w]) { const sx = Math.max(0, Math.min(q.w - 1, px)), sy = Math.max(0, Math.min(q.h - 1, py)); const xx = q.x + px, yy = q.y + py; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const o = (yy * W + xx) * 4, s = ((q.y + sy) * W + q.x + sx) * 4; for (let k = 0; k < 4; k++) tex[o + k] = tex[s + k]; }
       for (let px = 0; px < q.w; px++) { const yy = q.y + q.h; if (yy >= H) continue; const o = (yy * W + q.x + px) * 4, s = ((q.y + q.h - 1) * W + q.x + px) * 4; for (let k = 0; k < 4; k++) tex[o + k] = tex[s + k]; }
     }
+    // `twin: el`: this cube is the mirror image of another across x, so it shows the same texels turned over
+    for (const el of this.elements) if (el._twin) for (const face of Object.keys(DIMS)) {
+      if (el._hide.has(face)) continue;
+      const f = el._twin.faces[{ east: 'west', west: 'east' }[face] || face]; if (!f || f.texture === null) throw new Error(`${el.name}: its twin does not draw the face it needs (${face})`);
+      el.faces[face] = { uv: [f.uv[2], f.uv[1], f.uv[0], f.uv[3]], texture: 0 };
+    }
     const texPng = png(W, H, tex), glowPng = png(W, H, glow);
-    const strip = (el) => { const { _mat, _hide, _decal, ...rest } = el; return rest; };
+    const strip = (el) => { const { _mat, _hide, _decal, _twin, ...rest } = el; return rest; };
     const bb = {
       meta: { format_version: '4.10', model_format: 'free', box_uv: false },
       name: this.id, model_identifier: '', visible_box: [1, 1, 0], variable_placeholders: '', variable_placeholder_buttons: [], timeline_setups: [], unhandled_root_fields: {},
