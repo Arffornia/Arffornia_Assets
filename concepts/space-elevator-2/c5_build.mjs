@@ -7,14 +7,15 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { Model } from '../../tools/da/kit.mjs';
 import { clip, range } from './lib.mjs';
-import { MODEL, PAD, LEVELS } from './c5_spec.mjs';
+import { MODEL, PAD, LEVELS, NOSE } from './c5_spec.mjs';
 import { pack } from './c5_kit.mjs';
 import { GRADES, timing, idlePose, launchPose, lampBones, cues } from './c6_motion.mjs';
 import { launchFx, idleFx, peakAlive, CAPS } from './c5_fx.mjs';
 
 import { build, meta } from './c6_model.mjs';
 
-const ID = MODEL;
+// a nose tried with the NOSE variable goes to out/, the chosen one to models/
+const ID = MODEL, OUT = process.env.NOSE ? `../../out/space-elevator-2/${ID}_nose${NOSE}.bbmodel` : `models/${ID}_rocket.bbmodel`;
 const HERE = path.dirname(new URL(import.meta.url).pathname), ROOT = path.resolve(HERE, '../..'), arg = (k) => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1]; };
 const b = new Model(`${ID}_rocket`, { kind: 'machine', status: 'concept', texelsPerBlock: 16, tier: 1, joints: {}, ...meta }); build(b);
 // clips sampled from the same functions the page runs
@@ -33,13 +34,13 @@ const count = (g) => g.children.reduce((s, c) => s + (typeof c === 'string' ? 1 
 const bare = [], look = (g) => { for (const c of g.children) if (typeof c !== 'string') { if (/^(load|unit|cur|tl_on|badge|mark|cd_on|frost_|soot|gridfin_|claw_|jaw_|finger_|fore_|sg_|bay\d|hold|fl_)/.test(c.name) && !count(c)) bare.push(c.name); look(c); } }; look({ children: b.root }); const still = b.anims.filter((a) => !Object.values(a.animators).some((x) => x.keyframes.length)).map((a) => a.name);
 if (bare.length || still.length) throw new Error(`bones without a cube: ${bare.join(' ')}; clips without a key: ${still.join(' ')}`);
 const r = pack(b), blocks = b.elements.filter((e) => /^port_block/.test(e.name)).length, shell = b.elements.filter((e) => /^(frost|soot)_/.test(e.name)).length, faces = b.elements.reduce((s, e) => s + Object.values(e.faces).filter((f) => f.texture !== null).length, 0);
-fs.mkdirSync(path.join(HERE, 'models'), { recursive: true }); fs.writeFileSync(path.join(HERE, `models/${ID}_rocket.bbmodel`), JSON.stringify(r.bbmodel));
-console.log(`${ID}_rocket: ${b.elements.length} cubes of ${full} (${twin} are the second booster, ${shell} frost and soot shells, ${blocks} are the seven real port blocks), ${faces} faces, texture ${r.atlas.join(' x ')} (${r.used} % used), ${b.anims.length} clips; most puffs alive at once, by level: ${LEVELS.map((l) => { const d = launchFx(1, CAPS.high, l.i); return `${l.id} ${peakAlive(d)} of ${d.misc.length / 4}`; }).join(', ')}`);
+fs.mkdirSync(path.dirname(path.join(HERE, OUT)), { recursive: true }); fs.writeFileSync(path.join(HERE, OUT), JSON.stringify(r.bbmodel));
+console.log(`nose ${NOSE}, ${ID}_rocket: ${b.elements.length} cubes of ${full} (${twin} are the second booster, ${shell} frost and soot shells, ${blocks} are the seven real port blocks), ${faces} faces, texture ${r.atlas.join(' x ')} (${r.used} % used), ${b.anims.length} clips; most puffs alive at once, by level: ${LEVELS.map((l) => { const d = launchFx(1, CAPS.high, l.i); return `${l.id} ${peakAlive(d)} of ${d.misc.length / 4}`; }).join(', ')}`);
 
 const page = arg('--page'); if (page) {
-  const tmp = path.join(ROOT, 'out/space-elevator-2'); fs.mkdirSync(tmp, { recursive: true }); const js = path.join(tmp, 'c5.min.js');
-  execFileSync(arg('--esbuild') || 'esbuild', [path.join(HERE, 'c5_page/main.js'), '--bundle', '--format=iife', '--target=es2022', '--minify', `--outfile=${js}`, '--log-level=warning'], { stdio: 'inherit' });
-  const font = (f, n, w, t) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/${t};base64,${fs.readFileSync(path.join(ROOT, 'ui/fonts', f)).toString('base64')})}`, model = (id, f, drop) => { const j = JSON.parse(fs.readFileSync(path.join(HERE, 'models', f), 'utf8')); if (drop) { delete j.arffornia; } j.animations = []; return `<script type="application/json" id="m-${id}">${JSON.stringify(j).replace(/<\//g, '<\\/')}</script>\n`; };
+  const tmp = path.join(ROOT, 'out/space-elevator-2'); fs.mkdirSync(tmp, { recursive: true }); const js = path.join(tmp, `c5.${NOSE}.min.js`);
+  execFileSync(arg('--esbuild') || 'esbuild', [path.join(HERE, 'c5_page/main.js'), '--bundle', '--format=iife', '--target=es2022', '--minify', `--define:process.env.NOSE="${NOSE}"`, `--outfile=${js}`, '--log-level=warning'], { stdio: 'inherit' });
+  const font = (f, n, w, t) => `@font-face{font-family:'${n}';font-weight:${w};src:url(data:font/${t};base64,${fs.readFileSync(path.join(ROOT, 'ui/fonts', f)).toString('base64')})}`, model = (id, f, drop) => { const j = JSON.parse(fs.readFileSync(path.join(HERE, f), 'utf8')); if (drop) { delete j.arffornia; } j.animations = []; return `<script type="application/json" id="m-${id}">${JSON.stringify(j).replace(/<\//g, '<\\/')}</script>\n`; };
   const head = fs.readFileSync(path.join(HERE, 'c5_page/head.html'), 'utf8').replace('/*FONTS*/', () => font('ChakraPetch-Bold.ttf', 'Chakra Petch', 700, 'ttf') + font('Montserrat-400.woff2', 'Montserrat', 400, 'woff2') + font('Montserrat-600.woff2', 'Montserrat', 600, 'woff2'));
-  fs.mkdirSync(path.dirname(page), { recursive: true }); fs.writeFileSync(page, head + model('c5', `${ID}_rocket.bbmodel`) + `<script>${fs.readFileSync(js, 'utf8').replace(/<\/script/g, '<\\/script')}</script></body></html>\n`); console.log(`page ${page}: ${(fs.statSync(page).size / 1e6).toFixed(1)} MB`);
+  fs.mkdirSync(path.dirname(page), { recursive: true }); fs.writeFileSync(page, head + model('c5', OUT) + `<script>${fs.readFileSync(js, 'utf8').replace(/<\/script/g, '<\\/script')}</script></body></html>\n`); console.log(`page ${page}: ${(fs.statSync(page).size / 1e6).toFixed(1)} MB`);
 }
