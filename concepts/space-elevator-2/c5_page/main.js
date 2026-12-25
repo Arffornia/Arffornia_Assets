@@ -45,7 +45,7 @@ async function start() {
   $('#load').hidden = true; quality(S.q); level(S.level); size(); view('large', true); blend = 0; controlsUi(); ui(); requestAnimationFrame(loop); window.FUSEE.ready = true;
 }
 function paint() { const d = new ImageData(new Uint8ClampedArray(at.base.data), at.canvas.width, at.canvas.height); paintLivery(d.data, at.canvas.width, json.arffornia.slots, S.livery); at.ctx.putImageData(d, 0, 0); at.tex.needsUpdate = true; wear(); }
-// what the mod does: one multiply per vertex for the colour, the letters and the emblem drawn in their rectangles
+// what the mod does: one multiply for the colour, the emblem drawn in its rectangles
 function team(o) { const d = new ImageData(new Uint8ClampedArray(at.base.data), at.canvas.width, at.canvas.height), ink = paintTeam(d.data, at.canvas.width, json.arffornia.slots, o); model.tint.team.color.set(o.color); model.tint.ink.color.set(ink); at.ctx.putImageData(d, 0, 0); at.tex.needsUpdate = true; }
 function wear() { const f = S.flights, on = (k, v) => { S.wear = { ...S.wear, [k]: { s: v ? [1, 1, 1] : [0, 0, 0] } }; }; on('soot_ship', f >= 4); on('soot_l', f >= 2); on('soot_r', f >= 2); on('soot2_l', f >= 10); on('soot2_r', f >= 10); on('soot_pit1', f >= 3); on('soot_pit2', f >= 12); for (let i = 0; i < 10; i++) on(`mark${i}`, i < Math.min(10, f)); for (let i = 0; i < 5; i++) on(`badge${i}`, i < S.stages); }
 function fxFor(g) { const k = `${g}${S.level}`; if (!fxs[k]) { drop(); fxs[k] = show(launchFx(g, Q().cap, S.level)); scene.add(fxs[k]); } return fxs[k]; }

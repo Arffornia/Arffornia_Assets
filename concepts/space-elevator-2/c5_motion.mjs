@@ -146,8 +146,8 @@ export function idlePose(fill, time = 0, load = 0, level = 2) {
   if (busy) {
     const y = u < 0.3 ? mix(high, low, ramp(u, 0.08, 0.29)) : u < 0.9 ? mix(low, row, ramp(u, 0.33, 0.62)) : mix(row, high, ramp(u, 0.93, 1));
     const z = u < 0.3 ? mix(i ? at : PARK_Z, zs, ramp(u, 0, 0.1)) : mix(zs, at, ramp(u, 0.64, 0.82)), slew = A * (ramp(u, 0, 0.1) - ramp(u, 0.46, 0.63)), yaw = STAND_YAW[id] * (ramp(u, 0, 0.1) - ramp(u, 0.46, 0.63));
-    crane(o, L, { hookY: y, z, slew, twist: yaw - slew }); const grab = u >= 0.31; o.sling = show(grab);
-    if (grab) { const q = slew * RAD, d = z - GZ; o[`pal${id}`] = { p: [d * Math.sin(q) - STANDS[id][0], y - low, GZ + d * Math.cos(q) - STANDS[id][1]], r: [0, yaw - STAND_YAW[id], 0] }; }
+    crane(o, L, { hookY: y, z, slew, twist: yaw - slew }); const grab = u >= 0.31, gone = u >= 0.99; o.sling = show(grab && !gone);
+    if (grab) { const q = slew * RAD, d = z - GZ; o[`pal${id}`] = { p: [d * Math.sin(q) - STANDS[id][0], y - low, GZ + d * Math.cos(q) - STANDS[id][1]], r: [0, yaw - STAND_YAW[id], 0], ...(gone ? show(false) : {}) }; }
   } else { crane(o, L, { swing: Math.sin(time * 0.9) * 0.5, z: done ? 74 : PARK_Z }); o.sling = show(false); }
   stands(o, L, f, done ? trips : busy ? i : 0);
   // at the door the goods slide off the pallet, which the crane then takes away empty

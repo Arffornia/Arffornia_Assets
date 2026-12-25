@@ -17,7 +17,7 @@ export function buildModel(json, tex) {
   const W = json.resolution.width, H = json.resolution.height, by = new Map(json.elements.map((e) => [e.uuid, e])), root = new THREE.Group(), bones = new Map(), lits = [], frosts = [], marks = [];
   const solid = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.4 }), all = new Map(); let quads = 0;
   const cut = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.4 });
-  const tint = { team: solid.clone(), ink: solid.clone() };
+  const tint = { team: solid.clone(), ink: solid.clone() }; tint.team.color.set('#d8701f'); tint.ink.color.set('#f3ead4');
   const add = (el, origin, M, into, home) => {
     const k = klass(el.name), g = into.get(k) || into.set(k, { p: [], n: [], u: [], i: [], q: [], name: k }).get(k), R = new THREE.Matrix4(), o = el.origin || origin; R.makeTranslation(...o); if (el.rotation) R.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...el.rotation.map((v) => v * RAD), 'ZYX'))); R.multiply(new THREE.Matrix4().makeTranslation(-o[0], -o[1], -o[2])).premultiply(M);
     if (/^lit_(yard|stand)[^#]*(#1)?$/.test(el.name) && !/x#1$/.test(el.name)) marks.push({ bone: home, at: new THREE.Vector3(...el.from.map((v, i) => (v + el.to[i]) / 2)).applyMatrix4(R) });
