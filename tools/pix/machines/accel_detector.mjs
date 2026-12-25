@@ -68,16 +68,17 @@ const corner = metal('gm', 3.2, (s, face, c) => { rolled(s, seedOf(c, face), 0.3
   const x = (w >> 1) - 2, y = (h >> 1) - 2; s.rect(x, y, 5, 5, 'st:3.4').rect(x, y, 5, 1, 'st:5').rect(x, y, 1, 4, 'st:4.4').rect(x + 1, y + 4, 4, 1, 'st:1.6').rect(x + 2, y + 2, 1, 1, 'st:1').rect(x, y + 5, 5, 1, 'gm:0.6'); for (const [i, j] of [[1, 0], [w - 2, 0], [1, h - 2], [w - 2, h - 2]]) bolt(s, i, j, 'st', 4); });
 // copper winding: round wire laid turn against turn round the bar, the light runs over the bundle, a black tie now and then
 const copper = paint((x, y, c) => { const long = c.w >= c.h, u = long ? x : y, v = long ? y : x, V = (long ? c.h : c.w) - 1, L = long ? c.w : c.h; if (L < 12) return ((x >> 1) + (y >> 1)) % 2 ? 'dk:1.4' : 'gm:1.6';
-  if (u % 21 === 10 || u % 21 === 11) return `dk:${v < 2 ? 2.4 : 1.2}`; const w = (V + 1) / 4, round = [0.2, 0.9, 0.1, -1][Math.min(3, V < 5 ? (v >> 1) * 2 + 1 : Math.floor(v / w))]; return `cu:${Math.max(0.3, [4.1, 3.2, 1.1][u % 3] + round)}`; });
+  if (u % 21 === 10 || u % 21 === 11) return `dk:${v < 2 ? 2.4 : 1.2}`; const w = (V + 1) / 4, round = [0.2, 0.9, 0.1, -1][Math.min(3, V < 5 ? (v >> 1) * 2 + 1 : Math.floor(v / w))]; return `cu:${Math.max(0.3, [4, 2.2][u % 2] + round)}`; });
 // one crystal: cut faces, a bright corner, a vein
 const CR = ['#0d3038', '#175058', '#217079', '#2f9298', '#54b8b6', '#93ddd2', '#dcfaf0'], cr = (k) => { const i = Math.max(0, Math.min(6, k)), a = Math.floor(i), f = i - a, p = (n) => [1, 3, 5].map((q) => parseInt(CR[Math.min(6, n)].slice(q, q + 2), 16)); return p(a).map((v, q) => Math.round(v + (p(a + 1)[q] - v) * f)); };
 const crystal = (j) => ({ paint(c) { const { w, h } = c, tone = (hsh(j, 1, 5) - 0.5) * 1.1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
   let k = 2.8 + tone; if (w > 4 && h > 4) { const d = x + y, m = (w + h) / 2 - 1; k += d < m - 2 ? 0.9 : d > m + 2 ? -0.8 : 0; if (x === 0 || y === 0) k += 1; if (x === w - 1 || y === h - 1) k -= 1.3; if ((x === 1 && y < 3) || (y === 1 && x < 4)) k = 5.6; if (Math.abs(x - y * 0.5 - (j % 3) - 1.5) < 0.5 && y > 1) k += 0.8; } else k += (y === 0 ? 1.2 : 0) + (((x + (y >> 1)) >> 1) % 2 ? -0.5 : 0.3);
   c.put(x, y, cr(k)); } } });
-// gold contacts on a dark board: square pads engraved in rows, the sheen runs across the whole target. Plate 5 was replaced and is paler
+// gold contacts on a dark board, the sheen runs across the whole target. Plate 5 was replaced and is paler
 const goldPlate = (j, oy, oz) => paint((x, y, c) => { const { w, h } = c, b = j === 5 ? 4.1 : 3.3; if (w < 5 || h < 5) return `gd:${b - 1.2}`;
-  const u = c.face === 'west' ? x : w - 1 - x, X = u + (oz + 1) * 8, Y = y + (1 - oy) * 8, sheen = [0, 0.7, 1.3, 0.5, -0.3, -0.6][Math.floor(((X + Y) % 24) / 4)]; if (x === w - 1 || y === h - 1) return `gd:${b - 1.7}`;
-  const i = u % 4, k = y % 4; return i === 3 || k === 3 ? `gd:${b - 1.9}` : `gd:${b + sheen + (k === 0 ? 0.7 : 0)}`; });
+  // square pads of 3 texels like the contacts under a processor, the dark board shows between them
+  const u = c.face === 'west' ? x : w - 1 - x, X = u + (oz + 1) * 8, Y = y + (1 - oy) * 8, sheen = [-0.1, 0.5, 1.1, 0.4, -0.2, -0.5][Math.floor(((X + Y) % 24) / 4)];
+  return u % 4 === 3 || y % 4 === 3 ? 'dk:0.8' : `gd:${b + sheen + [0.9, 0, -0.9][y % 4]}`; });
 const board = paint((x, y, c) => { const i = x % 9, j = y % 7, t = hsh(Math.floor(x / 9), Math.floor(y / 7), c.seed); if (i === 0) return 'br:2.6'; if (t < 0.45 && i > 2 && i < 7 && j > 1 && j < 5) return j === 2 ? 'gm:2.6' : 'gm:1.4'; if (j === 0 && t > 0.3) return 'br:3.4'; return (x + (y >> 1)) % 6 < 3 ? 'gm:0.5' : 'gm:0.9'; });
 const violet = (k = 0) => paint((x, y, c) => { const long = c.w >= c.h, u = long ? x : y, v = long ? y : x; return u % 9 === 0 ? 'st:3.6' : u % 9 === 1 ? 'st:1.4' : `vi:${1.4 + k + (v === 0 ? 1.1 : v === (long ? c.h : c.w) - 1 ? -0.7 : 0) + (u % 4 === 2 ? 0.45 : 0)}`; });
 const coolant = metal('bl', 1.9, (s, face, c) => { rolled(s, seedOf(c, face), 0.4); const tall = s.h > s.w; for (let a = 5; a < Math.max(s.w, s.h) - 3; a += 11) tall ? s.shr(0, a, s.w, 1, 1.4).shr(0, a + 1, s.w, 1, -1.6) : s.shr(a, 0, 1, s.h, 1.4).shr(a + 1, 0, 1, s.h, -1.6); });
@@ -91,18 +92,18 @@ Object.assign(RAMP, { gd: ['#3a2406', '#80540f', '#c08a1e', '#eab53a', '#ffd766'
 
 // ------------------------------------------------------------------ what the machine says
 // a texel that starts with * gives its own light. The same sign is on the desk and on the heads, and each sign has its own
-// shape, so it reads without colour: ring = the beam runs, one bar at the foot = too weak, three bars = too strong, diamond = right
+// shape, so it reads without colour: dash = idle, ring = the beam runs, only the lower half lit = too weak, three bars = too strong, diamond = right
 const lamp = (fn, other) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const v = fn(x, y, c); if (v === undefined) return other.paint(c); const on = v[0] === '*', q = rgb(on ? v.slice(1) : v); c.put(x, y, q); if (on) c.glow(x, y, q); } } });
 const SIGN = {
-  idle: (x, y) => (y === 5 && x > 2 && x < 8 ? '*st:4.6' : null),
+  idle: (x, y) => (y > 3 && y < 7 && x > 1 && x < 9 ? `*iv:${y === 4 ? 5 : 4}` : null),
   run: (x, y) => { const r = Math.max(Math.abs(x - 5), Math.abs(y - 5)); return r > 5 ? null : r === 5 ? '*vi:3.6' : r > 2 ? '*vi:4.6' : null; },
-  weak: (x, y) => (y > 7 ? `*cy:${y === 8 ? 4.6 : 3.6}` : null),
+  weak: (x, y) => (y > 5 ? `*cy:${y === 6 ? 4.8 : y === 10 ? 3 : 3.8}` : null),
   strong: (x, y) => (y % 4 === 3 ? null : `*al:${y % 4 === 0 ? 4 : 3}`),
   gold: (x, y) => { const r = Math.abs(x - 5) + Math.abs(y - 5); return r > 6 ? null : r < 2 ? '*gd:6' : `*gd:${r > 5 ? 3 : 4}`; },
 };
 const slot = (x, y) => (y % 4 === 3 ? 'dk:0.4' : 'dk:1.8');
-const head = (k) => lamp((x, y, c) => { if (c.face === 'up' || c.face === 'down') return undefined; if (!x || !y || x === c.w - 1 || y === c.h - 1) return y === 0 ? 'gm:3.6' : y === c.h - 1 ? 'gm:1' : 'gm:2.4'; return SIGN[k](x - 1, y - 1) || slot(x - 1, y - 1); }, frame(2.8, 9));
-const TRACE = { idle: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], run: [0, 1, 2, 1, 0, -1, -2, -1, 0, 1, 2, 1], weak: [-4, -4, -3, -4, -4, -3, -2, -3, -4, -4, -3, -4], strong: [-4, 1, 4, 4, -2, 4, 4, 0, 4, 4, 2, -4], gold: [-4, -4, -3, -1, 2, 4, 4, 2, -1, -3, -4, -4] }, INK = { idle: 'st:3.4', run: 'vi:4.6', weak: 'cy:3.8', strong: 'al:3.6', gold: 'gd:4' };
+const head = (k, blind = []) => lamp((x, y, c) => { if (['up', 'down', ...blind].includes(c.face)) return undefined; if (!x || !y || x === c.w - 1 || y === c.h - 1) return y === 0 ? 'gm:3.6' : y === c.h - 1 ? 'gm:1' : 'gm:2.4'; return SIGN[k](x - 1, y - 1) || slot(x - 1, y - 1); }, frame(2.8, 9));
+const TRACE = { idle: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], run: [0, 1, 2, 1, 0, -1, -2, -1, 0, 1, 2, 1], weak: [-4, -4, -3, -4, -4, -3, -2, -3, -4, -4, -3, -4], strong: [-4, 1, 4, 4, -2, 4, 4, 0, 4, 4, 2, -4], gold: [-4, -4, -3, -1, 2, 4, 4, 2, -1, -3, -4, -4] }, INK = { idle: 'iv:4', run: 'vi:4.6', weak: 'cy:3.8', strong: 'al:3.6', gold: 'gd:4' };
 const desk = (k) => lamp((x, y, c) => { if (c.face !== 'south') return undefined; if (!x || !y || x === c.w - 1 || y === c.h - 1) return y === 0 ? 'gm:4' : 'gm:1.6'; const X = x - 1, Y = y - 1; if (X < 11) return SIGN[k](X, Y) || slot(X, Y); if (X === 11 || X === 12) return 'gm:1.4';
   const i = X - 13, v = 5 - Y; if (i < 0 || i > 11) return 'dk:1'; const h = TRACE[k][i]; if (v === h) return `*${INK[k]}`; if (k !== 'idle' && k !== 'run' && v < h) return `*${INK[k].split(':')[0]}:1.6`; return Y % 5 === 0 || i % 4 === 3 ? 'dk:2' : 'dk:0.8'; }, orange(3.8, 9));
 // a small service screen: a curve and two levels
@@ -146,7 +147,7 @@ export function build(b) {
     if (s > 0) b._first = {}; const first = b._first;
 
     // ---- iron frame: four cast corners, and between them beams with their web set back between two orange flanges
-    let q = 0; for (const y of [-1, 1]) for (const z of [-1, 1]) { J(`yoke_c${q}#1`, [42.6, y * 23.9, z * 23.9], [55.4, y * 37, z * 37], y > 0 ? head('idle') : corner); J(`yoke_c${q}#2`, y > 0 ? [42, 36.9, z * 24] : [44.6, -24, z * 27], y > 0 ? [55.95, 39, z * 38.6] : [53.4, -22.9, z * 35], y > 0 ? frame(3.2, 9) : steel(3.2, 4)); q++; }
+    let q = 0; for (const y of [-1, 1]) for (const z of [-1, 1]) { J(`yoke_c${q}#1`, [42.6, y * 23.9, z * 23.9], [55.4, y * 37, z * 37], y > 0 ? head('idle', ['west', z > 0 ? 'north' : 'south']) : corner); J(`yoke_c${q}#2`, y > 0 ? [42, 36.9, z * 24] : [44.6, -24, z * 27], y > 0 ? [55.95, 39, z * 38.6] : [53.4, -22.9, z * 35], y > 0 ? frame(3.2, 9) : steel(3.2, 4)); q++; }
     const F = [[43.4, 47.2], [51, 54.8]];
     F.forEach(([u0, u1], i) => { J(`yoke_t#${i}`, [u0, 25.6, -23.9], [u1, 36.2, 23.9], orange(3.7, 13)); J(`yoke_b#${i}`, [u0, -36.6, -23.9], [u1, -25.6, 23.9], orange(3.1, 13)); for (const z of [-1, 1]) J(`yoke_${z > 0 ? 's' : 'n'}#${i}`, [u0, -23.9, z * 25.6], [u1, 23.9, z * 36.2], orange(3.6 - i * 0.2, 14)); });
     J('yoke_t#2', [47.2, 26, -23.9], [51, 31.6, 23.9], frame(1.6, 9), { hide: ['east', 'west'] }); 
@@ -189,7 +190,7 @@ export function build(b) {
       J('crim#b', [28.6, -18.5, -18.5], [31.4, 18.5, 18.5], board);
       J('neck', [19, -9, -9], [28.6, 9, 9], board); J('ribbon#1', [19, 9, -4], [28.6, 10.6, 4], violet()); J('ribbon#2', [19, -4, 9], [28.6, 4, 10.6], violet());
       // gold: a slim dark frame with contact fingers along its edge
-      const rim = metal('gm', 2.6, (d, face) => { rolled(d, 6, 0.3); const tall = d.h > d.w; if (face !== 'east' && face !== 'west') for (let a = 3; a < Math.max(d.w, d.h) - 2; a += 3) if (Math.min(d.w, d.h) > 3) tall ? d.rect(1, a, 2, 1, 'gd:3.6') : d.rect(a, 1, 1, 2, 'gd:3.6'); });
+      const rim = metal('gm', 2.6, (d, face) => { rolled(d, 6, 0.3); const tall = d.h > d.w; if (face !== 'east' && face !== 'west') for (let a = 2; a < Math.max(d.w, d.h) - 3; a += 4) if (Math.min(d.w, d.h) > 3) for (const [i, k] of [[0, 4.4], [1, 3.4]]) tall ? d.rect(1, a + i, d.w - 1, 1, `gd:${k}`) : d.rect(a + i, 1, 1, d.h - 1, `gd:${k}`); });
       J('gold_back', [17.6, -12, -12], [19.4, 12, 12], metal('dk', 1.4)); for (const y of [-1, 1]) { J(`grim#${y > 0 ? 1 : 2}`, [14.6, y * 11.4, -13.6], [19, y * 13.6, 13.6], rim); J(`grim#${y > 0 ? 3 : 4}`, [14.6, -11.4, y * 11.4], [19, 11.4, y * 13.6], rim); }
       q = 0; for (const y of [1, 0, -1]) for (const z of [-1, 0, 1]) if (y || z) { J(`plate#${q}`, [15.7, y * 7.5 - 3.5, z * 7.5 - 3.5], [17.6, y * 7.5 + 3.5, z * 7.5 + 3.5], goldPlate(q, y, z)); q++; }
       J('eye', [17, -3.6, -3.6], [17.6, 3.6, 3.6], metal('st', 3.6, (d, face) => { if (face !== 'west') return; for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) { const r = Math.max(Math.abs(x - 3), Math.abs(y - 3)); d.px(x, y, r === 3 ? 'st:4.6' : r === 2 ? ((x + y) % 2 ? 'gn:4.4' : 'bl:3') : 'dk:0'); } }));
@@ -210,9 +211,11 @@ export function build(b) {
   // ------------------------------------------------------------------ motion
   const OFF = [0.001, 0.001, 0.001], ON = [1, 1, 1], ez = (t) => t * t * (3 - 2 * t), steps = 12, mv = (t0, t1, a, z) => Array.from({ length: steps + 1 }, (_, i) => [+(t0 + ((t1 - t0) * i) / steps).toFixed(4), a.map((v, k) => v + (z[k] - v) * ez(i / steps))]);
   const light = (L, on) => { const at = (t) => on.some(([a, z]) => t >= a && t < z), keys = [[0, at(0) ? ON : OFF]]; for (const t of [...new Set(on.flat())].filter((t) => t > 0 && t < L).sort((x, y) => x - y)) keys.push([t - 0.0125, keys.at(-1)[1]], [t, at(t) ? ON : OFF]); keys.push([L, keys.at(-1)[1]]); return { scale: keys }; };
+  // the tracks shoot out in a tenth of a second
+  const grow = ({ scale }) => ({ scale: scale.flatMap(([t, v], i) => (t > 0 && v === ON && scale[i - 1][1] === OFF ? [[t, [0.5, 0.5, 0.5]], [t + 0.1, ON]] : [[t, v]])).sort((a, z) => a[0] - z[0]) });
   const turn = (L, n) => ({ rotation: Array.from({ length: n * 4 + 1 }, (_, i) => [(L * i) / (n * 4), [0, 0, 90 * i]]) });
   const close = (t0, t1, t2, t3, L) => { const Z = [0, 0, 0], path = (to) => [[0, Z], ...mv(t0, t1, Z, to), ...mv(t2, t3, to, Z), [L, Z]]; return { jaw_e: { position: path([-SLIDE, 0, 0]) }, jaw_w: { position: path([SLIDE, 0, 0]) }, lift: { position: path([0, RISE, 0]) }, screw: { rotation: path([360 * TURNS, 0, 0]) } }; };
-  const lights = (L, o) => Object.fromEntries(LIGHTS.map((n) => [n, light(L, o[n] || [])]));
+  const lights = (L, o) => Object.fromEntries(LIGHTS.map((n) => [n, /^(spark|burst)/.test(n) ? grow(light(L, o[n] || [])) : light(L, o[n] || [])]));
   const L = 8, HITS = [[2.5, 3.1], [3.5, 4.1], [4.5, 5.1]], RUN = [[0.3, 2.5]], SAID = [[2.5, 7.3]], fans = (n) => ({ fan_e: turn(L, n), fan_w: turn(L, -n < 0 ? n : n) });
   b.anim('working', L, { ...close(0.3, 1.8, 5.8, 7.3, L), ...lights(L, { beam: [[2, 5.6]], wafer_lit: HITS, spark: HITS, burst: HITS, say_run: RUN, say_gold: SAID }), ...fans(8) });
   b.anim('idle', 4, { ...lights(4, {}) });

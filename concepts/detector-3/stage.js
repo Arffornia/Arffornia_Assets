@@ -16,8 +16,8 @@ window.still = async (S, w, h, N) => {
   gl.setRenderTarget(sum); gl.setClearColor('#000', 1); gl.clear(); gl.autoClear = true; const Ns = Math.round(N / 3), Nk = N - Ns;
   for (let i = 0; i < N; i++) {
     const g = (i * 0.61803398875) % 1, e = (i * 0.75487766 + 0.5) % 1; let dir;
-    if (i < Ns) { dir = SUN.clone().add(V((g - 0.5) * 0.06, (e - 0.5) * 0.06, ((g * 7) % 1 - 0.5) * 0.06)).normalize(); L.color.set('#ffedcb'); L.intensity = (S.night ? 0.22 : 3.5) * N / Ns; if (S.night) L.color.set('#9db4e6'); }
-    else { const u = (i - Ns + 0.5) / Nk, el = 0.06 + 0.94 * u, az = i * 2.39996, r = Math.sqrt(1 - el * el); dir = V(Math.cos(az) * r, el, Math.sin(az) * r); L.color.set('#d5e6ff').lerp(new THREE.Color('#fff6e6'), Math.max(0, dir.dot(SUN)) * 0.6); L.intensity = (S.night ? 0.2 : 3.3) * (S.sky || 1) * N / Nk; if (S.night) L.color.set('#7f95cc'); }
+    if (i < Ns) { dir = SUN.clone().add(V((g - 0.5) * 0.06, (e - 0.5) * 0.06, ((g * 7) % 1 - 0.5) * 0.06)).normalize(); L.color.set('#ffedcb'); L.intensity = (S.night ? 0.5 : 3.5) * N / Ns; if (S.night) L.color.set('#9db4e6'); }
+    else { const u = (i - Ns + 0.5) / Nk, el = 0.06 + 0.94 * u, az = i * 2.39996, r = Math.sqrt(1 - el * el); dir = V(Math.cos(az) * r, el, Math.sin(az) * r); L.color.set('#d5e6ff').lerp(new THREE.Color('#fff6e6'), Math.max(0, dir.dot(SUN)) * 0.6); L.intensity = (S.night ? 0.42 : 3.3) * (S.sky || 1) * N / Nk; if (S.night) L.color.set('#7f95cc'); }
     L.position.copy(at).addScaledVector(dir, 50); cam.setViewOffset(w, h, g - 0.5, e - 0.5, w, h); cam.updateProjectionMatrix();
     gl.setRenderTarget(one); gl.render(scene, cam); gl.setRenderTarget(sum); gl.autoClear = false; quad.material = add; gl.render(qs, flat); gl.autoClear = true;
   }
