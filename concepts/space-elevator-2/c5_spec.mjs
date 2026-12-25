@@ -15,7 +15,7 @@ export const STANDS = [[-112, 240], [-240, 96], [240, 96], [112, 240]], STAND_YA
 export const STAND_A = STANDS.map(([x, z]) => (Math.atan2(x, z - GZ) * 180) / Math.PI), STAND_R = STANDS.map(([x, z]) => Math.hypot(x, z - GZ)), TROLLEY_Z = GZ + 400;
 // The site grows by level. top: shift of the hold and nose, and of the booster collar, since one carriage holds both; tow: shift of the tower head; lift: how far above the pad the tower catches; frost: share of the shells in use
 // NOSE picks the nose of the ship: 1 short cone, 2 bullet with four blades, 3 four-sided point, 4 steel point, 5 petals. NOSE=3 node c5_build.mjs tries another one.
-export const NOSE = +(process.env.NOSE || 4);
+export const NOSE = +(process.env.NOSE || 1);
 // height of each nose in px at level 3, foot of the nose above the carriage and size, by level
 export const NOSE_H = [0, 97, 87, 95, 104, 98][NOSE], NOSE_Y = [415, 431, 434, 460], NOSE_K = [0.74, 0.88, 1, 1.14];
 // tip: height of the nose above the pad
