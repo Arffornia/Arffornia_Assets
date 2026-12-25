@@ -3,9 +3,10 @@
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 import { made, slim } from './world.mjs';
 const here = import.meta.dirname, lib = process.env.LIB || path.resolve(here, '../..'), req = createRequire(path.join(lib, 'package.json')), { build } = req('esbuild'), { chromium } = req('playwright');
+const withGlow = (f) => { const m = JSON.parse(fs.readFileSync(f, 'utf8')), g = f.replace(/\.bbmodel$/, '_glowmask.png'); return { ...m, glow: fs.existsSync(g) && `data:image/png;base64,${fs.readFileSync(g).toString('base64')}` }; };
 const N = +(process.env.N || 72), tmp = process.env.TMP_DET, out = path.join(tmp, 'img'); fs.mkdirSync(out, { recursive: true });
 const { models, scenes } = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')), only = process.argv[3] && new RegExp(process.argv[3]);
-const all = Object.fromEntries([...Object.entries(made).map(([k, m]) => [k, slim(m)]), ...Object.entries(models).map(([k, f]) => [k, slim(JSON.parse(fs.readFileSync(f, 'utf8')))])]);
+const all = Object.fromEntries([...Object.entries(made).map(([k, m]) => [k, slim(m)]), ...Object.entries(models).map(([k, f]) => [k, slim(withGlow(f))])]);
 const jobs = Object.entries(scenes).filter(([n]) => !only || only.test(n)), ids = [...new Set(jobs.flatMap(([, s]) => s.put.map((p) => p.id)))];
 const r = await build({ entryPoints: [path.join(here, 'stage.js')], bundle: true, format: 'esm', target: 'es2022', write: false, alias: { three: path.join(lib, 'node_modules/three') } });
 const font = fs.readFileSync(path.join(here, 'fonts/ChakraPetch-Bold.ttf')).toString('base64');

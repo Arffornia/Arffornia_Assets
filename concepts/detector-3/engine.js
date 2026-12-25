@@ -11,7 +11,10 @@ export const nearest = (t) => { t.colorSpace = THREE.SRGBColorSpace; t.magFilter
 const library = new Map();
 async function load(id) {
   const m = JSON.parse(document.getElementById(`m:${id}`).textContent), img = new Image(); img.src = m.tex; await img.decode();
-  const map = nearest(new THREE.Texture(img)); map.needsUpdate = true; m.solid = new THREE.MeshLambertMaterial({ map }); m.glass = new THREE.MeshLambertMaterial({ map, transparent: true, opacity: 0.3, depthWrite: false }); m.lamp = new THREE.MeshBasicMaterial({ map }); m.cache = new Map(); library.set(id, m);
+  const map = nearest(new THREE.Texture(img)); map.needsUpdate = true; m.solid = new THREE.MeshLambertMaterial({ map }); m.glass = new THREE.MeshLambertMaterial({ map, transparent: true, opacity: 0.3, depthWrite: false }); m.lamp = new THREE.MeshBasicMaterial({ map });
+  // texels of the glow mask keep their own colour whatever the light, as in the game
+  if (m.glow) { const g = new Image(); g.src = m.glow; await g.decode(); const mask = nearest(new THREE.Texture(g)); mask.needsUpdate = true; m.lamp = m.solid; m.solid.onBeforeCompile = (s) => { s.uniforms.mask = { value: mask }; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D mask;').replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, diffuseColor.rgb, step(0.5, texture2D(mask, vMapUv).a));\n#include <opaque_fragment>'); }; }
+  m.cache = new Map(); library.set(id, m);
 }
 export const loadAll = (ids) => Promise.all(ids.map(load));
 // the cubes that hang on one bone become one mesh

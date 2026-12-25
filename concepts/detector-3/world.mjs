@@ -5,7 +5,7 @@ export const rnd = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s
 export const px = (fn) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, hex(fn(x, y, c))); } });
 export const made = {};
 export const slim = (m) => ({
-  r: [m.resolution.width, m.resolution.height], tex: m.textures[0].source,
+  r: [m.resolution.width, m.resolution.height], tex: m.textures[0].source, glow: m.glow,
   e: Object.fromEntries(m.elements.map((e) => [e.uuid, [e.name, e.from, e.to, e.origin, e.rotation || 0, Object.fromEntries(Object.entries(e.faces).filter(([, f]) => f.texture !== null).map(([k, f]) => [k, f.uv]))]])), o: m.outliner,
 });
 export function make(id, meta, build) { const b = new Model(id, { footprint: [1, 1], height: 2, texelsPerBlock: 16, ...meta }); build(b); made[id] = b.build().bbmodel; }
