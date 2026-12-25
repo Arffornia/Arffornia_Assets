@@ -33,3 +33,14 @@ export function paintLivery(px, W, slots, o) {
   }
   return px;
 }
+// A team on the rocket: draws its emblem in the ink_* rectangles, returns the ink that reads on its colour.
+export function paintTeam(px, W, slots, o) {
+  const [r, g, b] = hex(o.color), pale = 0.2126 * r + 0.7152 * g + 0.0722 * b > 140, dots = [...EMBLEMS[o.emblem][1]].flatMap((c, i) => (c === '#' ? [[i % 12, Math.floor(i / 12)]] : []));
+  for (const [k, [x0, y0, w, h]] of Object.entries(slots)) { if (!k.startsWith('ink_')) continue;
+    const put = (x, y, v) => { const i = ((y0 + y) * W + x0 + x) * 4; px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = v ? 255 : 0; }; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(x, y, 0);
+    // centred on what is drawn, not on the grid of the emblem
+    const z = Math.floor(Math.min(w, h) / 12), mid = (i, size) => { const v = dots.map((d) => d[i]), lo = Math.min(...v), hi = Math.max(...v) + 1; return Math.round((size - (hi + lo) * z) / 2); }, a = mid(0, w), c = mid(1, h);
+    for (const [x, y] of dots) for (let q = 0; q < z * z; q++) put(a + x * z + (q % z), c + y * z + Math.floor(q / z), 235);
+  }
+  return pale ? '#2a2c36' : '#f3ead4';
+}

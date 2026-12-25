@@ -1,14 +1,17 @@
 // The two boosters: painted barrels with a roll pattern, the collar the claw closes on, a cold gas bay behind an open lattice, four grid fins on real hinges.
 import { X, mk, mkc, beam, plate, tube, chrome, steel, lamp, cyl, cone, onto, range, sideOf, pick, inside } from './c6_kit.mjs';
 import { PAD, BX, RB, FROST } from './c5_spec.mjs';
+import { coat, crest } from './c6_team.mjs';
 import { boosterEngine } from './c6_engines.mjs';
-import { panel, band, bricks, arch, shield, quilt, drum, frost, tiles, slope, field, grille, bolt } from './c6_skins.mjs';
+import { panel, band, bricks, arch, shield, quilt, drum, frost, tiles, slope, grille, bolt } from './c6_skins.mjs';
 
 const E = { sides: 8 }, UD = ['up', 'down'];
 // barrels 44 px high, a rolled bead between them, each side one plate, a steel one here and there
-const barrel = mkc((d, c) => { const i = sideOf(c, 8) % 4, n = Math.ceil(d.h / 44); for (let r = 0; r < n; r++) { const bot = d.h - r * 44, y = Math.max(0, bot - 44), h = bot - y, R = (i * 3 + r * 5) % 7 === 2 ? 'stm' : 'hul'; if (h < 4) continue;
+const barrelOf = (paint) => mkc((d, c) => { const i = sideOf(c, 8) % 4, n = Math.ceil(d.h / 44); for (let r = 0; r < n; r++) { const bot = d.h - r * 44, y = Math.max(0, bot - 44), h = bot - y, R = paint || ((i * 3 + r * 5) % 7 === 2 ? 'stm' : 'hul'); if (h < 4) continue;
   d.r(0, y, d.w, h, R, 2); d.hl(0, y, d.w, R, 4); d.hl(0, y + 1, d.w, 'stm', 3); d.hl(0, y + 2, d.w, R, 0); d.vl(0, y + 3, h - 4, R, 3); d.vl(d.w - 1, y + 3, h - 4, R, 1); d.hl(0, bot - 1, d.w, R, 0); d.hl(0, bot - 2, d.w, R, 1); if (h < 20) continue;
   for (let x = 2; x < d.w - 1; x += 5) { bolt(d, x, y + 4, R); bolt(d, x, bot - 5, R); } d.hl(3, y + 9, 7, R, 3); d.hl(3, y + 10, 4, R, 3); d.hl(d.w - 9, bot - 9, 6, R, 1); const q = (i + r * 3) % 5; if (q === 1) { d.relief(4, y + 15, 11, 14, R, 3); d.r(11, y + 20, 2, 4, 'brx', 3); for (const v of [17, 25]) d.r(3, y + v, 2, 2, 'stm', 3); } if (q === 3) for (let v = 0; v < 12; v += 3) { d.hl(5, y + 16 + v, 9, R, 4); d.hl(5, y + 17 + v, 9, 'irn', 0); } } });
+const barrel = barrelOf();
+export const painted = barrelOf('tem');
 // service hatch: worn white paint round a warning triangle, bolts all round, ice in the lower corners
 const hatch = mk((d) => { d.relief(0, 0, d.w, d.h, 'pnt', 3); if (d.w < 9 || !d.side) return; for (let x = 1; x < d.w - 1; x += 3) { d.p(x, 1, 'gun', 3); d.p(x, d.h - 2, 'gun', 3); } for (let y = 4; y < d.h - 3; y += 4) { d.p(1, y, 'gun', 3); d.p(d.w - 2, y, 'gun', 3); } d.art(3, 4, ['...s...', '..sks..', '..sks..', '.sskss.', '.ssKss.', 'sssksss', '.......'], { s: ['sig', 3], k: ['blk', 1], K: ['sig', 2] }); for (const [x, y] of [[0, 17], [0, 18], [1, 19], [0, 19], [2, 19], [12, 19], [13, 18], [13, 19]]) d.p(x, y, 'ice', 3); });
 // the track the claw closes on: two iron rails, a ribbed steel groove between them
@@ -32,11 +35,13 @@ export function booster(b, s) {
   const k = s > 0 ? 'r' : 'l', o = [s * BX, 0], x = s * BX;
   b.group(`booster_${k}`, [x, PAD, 0], () => {
     boosterEngine(b, s);
-    cone(b, `b_skirt${k}`, o, PAD + 2, PAD + 31, 31, 27, arch, { ...E, hide: [...UD, 'east', 'west'] }); inside(b, /^b_skirt/); cyl(b, `b_base${k}`, o, PAD + 12, PAD + 32, 17, pick({ down: shield, all: bricks(1) }), { ...E, cap: 'down' }); cyl(b, `b_band${k}`, o, PAD + 30, PAD + 41, 28, band('bnd'), E);
-    cyl(b, `b_tank${k}`, o, PAD + 41, PAD + 307, RB - 3, barrel, { ...E, cap: 'none' }); for (const y of [128, 216]) cyl(b, `b_hoop${k}${y}`, o, PAD + y, PAD + y + 5, RB + 1.2, band(y > 200 ? 'acc' : 'stm'), E);
+    cone(b, `b_skirt${k}`, o, PAD + 2, PAD + 31, 31, 27, arch, { ...E, hide: [...UD, 'east', 'west'] }); inside(b, /^b_skirt/); cyl(b, `b_base${k}`, o, PAD + 12, PAD + 32, 17, pick({ down: shield, all: bricks(1) }), { ...E, cap: 'down' }); { const [n, c] = coat(`b_band${k}`); cyl(b, n, o, PAD + 30, PAD + 41, 28, band(c), E); }
+    cyl(b, `b_tank${k}`, o, PAD + 41, PAD + 307, RB - 3, barrel, { ...E, cap: 'none' }); for (const y of [128, 216]) { const [n, c] = coat(`b_hoop${k}${y}`, 'ink'); cyl(b, n, o, PAD + y, PAD + y + 5, RB + 1.2, band(c), E); }
+    // the painted barrels stand just proud of the frost and the soot, or the colour would be gone each time the tanks are full
+    for (const [n, y0, y1] of [['team_coat', 131, 166], ['ink_coat', 166, 195], ['team_coatb', 195, 218]]) cyl(b, `${n}${k}`, o, PAD + y0, PAD + y1, RB - 1.9, painted, { ...E, cap: 'none' });
     // corner straps on the outer faces: they stay clear of the frost
     for (const i of [1, 3, 5, 7]) onto(b, `b_rib${k}${i}`, o, 22.5 + i * 45, RB - 3, 4, 5, PAD + 41, PAD + 307, beam('hul', { s: 44, solid: 1 }), { hide: ['north', ...UD] });
-    b.group(`bx_${k}`, [x, PAD + 307, 0], () => { cyl(b, `b_tankx${k}`, o, PAD + 307, PAD + 447, RB - 3, barrel, { ...E, cap: 'none' }); for (const y of [305, 393]) cyl(b, `b_hoopx${k}${y}`, o, PAD + y, PAD + y + 5, RB + 1.2, band(y > 350 ? 'acc' : 'stm'), E); for (const i of [1, 3, 5, 7]) onto(b, `b_ribx${k}${i}`, o, 22.5 + i * 45, RB - 3, 4, 5, PAD + 307, PAD + 447, beam('hul', { s: 44, solid: 1 }), { hide: ['north', ...UD] }); });
+    b.group(`bx_${k}`, [x, PAD + 307, 0], () => { cyl(b, `b_tankx${k}`, o, PAD + 307, PAD + 447, RB - 3, barrel, { ...E, cap: 'none' }); for (const y of [305, 393]) { const [n, c] = coat(`b_hoopx${k}${y}`, 'ink'); cyl(b, n, o, PAD + y, PAD + y + 5, RB + 1.2, band(c), E); } for (const [n, y0, y1] of [['team_coatx', 308, 337], ['ink_coatx', 337, 366], ['team_coatxb', 366, 395]]) cyl(b, `${n}${k}`, o, PAD + y0, PAD + y1, RB - 1.9, painted, { ...E, cap: 'none' }); for (const i of [1, 3, 5, 7]) onto(b, `b_ribx${k}${i}`, o, 22.5 + i * 45, RB - 3, 4, 5, PAD + 307, PAD + 447, beam('hul', { s: 44, solid: 1 }), { hide: ['north', ...UD] }); });
     b.group(`bt_${k}`, [x, PAD + 217, 0], () => {
       // the collar the claw closes on: black armour between two lips
       cyl(b, `b_collar${k}`, o, PAD + 222, PAD + 246, RB + 1, grip, { ...E, cap: 'none' }); cyl(b, `b_lip${k}`, o, PAD + 246, PAD + 251, RB + 4.5, band('bnd'), E); cyl(b, `b_lip2${k}`, o, PAD + 217, PAD + 222, RB + 3.4, band('bnd'), E);
@@ -59,7 +64,7 @@ export function booster(b, s) {
     b.group(`mv_l3b${k}`, [x, PAD, 0], () => { for (const a of [0, s * 90, 180]) { const w = { origin: [x, PAD, 0], rotation: [0, a, 0] }; b.box(`l3_tail${k}${a}`, [x - 2.5, PAD + 34, 26], [x + 2.5, PAD + 104, 37], tiles, { ...w, hide: ['north'] }); b.box(`l3_tailb${k}${a}`, [x - 3, PAD + 34, 37], [x + 3, PAD + 82, 47], band('acc'), { ...w, hide: ['north'] }); }
       { const a = s * 118 * Math.PI / 180, q = [x + Math.sin(a) * 37.5, Math.cos(a) * 37.5]; cone(b, `l3_ofoot${k}`, q, PAD + 108, PAD + 120, 6, 10.5, plate('gun'), { ...E, hide: ['up'] }); cyl(b, `l3_otank${k}`, q, PAD + 120, PAD + 292, 10, drum('foam'), { ...E, cap: 'none' }); for (const y of [122, 203, 284]) cyl(b, `l3_oring${k}${y}`, q, PAD + y, PAD + y + 7, 11.2, band('bnd'), E); cone(b, `l3_onose${k}`, q, PAD + 291, PAD + 302, 10, 6.5, slope(band('stm', 2), 10, 6.5, 8), { ...E, hide: UD }); b.box(`l3_ostep${k}`, [q[0] - 7.5, PAD + 302, q[1] - 7.5], [q[0] + 7.5, PAD + 306, q[1] + 7.5], steel('bnd')); }
       for (const y of [172, 262, 350]) cyl(b, `l3_belt${k}${y}`, o, PAD + y, PAD + y + 9, RB + 1.4, band('brx'), E); });
-    b.box(`decal_emblem_b${k}`, [x - 6.4, PAD + 174, RB - 4], [x + 6.4, PAD + 187, RB + 2.2], field, { hide: ['north'] });
+    crest(b, `emblem_b${k}`, [x - 6.4, PAD + 174, RB - 4], [x + 6.4, PAD + 187, RB + 2.2], 1);
     b.group(`soot_${k}`, [x, PAD, 0], () => cyl(b, `soot_b${k}`, o, PAD + 42, PAD + 104, RB - 2.65, X.sootLow, { ...E, cap: 'none' })); b.group(`soot2_${k}`, [x, PAD, 0], () => cyl(b, `soot_t${k}`, o, PAD + 132, PAD + 215, RB - 2.65, X.sootHigh, { ...E, cap: 'none' }));
     b.group(`frost_${k}`, [x, FROST.boost[0], 0], () => cyl(b, `frost_b${k}`, o, FROST.boost[0], FROST.boost[0] + FROST.boost[1], RB - 2.3, frost, { ...E, cap: 'none' }));
   });

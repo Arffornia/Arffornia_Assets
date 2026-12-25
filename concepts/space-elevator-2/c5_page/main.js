@@ -12,7 +12,7 @@ import { PAD, BX, BELLS, BOOM, STANDS, LEVELS } from '../c5_spec.mjs';
 import { LEVEL_ONLY } from '../c6_bones.mjs';
 import { SITES } from '../c6_ground_spec.mjs';
 import { stopsAt } from './near.js';
-import { COLORS, EMBLEMS, paintLivery, cleanName } from '../c5_livery.mjs';
+import { COLORS, EMBLEMS, paintLivery, paintTeam, cleanName } from '../c5_livery.mjs';
 
 const $ = (q) => document.querySelector(q), data = (id) => JSON.parse($('#m-' + id).textContent), canvas = $('#c'), V = (...a) => new THREE.Vector3(...a);
 const S = { level: 2, grade: null, t: 0, fill: 0.5, load: 0, more: 0, real: false, playing: true, speed: 1, sky: 1, view: 'large', guided: true, flights: 6, stages: 2, livery: { hull: 'white', band: 'orange', accent: 'teal', emblem: '', name: '' }, q: 'high', filling: false, next: null, clock: 0, hudOn: false, near: -1 };
@@ -45,6 +45,8 @@ async function start() {
   $('#load').hidden = true; quality(S.q); level(S.level); size(); view('large', true); blend = 0; controlsUi(); ui(); requestAnimationFrame(loop); window.FUSEE.ready = true;
 }
 function paint() { const d = new ImageData(new Uint8ClampedArray(at.base.data), at.canvas.width, at.canvas.height); paintLivery(d.data, at.canvas.width, json.arffornia.slots, S.livery); at.ctx.putImageData(d, 0, 0); at.tex.needsUpdate = true; wear(); }
+// what the mod does: one multiply for the colour, the emblem drawn in its rectangles
+function team(o) { const d = new ImageData(new Uint8ClampedArray(at.base.data), at.canvas.width, at.canvas.height), ink = paintTeam(d.data, at.canvas.width, json.arffornia.slots, o); model.tint.team.color.set(o.color); model.tint.ink.color.set(ink); at.ctx.putImageData(d, 0, 0); at.tex.needsUpdate = true; }
 function wear() { const f = S.flights, on = (k, v) => { S.wear = { ...S.wear, [k]: { s: v ? [1, 1, 1] : [0, 0, 0] } }; }; on('soot_ship', f >= 4); on('soot_l', f >= 2); on('soot_r', f >= 2); on('soot2_l', f >= 10); on('soot2_r', f >= 10); on('soot_pit1', f >= 3); on('soot_pit2', f >= 12); for (let i = 0; i < 10; i++) on(`mark${i}`, i < Math.min(10, f)); for (let i = 0; i < 5; i++) on(`badge${i}`, i < S.stages); }
 function fxFor(g) { const k = `${g}${S.level}`; if (!fxs[k]) { drop(); fxs[k] = show(launchFx(g, Q().cap, S.level)); scene.add(fxs[k]); } return fxs[k]; }
 function drop() { for (const [k, m] of Object.entries(fxs)) { scene.remove(m); for (const c of m.children) { c.geometry.dispose(); c.material.dispose(); } delete fxs[k]; } }
@@ -163,5 +165,5 @@ function seen(o, cams) {
   R.setRenderTarget(null); return [...hit];
 }
 window.FUSEE = { S, stopsAt, R, scene, camera, get model() { return model; }, seen, view, launch, paint, wear, quality, level, stopsOf, timing, info: () => { R.info.autoReset = false; R.info.reset(); draw(); const i = { ...R.info.render }; R.info.autoReset = true; return i; }, puffs: () => (S.grade === null ? 0 : fxFor(S.grade).userData.alive(S.t)), quads: () => model.quads, faces,
-  snap(o = {}) { const s = o.S || {}; if (s.q && s.q !== S.q) quality(s.q); if (s.level !== undefined && s.level !== S.level) level(s.level); if (s.grade === null) S.grade = null; Object.assign(S, s); S.guided = false; blend = 0; controls.enableDamping = false; if (o.livery) { Object.assign(S.livery, o.livery); paint(); } if (o.wear) wear(); size(); if (o.view) view(o.view, true); if (o.near !== undefined) near3(o.near); if (o.film) S.guided = true; if (o.cam) { const [f, e, t] = o.cam; free.fov = f; free.position.set(...e); controls.target.set(...t); } if (S.grade !== null) { const G = timing(S.grade, S.level); if (o.S?.more === undefined) S.more = Math.min(0.5, 0.55 * ramp(S.t, G.W, G.S)); fxFor(S.grade); } S.hudOn = !!o.hud; ui(); draw(); tick(); return o.page ? '' : canvas.toDataURL('image/jpeg', 0.93); } };
+  snap(o = {}) { const s = o.S || {}; if (s.q && s.q !== S.q) quality(s.q); if (s.level !== undefined && s.level !== S.level) level(s.level); if (s.grade === null) S.grade = null; Object.assign(S, s); S.guided = false; blend = 0; controls.enableDamping = false; if (o.livery) { Object.assign(S.livery, o.livery); paint(); } if (o.team) team(o.team); if (o.wear) wear(); size(); if (o.view) view(o.view, true); if (o.near !== undefined) near3(o.near); if (o.film) S.guided = true; if (o.cam) { const [f, e, t] = o.cam; free.fov = f; free.position.set(...e); controls.target.set(...t); } if (S.grade !== null) { const G = timing(S.grade, S.level); if (o.S?.more === undefined) S.more = Math.min(0.5, 0.55 * ramp(S.t, G.W, G.S)); fxFor(S.grade); } S.hudOn = !!o.hud; ui(); draw(); tick(); return o.page ? '' : canvas.toDataURL('image/jpeg', 0.93); } };
 start().catch((e) => { $('#err').hidden = false; $('#err').textContent = 'La 3D ne démarre pas : ' + (e?.message || e) + '. Envoie-moi ce message.'; console.error(e); });
