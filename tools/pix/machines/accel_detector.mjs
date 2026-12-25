@@ -118,22 +118,22 @@ export function build(b) {
 
     // ---- iron frame: four cast corners, and between them beams with their web set back between two orange flanges
     let q = 0; for (const y of [-1, 1]) for (const z of [-1, 1]) { J(`yoke_c${q}#1`, [42.6, y * 23.9, z * 23.9], [55.4, y * 37, z * 37], corner); J(`yoke_c${q}#2`, [44.6, y > 0 ? 36.9 : -24, z * 27], [53.4, y > 0 ? 38 : -22.9, z * 35], steel(3.2, 4)); q++; }
-    const F = [[43.4, 46.4], [51.8, 54.8]];
+    const F = [[43.4, 47.2], [51, 54.8]];
     F.forEach(([u0, u1], i) => { J(`yoke_t#${i}`, [u0, 25.6, -23.9], [u1, 36.2, 23.9], orange(3.7, 13)); J(`yoke_b#${i}`, [u0, -36.6, -23.9], [u1, -25.6, 23.9], orange(3.1, 13)); for (const z of [-1, 1]) J(`yoke_${z > 0 ? 's' : 'n'}#${i}`, [u0, -23.9, z * 25.6], [u1, 23.9, z * 36.2], orange(3.6 - i * 0.2, 14)); });
-    J('yoke_t#2', [46.4, 26, -23.9], [51.8, 31.6, 23.9], frame(1.6, 9), { hide: ['east', 'west'] }); 
-    for (const z of [-1, 1]) J(`yoke_${z > 0 ? 's' : 'n'}#2`, [46.4, -23.9, z * 26], [51.8, 23.9, z * 31.6], frame(1.7, 9), { hide: ['east', 'west'] });
-    for (const a of [-13, 13]) J(`yoke_t#${a > 0 ? 3 : 4}`, [46.4, 31.6, a - 1.6], [51.8, 35.4, a + 1.6], steel(3.4, 4), { hide: ['east', 'west'] });
-    for (const z of [-1, 1]) for (const a of z > 0 ? [4, 17] : [4]) J(`yoke_${z > 0 ? 's' : 'n'}#${a}`, [46.4, a - 1.6, z * 31.6], [51.8, a + 1.6, z * 35.4], steel(3.4, 4), { hide: ['east', 'west'] });
-    J('trunk_t#1', [47, 31.6, -11.4], [48.9, 33.8, 11.4], violet()); 
+    J('yoke_t#2', [47.2, 26, -23.9], [51, 31.6, 23.9], frame(1.6, 9), { hide: ['east', 'west'] }); 
+    for (const z of [-1, 1]) J(`yoke_${z > 0 ? 's' : 'n'}#2`, [47.2, -23.9, z * 26], [51, 23.9, z * 31.6], frame(1.7, 9), { hide: ['east', 'west'] });
+    for (const a of [-13, 13]) J(`yoke_t#${a > 0 ? 3 : 4}`, [47.2, 31.6, a - 1.6], [51, 35.4, a + 1.6], steel(3.4, 4), { hide: ['east', 'west'] });
+    for (const z of [-1, 1]) for (const a of z > 0 ? [4, 17] : [4]) J(`yoke_${z > 0 ? 's' : 'n'}#${a}`, [47.2, a - 1.6, z * 31.6], [51, a + 1.6, z * 35.4], steel(3.4, 4), { hide: ['east', 'west'] });
+    J('trunk_t#1', [48, 31.6, -11.4], [50.2, 33.8, 11.4], violet()); 
     // the fan, in the web of the south beam: it turns while the machine works
-    J('fan_box', [46.4, -20.6, 31.6], [51.8, -4.4, 32.6], metal('gm', 1, (d) => { for (let y = 0; y < d.h; y += 2) d.shr(0, y, d.w, 1, 1); }), { hide: ['east', 'west'] });
-    b.group(`fan_${S}`, [s * 49.1, C - 12.5, 34], () => { J('fan#1', [47, -13.6, 32.5], [51.2, -11.4, 34.9], steel(4.6, 9)); J('fan#2', [48, -14.6, 32.9], [50.2, -10.4, 35], steel(4.8, 9)); });
+    J('fan_box', [47.2, -20.6, 31.6], [51, -4.4, 32.6], metal('gm', 1, (d) => { for (let y = 0; y < d.h; y += 2) d.shr(0, y, d.w, 1, 1); }), { hide: ['east', 'west'] });
+    b.group(`fan_${S}`, [s * 49.1, C - 12.5, 34], () => { J('fan#1', [47.4, -13.6, 32.5], [50.8, -11.4, 34.9], steel(4.6, 9)); J('fan#2', [48, -14.2, 32.9], [50.2, -10.8, 35], steel(4.8, 9)); });
 
     // ---- the end where the beam comes in: flange, vacuum pump, junction box, gauge
     J('back', [45.4, -24.8, -24.8], [47.2, 24.8, 24.8], frame(1.9, 12)); J('mouth#1', [47.2, -9, -9], [50, 9, 9], frame(3.4, 9)); J('mouth#2', [50, -6.4, -6.4], [51.8, 6.4, 6.4], metal('cu', 3.4, steelwork(4))); J('mouth#3', [51.8, -7.4, -7.4], [55.6, 7.4, 7.4], hole);
     J('pump#1', [47.2, -21.6, 10.6], [54, -9.4, 22.6], metal('st', 3.2, (d, face, c) => { rolled(d, 4, 0.3); if (face !== 'up') for (let y = 2; y < d.h - 2; y += 2) d.shr(1, y, d.w - 2, 1, -1.8); })); J('pump#2', [48.6, -9.4, 14.4], [52.6, -1.6, 18.4], steel(4.2, 4)); J('pump#3', [48.7, -5.4, 9], [52.5, -1.7, 14.4], steel(4.2, 4)); 
     J('jbox#1', [47.2, 9, -22.6], [52, 21, -11.4], metal('iv', 2.6, plates(12, { kinds: ['hatch', 'ribs'] }))); J('jbox#2', [47.2, -25.6, -21], [49.4, 9, -18.6], violet()); J('jbox#3', [47.2, -25.6, -17.4], [49.2, 9, -15.4], violet(0.6)); 
-    J('dial', [47.2, 11, 10.6], [49.6, 21, 20.6], metal('br', 3.4, (d, face) => { if (face !== 'east') return; d.rect(1, 1, 8, 8, 'iv:4.4').rect(1, 1, 8, 1, 'iv:3').rect(7, 3, 1, 4, 'rd:3.4'); d.rect(4, 4, 1, 3, 'dk:2').px(3, 3, 'dk:2').rect(4, 6, 1, 1, 'gm:3'); for (const x of [2, 4, 6]) d.px(x, 2, 'gm:2'); d.rect(2, 7, 5, 1, 'iv:3'); }));
+    J('dial', [47.2, 11, 10.6], [49.6, 21, 20.6], metal('br', 3.4, (d, face) => { if (face !== 'east') return; d.rect(1, 1, 8, 8, 'iv:4.4').rect(1, 1, 8, 1, 'iv:3').rect(7, 3, 1, 4, 'rd:3.4'); d.px(5, 5, 'dk:2').px(4, 4, 'dk:2').px(3, 3, 'dk:2'); d.rect(2, 7, 5, 1, 'iv:3'); }));
 
     // ---- magnet: two packs of copper round a dark pole, held by clamps, cream insulation at the corners
     J('pole', [34.6, -21.8, -21.8], [45.4, 21.8, 21.8], metal('gm', 1.7, (d, face, c) => { plates(11, { kinds: ['ribs', 'plain', 'hatch'] })(d, face, c); if (face === 'west') for (const x of [14, 1]) for (const y of [1, 14]) { const X = x > 9 ? d.w - 11 : 4, Y = y > 9 ? d.h - 11 : 4; d.rect(X, Y, 7, 7, 'br:3').rect(X, Y, 7, 1, 'br:4.6').rect(X, Y + 6, 7, 1, 'br:1').rect(X + 1, Y + 1, 5, 5, 'dk:0.5'); } }));
@@ -142,8 +142,8 @@ export function build(b) {
     q = 0; for (const z of [-1, 1]) J(`coil#i${q++}`, [32.4, 24.4, z * 24.4], [43.2, 30.8, z * 30.8], metal('gm', 3.6, (d, face, c) => { rolled(d, 5, 0.4); if (d.w > 6) for (let x = 2; x < d.w - 1; x += 3) d.shr(x, 0, 1, d.h, -1.2); }));
 
     // ---- cooling: a blue pipe on each side, from the floor to the coil, with its flanges and a valve on the south side
-    for (const z of [-1, 1]) { const Z = z > 0 ? 's' : 'n'; J(`cool_${Z}#1`, [35.8, -36, z * 32.4], [39.2, 6, z * 35.8], coolant); J(`cool_${Z}#2`, [35.6, 2.4, z * 29.4], [39.4, 6.2, z * 32.4], coolant); J(`cool_${Z}#3`, [34.9, -37, z * 31.6], [40.1, -35.4, z * 36.6], flange); if (z > 0) J(`cool_${Z}#4`, [34.9, -8, z * 31.6], [40.1, -6.2, z * 36.6], flange); J(`cool_${Z}#5`, [35, 5.2, z * 31.7], [40, 7, z * 36.5], flange); }
-    J('cool_s#v', [35, -24, 31.9], [40, -19, 36.4], brass(3.4)); J('valve#2', [36.7, -22.3, 36.4], [38.3, -20.7, 38], steel(4)); J('valve#3', [34.7, -22.5, 38], [40.3, -20.5, 39.2], metal('rd', 3.4)); J('valve#4', [36.5, -24.3, 38.01], [38.5, -18.7, 39.19], metal('rd', 3.4));
+    for (const z of [-1, 1]) { const Z = z > 0 ? 's' : 'n'; J(`cool_${Z}#1`, [39.4, -36, z * 32.4], [42.6, 6, z * 35.8], coolant); J(`cool_${Z}#2`, [39.2, 2.4, z * 29.4], [42.8, 6.2, z * 32.4], coolant); J(`cool_${Z}#3`, [38.6, -36.98, z * 31.6], [43.3, -35.4, z * 36.6], flange); if (z > 0) J(`cool_${Z}#4`, [38.6, -8, z * 31.6], [43.3, -6.2, z * 36.6], flange); J(`cool_${Z}#5`, [38.7, 5.2, z * 31.7], [43.3, 7, z * 36.5], flange); }
+    J('cool_s#v', [38.6, -23, 31.9], [43.3, -18, 36.4], brass(3.4)); J('valve#2', [40.2, -21.3, 36.4], [41.8, -19.7, 38], steel(4)); J('valve#3', [38.2, -21.5, 38], [43.8, -19.5, 39.2], metal('rd', 3.4)); J('valve#4', [40, -23.3, 38.01], [42, -17.7, 39.19], metal('rd', 3.4));
     b.box(`trunk_${S}#1`, [s * 10.9, 2.9, 17], [s * 27, 5, 19], violet(0.4)); 
     b.box(`trunk_${S}#2`, [s * 27, 2.9, 16.99], [s * 43.4, 5.01, 19.01], violet(0.4), { hide: [s > 0 ? 'west' : 'east'] }); for (const u of [18, 27]) J(`trunk#k${u}`, [u - 1.2, 2.8 - C, 16], [u + 1.2, 5.8 - C, 20], steel(3.4));
     J('stop', [35.2, -32, 22.6], [38.6, -30, 29.4], metal('or', 3.8, (d, face) => { if (face === 'west') d.rect(0, 1, d.w, 2, 'st:3.6'); })); J('stopn', [35.2, -32, -29.4], [38.6, -30, -22.6], metal('or', 3.8)); J('bearing', [34.6, -37, -5], [38.4, -30.2, 5], frame(3.4));
@@ -153,9 +153,9 @@ export function build(b) {
       J('cart#1', [20.6, -32, -29.8], [32.6, -28, 29.8], frame(3.4, 12)); for (const z of [-1, 1]) { J(`cart#${z > 0 ? 2 : 3}`, [20, -35, z * 28.2], [32.8, -27.4, z * 31.2], orange(3.8, 7)); J(`cart#${z > 0 ? 4 : 5}`, [22, -28, z * 13], [32, -23, z * 20], steel(3, 5)); }
       J('cart#6', [21.6, -28, -13], [32.4, -20.9, 13], frame(2.8, 13)); J('nut', [21.4, -36.6, -5.4], [31, -32, 5.4], brass(3.2));
       // crystals
-      const cb = steel(3.9, 5); q = 0; for (const y of [-1, 1]) for (const z of [-1, 1]) J(`crim#c${q++}`, [23.6, y * 12, z * 12], [32, y * 21.4, z * 21.4], metal('st', 3.6, (d, face, c) => { rolled(d, seedOf(c, face), 0.45); lit(d, face); if (face !== 'west') return rivets(4)(d); d.shr(2, 2, 5, 5, -1.1).shr(2, 2, 5, 1, -0.9).rect(3, 3, 3, 3, 'st:2.4').rect(3, 3, 3, 1, 'st:5.4').rect(3, 6, 3, 1, 'st:0.6'); }));
-      J('crim#1', [25.4, 18.6, -12], [31.6, 21, 12], cb); J('crim#2', [25.4, -21, -12], [31.6, -18.6, 12], cb);
-      for (const z of [-1, 1]) J(`crim#${z > 0 ? 3 : 4}`, [25.4, -12, z * 18.6], [31.6, 12, z * 21], metal('st', 3.9, (d, face, c) => { steelwork(5)(d, face, c); if (face === 'south' || face === 'north') { d.rect(1, 8, 4, 7, 'dk:1.2').rect(1, 8, 4, 1, 'dk:0').rect(2, 10, 2, 3, 'st:5').px(2, 10, 'st:6').rect(3, 13, 1, 1, 'br:5').rect(1, 15, 4, 1, 'st:5'); d.rect(1, 18, 4, 4, 'iv:3.4').rect(1, 18, 4, 1, 'or:3.6').rect(2, 20, 2, 1, 'iv:1.4'); } }));
+      const cb = steel(3.9, 5); q = 0; for (const y of [-1, 1]) for (const z of [-1, 1]) J(`crim#c${q++}`, [24.6, y * 12, z * 12], [32, y * 21.4, z * 21.4], metal('st', 3.6, (d, face, c) => { rolled(d, seedOf(c, face), 0.45); lit(d, face); if (face !== 'west') return rivets(4)(d); d.shr(2, 2, 5, 5, -1.1).shr(2, 2, 5, 1, -0.9).rect(3, 3, 3, 3, 'st:2.4').rect(3, 3, 3, 1, 'st:5.4').rect(3, 6, 3, 1, 'st:0.6'); }));
+      J('crim#1', [27.6, 18.6, -12], [31.6, 21, 12], cb); J('crim#2', [27.6, -21, -12], [31.6, -18.6, 12], cb);
+      for (const z of [-1, 1]) J(`crim#${z > 0 ? 3 : 4}`, [27.6, -12, z * 18.6], [31.6, 12, z * 21], metal('st', 3.9, (d, face, c) => { steelwork(5)(d, face, c); if (face === 'south' || face === 'north') { d.rect(0, 8, 4, 7, 'dk:1.2').rect(0, 8, 4, 1, 'dk:0').rect(1, 10, 2, 3, 'st:5').rect(2, 13, 1, 1, 'br:5').rect(0, 15, 4, 1, 'st:5'); d.rect(0, 18, 4, 4, 'iv:3.4').rect(0, 18, 4, 1, 'or:3.6').rect(1, 20, 2, 1, 'iv:1.4'); } }));
       q = 0; for (const [e, y, z] of [[0, 1, 0], [1, 0, 1], [2, -1, 0], [3, 0, -1]]) for (const a of [-1, 0, 1]) { const Y = y ? y * 15.2 : a * 7.9, Z = z ? z * 15.2 : a * 7.9, d = [0, 1.8, 0.8][(a + 1 + e) % 3]; J(`cry#${q}`, [22.6 + d, Y - (y ? 3.2 : 3.6), Z - (z ? 3.2 : 3.6)], [29, Y + (y ? 3.2 : 3.6), Z + (z ? 3.2 : 3.6)], crystal(q)); q++; }
       J('crim#b', [28.6, -18.5, -18.5], [31.4, 18.5, 18.5], board);
       J('neck', [19, -9, -9], [28.6, 9, 9], board); J('ribbon#1', [19, 9, -4], [28.6, 10.6, 4], violet()); J('ribbon#2', [19, -4, 9], [28.6, 4, 10.6], violet());
