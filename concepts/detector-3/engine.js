@@ -11,7 +11,7 @@ export const nearest = (t) => { t.colorSpace = THREE.SRGBColorSpace; t.magFilter
 const library = new Map();
 async function load(id) {
   const m = JSON.parse(document.getElementById(`m:${id}`).textContent), img = new Image(); img.src = m.tex; await img.decode();
-  const map = nearest(new THREE.Texture(img)); map.needsUpdate = true; m.solid = new THREE.MeshLambertMaterial({ map }); m.glass = new THREE.MeshLambertMaterial({ map, transparent: true, opacity: 0.3, depthWrite: false }); m.cache = new Map(); library.set(id, m);
+  const map = nearest(new THREE.Texture(img)); map.needsUpdate = true; m.solid = new THREE.MeshLambertMaterial({ map }); m.glass = new THREE.MeshLambertMaterial({ map, transparent: true, opacity: 0.3, depthWrite: false }); m.lamp = new THREE.MeshBasicMaterial({ map }); m.cache = new Map(); library.set(id, m);
 }
 export const loadAll = (ids) => Promise.all(ids.map(load));
 // the cubes that hang on one bone become one mesh
@@ -38,7 +38,7 @@ export function spawn(id) {
     list.forEach((n) => { if (typeof n === 'string') { const e = m.e[n]; if (e) (/^glass/.test(e[0]) && id !== 'prism' ? glass : own).push(e); return; }
       const g = new THREE.Group(), o = n.origin; g.position.set((o[0] - pivot[0]) * PX, (o[1] - pivot[1]) * PX, (o[2] - pivot[2]) * PX); if (n.rotation) g.rotation.set(n.rotation[0] * RAD, n.rotation[1] * RAD, n.rotation[2] * RAD, 'ZYX');
       g.userData.rest = { p: g.position.clone(), r: g.rotation.clone(), s: g.scale.clone() }; bones.set(n.name, g); parent.add(g); walk(n.children, g, o, `${key}/${n.name}`); });
-    if (own.length) { const x = new THREE.Mesh(mesh(m, key, own, pivot), m.solid); x.castShadow = x.receiveShadow = true; parent.add(x); }
+    if (own.length) { const x = new THREE.Mesh(mesh(m, key, own, pivot), /^(beam|spark|wafer_lit|hit|lamp_glass)/.test(own[0][0]) ? m.lamp : m.solid); x.castShadow = x.receiveShadow = true; parent.add(x); }
     if (glass.length) { const x = new THREE.Mesh(mesh(m, `${key}!`, glass, pivot), m.glass); x.renderOrder = 3; parent.add(x); }
   };
   walk(m.o, root, [0, 0, 0], ''); return { id, root, bones };

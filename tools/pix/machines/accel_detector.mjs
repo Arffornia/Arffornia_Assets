@@ -6,7 +6,7 @@ import { rgb } from '../../../concepts/hand-blocks/kit.mjs';
 import { hsh } from '../pix.mjs';
 import { floor, metal, rivets } from '../kit.mjs';
 
-const C = 40, SLIDE = 8, RISE = 8, TURNS = 4;
+const C = 40, SLIDE = 7, RISE = 8, TURNS = 4;
 
 export const meta = {
   title: 'Particle detector', note: 'Two jaws close on a wafer. Gold plates, crystals, coils, iron frame.', footprint: [7, 5], height: 5, tier: 8, density: true,
@@ -17,7 +17,8 @@ export const meta = {
     ...Object.fromEntries(['beam', 'wafer_lit', 'spark', 'hit_e', 'hit_w', 'lamp_light'].map((n) => [n, { type: 'free', light: true, drawing: true, why: 'light, on or off' }])),
   },
   lint: { allow: [
-    { a: 'rod_*', b: 'pole_*', check: 'clip', why: 'a guide rod in its bush in the pole' }, { a: 'rod_*', b: 'back_*', check: 'clip', why: 'the rod runs on through the back plate' },
+    { a: 'rod_*', b: 'pole_*', check: 'clip', why: 'a guide rod in its bush in the pole' },
+    ...['plate_*', 'eye_*', 'hit_*'].map((a) => ({ a, check: 'thin', why: 'a sensor plate screwed on the jaw: it carries nothing' })),
     { a: 'umbil_*', b: 'yoke_t_*', check: 'clip', why: 'the cable of the jaw slides in its sleeve in the frame' }, { a: 'umbil_*', b: 'sleeve_*', check: 'clip', why: 'the cable of the jaw slides in its sleeve' },
     { a: 'screw#*', b: 'nut_*', check: 'clip', why: 'the screw turns in its nut' }, { a: 'screw#*', b: 'bearing_*', check: 'clip', why: 'the screw turns in its bearing' }, { a: 'screw#*', b: 'plinth*', check: 'clip', why: 'the motor in the plinth holds the screw' },
     { a: 'fork#*', b: 'plinth*', check: 'clip', why: 'the lift comes out of the hollow plinth' },
@@ -26,8 +27,6 @@ export const meta = {
 export const look = { glow: 0, bloom: 0 };
 
 // ------------------------------------------------------------------ paint
-const GLYPH = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'], 3: ['111', '001', '011', '001', '111'], 4: ['101', '101', '111', '001', '001'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'], E: ['111', '100', '110', '100', '111'], '-': ['000', '000', '111', '000', '000'], B: ['110', '101', '110', '101', '110'] };
-const word = (s, x, y, txt, t) => [...txt].forEach((ch, i) => GLYPH[ch].forEach((row, j) => [...row].forEach((q, k) => q === '1' && s.px(x + i * 4 + k, y + j, t))));
 const seedOf = (c, face) => (c?.seed || 0) + face.length * 7 + face.charCodeAt(0);
 // rolled strokes, two rows high: no smooth patch, and no lone texel either
 const rolled = (s, S, k = 0.45, tall = s.h > s.w) => { for (let v = 0; v < (tall ? s.w : s.h); v++) for (let u = 0; u < (tall ? s.h : s.w); u++) { const n = 5 + Math.floor(hsh(v >> 1, 3, S) * 5), q = hsh(Math.floor((u + (v >> 1) * 3) / n), v >> 1, S + 5), d = q < 0.3 ? -k : q > 0.72 ? k : 0; if (d) (tall ? s.sh(v, u, d) : s.sh(u, v, d)); } };
@@ -47,17 +46,17 @@ const plates = (mean = 13, o = {}) => (s, face, c) => {
     if (w >= 8 && h >= 8) {
       if (kind === 'louvre') { const k = Math.min(3, (h - 5) >> 1); for (let j = 0; j < k; j++) s.shr(x + 2, y + 3 + j * 2, w - 4, 1, -2.2).shr(x + 2, y + 4 + j * 2, w - 4, 1, 0.7); }
       else if (kind === 'hatch') { s.shr(x + 2, y + 2, w - 4, 1, -1.5).shr(x + 2, y + 3, 1, h - 6, -1.5).shr(x + 2, y + h - 3, w - 4, 1, 1).shr(x + w - 3, y + 3, 1, h - 6, 1).shr(x + 3, y + 3, w - 6, h - 6, -0.4); s.rect(x + w - 5, y + (h >> 1) - 1, 1, 3, 'st:4.5').sh(x + w - 5, y + (h >> 1) + 2, -1.5); }
-      else if (kind === 'label') { s.rect(x + 2, y + 3, Math.min(w - 4, 8), 4, 'iv:3.6').rect(x + 2, y + 6, Math.min(w - 4, 8), 1, 'iv:2.4'); s.rect(x + 3, y + 4, 3, 1, 'dk:3').rect(x + 7, y + 4, 2, 1, 'dk:3').rect(x + 3, y + 5, 5, 1, 'iv:1.6'); }
+      else if (kind === 'label') { const W = Math.min(w - 4, 7); s.rect(x + 2, y + 2, W, 5, 'iv:3').rect(x + 2, y + 2, W, 1, 'gm:1.4').rect(x + 3, y + 4, W - 2, 1, 'iv:1.4').rect(x + 2, y + 6, W, 1, 'iv:2'); }
       else if (kind === 'ribs') for (let i = 3; i < w - 3; i += 3) s.shr(x + i, y + 2, 1, h - 4, 0.9).shr(x + i + 1, y + 2, 1, h - 4, -1.1);
-      for (const [i, j] of [[1, 1], [w - 2, 1], [1, h - 3], [w - 2, h - 3]]) bolt(s, x + i, y + j, 'st', 4.6);
-    } else for (const i of [1, len - 3]) if (T > 2) tall ? bolt(s, (T - 1) >> 1, a + i, 'st', 4.4) : bolt(s, a + i, (T - 2) >> 1, 'st', 4.4);
+      for (const [i, j] of kind === 'plain' || kind === 'label' ? [[1, 1], [w - 2, 1], [1, h - 3], [w - 2, h - 3]] : [[1, 1], [w - 2, h - 3]]) bolt(s, x + i, y + j, `${s.at(0, s.h >> 1).split(':')[0]}`, 5);
+    } else for (const i of len > 9 ? [1, len - 3] : [(len >> 1) - 1]) if (T > 2) tall ? bolt(s, (T - 1) >> 1, a + i, 'st', 4.4) : bolt(s, a + i, (T - 2) >> 1, 'st', 4.4);
     a += len;
   }
   // enamel worn off where the plates meet a tool: a run of bare steel with the paint's edge in shade under it
   if (o.wear !== 0) for (let i = 0; i < Math.max(1, L / 22); i++) { const a = 2 + Math.floor(hsh(i, 9, S) * (L - 7)), n = 2 + Math.floor(hsh(i, 8, S) * 3); for (let j = 0; j < n; j++) tall ? s.px(0, a + j, 'st:3.6') : s.px(a + j, s.h - 1, 'st:3'); }
 };
-const steelwork = (step = 6) => (s, face, c) => { rolled(s, seedOf(c, face), 0.5); lit(s, face, 0.4); if (Math.min(s.w, s.h) > 6 && Math.max(s.w, s.h) > 9) { s.shr(2, 2, s.w - 4, 1, -1.1).shr(2, s.h - 3, s.w - 4, 1, 0.8); } rivets(step)(s); };
-const orange = (k = 3.6, mean, o) => metal('or', k, plates(mean, o)), frame = (k = 2.6, mean = 11, o) => metal('gm', k, plates(mean, o)), steel = (k = 3.8, step) => metal('st', k, steelwork(step)), brass = (k = 3.6) => metal('br', k, steelwork(5));
+const steelwork = (step = 9) => (s, face, c) => { rolled(s, seedOf(c, face), 0.5); lit(s, face, 0.4); if (Math.min(s.w, s.h) > 6 && Math.max(s.w, s.h) > 9) { s.shr(2, 2, s.w - 4, 1, -1.1).shr(2, s.h - 3, s.w - 4, 1, 0.8); } rivets(step)(s); };
+const orange = (k = 3.6, mean, o) => metal('or', k, plates(mean, o)), frame = (k = 2.6, mean = 11, o) => metal('gm', k, plates(mean, o)), steel = (k = 3.8, step) => metal('st', k, steelwork(step)), brass = (k = 3.6) => metal('br', k, steelwork(9));
 const paint = (fn) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.put(x, y, rgb(fn(x, y, c))); } }), glowing = (fn) => ({ paint(c) { for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const v = rgb(fn(x, y, c)); c.put(x, y, v); c.glow(x, y, v); } } });
 
 // a corner of the frame: cast iron, a deep square pocket with the head of the tie rod in it
@@ -74,15 +73,16 @@ const crystal = (j) => ({ paint(c) { const { w, h } = c, tone = (hsh(j, 1, 5) - 
   let k = 2.8 + tone; if (w > 4 && h > 4) { const d = x + y, m = (w + h) / 2 - 1; k += d < m - 2 ? 0.9 : d > m + 2 ? -0.8 : 0; if (x === 0 || y === 0) k += 1; if (x === w - 1 || y === h - 1) k -= 1.3; if ((x === 1 && y < 3) || (y === 1 && x < 4)) k = 5.6; if (Math.abs(x - y * 0.5 - (j % 3) - 1.5) < 0.5 && y > 1) k += 0.8; } else k += (y === 0 ? 1.2 : 0) + (((x + (y >> 1)) >> 1) % 2 ? -0.5 : 0.3);
   c.put(x, y, cr(k)); } } });
 // one gold plate: strips, a chip in the middle, contacts at the foot. Plate 5 was replaced and is paler
-const goldPlate = (j) => paint((x, y, c) => { const { w, h } = c, b = j === 5 ? 4.4 : 3.3 + (hsh(j, 2, 9) - 0.5) * 0.6; if (w < 5 || h < 5) return `br:${b - 0.6 + (y === 0 ? 1 : 0)}`;
-  if (x === 0 || y === 0) return `br:${b + 1.4}`; if (x === w - 1 || y === h - 1) return `br:${b - 1.8}`; if (y === h - 2) return x % 2 ? 'br:5.6' : 'br:1'; const turn = j % 2; if (x >= 2 && x <= 3 && y >= 2 && y <= 3) return x === 2 && y === 2 ? 'gm:3' : 'gm:1'; return (turn ? x : y) % 2 ? `br:${b - 1.3}` : `br:${b + 0.4}`; });
+const goldPlate = (j, oy, oz) => paint((x, y, c) => { const { w, h } = c, b = j === 5 ? 4.5 : 3.4 + (hsh(j, 2, 9) - 0.5) * 0.5; if (w < 5 || h < 5) return `br:${b - 0.6 + (y === 0 ? 1 : 0)}`;
+  // the strips bend round the hole of the beam: seen as a whole, the eight plates are one target
+  const u = c.face === 'west' ? x : w - 1 - x, U = oz < 0 ? u : w - 1 - u, V = oy > 0 ? y : h - 1 - y, k = oy && oz ? Math.min(U, V) : oy ? V : U; if (x === w - 1 || y === h - 1) return `br:${b - 1.9}`; return k === 0 ? `br:${b + 1.3}` : k % 2 ? `br:${b - 1.2}` : `br:${b + 0.5}`; });
 const board = paint((x, y, c) => { const i = x % 9, j = y % 7, t = hsh(Math.floor(x / 9), Math.floor(y / 7), c.seed); if (i === 0) return 'br:2.6'; if (t < 0.45 && i > 2 && i < 7 && j > 1 && j < 5) return j === 2 ? 'gm:2.6' : 'gm:1.4'; if (j === 0 && t > 0.3) return 'br:3.4'; return (x + (y >> 1)) % 6 < 3 ? 'gm:0.5' : 'gm:0.9'; });
 const violet = (k = 0) => paint((x, y, c) => { const long = c.w >= c.h, u = long ? x : y, v = long ? y : x; return u % 9 === 0 ? 'st:3.6' : u % 9 === 1 ? 'st:1.4' : `vi:${1.4 + k + (v === 0 ? 1.1 : v === (long ? c.h : c.w) - 1 ? -0.7 : 0) + (u % 4 === 2 ? 0.45 : 0)}`; });
-const coolant = metal('bl', 3, (s, face, c) => { rolled(s, seedOf(c, face), 0.4); const tall = s.h > s.w; for (let a = 5; a < Math.max(s.w, s.h) - 3; a += 11) tall ? s.rect(0, a, s.w, 2, 'iv:4').rect(0, a + 2, s.w, 1, 'bl:1') : s.rect(a, 0, 2, s.h, 'iv:4'); });
+const coolant = metal('bl', 1.9, (s, face, c) => { rolled(s, seedOf(c, face), 0.4); const tall = s.h > s.w; for (let a = 5; a < Math.max(s.w, s.h) - 3; a += 11) tall ? s.shr(0, a, s.w, 1, 1.4).shr(0, a + 1, s.w, 1, -1.6) : s.shr(a, 0, 1, s.h, 1.4).shr(a + 1, 0, 1, s.h, -1.6); });
 const flange = metal('st', 4, (s) => { for (const [x, y] of [[0, 0], [s.w - 1, 0], [0, s.h - 1], [s.w - 1, s.h - 1]]) s.sh(x, y, 1.4); if (s.w > 4 && s.h > 4) s.shr(1, 1, s.w - 2, s.h - 2, -0.8); });
 const hole = metal('st', 4, (s, face) => { if (face !== 'east' && face !== 'west') return steelwork(4)(s, face); const { w, h } = s, m = 3; s.rect(m, m, w - 2 * m, h - 2 * m, 'cu:2.4').rect(m, m, w - 2 * m, 1, 'cu:1').rect(m + 1, m + 1, w - 2 * m - 2, h - 2 * m - 2, 'dk:0.4').rect(m + 1, h - m - 2, w - 2 * m - 2, 1, 'dk:2'); for (const [x, y] of [[1, 1], [w - 2, 1], [1, h - 3], [w - 2, h - 3], [w >> 1, 0], [w >> 1, h - 2]]) bolt(s, x, y, 'st', 5.6); });
 const dieGrid = (x, y, w, h) => x % 4 === 3 || y % 4 === 3;
-const wafer = (on) => (on ? glowing : paint)((x, y, c) => { const { w, h } = c; if (w < 4 || h < 4) return on ? 'wl:4.6' : 'br:4'; const Y = c.y1 - y, d = x + Y * 0.7, X = Math.floor(x / 4), Q = Math.floor(Y / 4); if (x === 0 || x === w - 1) return on ? 'wl:5' : 'br:3.6'; if (dieGrid(x, y)) return on ? 'wl:2' : 'si:0.6'; const q = Math.floor(d / 5) % 4; return on ? `wl:${3.2 + hsh(X, Q, 3) * 2.2}` : `si:${[2, 2.8, 3.8, 2.4][q] + (x % 4 === 0 ? 0.5 : 0)}`; });
+const wafer = (on) => (on ? glowing : paint)((x, y, c) => { const { w, h } = c; if (w < 4 || h < 4) return on ? ((c.w >= c.h ? x : y) % 4 === 3 ? 'wl:1' : 'wl:4') : (c.w >= c.h ? x : y) % 4 === 3 ? 'si:1' : 'si:3.4'; const Y = c.y1 - y, d = x + Y * 0.7, X = Math.floor(x / 4), Q = Math.floor(Y / 4); if (x === 0 || x === w - 1) return on ? 'wl:5' : 'br:3.6'; if (dieGrid(x, y)) return on ? 'wl:0.6' : 'si:0.6'; const q = Math.floor(d / 5) % 4; return on ? `wl:${[2.4, 3.2, 4, 4.8][Math.floor(hsh(X, Q, 3) * 4)]}` : `si:${[2, 2.8, 3.8, 2.4][q] + (x % 4 === 0 ? 0.5 : 0)}`; });
 
 import { RAMP } from '../../../concepts/hand-blocks/kit.mjs';
 Object.assign(RAMP, { vi: ['#1e0f38', '#36206a', '#52319a', '#7347c4', '#9d72e4', '#cdb1fa', '#f3eaff'], si: ['#14162a', '#262b52', '#3b4684', '#5a6ab4', '#6fa3cf', '#a9dcd9', '#f0fbef'], wl: ['#5a2fb0', '#7d4fdc', '#a67df6', '#c9acff', '#e6d6ff', '#fbf6ff', '#ffffff'] });
@@ -100,16 +100,16 @@ export function build(b) {
   b.box('motor#1', [-7, 8, -29.5], [7, 14, -21], steel(3, 4)); b.box('motor#2', [-5, 9, -31], [5, 13, -29.5], paint((x, y, c) => (c.face === 'north' ? (y % 2 ? 'gm:0.6' : 'gm:3.6') : 'gm:3')));
   b.group('lift', [0, 16, 0], () => {
     b.box('fork#1', [-1.6, 8, -3], [1.6, 19, 3], steel(4.4, 4)); b.box('fork#2', [-1.7, 19, -12.6], [1.7, 21.9, 12.6], steel(3.6, 4)); for (const s of [-1, 1]) { b.box(`fork#${s > 0 ? 3 : 4}`, [-1.71, 21.9, s * 10], [1.71, 35, s * 12.8], steel(3.8, 4)); b.box(`fork#${s > 0 ? 5 : 6}`, [-2.3, 32, s * 9.4], [2.3, 35.6, s * 13.2], orange(3.8)); }
-    b.box('wafer#1', [-1, 25, -10], [1, 39, 10], wafer(0)); for (const s of [-1, 1]) b.box(`wafer#${s > 0 ? 2 : 3}`, [-1, s > 0 ? 39 : 22, -7], [1, s > 0 ? 42 : 25, 7], wafer(0));
-    b.group('wafer_lit', [0, 32, 0], () => { b.box('wafer_lit#1', [-1.12, 25, -10.1], [1.12, 39, 10.1], wafer(1)); for (const s of [-1, 1]) b.box(`wafer_lit#${s > 0 ? 2 : 3}`, [-1.12, s > 0 ? 39 : 21.9, -7.1], [1.12, s > 0 ? 42.1 : 25, 7.1], wafer(1)); });
+    b.box('wafer#1', [-1.5, 25, -10], [1.5, 39, 10], wafer(0)); for (const s of [-1, 1]) b.box(`wafer#${s > 0 ? 2 : 3}`, [-1.5, s > 0 ? 39 : 22, -7], [1.5, s > 0 ? 42 : 25, 7], wafer(0));
+    b.group('wafer_lit', [0, 32, 0], () => { b.box('wafer_lit#1', [-1.65, 24.9, -10.15], [1.65, 39.1, 10.15], wafer(1)); for (const s of [-1, 1]) b.box(`wafer_lit#${s > 0 ? 2 : 3}`, [-1.65, s > 0 ? 39.1 : 21.93, -7.15], [1.65, s > 0 ? 42.15 : 24.9, 7.15], wafer(1), { hide: [s > 0 ? 'down' : 'up'] }); });
   });
-  b.group('spark', [0, C, 0], () => { const m = glowing((x, y, c) => (x === 0 || y === 0 || x === c.w - 1 || y === c.h - 1 ? 'wl:3.4' : 'wl:6')); b.box('spark#1', [-3, C - 3, -3], [3, C + 3, 3], m); b.box('spark#2', [-5, C - 1.6, -1.6], [5, C + 1.6, 1.6], m); });
-  b.group('beam', [0, C, 0], () => { for (const s of [-1, 1]) b.box(`beam#${s > 0 ? 1 : 2}`, [s * 3, C - 1.2, -1.2], [s * 24, C + 1.2, 1.2], glowing((x, y) => `vi:${y === 0 ? 5 : 4 + ((x >> 1) % 2) * 0.8}`)); });
+  b.group('spark', [0, C, 0], () => { const m = glowing((x, y, c) => (x === 0 || y === 0 || x === c.w - 1 || y === c.h - 1 ? 'wl:2.6' : 'wl:5.4')); b.box('spark#1', [-3.4, C - 3.4, -3.4], [3.4, C + 3.4, 3.4], m); b.box('spark#2', [-6, C - 1.8, -1.8], [6, C + 1.8, 1.8], m); });
+  b.group('beam', [0, C, 0], () => { for (const s of [-1, 1]) b.box(`beam#${s > 0 ? 1 : 2}`, [s * 6, C - 1.2, -1.2], [s * 24, C + 1.2, 1.2], glowing((x, y) => `vi:${y === 0 ? 5 : 4 + ((x >> 1) % 2) * 0.8}`)); });
   // the desk, on the south side: this is the front
-  b.box('desk#1', [-6, 3, 30.6], [6, 12.5, 37], frame(3, 12, { kinds: ['louvre'] })); b.box('desk#2', [-7.6, 3, 29.8], [7.6, 5, 37.8], steel(3, 5));
-  b.box('desk#3', [-9, 11.4, 29.6], [9, 15, 38.4], metal('or', 3.6, (s, face, c) => { if (face !== 'up') return plates(9)(s, face, c); s.rect(1, 1, 16, 6, 'dk:1').rect(1, 1, 16, 1, 'dk:0'); s.rect(2, 2, 4, 4, 'vi:2.4').rect(7, 2, 4, 4, 'iv:4.6').rect(12, 2, 4, 4, 'vi:2.4').rect(8, 3, 2, 2, 'bl:3'); s.rect(3, 3, 2, 1, 'vi:4').rect(13, 3, 2, 1, 'vi:4'); s.rect(2, 7, 9, 1, 'st:4').px(13, 7, 'rd:3.6').px(15, 7, 'iv:5'); }), { origin: [0, 13, 34], rotation: [22, 0, 0] });
-  b.box('lamp#1', [-12.4, 3, 32], [-9.6, 21, 34.8], steel(3.4, 6)); b.box('lamp#2', [-13, 21, 31.4], [-9, 22, 35.4], frame(3.6)); b.box('lamp#3', [-12.4, 22, 32], [-9.6, 25, 34.8], paint((x, y) => (y ? 'or:1.2' : 'or:2'))); b.box('lamp#4', [-13, 25, 31.4], [-9, 26, 35.4], frame(3.6));
-  b.group('lamp_light', [-11, 23.5, 33.4], () => b.box('lamp_glass', [-12.5, 22, 31.9], [-9.5, 25, 34.9], glowing((x, y) => (y === 0 ? 'or:5' : (x + y) % 3 ? 'or:5' : 'or:6')), { hide: ['up', 'down'] }));
+  b.box('desk#1', [-6, 4.9, 30.6], [6, 12.5, 37], frame(3, 12, { kinds: ['louvre'] })); b.box('desk#2', [-7.6, 2.9, 29.8], [7.6, 5, 37.8], steel(3, 5));
+  b.box('desk#3', [-9, 11.4, 29.6], [9, 15, 38.4], metal('or', 3.6, (s, face, c) => { if (face !== 'up') return plates(9)(s, face, c); s.rect(1, 1, 16, 6, 'dk:1').rect(1, 1, 16, 1, 'dk:0'); for (let i = 0; i < 14; i++) { const z = Math.abs(i - 6.5); s.rect(2 + i, 4, 1, 2, z < 2 ? 'iv:4.6' : `vi:${1.2 + z * 0.35}`); if (i % 3 === 0) s.px(2 + i, 3, 'iv:2'); } s.rect(9, 2, 1, 3, 'or:4.6'); s.rect(2, 7, 9, 1, 'st:4'); }), { origin: [0, 13, 34], rotation: [22, 0, 0] });
+  b.box('lamp', [6.6, 14.4, 35.4], [8.4, 16, 37.2], paint((x, y) => (y ? 'or:1' : 'or:2')), { origin: [0, 13, 34], rotation: [22, 0, 0] });
+  b.group('lamp_light', [7.5, 15, 36], () => b.box('lamp_glass', [6.5, 14.5, 35.3], [8.5, 16.1, 37.3], glowing(() => 'or:5'), { origin: [0, 13, 34], rotation: [22, 0, 0], hide: ['down'] }));
 
   for (const s of [1, -1]) {
     const S = s > 0 ? 'e' : 'w', names = {}, own = (n) => { const [stem, k] = n.split('#'); return `${stem}_${S}${k ? `#${k}` : ''}`; };
@@ -117,55 +117,56 @@ export function build(b) {
     if (s > 0) b._first = {}; const first = b._first;
 
     // ---- iron frame: four cast corners, and between them beams with their web set back between two orange flanges
-    let q = 0; for (const y of [-1, 1]) for (const z of [-1, 1]) { J(`yoke_c${q}#1`, [42.6, y * 24.6, z * 24.6], [55.4, y * 37, z * 37], corner); J(`yoke_c${q}#2`, [44.6, y > 0 ? 36.9 : -24.7, z * 27], [53.4, y > 0 ? 38 : -23.6, z * 35], steel(3.2, 4)); q++; }
+    let q = 0; for (const y of [-1, 1]) for (const z of [-1, 1]) { J(`yoke_c${q}#1`, [42.6, y * 23.9, z * 23.9], [55.4, y * 37, z * 37], corner); J(`yoke_c${q}#2`, [44.6, y > 0 ? 36.9 : -24, z * 27], [53.4, y > 0 ? 38 : -22.9, z * 35], steel(3.2, 4)); q++; }
     const F = [[43.4, 46.4], [51.8, 54.8]];
-    F.forEach(([u0, u1], i) => { J(`yoke_t#${i}`, [u0, 25.6, -24.6], [u1, 36.2, 24.6], orange(3.7, 13)); J(`yoke_b#${i}`, [u0, -36.6, -24.6], [u1, -25.6, 24.6], orange(3.1, 13)); for (const z of [-1, 1]) J(`yoke_${z > 0 ? 's' : 'n'}#${i}`, [u0, -24.6, z * 25.6], [u1, 24.6, z * 36.2], orange(3.6 - i * 0.2, 14)); });
-    J('yoke_t#2', [46.4, 26, -24.6], [51.8, 31.6, 24.6], frame(1.6, 9), { hide: ['east', 'west'] }); J('yoke_b#2', [46.4, -36.6, -24.6], [51.8, -26, 24.6], frame(1.6, 9), { hide: ['east', 'west'] });
-    for (const z of [-1, 1]) J(`yoke_${z > 0 ? 's' : 'n'}#2`, [46.4, -24.6, z * 26], [51.8, 24.6, z * 31.6], frame(1.7, 9), { hide: ['east', 'west'] });
+    F.forEach(([u0, u1], i) => { J(`yoke_t#${i}`, [u0, 25.6, -23.9], [u1, 36.2, 23.9], orange(3.7, 13)); J(`yoke_b#${i}`, [u0, -36.6, -23.9], [u1, -25.6, 23.9], orange(3.1, 13)); for (const z of [-1, 1]) J(`yoke_${z > 0 ? 's' : 'n'}#${i}`, [u0, -23.9, z * 25.6], [u1, 23.9, z * 36.2], orange(3.6 - i * 0.2, 14)); });
+    J('yoke_t#2', [46.4, 26, -23.9], [51.8, 31.6, 23.9], frame(1.6, 9), { hide: ['east', 'west'] }); 
+    for (const z of [-1, 1]) J(`yoke_${z > 0 ? 's' : 'n'}#2`, [46.4, -23.9, z * 26], [51.8, 23.9, z * 31.6], frame(1.7, 9), { hide: ['east', 'west'] });
     for (const a of [-13, 13]) J(`yoke_t#${a > 0 ? 3 : 4}`, [46.4, 31.6, a - 1.6], [51.8, 35.4, a + 1.6], steel(3.4, 4), { hide: ['east', 'west'] });
-    for (const z of [-1, 1]) for (const a of [4, 17]) J(`yoke_${z > 0 ? 's' : 'n'}#${a}`, [46.4, a - 1.6, z * 31.6], [51.8, a + 1.6, z * 35.4], steel(3.4, 4), { hide: ['east', 'west'] });
-    J('trunk_t#1', [47, 31.6, -11.4], [48.9, 33.8, 11.4], violet()); J('trunk_t#2', [49.3, 31.6, -11.4], [51.2, 33.4, 11.4], coolant);
+    for (const z of [-1, 1]) for (const a of z > 0 ? [4, 17] : [4]) J(`yoke_${z > 0 ? 's' : 'n'}#${a}`, [46.4, a - 1.6, z * 31.6], [51.8, a + 1.6, z * 35.4], steel(3.4, 4), { hide: ['east', 'west'] });
+    J('trunk_t#1', [47, 31.6, -11.4], [48.9, 33.8, 11.4], violet()); 
     // the fan, in the web of the south beam: it turns while the machine works
     J('fan_box', [46.4, -20.6, 31.6], [51.8, -4.4, 32.6], metal('gm', 1, (d) => { for (let y = 0; y < d.h; y += 2) d.shr(0, y, d.w, 1, 1); }), { hide: ['east', 'west'] });
-    b.group(`fan_${S}`, [s * 49.1, C - 12.5, 34], () => { J('fan#1', [47, -13.6, 33], [51.2, -11.4, 34.9], steel(4.6, 9)); J('fan#2', [48, -14.6, 32.9], [50.2, -10.4, 35], steel(4.8, 9)); });
+    b.group(`fan_${S}`, [s * 49.1, C - 12.5, 34], () => { J('fan#1', [47, -13.6, 32.5], [51.2, -11.4, 34.9], steel(4.6, 9)); J('fan#2', [48, -14.6, 32.9], [50.2, -10.4, 35], steel(4.8, 9)); });
 
     // ---- the end where the beam comes in: flange, vacuum pump, junction box, gauge
-    J('back', [45.4, -25.6, -25.6], [47.2, 25.6, 25.6], frame(1.9, 12)); J('mouth#1', [47.2, -9, -9], [50, 9, 9], frame(3.4, 9)); J('mouth#2', [50, -6.4, -6.4], [51.8, 6.4, 6.4], metal('cu', 3.4, steelwork(4))); J('mouth#3', [51.8, -7.4, -7.4], [55.6, 7.4, 7.4], hole);
-    J('pump#1', [47.2, -21.6, 10.6], [54, -9.4, 22.6], metal('st', 3.2, (d, face, c) => { rolled(d, 4, 0.3); if (face !== 'up') for (let y = 2; y < d.h - 2; y += 2) d.shr(1, y, d.w - 2, 1, -1.8); })); J('pump#2', [48.6, -9.4, 14.4], [52.6, -1.6, 18.4], steel(4.2, 4)); J('pump#3', [48.7, -5.4, 9], [52.5, -1.7, 14.4], steel(4.2, 4)); J('pump#4', [48, -8, 13.8], [53.2, -6.4, 19], brass(3.8));
-    J('jbox#1', [47.2, 9, -22.6], [52, 21, -11.4], metal('iv', 3.2, plates(12, { kinds: ['hatch', 'label'] }))); J('jbox#2', [47.2, -25.6, -21], [49.4, 9, -18.6], violet()); J('jbox#3', [47.2, -25.6, -17.4], [49.2, 9, -15.4], violet(0.6)); J('jbox#4', [47.2, -25.6, -14.2], [48.8, 9, -12.4], coolant);
-    J('dial', [47.2, 11, 10.6], [49.6, 21, 20.6], metal('br', 3.4, (d, face) => { if (face !== 'east') return; d.rect(1, 1, 8, 8, 'iv:4.4').rect(1, 1, 8, 1, 'iv:3').rect(6, 2, 2, 3, 'rd:3.4'); d.px(5, 5, 'dk:2').px(4, 4, 'dk:2').px(3, 3, 'dk:2'); for (const [x, y] of [[2, 6], [2, 2], [5, 1]]) d.px(x, y, 'dk:3'); d.rect(2, 7, 5, 1, 'iv:2.4'); }));
+    J('back', [45.4, -24.8, -24.8], [47.2, 24.8, 24.8], frame(1.9, 12)); J('mouth#1', [47.2, -9, -9], [50, 9, 9], frame(3.4, 9)); J('mouth#2', [50, -6.4, -6.4], [51.8, 6.4, 6.4], metal('cu', 3.4, steelwork(4))); J('mouth#3', [51.8, -7.4, -7.4], [55.6, 7.4, 7.4], hole);
+    J('pump#1', [47.2, -21.6, 10.6], [54, -9.4, 22.6], metal('st', 3.2, (d, face, c) => { rolled(d, 4, 0.3); if (face !== 'up') for (let y = 2; y < d.h - 2; y += 2) d.shr(1, y, d.w - 2, 1, -1.8); })); J('pump#2', [48.6, -9.4, 14.4], [52.6, -1.6, 18.4], steel(4.2, 4)); J('pump#3', [48.7, -5.4, 9], [52.5, -1.7, 14.4], steel(4.2, 4)); 
+    J('jbox#1', [47.2, 9, -22.6], [52, 21, -11.4], metal('iv', 2.6, plates(12, { kinds: ['hatch', 'ribs'] }))); J('jbox#2', [47.2, -25.6, -21], [49.4, 9, -18.6], violet()); J('jbox#3', [47.2, -25.6, -17.4], [49.2, 9, -15.4], violet(0.6)); 
+    J('dial', [47.2, 11, 10.6], [49.6, 21, 20.6], metal('br', 3.4, (d, face) => { if (face !== 'east') return; d.rect(1, 1, 8, 8, 'iv:4.4').rect(1, 1, 8, 1, 'iv:3').rect(7, 3, 1, 4, 'rd:3.4'); d.rect(4, 4, 1, 3, 'dk:2').px(3, 3, 'dk:2').rect(4, 6, 1, 1, 'gm:3'); for (const x of [2, 4, 6]) d.px(x, 2, 'gm:2'); d.rect(2, 7, 5, 1, 'iv:3'); }));
 
     // ---- magnet: two packs of copper round a dark pole, held by clamps, cream insulation at the corners
     J('pole', [34.6, -21.8, -21.8], [45.4, 21.8, 21.8], metal('gm', 1.7, (d, face, c) => { plates(11, { kinds: ['ribs', 'plain', 'hatch'] })(d, face, c); if (face === 'west') for (const x of [14, 1]) for (const y of [1, 14]) { const X = x > 9 ? d.w - 11 : 4, Y = y > 9 ? d.h - 11 : 4; d.rect(X, Y, 7, 7, 'br:3').rect(X, Y, 7, 1, 'br:4.6').rect(X, Y + 6, 7, 1, 'br:1').rect(X + 1, Y + 1, 5, 5, 'dk:0.5'); } }));
     [[33, 37.2], [38.4, 42.6]].forEach(([u0, u1], i) => { J(`coil#${i}t`, [u0, 22, -30], [u1, 30, 30], copper); J(`coil#${i}b`, [u0, -29.9, -30], [u1, -22, 30], copper); for (const z of [-1, 1]) J(`coil#${i}${z > 0 ? 's' : 'n'}`, [u0, -22, z * 22], [u1, 22, z * 30], copper, { hide: ['up', 'down'] }); });
     for (const a of [-12, 12]) { J(`coil#ct${a > 0 ? 's' : 'n'}`, [32, 21, a - 2.4], [43.4, 31.3, a + 2.4], steel(4, 4)); for (const z of [-1, 1]) J(`coil#c${z > 0 ? 's' : 'n'}${a > 0 ? 't' : 'b'}`, [32, a - 2.4, z * 21], [43.4, a + 2.4, z * 31.3], steel(4, 4)); }
-    q = 0; for (const z of [-1, 1]) J(`coil#i${q++}`, [32.4, 24.4, z * 24.4], [43.2, 30.8, z * 30.8], metal('iv', 3.4, (d, face, c) => { rolled(d, 5, 0.4); if (d.w > 6) for (let x = 2; x < d.w - 1; x += 3) d.shr(x, 0, 1, d.h, -1.2); }));
+    q = 0; for (const z of [-1, 1]) J(`coil#i${q++}`, [32.4, 24.4, z * 24.4], [43.2, 30.8, z * 30.8], metal('gm', 3.6, (d, face, c) => { rolled(d, 5, 0.4); if (d.w > 6) for (let x = 2; x < d.w - 1; x += 3) d.shr(x, 0, 1, d.h, -1.2); }));
 
     // ---- cooling: a blue pipe on each side, from the floor to the coil, with its flanges and a valve on the south side
-    for (const z of [-1, 1]) { const Z = z > 0 ? 's' : 'n'; J(`cool_${Z}#1`, [35.8, -37, z * 32.4], [39.2, 6, z * 35.8], coolant); J(`cool_${Z}#2`, [35.6, 2.4, z * 29.4], [39.4, 6.2, z * 32.4], coolant); J(`cool_${Z}#3`, [34.9, -37, z * 31.6], [40.1, -35.4, z * 36.6], flange); J(`cool_${Z}#4`, [34.9, -8, z * 31.6], [40.1, -6.2, z * 36.6], flange); J(`cool_${Z}#5`, [35, 5.2, z * 31.7], [40, 7, z * 36.5], flange); }
+    for (const z of [-1, 1]) { const Z = z > 0 ? 's' : 'n'; J(`cool_${Z}#1`, [35.8, -36, z * 32.4], [39.2, 6, z * 35.8], coolant); J(`cool_${Z}#2`, [35.6, 2.4, z * 29.4], [39.4, 6.2, z * 32.4], coolant); J(`cool_${Z}#3`, [34.9, -37, z * 31.6], [40.1, -35.4, z * 36.6], flange); if (z > 0) J(`cool_${Z}#4`, [34.9, -8, z * 31.6], [40.1, -6.2, z * 36.6], flange); J(`cool_${Z}#5`, [35, 5.2, z * 31.7], [40, 7, z * 36.5], flange); }
     J('cool_s#v', [35, -24, 31.9], [40, -19, 36.4], brass(3.4)); J('valve#2', [36.7, -22.3, 36.4], [38.3, -20.7, 38], steel(4)); J('valve#3', [34.7, -22.5, 38], [40.3, -20.5, 39.2], metal('rd', 3.4)); J('valve#4', [36.5, -24.3, 38.01], [38.5, -18.7, 39.19], metal('rd', 3.4));
-    b.box(`trunk_${S}#1`, [s * 10.9, 3, 17], [s * 42.6, 5, 19], violet(0.4)); b.box(`trunk_${S}#2`, [s * 10.9, 3, 14.6], [s * 42.6, 4.7, 16.4], coolant);
+    b.box(`trunk_${S}#1`, [s * 10.9, 2.9, 17], [s * 27, 5, 19], violet(0.4)); 
+    b.box(`trunk_${S}#2`, [s * 27, 2.9, 16.99], [s * 43.4, 5.01, 19.01], violet(0.4), { hide: [s > 0 ? 'west' : 'east'] }); for (const u of [18, 27]) J(`trunk#k${u}`, [u - 1.2, 2.8 - C, 16], [u + 1.2, 5.8 - C, 20], steel(3.4));
     J('stop', [35.2, -32, 22.6], [38.6, -30, 29.4], metal('or', 3.8, (d, face) => { if (face === 'west') d.rect(0, 1, d.w, 2, 'st:3.6'); })); J('stopn', [35.2, -32, -29.4], [38.6, -30, -22.6], metal('or', 3.8)); J('bearing', [34.6, -37, -5], [38.4, -30.2, 5], frame(3.4));
 
     // ---- the jaw: carriage, crystals in a steel frame, gold plates in a brass frame
     b.group(`jaw_${S}`, [s * 28, C, 0], () => {
-      J('cart#1', [20.6, -32, -30], [33.6, -28, 30], frame(3.4, 12)); for (const z of [-1, 1]) { J(`cart#${z > 0 ? 2 : 3}`, [20, -35, z * 28.2], [32.8, -27.4, z * 31.2], orange(3.8, 7)); J(`cart#${z > 0 ? 4 : 5}`, [22, -28, z * 13], [32, -23, z * 20], steel(3, 5)); }
+      J('cart#1', [20.6, -32, -29.8], [32.6, -28, 29.8], frame(3.4, 12)); for (const z of [-1, 1]) { J(`cart#${z > 0 ? 2 : 3}`, [20, -35, z * 28.2], [32.8, -27.4, z * 31.2], orange(3.8, 7)); J(`cart#${z > 0 ? 4 : 5}`, [22, -28, z * 13], [32, -23, z * 20], steel(3, 5)); }
       J('cart#6', [21.6, -28, -13], [32.4, -20.9, 13], frame(2.8, 13)); J('nut', [21.4, -36.6, -5.4], [31, -32, 5.4], brass(3.2));
       // crystals
-      const cb = steel(3.9, 5); q = 0; for (const y of [-1, 1]) for (const z of [-1, 1]) J(`crim#c${q++}`, [23.6, y * 12, z * 12], [32, y * 21.4, z * 21.4], metal('st', 3.6, (d, face, c) => { rolled(d, seedOf(c, face), 0.45); lit(d, face); if (face !== 'west') return rivets(4)(d); d.shr(2, 2, 5, 5, -1.1).shr(2, 2, 5, 1, -0.9).rect(3, 3, 3, 3, 'br:3.6').rect(3, 3, 3, 1, 'br:5').px(5, 5, 'br:1.4'); word(d, 0, 0, '', 'dk:2'); }));
+      const cb = steel(3.9, 5); q = 0; for (const y of [-1, 1]) for (const z of [-1, 1]) J(`crim#c${q++}`, [23.6, y * 12, z * 12], [32, y * 21.4, z * 21.4], metal('st', 3.6, (d, face, c) => { rolled(d, seedOf(c, face), 0.45); lit(d, face); if (face !== 'west') return rivets(4)(d); d.shr(2, 2, 5, 5, -1.1).shr(2, 2, 5, 1, -0.9).rect(3, 3, 3, 3, 'st:2.4').rect(3, 3, 3, 1, 'st:5.4').rect(3, 6, 3, 1, 'st:0.6'); }));
       J('crim#1', [25.4, 18.6, -12], [31.6, 21, 12], cb); J('crim#2', [25.4, -21, -12], [31.6, -18.6, 12], cb);
-      for (const z of [-1, 1]) J(`crim#${z > 0 ? 3 : 4}`, [25.4, -12, z * 18.6], [31.6, 12, z * 21], metal('st', 3.9, (d, face, c) => { steelwork(5)(d, face, c); if (face === 'south' || face === 'north') { d.rect(1, 8, 4, 7, 'dk:1.2').rect(1, 8, 4, 1, 'dk:0').rect(2, 10, 2, 3, 'st:5').px(2, 10, 'st:6').rect(3, 13, 1, 1, 'br:5').rect(1, 15, 4, 1, 'st:5'); d.rect(1, 18, 5, 4, 'iv:4').rect(2, 19, 3, 1, 'dk:3').rect(2, 20, 2, 1, 'iv:2'); } }));
+      for (const z of [-1, 1]) J(`crim#${z > 0 ? 3 : 4}`, [25.4, -12, z * 18.6], [31.6, 12, z * 21], metal('st', 3.9, (d, face, c) => { steelwork(5)(d, face, c); if (face === 'south' || face === 'north') { d.rect(1, 8, 4, 7, 'dk:1.2').rect(1, 8, 4, 1, 'dk:0').rect(2, 10, 2, 3, 'st:5').px(2, 10, 'st:6').rect(3, 13, 1, 1, 'br:5').rect(1, 15, 4, 1, 'st:5'); d.rect(1, 18, 4, 4, 'iv:3.4').rect(1, 18, 4, 1, 'or:3.6').rect(2, 20, 2, 1, 'iv:1.4'); } }));
       q = 0; for (const [e, y, z] of [[0, 1, 0], [1, 0, 1], [2, -1, 0], [3, 0, -1]]) for (const a of [-1, 0, 1]) { const Y = y ? y * 15.2 : a * 7.9, Z = z ? z * 15.2 : a * 7.9, d = [0, 1.8, 0.8][(a + 1 + e) % 3]; J(`cry#${q}`, [22.6 + d, Y - (y ? 3.2 : 3.6), Z - (z ? 3.2 : 3.6)], [29, Y + (y ? 3.2 : 3.6), Z + (z ? 3.2 : 3.6)], crystal(q)); q++; }
       J('crim#b', [28.6, -18.5, -18.5], [31.4, 18.5, 18.5], board);
       J('neck', [19, -9, -9], [28.6, 9, 9], board); J('ribbon#1', [19, 9, -4], [28.6, 10.6, 4], violet()); J('ribbon#2', [19, -4, 9], [28.6, 4, 10.6], violet());
       // gold
       J('gold_back', [17.6, -12, -12], [19.4, 12, 12], brass(2)); for (const y of [-1, 1]) { J(`grim#${y > 0 ? 1 : 2}`, [14.6, y * 11.4, -13.6], [19, y * 13.6, 13.6], brass(4)); J(`grim#${y > 0 ? 3 : 4}`, [14.6, -11.4, y * 11.4], [19, 11.4, y * 13.6], brass(4)); }
-      q = 0; for (const y of [1, 0, -1]) for (const z of [-1, 0, 1]) if (y || z) { J(`plate#${q}`, [15.5 + ((y + z) & 1) * 0.9, y * 7.5 - 3.5, z * 7.5 - 3.5], [17.6, y * 7.5 + 3.5, z * 7.5 + 3.5], goldPlate(q)); q++; }
+      q = 0; for (const y of [1, 0, -1]) for (const z of [-1, 0, 1]) if (y || z) { J(`plate#${q}`, [15.5 + ((y + z) & 1) * 0.9, y * 7.5 - 3.5, z * 7.5 - 3.5], [17.6, y * 7.5 + 3.5, z * 7.5 + 3.5], goldPlate(q, y, z)); q++; }
       J('eye', [17, -3.6, -3.6], [17.6, 3.6, 3.6], metal('st', 3.6, (d, face) => { if (face !== 'west') return; for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) { const r = Math.max(Math.abs(x - 3), Math.abs(y - 3)); d.px(x, y, r === 3 ? 'st:4.6' : r === 2 ? ((x + y) % 2 ? 'gn:4.4' : 'bl:3') : 'dk:0'); } }));
       // what goes back into the frame: guide rods, and cables in their sleeves
       q = 0; for (const y of [-1, 1]) for (const z of [-1, 1]) J(`rod#${q++}`, [31.4, y * 14.4 - 2, z * 14.4 - 2], [44.5, y * 14.4 + 2, z * 14.4 + 2], metal('st', 5, (d) => rolled(d, 3, 0.4)));
-      for (const z of [-7, 7]) { const n = z > 0 ? 1 : 2; J(`lug#${n}`, [26.4, 21, z - 2.6], [31.2, 35.4, z + 2.6], orange(3.7, 12)); J(`umbil#${n}`, [31.2, 31.6, z - 1.6], [45, 34.8, z + 1.6], violet(0.3)); }
-      b.group(`hit_${S}`, [s * 17, C, 0], () => { J('hit#1', [15.2, -11.4, -11.4], [15.45, 11.4, 11.4], glowing((x, y, c) => { if (c.face !== 'west' && c.face !== 'east') return 'or:5'; const i = x % 8, j = y % 8, r = Math.max(Math.abs(x - 11), Math.abs(y - 11)); return r < 2 ? 'dk:1' : i === 7 || j === 7 ? 'or:3' : r < 5 ? 'or:6' : (i + j) % 5 === 0 ? 'or:6' : 'or:5'; }), { solo: true }); J('hit#2', [14.9, -13.8, -13.8], [18.7, 13.8, 13.8], glowing((x, y, c) => ((c.face === 'up' ? y : x) % 9 === 8 ? 'or:4' : 'or:5')), { solo: true, hide: ['east', 'west', 'down'] }); });
+      for (const z of [-7, 7]) { const n = z > 0 ? 1 : 2; J(`lug#${n}`, [26.4, 21, z - 2.6], [31.2, 35.4, z + 2.6], frame(3.4, 9)); J(`umbil#${n}`, [31.2, 31.6, z - 1.6], [45, 34.8, z + 1.6], violet(0.3)); }
+      b.group(`hit_${S}`, [s * 17, C, 0], () => { J('hit#1', [15.2, -11.4, -11.4], [15.45, 11.4, 11.4], glowing((x, y, c) => { if (c.face !== 'west' && c.face !== 'east') return 'or:5'; const i = x % 8, j = y % 8, r = Math.max(Math.abs(x - 11), Math.abs(y - 11)); return r < 2 ? 'dk:1' : i === 7 || j === 7 ? 'or:3' : r < 5 ? 'or:6' : (i + j) % 5 === 0 ? 'or:6' : 'or:5'; }), { solo: true }); J('hit#2', [14.9, -13.8, -13.8], [18.7, 13.8, 13.8], glowing((x, y, c) => { const v = c.face === 'up' ? y : y, u = x, e = u === 0 || u === c.w - 1; return e ? 'or:2.6' : v % 5 === 4 ? 'or:2.2' : v % 5 === 0 ? 'or:6' : 'or:5'; }), { solo: true, hide: ['east', 'west', 'down'] }); });
     });
     for (const z of [-7, 7]) J(`sleeve#${z > 0 ? 1 : 2}`, [41, 31.3, z - 2.8], [43.4, 36, z + 2.8], brass(3.6));
   }
@@ -179,6 +180,11 @@ export function build(b) {
   const L = 8, HITS = [[2.5, 2.9], [3.5, 3.9], [4.5, 4.9]], fans = (n) => ({ fan_e: turn(L, n), fan_w: turn(L, -n < 0 ? n : n) });
   b.anim('working', L, { ...close(0.3, 1.8, 5.8, 7.3, L), ...lights(L, { beam: [[2, 5.6]], wafer_lit: HITS, spark: HITS, lamp_light: [[0, 8]] }), ...fans(8) });
   b.anim('idle', 4, { ...lights(4, { lamp_light: [[0, 0.5]] }) });
+  // delivered with the jaws shut, it opens when the multiblock forms
+  const shut = { jaw_e: [-SLIDE, 0, 0], jaw_w: [SLIDE, 0, 0] }, dark = (L, end) => Object.fromEntries(Object.entries(lights(L, {})).map(([n, k]) => [n, { scale: end ? [[0, OFF], [L - 0.0125, OFF], [L, ON]] : k.scale }]));
+  b.anim('packaged', 1, { ...dark(1), ...Object.fromEntries(Object.entries(shut).map(([k, v]) => [k, { position: [[0, v], [1, v]] }])) });
+  b.anim('deploy', 3, { ...dark(3, true), ...Object.fromEntries(Object.entries(shut).map(([k, v]) => [k, { position: [[0, v], ...mv(0.4, 2.4, v, [0, 0, 0]), [3, [0, 0, 0]]] }])), screw: { rotation: [[0, [0, 0, 0]], ...mv(0.4, 2.4, [0, 0, 0], [-360 * TURNS, 0, 0]), [3, [-360 * TURNS, 0, 0]]] } });
+  b.anims.at(-1).loop = 'once';
   b.anim('too_weak', L, { ...close(0.3, 1.8, 5.8, 7.3, L), ...lights(L, { beam: [[2, 5.6]], spark: HITS, hit_w: HITS, lamp_light: [[0, 8]] }), ...fans(8) });
   b.anim('too_strong', L, { ...close(0.3, 1.8, 5.8, 7.3, L), ...lights(L, { beam: [[2, 5.6]], spark: HITS, hit_e: HITS, lamp_light: [[0, 8]] }), ...fans(8) });
 }
