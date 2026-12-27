@@ -1,0 +1,69 @@
+judging 0 of 6 jobs with opus, 3 at a time
+verdicts: t/r_mirror/verdicts-opus.json
+a|b: [a | b] -> A, [b | a] -> B
+a|c: [c | a] -> B, [a | c] -> A
+b|c: [b | c] -> A, [c | b] -> B
+
+position bias: 0/3 pairs flipped with the order (first image picked 0.5)
+
+Bradley-Terry ranking (p_first / p_top3 / 90% rank range from 1000 bootstraps):
+  1. a: strength 9.882, score 4/4, p_first 1.0, p_top3 1.0, rank 1-1
+  2. b: strength 1.0, score 2/4, p_first 0.0, p_top3 1.0, rank 2-2
+  3. c: strength 0.101, score 0/4, p_first 0.0, p_top3 1.0, rank 3-3
+judging 12 of 12 jobs with opus, 3 at a time
+  3297e07c: A
+  439451ab: B
+  01e10271: B
+  5b30c70b: B
+  4d51c514: B
+  494ee622: A
+  84391265: B
+  93e8bc7d: A
+  97ac4601: B
+  9fff5695: A
+  c2e28aca: A
+  e8d386b5: A
+verdicts: t/r_boiler/verdicts-opus.json
+a|b: [a | b] -> B, [b | a] -> A
+a|c: [c | a] -> B, [a | c] -> A
+a|d: [d | a] -> A, [a | d] -> B
+b|c: [c | b] -> B, [b | c] -> A
+b|d: [b | d] -> A, [d | b] -> B
+c|d: [c | d] -> B, [d | c] -> A
+
+position bias: 0/6 pairs flipped with the order (first image picked 0.5)
+
+Bradley-Terry ranking (p_first / p_top3 / 90% rank range from 1000 bootstraps):
+  1. b: strength 23.682, score 6/6, p_first 1.0, p_top3 1.0, rank 1-1
+  2. d: strength 2.535, score 4/6, p_first 0.0, p_top3 1.0, rank 2-2
+  3. a: strength 0.394, score 2/6, p_first 0.0, p_top3 1.0, rank 3-3
+  4. c: strength 0.042, score 0/6, p_first 0.0, p_top3 0.0, rank 4-4
+judging 12 of 12 jobs with opus, 3 at a time
+  14f98fbe: A
+  07a944fd: A
+  10e28019: B
+  21e20b5b: B
+  2bbdf031: B
+  21e6de01: B
+  34726b1d: B
+  348312fb: A
+  74aeb258: B
+  844c2749: A
+  c43b118c: A
+  99128506: B
+verdicts: t/r_detector/verdicts-opus.json
+a|b: [a | b] -> A, [b | a] -> B
+a|c: [a | c] -> A, [c | a] -> B
+a|d: [d | a] -> B, [a | d] -> A
+b|c: [c | b] -> B, [b | c] -> A
+b|d: [b | d] -> B, [d | b] -> B
+c|d: [c | d] -> B, [d | c] -> A
+
+position bias: 1/6 pairs flipped with the order (first image picked 0.417)
+  flipped: b|d (picked the second image both times)
+
+Bradley-Terry ranking (p_first / p_top3 / 90% rank range from 1000 bootstraps):
+  1. a: strength 17.482, score 6/6, p_first 1.0, p_top3 1.0, rank 1-1
+  2. b: strength 1.0, score 3/6, p_first 0.0, p_top3 1.0, rank 2-3
+  3. d: strength 1.0, score 3/6, p_first 0.0, p_top3 1.0, rank 2-3
+  4. c: strength 0.057, score 0/6, p_first 0.0, p_top3 0.0, rank 4-4
