@@ -1,0 +1,233 @@
+{
+  "rocket.delivery_clunk": {
+    "file": "rocket/delivery_clunk.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 32,
+    "trigger": "each stack that lands on a quay or that the crane sets in the hold; pitch 0.7 when the rocket sits on its pad (down[1]), 1.2 when the hoses are back (hoses[1])"
+  },
+  "rocket.pump_loop": {
+    "file": "rocket/pump_loop.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 48,
+    "trigger": "loop from fuel[0] to fuel[1]; pitch 0.9 + 0.2 x fill"
+  },
+  "rocket.vent": {
+    "file": "rocket/vent.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 48,
+    "trigger": "hoses let go (I - 2.6 s, or I - 1.2 s for an ordinary launch); water curtain at I - 2.2 s with pitch 0.7; full tank (fuel[1]); every 8 to 15 s while the rocket waits, volume = fill"
+  },
+  "rocket.countdown_tick": {
+    "file": "rocket/countdown_tick.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 64,
+    "trigger": "each whole second before lift-off, until ignition; pitch 1.12 for the last three"
+  },
+  "rocket.horn": {
+    "file": "rocket/horn.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 160,
+    "trigger": "0.25 s after the lever; again at 3.1 s with pitch 1.335 when a stage opens; ready again (end - 0.4 s) with volume 0.35 and pitch 1.5"
+  },
+  "rocket.ignition": {
+    "file": "rocket/ignition.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 192,
+    "trigger": "I (engines light)"
+  },
+  "rocket.roar_near": {
+    "file": "rocket/roar_near.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 128,
+    "trigger": "loop that follows the ship, and one that follows the boosters after separation; volume = engine power of launchPose().sig.flames x 0.7, 0.9 or 1 by launch"
+  },
+  "rocket.roar_deep": {
+    "file": "rocket/roar_deep.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 160,
+    "trigger": "same loop and same power, laid on top for a hard goal and a stage"
+  },
+  "rocket.roar_crackle": {
+    "file": "rocket/roar_crackle.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 128,
+    "trigger": "same loop and same power, laid on top for a stage only"
+  },
+  "rocket.roar_far": {
+    "file": "rocket/roar_far.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 400,
+    "trigger": "same moments as roar_near for whoever is far: volume x smoothstep(40, 110, distance)"
+  },
+  "rocket.separation": {
+    "file": "rocket/separation.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 320,
+    "trigger": "Ts (boosters leave)"
+  },
+  "rocket.sonic_knock": {
+    "file": "rocket/sonic_knock.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 480,
+    "trigger": "C - 11.6 s for the boosters, S - 11 s for the ship"
+  },
+  "rocket.relight": {
+    "file": "rocket/relight.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 320,
+    "trigger": "Ts + 2 s (volume 0.5), C - 11 s, S - 10.4 s"
+  },
+  "rocket.arms_move": {
+    "file": "rocket/arms_move.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 64,
+    "trigger": "loop from hug[0] to hug[1] - 1.8 s, and from down[0] to down[1] with pitch 0.84 (winch)"
+  },
+  "rocket.arms_close": {
+    "file": "rocket/arms_close.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 64,
+    "trigger": "F - 3.6 s (arms swing away), hug[1] - 1.8 s (its last knock falls on hug[1])"
+  },
+  "rocket.metal_catch": {
+    "file": "rocket/metal_catch.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 160,
+    "trigger": "C, C + 0.45 s and S (catches); F with volume 0.45 and pitch 1.25 (clamps let go)"
+  },
+  "rocket.cooldown_ticks": {
+    "file": "rocket/cooldown_ticks.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 32,
+    "trigger": "2.5 s after the boosters are caught, 1.6 s after the ship"
+  },
+  "machine.great_wheel_idle": {
+    "file": "machine/great_wheel_idle.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 8,
+    "trigger": "loop while the machine is built and waits; fade in over 1 s"
+  },
+  "machine.great_wheel_working": {
+    "file": "machine/great_wheel_working.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "loop started with the `working` clip (6 s), at the same moment, so that each knock falls on its movement"
+  },
+  "machine.great_wheel_start": {
+    "file": "machine/great_wheel_start.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "the machine begins to work; the loop takes over after 9 s, the last 0.3 s of this file is only there to fade"
+  },
+  "machine.great_wheel_stop": {
+    "file": "machine/great_wheel_stop.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "the machine runs out or is switched off, at the end of the current clip; the loop fades out in 0.25 s"
+  },
+  "machine.bell_vat_idle": {
+    "file": "machine/bell_vat_idle.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 8,
+    "trigger": "loop while the machine is built and waits; fade in over 1 s"
+  },
+  "machine.bell_vat_working": {
+    "file": "machine/bell_vat_working.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "loop started with the `working` clip (8 s), at the same moment, so that each knock falls on its movement"
+  },
+  "machine.bell_vat_start": {
+    "file": "machine/bell_vat_start.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "the machine begins to work; the loop takes over after 4 s, the last 0.3 s of this file is only there to fade"
+  },
+  "machine.bell_vat_stop": {
+    "file": "machine/bell_vat_stop.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "the machine runs out or is switched off, at the end of the current clip; the loop fades out in 0.25 s"
+  },
+  "machine.smelter_idle": {
+    "file": "machine/smelter_idle.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 8,
+    "trigger": "loop while the machine is built and waits; fade in over 1 s"
+  },
+  "machine.smelter_working": {
+    "file": "machine/smelter_working.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "loop started with the `working` clip (6 s), at the same moment, so that each knock falls on its movement"
+  },
+  "machine.smelter_start": {
+    "file": "machine/smelter_start.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "the machine begins to work; the loop takes over after 3 s, the last 0.3 s of this file is only there to fade"
+  },
+  "machine.smelter_stop": {
+    "file": "machine/smelter_stop.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "the machine runs out or is switched off, at the end of the current clip; the loop fades out in 0.25 s"
+  },
+  "machine.assembler_idle": {
+    "file": "machine/assembler_idle.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 8,
+    "trigger": "loop while the machine is built and waits; fade in over 1 s"
+  },
+  "machine.assembler_working": {
+    "file": "machine/assembler_working.ogg",
+    "loop": true,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "loop started with the `working` clip (5 s), at the same moment, so that each knock falls on its movement"
+  },
+  "machine.assembler_start": {
+    "file": "machine/assembler_start.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "the machine begins to work; the loop takes over after 2.5 s, the last 0.3 s of this file is only there to fade"
+  },
+  "machine.assembler_stop": {
+    "file": "machine/assembler_stop.ogg",
+    "loop": false,
+    "category": "blocks",
+    "attenuation_distance": 16,
+    "trigger": "the machine runs out or is switched off, at the end of the current clip; the loop fades out in 0.25 s"
+  }
+}
