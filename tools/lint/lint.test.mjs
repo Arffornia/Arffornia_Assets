@@ -4,6 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { lintModel } from './checks.mjs';
+import { density } from '../pix/density.mjs';
+import { Model, png } from '../da/kit.mjs';
+import { toGeckoLib } from '../pix/geckolib.mjs';
+import { shard } from './lint.mjs';
 
 const rules = JSON.parse(fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), 'rules.json'), 'utf8'));
 let uid = 0;
@@ -73,8 +77,44 @@ test('an animation that drives a part through another is caught, with its time',
   // ram rests on the base at y 4..? no: it floats at 8..12, so give it a guide rail
   const rail = cube('rail', [-2, 4, -8], [2, 8, 2]);
   const r = lintModel(model([base(), wall, rail, ram], { outliner: [base().uuid, wall.uuid, rail.uuid, bone], animations: [anim] }), rules);
-  const hit = r.findings.find((f) => f.check === 'sweep' && f.parts.includes('wall'));
+  const hit = r.findings.find((f) => f.check === 'clip' && f.parts.includes('wall'));
   assert.ok(hit, JSON.stringify(r.findings)); assert.ok(hit.t > 0.1 && hit.t < 0.9);
+});
+
+// a rod that slides up through a static crown plate (the assembler press, 2026-12-18)
+const pressRig = (allow, keys) => {
+  const crown = cube('crown', [-6, 20, -6], [6, 23, 6]);
+  const pillar = cube('pillar', [6, 4, -2], [10, 23, 2]);
+  const rod = cube('rod', [-1, 8, -1], [1, 18, 1]);
+  const foot = cube('foot', [-3, 4, -3], [3, 8, 3]);
+  const bone = { name: 'ram', origin: [0, 0, 0], uuid: 'b-ram', children: [rod.uuid] };
+  const k = keys || [[0, 0], [0.5, 4], [1, 0]];
+  const anim = { name: 'working', length: 1, loop: 'loop', animators: { 'b-ram': { name: 'ram', type: 'bone',
+    keyframes: k.map(([time, y]) => ({ channel: 'position', time, interpolation: 'linear', data_points: [{ x: 0, y, z: 0 }] })) } } };
+  return lintModel(model([base(), crown, pillar, foot, rod], { outliner: [base().uuid, crown.uuid, pillar.uuid, foot.uuid, bone], animations: [anim], meta: { lint: { allow } } }), rules);
+};
+
+test('clip: a moving rod through a static plate is an error even when a rest overlap waiver names the pair', () => {
+  const r = pressRig([{ a: 'rod', b: 'crown', check: 'overlap', why: 'rod in a bore' }]);
+
+  const hit = r.findings.find((f) => f.check === 'clip' && f.level === 'error');
+
+  assert.deepEqual(hit && hit.parts.sort(), ['crown', 'rod'], JSON.stringify(r.findings));
+});
+
+test('clip: an explicit clip waiver allows the moving pair', () => {
+  const r = pressRig([{ a: 'rod', b: 'crown', check: 'clip', why: 'the rod runs in a bronze bush in the crown' }]);
+
+  assert.deepEqual(checks(r).filter((c) => c === 'clip'), []);
+});
+
+test('clip: a spike that lives only between the 80 Hz samples is caught at its keyframe', () => {
+  // 0.4 and 0.4125 are uniform samples; the rod pokes into the crown only around the key at 0.4062
+  const r = pressRig([], [[0, 0], [0.4, 0], [0.4062, 4], [0.4124, 0], [1, 0]]);
+
+  const hit = r.findings.find((f) => f.check === 'clip');
+
+  assert.ok(hit && Math.abs(hit.t - 0.4062) < 1e-3, JSON.stringify(r.findings.filter((f) => f.level === 'error')));
 });
 
 test('ports must sit on the boundary, centred on a block cell', () => {
@@ -100,6 +140,18 @@ test('coplanar drawn faces of two parts z-fight', () => {
 test('budget: too many triangles for the footprint', () => {
   const many = Array.from({ length: 300 }, (_, i) => cube(`bolt${i}`, [-16 + (i % 30), 4, -16 + Math.floor(i / 30) * 3], [-15.5 + (i % 30), 5, -15 + Math.floor(i / 30) * 3]));
   assert.ok(checks(lintModel(model([base(), ...many]), rules)).includes('budget'));
+});
+
+test('budget: preview_* stand-in bones do not count as animated bones (the export drops them)', () => {
+  const spin = (name, id) => ({ name, type: 'bone', keyframes: [
+    { channel: 'scale', time: 0, interpolation: 'linear', data_points: [{ x: 1, y: 1, z: 1 }] },
+    { channel: 'scale', time: 1, interpolation: 'linear', data_points: [{ x: 1, y: 1, z: 1 }] }], id });
+  const bones = ['locator', 'preview_coat'].map((name, i) => ({ name, origin: [0, 0, 0], uuid: `pb${i}`, children: [] }));
+  const anim = { name: 'working', length: 1, loop: 'loop', animators: { pb0: spin('locator'), pb1: spin('preview_coat') } };
+
+  const r = lintModel(model([base()], { outliner: [base().uuid, ...bones], animations: [anim] }), rules);
+
+  assert.equal(r.stats.animatedBones, 1);
 });
 
 // ---------------------------------------------------------------- mechanics (tools/lint/mechanics.mjs)
@@ -239,4 +291,77 @@ test('relief: the run is measured edge to edge, so a bare 50 px face is over the
   const r = lintModel(model([base(), cube('wall', [-16, 4, -2], [16, 54, 2])], { meta: { footprint: [2, 2], height: 5 } }), rules);
 
   assert.match(r.findings.find((f) => f.check === 'relief').msg, /runs 50 px/);
+});
+
+test('kinematics: flame drawings may swap from one frame to the next, other lights may not', () => {
+  const flame = cube('flame', [-2, 10, -2], [2, 18, 2]);
+  const mk = (drawing) => model([base(), flame], { outliner: [base().uuid, bone('flame', [0, 10, 0], [flame])],
+    meta: { joints: { flame: { type: 'free', light: true, why: 'a flame', ...(drawing ? { drawing: true } : {}) } } },
+    animations: [{ name: 'working', length: 1, loop: 'loop', animators: rotKeys('flame', [[0, [1, 1, 1]], [0.5, [1, 1, 1]], [0.51, [0.02, 0.02, 0.02]], [1, [0.02, 0.02, 0.02]]], 'linear', 'scale') }] });
+  const jumps = (m) => lintModel(m, rules).findings.filter((f) => f.check === 'kinematics' && /jumps/.test(f.msg));
+  assert.deepEqual(jumps(mk(true)), []);
+  assert.ok(jumps(mk(false)).length);
+});
+
+test('density: smooth, wallpapered and noisy faces fail, a varied bond passes', () => {
+  const paint = (fn) => { const px = new Uint8Array(32 * 32 * 4); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) px.set([...fn(x, y), 255], (y * 32 + x) * 4); return px; };
+  const mk = (fn) => ({ elements: [{ name: 'wall', faces: { south: { uv: [0, 0, 32, 32], texture: 0 } } }], resolution: { width: 32, height: 32 },
+    textures: [{ width: 32, height: 32, source: `data:image/png;base64,${png(32, 32, paint(fn)).toString('base64')}` }] });
+  const g = (v) => [v, v, v], brickTone = (x, y, tone) => { const row = y >> 2, u = x + (row & 1 ? 4 : 0); return u % 8 === 7 || y % 4 === 3 ? g(20) : g(tone(u >> 3, row) + (y % 4 === 0 ? 30 : 0)); };
+  const smooth = density(mk(() => g(90))), wallpaper = density(mk((x, y) => brickTone(x, y, () => 90))), noise = density(mk((x, y) => g((x * 37 + y * 91) % 251))), varied = density(mk((x, y) => brickTone(x, y, (c, r) => 60 + ((c * 5 + r * 7) % 6) * 12)));
+  const top = rules.density;
+  assert.ok(smooth.flat > top.flat); assert.ok(wallpaper.repeat > top.repeat); assert.ok(noise.lone > top.lone);
+  assert.ok(varied.flat <= top.flat && varied.repeat <= top.repeat && varied.lone <= top.lone, JSON.stringify(varied));
+});
+
+test('ports: a hand-placed block used as port is measured as a whole', () => {
+  const parts = [cube('port_out#1', [18, 0, -8], [24, 2, 8]), cube('port_out#2', [18, 2, -8], [24, 16, 8])];
+  const mk = (block) => model([cube('body', [-24, 0, -24], [18, 16, 24]), ...parts], { meta: { footprint: [3, 3], height: 3, ports: [{ id: 'out', kind: 'item', face: 'east', cell: [1, 0], ...(block ? { block } : {}) }] } });
+  assert.ok(!checks(lintModel(mk('item_output_port'), rules)).includes('ports'));
+  assert.ok(checks(lintModel(mk(), rules)).includes('ports'));
+  assert.ok(checks(lintModel(mk('no_such_block'), rules)).includes('ports'));
+});
+
+test('ports: a hand-placed block may be recessed by a pixel, not sunk nor out of the footprint', () => {
+  const at = (x) => checks(lintModel(model([cube('body', [-24, 0, -24], [16, 16, 24]), cube('port_out#1', [16, 0, -8], [x, 16, 8])],
+    { meta: { footprint: [3, 3], height: 3, ports: [{ id: 'out', kind: 'item', face: 'east', cell: [1, 0], block: 'item_output_port' }] } }), rules));
+
+  assert.ok(!at(23).includes('ports'));
+  assert.ok(at(22).includes('ports'));
+  assert.ok(at(24.5).includes('ports'));
+});
+
+test('density: the lint fails a smooth machine that declares it and warns about one that does not', () => {
+  const smooth = png(512, 512, new Uint8Array(512 * 512 * 4).fill(90)).toString('base64');
+  const run = (meta) => { const m = model([base()], { meta: { kind: 'machine', ...meta } }); m.textures[0].source = `data:image/png;base64,${smooth}`; return lintModel(m, rules).findings.filter((f) => f.check === 'density').map((f) => f.level); };
+
+  assert.ok(run({ density: true }).includes('error'));
+  assert.deepEqual(run({}), ['warn']);
+  assert.deepEqual(run({ kind: 'scenery' }), []);
+});
+
+// the world model limits of spec 032 (tools/perf/budgets.json in Arffornia_Mods): 400 cubes and 48 bones, whatever the size
+const withBones = (n, prefix = 'g') => { const b = new Model('bones', { kind: 'machine', status: 'concept', footprint: [1, 1], height: 1 }); for (let i = 0; i < n; i++) b.group(`${prefix}_${i}`, [0, 0, 0], () => b.box(`${prefix}_${i}#1`, [-1, 0, -1], [1, 1 + i / 100, 1], { paint: (c) => c.fill?.(0) })); return lintModel(b.build().bbmodel, rules).findings.filter((f) => f.check === 'budget' && f.level === 'error').map((f) => f.msg).join(); };
+test('budget: 48 bones pass and 49 do not, on a machine of one block', () => {
+  assert.equal(withBones(48), ''); assert.match(withBones(49), /bones 49 .*\(48\)/);
+});
+test('budget: preview bones, which the export leaves out, cost nothing', () => {
+  assert.equal(withBones(60, 'preview'), '');
+});
+test('budget: loose cubes cost the `body` bone that the export makes for them', () => {
+  const run = (n) => { const b = new Model('bones', { kind: 'machine', status: 'concept', footprint: [1, 1], height: 1 }), paint = { paint: (c) => c.fill?.(0) }; b.box('base', [-4, 0, -4], [4, 1, 4], paint); for (let i = 0; i < n; i++) b.group(`g_${i}`, [0, 0, 0], () => b.box(`g_${i}#1`, [-1, 1, -1], [1, 2 + i / 100, 1], paint)); const { bbmodel } = b.build(); return [lintModel(bbmodel, rules).stats.bones, toGeckoLib(bbmodel, 'bones').geo['minecraft:geometry'][0].bones.length]; };
+
+  assert.deepEqual(run(47), [48, 48]);
+});
+const elevatorSized = (name) => { const m = model(Array.from({ length: 420 }, (_, i) => cube(`rib${i}`, [-150 + (i % 30) * 10, 0, -150 + Math.floor(i / 30) * 10], [-146 + (i % 30) * 10, 4, -146 + Math.floor(i / 30) * 10])), { meta: { footprint: [19, 19] } }); m.name = name; return lintModel(m, rules).findings.filter((f) => f.check === 'budget' && f.level === 'error').map((f) => f.msg).join(); };
+test('budget: only the Space Elevator may pass 400 cubes, not every structure of its size', () => {
+  assert.equal(elevatorSized('space_elevator'), ''); assert.match(elevatorSized('launch_tower'), /cubes 420 .*\(400\)/);
+});
+test('shards of the lint cover every model once', () => {
+  const list = Array.from({ length: 11 }, (_, i) => ({ id: `m${i}` }));
+
+  assert.deepEqual([1, 2, 3].flatMap((i) => shard(list, `${i}/3`)).map((m) => m.id).sort(), list.map((m) => m.id).sort());
+});
+for (const bad of ['0/3', '4/3', '1', 'a/b', undefined]) test(`a shard of ${bad} is refused instead of checking nothing`, () => {
+  assert.throws(() => shard([], bad), /--shard/);
 });

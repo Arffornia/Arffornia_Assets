@@ -30403,19 +30403,19 @@
     {
      "a": "cam*",
      "b": "cam_bearing_*",
-     "check": "overlap",
+     "check": "clip",
      "why": "the cam log runs in its bearings"
     },
     {
      "a": "roll_*",
      "b": "housing_*",
-     "check": "overlap",
+     "check": "clip",
      "why": "the roll necks run in the housing bearings"
     },
     {
      "a": "roller_*",
      "b": "rail_*",
-     "check": "overlap",
+     "check": "clip",
      "why": "the roller axles run in the table rails"
     },
     {
@@ -30451,7 +30451,7 @@
     {
      "a": "billet",
      "b": "furnace#*",
-     "check": "overlap",
+     "check": "clip",
      "why": "the ingot heats inside the furnace"
     },
     {

@@ -37,7 +37,7 @@ export const meta = {
     { a: 'tyre_*', b: 'shell#*', check: 'overlap', why: 'riding tyres are shrunk onto the shell' },
     { a: 'ring_gear#*', b: 'shell#*', check: 'overlap', why: 'the girth gear is bolted round the shell' },
     { a: 'ring_gear#*', b: 'pinion#*', check: 'overlap', why: 'meshing teeth' },
-    { a: 'feed_spout', b: 'shell#*', check: 'overlap', why: 'the stationary feed spout enters the drum along its axis' },
+    { a: 'feed_spout', b: 'shell#*', check: 'clip', why: 'the stationary feed spout enters the drum along its axis' },
   ] },
 };
 export const look = { glow: 1.3 };

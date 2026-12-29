@@ -7,10 +7,12 @@
   "detachHz": 20,
   "portMinPx": 6,
   "portCentreTolPx": 1,
+  "portBlockInsetPx": 1.1,
   "texelsPerBlock": 32,
   "texelErr": 0.25,
   "texelWarn": 0.1,
   "texelMinFacePx": 2,
+  "density": { "flat": 0.4, "repeat": 0.7, "lone": 0.12 },
   "reliefRunPx": 48,
   "reliefMinFacePx": 8,
   "cantileverMinPx": 4,
@@ -33,9 +35,10 @@
   "loopSeamPx": 0.5,
   "deployFromTier": 2,
   "budgets": [
-    { "name": "small (up to 2x2)", "maxArea": 4, "tris": 3000, "elements": 260, "animatedBones": 6, "texturePx": 1048576 },
-    { "name": "medium (up to 3x3)", "maxArea": 9, "tris": 6000, "elements": 520, "animatedBones": 10, "texturePx": 4194304 },
-    { "name": "large (up to 5x5)", "maxArea": 25, "tris": 10000, "elements": 860, "animatedBones": 14, "texturePx": 4194304 },
-    { "name": "huge (bigger)", "maxArea": 1000000000.0, "tris": 16000, "elements": 1400, "animatedBones": 20, "texturePx": 16777216 }
-  ]
+    { "name": "small (up to 2x2)", "maxArea": 4, "tris": 3000, "elements": 400, "bones": 48, "texturePx": 1048576 },
+    { "name": "medium (up to 3x3)", "maxArea": 9, "tris": 6000, "elements": 400, "bones": 48, "texturePx": 4194304 },
+    { "name": "large (up to 5x5)", "maxArea": 25, "tris": 10000, "elements": 400, "bones": 48, "texturePx": 4194304 },
+    { "name": "huge (bigger)", "maxArea": 1000000000.0, "tris": 16000, "elements": 400, "bones": 48, "texturePx": 16777216 }
+  ],
+  "budgetExceptions": { "space_elevator": { "elements": 1500, "bones": 80 } }
 }

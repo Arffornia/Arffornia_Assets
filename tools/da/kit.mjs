@@ -66,7 +66,7 @@ export class Model {
       const ext = [0, 0, 0]; ext[ax] = h; ext[other[0]] = r; ext[other[1]] = halfW;
       const rot = [0, 0, 0]; rot[ax] = (o.spin || 0) + i * step; const rr = rot.some((v) => Math.abs(v) > 1e-9) ? rot : undefined;
       const hide = [...(o.hide || []), ...FN[other[1]]];
-      out.push(this.box(`${name}#${i + 1}`, c.map((v, q) => v - ext[q]), c.map((v, q) => v + ext[q]), i === 0 || !o.mats ? mat : o.mats[i % o.mats.length], { origin: c, rotation: rr, hide, decal: o.decal }));
+      out.push(this.box(`${name}#${(o.start || 1) + i}`, c.map((v, q) => v - ext[q]), c.map((v, q) => v + ext[q]), i === 0 || !o.mats ? mat : o.mats[i % o.mats.length], { origin: c, rotation: rr, hide, decal: o.decal }));
     }
     return out;
   }

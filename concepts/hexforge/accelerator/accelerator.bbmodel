@@ -6688,12 +6688,14 @@
     {
      "a": "bunch*",
      "b": "glass_tube*",
-     "why": "the particle bunch travels inside the vacuum tube"
+     "why": "the particle bunch travels inside the vacuum tube",
+     "check": "clip"
     },
     {
      "a": "bunch*",
      "b": "coil*",
-     "why": "the particle bunch travels through the magnet bores"
+     "why": "the particle bunch travels through the magnet bores",
+     "check": "clip"
     }
    ]
   },

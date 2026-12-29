@@ -121,7 +121,7 @@ test('validate fails when the day room places a flat item sprite as a block', ()
 });
 
 test('validate fails when an arm base has no floor tile under it in the day room', () => {
-  const { code, out } = validate(["day: { floor: (x, y) => ((x * 3 + y) % 7 === 0 ? 'minecraft_birch_planks' : 'minecraft_smooth_stone'),", "day: { floor: (x, y) => (x === 11 && y === 3 ? null : (x * 3 + y) % 7 === 0 ? 'minecraft_birch_planks' : 'minecraft_smooth_stone'),"]);
+  const { code, out } = validate(["day: { floor: (x, y) => ((x * 3 + y) % 7 === 0 ? 'minecraft_smooth_stone' : 'minecraft_smooth_sandstone'),", "day: { floor: (x, y) => (x === 11 && y === 3 ? null : (x * 3 + y) % 7 === 0 ? 'minecraft_smooth_stone' : 'minecraft_smooth_sandstone'),"]);
 
   assert.equal(code, 1);
   assert.match(out, /support: day room: arm_coal_x@11,3 base stands on no floor/);

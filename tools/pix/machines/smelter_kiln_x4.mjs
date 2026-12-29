@@ -40,8 +40,8 @@ export const meta = {
   lint: { allow: [
     { a: 'tyre_*', b: 'shell_*', check: 'overlap', why: 'riding tyres are shrunk onto the shell' },
     { a: 'ring_*', b: 'shell_*', check: 'overlap', why: 'the girth gear is bolted round the shell' },
-    { a: 'spout_*', b: 'shell_*', check: 'overlap', why: 'the stationary feed spout enters the drum along its axis' },
-    { a: 'sprk_top#*', b: 'xbeam_w', check: 'overlap', why: 'the sun shaft runs in the crossbeam bearing' },
+    { a: 'spout_*', b: 'shell_*', check: 'clip', why: 'the stationary feed spout enters the drum along its axis' },
+    { a: 'sprk_top#*', b: 'xbeam_w', check: 'clip', why: 'the sun shaft runs in the crossbeam bearing' },
   ] },
 };
 export const look = { glow: 1.3 };

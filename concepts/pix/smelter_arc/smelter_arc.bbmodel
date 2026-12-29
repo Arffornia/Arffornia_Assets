@@ -20199,7 +20199,7 @@
     {
      "a": "gantry#*",
      "b": "sleeve_*",
-     "check": "overlap",
+     "check": "clip",
      "why": "the telescoping mast slides in its sleeve"
     },
     {
@@ -20211,7 +20211,7 @@
     {
      "a": "pin_bearing_*",
      "b": "hearth#*",
-     "check": "overlap",
+     "check": "clip",
      "why": "the tilt pin turns in its bearings"
     },
     {

@@ -76,7 +76,29 @@ test('animations keep their keyframe values, sorted by time, with the GeckoLib l
   const working = animation.animations['animation.kiln.working'];
 
   assert.deepEqual([working.loop, Object.entries(working.bones.lid.rotation), animation.animations['animation.kiln.deploy'].loop],
-    [true, [['0', [0, 0, 0]], ['2', [-90, 0, 0]]], 'hold_on_last_frame']);
+    [true, [['0.0', [0, 0, 0]], ['2.0', [-90, 0, 0]]], 'hold_on_last_frame']);
+});
+
+test('a preview_ group is left out with its subtree and tracks, its empty locator parent stays', () => {
+  const kf = (time) => ({ channel: 'scale', time, interpolation: 'linear', data_points: [{ x: 1, y: 1, z: 1 }] });
+  const animations = [{ name: 'working', loop: 'loop', length: 1, animators: {
+    s: { name: 'item_slot_0', type: 'bone', keyframes: [kf(0)] }, p: { name: 'preview_item_slot_0', type: 'bone', keyframes: [kf(0)] },
+  } }];
+  const outliner = [{ name: 'frame', origin: [0, 0, 0], children: ['a'] },
+    { name: 'item_slot_0', origin: [0, 0, 0], children: [{ name: 'preview_item_slot_0', origin: [0, 0, 0], children: ['ingot'] }] }];
+  const { geo, animation } = toGeckoLib(bbmodel({ elements: [el('a', [0, 0, 0], [16, 4, 16]), el('ingot', [0, 40, 0], [8, 42, 8])], outliner, animations }), 't');
+
+  const bones = bonesOf(geo);
+
+  assert.deepEqual([Object.keys(bones), bones.item_slot_0.cubes, Object.keys(animation.animations['animation.t.working'].bones), geo['minecraft:geometry'][0].description.visible_bounds_height],
+    [['frame', 'item_slot_0'], undefined, ['item_slot_0'], 2]);
+});
+
+test('a group inside a preview_ subtree may not reuse an exported bone name', () => {
+  const outliner = [{ name: 'arm', origin: [0, 0, 0], children: ['a'] },
+    { name: 'item_slot_0', origin: [0, 0, 0], children: [{ name: 'preview_item_slot_0', origin: [0, 0, 0], children: [{ name: 'arm', origin: [0, 0, 0], children: ['b'] }] }] }];
+
+  assert.throws(() => toGeckoLib(bbmodel({ elements: [el('a', [0, 0, 0], [1, 1, 1]), el('b', [0, 0, 0], [1, 1, 1])], outliner }), 't'), /duplicate bone/);
 });
 
 test('a step keyframe is refused instead of exported wrong', () => {
@@ -99,4 +121,34 @@ test('geo2bb reads the export back to the same cubes and UVs', () => {
   const shape = (e) => ({ from: e.from, to: e.to, faces: Object.fromEntries(Object.entries(e.faces).map(([k, f]) => [k, f.uv])) });
   assert.deepEqual([...back.map(shape), back[1].origin, back[1].rotation],
     [shape(el('a', [-8, 0, -8], [8, 4, 8])), shape(rotated), [3, 1, 0], [0, 45, 0]]);
+});
+
+test('steam becomes a particle keyframe of the clips it belongs to', () => {
+  const clip = (name) => ({ name, loop: 'loop', length: 2, animators: {} });
+  const bb = { ...bbmodel({ elements: [el('a', [0, 0, 0], [3, 4, 6])], outliner: ['a'], animations: [clip('working'), clip('idle')] }),
+    arffornia: { fx: [{ kind: 'steam', at: [1, 2, -3], anims: ['working'], when: [[0.5, 0.9]] }, { kind: 'smoke', at: [0, 9, 0], anims: ['working'] }] } };
+
+  const { animations } = toGeckoLib(bb, 't').animation;
+
+  assert.deepEqual([animations['animation.t.working'].particle_effects, animations['animation.t.idle'].particle_effects], [{ 0.5: { effect: 'steam', locator: '1 2 -3' } }, undefined]);
+});
+
+test('a key on the line between its neighbours is left out, a bend is kept', () => {
+  const key = (time, x) => ({ channel: 'position', time, data_points: [{ x, y: 0, z: 0 }], interpolation: 'linear' });
+  const clip = { name: 'working', loop: 'loop', length: 4, animators: { u: { name: 'part', type: 'bone', keyframes: [key(0, 0), key(1, 1), key(2, 2), key(3, 0), key(4, 0)] } } };
+  const bb = bbmodel({ elements: [el('a', [0, 0, 0], [3, 4, 6])], outliner: [{ name: 'part', origin: [0, 0, 0], children: ['a'] }], animations: [clip] });
+
+  const { position } = toGeckoLib(bb, 't').animation.animations['animation.t.working'].bones.part;
+
+  assert.deepEqual(position, { '0.0': [0, 0, 0], '2.0': [2, 0, 0], '3.0': [0, 0, 0], '4.0': [0, 0, 0] });
+});
+
+test('keys stay in the order of time in the file, whole seconds included', () => {
+  const key = (time, x) => ({ channel: 'position', time, data_points: [{ x, y: 0, z: 0 }], interpolation: 'linear' });
+  const clip = { name: 'working', loop: 'loop', length: 2, animators: { u: { name: 'part', type: 'bone', keyframes: [key(2, 0), key(0.5, 3), key(1, 1), key(0, 0)] } } };
+  const bb = bbmodel({ elements: [el('a', [0, 0, 0], [3, 4, 6])], outliner: [{ name: 'part', origin: [0, 0, 0], children: ['a'] }], animations: [clip] });
+
+  const text = JSON.stringify(toGeckoLib(bb, 't').animation.animations['animation.t.working'].bones.part.position);
+
+  assert.equal(text, '{"0.0":[0,0,0],"0.5":[3,0,0],"1.0":[1,0,0],"2.0":[0,0,0]}');
 });

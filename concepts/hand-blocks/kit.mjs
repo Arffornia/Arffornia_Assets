@@ -20,6 +20,7 @@ export const RAMP = {
   br: ['#2e1c10', '#563614', '#85591d', '#b5832c', '#dcaf4a', '#f3d67d', '#fff3c0'], iv: ['#4b4640', '#7d766a', '#aba491', '#d0c9b2', '#e9e3cd', '#f8f4e3', '#ffffff'],
   rd: ['#2c0d12', '#571419', '#8a1f1f', '#b93a2b', '#db6a45', '#f0a075', '#fbd3ae'], dk: ['#060608', '#0d0d11', '#16161b', '#212127', '#2f2f36', '#42424a', '#5a5a62'],
   deep: ['#17171a', '#27272c', '#3a3a41', '#50505a', '#6f6f7b'], cu: ['#2b1416', '#54231d', '#863c28', '#b55a37', '#dc8453', '#f4b482', '#ffe0bd'], vd: ['#1f3a38', '#33594f', '#4d7d6b', '#74a28a', '#a3c7ab'],
+  gn: ['#0b2a1c', '#12472c', '#1c6b3c', '#2f9150', '#58b76a', '#97d993', '#d6f3c4'],
   brass: ['#3d2a0c', '#74551a', '#ab812d', '#d3aa4a', '#f3dc8c'],
 };
 // a half step ("st:3.5") is the tone between two steps: brushed marks and grime need less than a full one

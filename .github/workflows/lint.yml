@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 jobs:
-  lint:
+  tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -26,15 +26,26 @@ jobs:
         run: npm run concepts:test
       - name: Website hero physics, targets, smoke and framing (gate)
         run: npm run hero:check
-      - name: Lint every model (gate)
-        id: lint
-        run: npm run lint
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Lint a quarter of the models (gate)
+        run: npm run lint -- --shard ${{ matrix.shard }}/4
       - name: Report in the job summary
         if: always()
         run: cat out/lint/README.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: lint-${{ github.sha }}
+          name: lint-${{ matrix.shard }}-${{ github.sha }}
           path: out/lint/
           retention-days: 30

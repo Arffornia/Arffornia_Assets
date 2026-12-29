@@ -41,9 +41,9 @@ export const meta = {
     { a: 'band_*', b: 'shell#*', check: 'overlap', why: 'stiffening bands are shrunk round the shell' },
     { a: 'electrode_*', b: 'roof#*', check: 'overlap', why: 'electrodes pass through the roof glands' },
     { a: 'electrode_*', b: 'delta#*', check: 'overlap', why: 'electrodes pass through the delta' },
-    { a: 'gantry#*', b: 'sleeve_*', check: 'overlap', why: 'the telescoping mast slides in its sleeve' },
+    { a: 'gantry#*', b: 'sleeve_*', check: 'clip', why: 'the telescoping mast slides in its sleeve' },
     { a: 'spout#*', b: 'band_*', check: 'overlap', why: 'the tap spout is welded through the top band' },
-    { a: 'pin_bearing_*', b: 'hearth#*', check: 'overlap', why: 'the tilt pin turns in its bearings' },
+    { a: 'pin_bearing_*', b: 'hearth#*', check: 'clip', why: 'the tilt pin turns in its bearings' },
     { a: 'ladle#*', b: 'ladle_rim#*', check: 'overlap', why: 'rim band welded round the ladle' },
   ] },
 };

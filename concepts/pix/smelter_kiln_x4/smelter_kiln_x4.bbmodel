@@ -31427,13 +31427,13 @@
     {
      "a": "spout_*",
      "b": "shell_*",
-     "check": "overlap",
+     "check": "clip",
      "why": "the stationary feed spout enters the drum along its axis"
     },
     {
      "a": "sprk_top#*",
      "b": "xbeam_w",
-     "check": "overlap",
+     "check": "clip",
      "why": "the sun shaft runs in the crossbeam bearing"
     }
    ]

@@ -2,6 +2,11 @@
 // Rules and their reasons: docs/MODEL-RULES.md. Thresholds: tools/lint/rules.json.
 import { checkCantilevers, checkBelts, checkKinematics } from './mechanics.mjs';
 import { PX, TOL, skeleton, poseAt, obbs, aabb, sat, contains, volume, faces, coplanarOverlap, hull, insideDistance, stemOf } from './geom.mjs';
+import { density } from '../pix/density.mjs';
+import { lintKit } from './kit.mjs';
+import { hasBlock } from '../pix/blockpart.mjs';
+
+const pct = (v) => `${Math.round(v * 100)}%`;
 
 const glob = (pat) => new RegExp(`^${pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
 const fmtT = (t) => `${t.toFixed(2)} s`;
@@ -14,8 +19,11 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   const add = (check, level, msg, parts = [], extra = {}) => findings.push({ check, level, msg, parts, ...extra });
   const sk = skeleton(json);
   const waivers = ((meta.lint || {}).allow || []).map((w) => ({ ...w, ra: glob(w.a), rb: glob(w.b || '*'), used: 0 }));
-  const waived = (a, b, check) => waivers.find((w) => (!w.check || w.check === check) && ((w.ra.test(a) && w.rb.test(b)) || (w.ra.test(b) && w.rb.test(a))));
+  // a clip waiver (a part that runs through another while it moves) also covers their overlap at rest
+  const waived = (a, b, check) => waivers.find((w) => (!w.check || w.check === check || (check === 'overlap' && w.check === 'clip')) && ((w.ra.test(a) && w.rb.test(b)) || (w.ra.test(b) && w.rb.test(a))));
   const waivedOne = (name, check) => { const w = waivers.find((x) => x.check === check && x.ra.test(name)); if (w) w.used++; return w; };
+  // on a model of the kit a contact declared with its reason counts for the sweep too, so it is written once
+  const contacts = (meta.kit ? meta.contacts || [] : []).filter((c) => c.why).map((c) => ({ from: c, ra: glob(c.a), rb: glob(c.b || '*'), used: 0 })), declared = (a, b) => contacts.find((c) => (c.ra.test(a) && c.rb.test(b)) || (c.ra.test(b) && c.rb.test(a)));
   const EMBED = rules.embedPx * PX;
 
   if (!fp) add('meta', 'error', 'arffornia.footprint is missing: the lint cannot check the block grid.');
@@ -56,6 +64,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     add('overlap', 'error', `${a} and ${b} interpenetrate by ${px(pen)} px (max ${rules.embedPx} px to seat one part on another). Model them apart, join them as one compound (name#n), or waive with a reason.`, [a, b], { depthPx: px(pen) });
   }
 
+  const handBlock = (name) => (meta.ports || []).some((p) => p.block && stemOf(name).startsWith(`port_${p.id}`));
   // 2. z-fighting: coplanar faces with the same normal that overlap and are both drawn
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
     if (!near(i, j)) continue;
@@ -70,6 +79,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
       const area = coplanarOverlap(f, g);
       if (area * 256 < rules.zfightMinPx2) continue;
       if (stemOf(rest[i].name) === stemOf(rest[j].name) && rest[i].name.includes('#')) {
+        if (handBlock(rest[i].name)) continue; // the hand-placed block is judged where it is made
         add('zfight', 'warn', `${rest[i].name} and ${rest[j].name} (one compound) share a drawn ${f.name} face: hide one of the two faces.`, [rest[i].name, rest[j].name]);
       } else add('zfight', 'error', `${rest[i].name}.${f.name} and ${rest[j].name}.${g.name} are coplanar (${(area * 256).toFixed(1)} px²): they flicker in game. Offset one by 0.01 px or hide a face.`, [rest[i].name, rest[j].name]);
     }
@@ -127,11 +137,17 @@ export function lintModel(json, rules, { id = json.name } = {}) {
   checkFoot(rest, boxes, null);
   checkRelief({ rest, boxes, n, near, lightNames, rules, add, waivedOne });
 
-  // 6. animation sweep: moving parts must not pass through anything, nor come loose
+  // 6. animation sweep: moving parts must not pass through anything, nor come loose.
+  // A moving part inside a static one is a `clip` (press rod through the crown, 2026-12-18): only an explicit
+  // motion waiver (`check: 'clip'` or `'sweep'`) allows it, because a rest-pose `overlap` waiver says nothing about
+  // the travel. Samples: every 1/sweepHz s plus every keyframe time, so a step key between samples is seen too.
   const movers = new Set(sk.elements.map((e) => e.mover).filter(Boolean));
+  const motionWaiver = (a, b) => waivers.find((w) => (w.check === 'clip' || w.check === 'sweep') && ((w.ra.test(a) && w.rb.test(b)) || (w.ra.test(b) && w.rb.test(a))));
+  const keyTimes = (an) => Object.values(an.animators || {}).flatMap((x) => (x.keyframes || []).map((k) => Number(k.time))).filter((t) => t >= 0 && t <= (an.length || 0));
   for (const an of anims) {
     const hits = new Map();
-    const times = sampleTimes(an, rules.sweepHz);
+    const uniform = sampleTimes(an, rules.sweepHz);
+    const times = [...new Set([...uniform, ...keyTimes(an)].map((t) => +t.toFixed(6)))].sort((p, q) => p - q);
     for (const t of times) {
       poseAt(sk, Math.max(0, Math.min(t, (an.length || 0) - 1e-6)), an.name);
       const O = obbs(sk); const B = O.map(aabb); grow(B); checkFoot(O, B, t);
@@ -143,9 +159,10 @@ export function lintModel(json, rules, { id = json.name } = {}) {
         const a = O[i].name, b = O[j].name;
         if (lightNames.has(a) || lightNames.has(b)) continue;
         if (stemOf(a) === stemOf(b) && a.includes('#')) continue;
-        const w = waived(a, b, 'sweep') || waived(a, b, 'overlap'); if (w) { w.used++; continue; }
+        const clip = !mi || !mj;
+        const w = clip ? motionWaiver(a, b) || declared(a, b) : waived(a, b, 'sweep') || waived(a, b, 'overlap') || declared(a, b); if (w) { w.used++; continue; }
         const key = `${a}|${b}`; const h = hits.get(key);
-        if (!h || pen > h.pen) hits.set(key, { a, b, pen, t, first: h ? h.first : t });
+        if (!h || pen > h.pen) hits.set(key, { a, b, pen, t, first: h ? h.first : t, clip, moving: mi ? a : b, still: mi ? b : a });
       }
       if (Math.abs(t * rules.detachHz - Math.round(t * rules.detachHz)) < 1e-6) {
         for (const grp0 of components(O, B)) { const grp = solid(grp0); if (grp.length && !levitating(grp) && grp.some((nm) => sk.elements.find((e) => e.name === nm)?.mover)) {
@@ -156,6 +173,7 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     }
     for (const h of hits.values()) {
       if (h.detach) add('sweep', 'error', `${an.name}: ${h.detach.slice(0, 4).join(', ')} come loose at ${fmtT(h.t)} (no contact with the machine).`, h.detach, { t: h.t, anim: an.name });
+      else if (h.clip) add('clip', 'error', `${an.name}: moving ${h.moving} passes through static ${h.still} (up to ${px(h.pen)} px at ${fmtT(h.t)}, first at ${fmtT(h.first)}). Move or cut the static part, or allow it with { a, b, check: 'clip', why } if it really runs through it (a rod in a bore).`, [h.a, h.b], { t: h.t, anim: an.name, depthPx: px(h.pen) });
       else add('sweep', 'error', `${an.name}: ${h.a} passes through ${h.b} (up to ${px(h.pen)} px at ${fmtT(h.t)}, first at ${fmtT(h.first)}).`, [h.a, h.b], { t: h.t, anim: an.name, depthPx: px(h.pen) });
     }
   }
@@ -196,10 +214,14 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     const inPlane = k === 1 ? [0, 2] : [k === 0 ? 2 : 0, 1];
     inPlane.forEach((ax, q) => { centre[ax] = (ax === 1 ? 0 : -fp[ax === 0 ? 0 : 1] / 2) + cell[q] + 0.5; });
     const collar = rest.find((o) => o.name === `port_${p.id}` || o.name.startsWith(`port_${p.id}#`) || o.name.startsWith(`port_${p.id}_`));
+    const whole = collar && rest.filter((o) => p.block && (o.name.startsWith(`port_${p.id}#`) || o.name.startsWith(`port_${p.id}_gear#`)));
     if (!collar) { add('ports', 'error', `port ${p.id} (${p.kind || 'item'}, ${p.face} [${cell}]) has no collar element named port_${p.id}.`); continue; }
-    const b = aabb(collar);
-    const flush = s > 0 ? b.max[k] : b.min[k];
-    if (Math.abs(flush - plane) > TOL * 5) add('ports', 'error', `port ${p.id}: collar is ${px(Math.abs(flush - plane))} px from the ${p.face} boundary; a neighbour's belt or pipe will not meet it.`, [collar.name]);
+    // the player's own port block stands in the wall (blockpart.mjs): the whole block is measured, not one collar
+    const b = aabb(collar); for (const o of whole) { const q = aabb(o); b.min = b.min.map((v, i) => Math.min(v, q.min[i])); b.max = b.max.map((v, i) => Math.max(v, q.max[i])); }
+    if (p.block && !hasBlock(p.block)) { add('ports', 'error', `port ${p.id}: no hand-placed block is called ${p.block}.`); continue; }
+    const flush = s > 0 ? b.max[k] : b.min[k], inset = (plane - flush) * s;
+    // a real block's front may lie a little behind its cell, and a lip that would leave the footprint is pulled in
+    if (inset < -TOL * 5 || inset > (p.block ? rules.portBlockInsetPx * PX : TOL * 5)) add('ports', 'error', `port ${p.id}: collar is ${px(Math.abs(flush - plane))} px from the ${p.face} boundary; a neighbour's belt or pipe will not meet it.`, [collar.name]);
     const off = inPlane.map((ax) => (b.min[ax] + b.max[ax]) / 2 - centre[ax]);
     if (Math.max(...off.map(Math.abs)) > rules.portCentreTolPx * PX) add('ports', 'error', `port ${p.id}: collar centre is off the block cell centre by (${off.map(px).join(', ')}) px.`, [collar.name]);
     const size = inPlane.map((ax) => (b.max[ax] - b.min[ax]) / PX);
@@ -247,16 +269,33 @@ export function lintModel(json, rules, { id = json.name } = {}) {
     }
   }
 
+  // 8b. texture density, for models that declare it (docs/TEXTURE-DENSITY.md)
+  if (!meta.density && meta.kind === 'machine') add('density', 'warn', 'arffornia.density is not set: the texture is not checked against docs/TEXTURE-DENSITY.md. Every new machine declares `density: true`.');
+  if (meta.density) {
+    const d = density(json), top = rules.density;
+    if (d.flat > top.flat) add('density', 'error', `${pct(d.flat)} of the texels lie in one-colour patches of more than 20 (max ${pct(top.flat)}): too smooth. Flattest: ${d.flattest.join(', ')}.`);
+    if (d.repeat > top.repeat) add('density', 'error', `wide faces repeat themselves at ${pct(d.repeat)} (max ${pct(top.repeat)}): a wallpaper. Vary the tone, size or wear of each brick or plate.`);
+    if (d.lone > top.lone) add('density', 'error', `${pct(d.lone)} of the texels stand alone (max ${pct(top.lone)}): noise. Group marks by two texels or more.`);
+  }
+
+  // 8c. the shared kit (docs/KIT.md): its rules bind a model as soon as it uses one part
+  if (meta.kit) findings.push(...lintKit(json, rules, undefined, (w) => { const i = meta.lint?.allow?.indexOf(w) ?? -1; if (i >= 0) waivers[i].used++; else { const c = contacts.find((q) => q.from === w); if (c) c.used++; } }));
+  else if (meta.density && meta.kind === 'machine') add('kit', 'warn', 'no part comes from the shared kit (docs/KIT.md), so its rules are not checked. See `node tools/lint/kit-report.mjs <file>`.');
+
   // 9. budget
   const facesDrawn = sk.elements.reduce((s, x) => s + Object.values(x.el.faces || {}).filter((f) => f && f.texture !== null && f.texture !== undefined).length, 0);
   const area = fp ? fp[0] * fp[1] : 1;
-  const cls = rules.budgets.find((b) => area <= b.maxArea) || rules.budgets[rules.budgets.length - 1];
+  const size = rules.budgets.find((b) => area <= b.maxArea) || rules.budgets[rules.budgets.length - 1], exception = rules.budgetExceptions?.[json.name], cls = exception ? { ...size, ...exception, name: json.name } : size;
   const texPx = (json.textures || []).reduce((s, t) => s + (t.width || res.width) * (t.height || res.height), 0);
-  const stats = { elements: sk.elements.length, tris: facesDrawn * 2, bones: sk.bones.size, animatedBones: sk.animated.size, texturePx: texPx, animations: anims.length, budgetClass: cls.name };
+  // the mod counts what the export holds: preview_* groups are review stand-ins that it leaves out
+  const inPreview = (o) => { for (let n = o; n; n = n.parent) if (n.name?.startsWith('preview_')) return true; return false; };
+  const cubes = sk.elements.filter((x) => !inPreview(x.obj)).length, body = json.outliner.some((c) => typeof c === 'string') ? 1 : 0, bones = [...sk.bones.values()].filter((g) => !inPreview(g)).length + body; // the export puts loose cubes in a bone of its own, `body`
+  const stats = { elements: cubes, tris: facesDrawn * 2, bones, animatedBones: [...sk.animated].filter((n) => !inPreview(sk.bones.get(n))).length, texturePx: texPx, animations: anims.length, budgetClass: cls.name };
   const over = (val, max, what) => { if (val > max) add('budget', 'error', `${what} ${val} over the ${cls.name} budget (${max}).`); else if (val > max * 0.8) add('budget', 'warn', `${what} ${val} is above 80% of the ${cls.name} budget (${max}).`); };
-  over(stats.tris, cls.tris, 'triangles'); over(stats.elements, cls.elements, 'elements'); over(stats.animatedBones, cls.animatedBones, 'animated bones'); over(texPx, cls.texturePx, 'texture pixels');
+  over(stats.tris, cls.tris, 'triangles'); over(stats.elements, cls.elements, 'cubes'); over(stats.bones, cls.bones, 'bones'); over(texPx, cls.texturePx, 'texture pixels');
 
   for (const w of waivers) if (!w.used) add('meta', 'warn', `waiver ${w.a} / ${w.b || '*'} matches nothing: remove it.`);
+  for (const c of contacts) if (!c.used) add('meta', 'warn', `contact ${c.from.a} / ${c.from.b || '*'} matches nothing: remove it.`);
   stats.size = [0, 1, 2].map((k) => +(env.max[k] - env.min[k]).toFixed(3));
   stats.texelMedian = +med.toFixed(1);
   const gating = meta.status !== 'mock';

@@ -8,3 +8,6 @@ __pycache__/
 # Website hero loops are rebuilt by tools/scenes/website-hero/build.sh (too large for git, see its README)
 docs/website/direction-6/hero/kiln.webp
 docs/website/direction-6/hero/beehive.webp
+# Rooms that were compared and not kept: tools/scenes/assembly-line/room.mjs builds them
+scenes/assembly-line/room_halle_*
+scenes/assembly-line/room_fonderie_*

@@ -146,6 +146,14 @@ and rolls looked reversed: the stroboscope effect).
 
 Commit on the feature branch (one commit per machine or per lint change), update the status doc and memory.
 
+### 3.9 Item locators
+
+An empty bone (`item_slot_0`, `item_slot_1`, ..., `item_out`) marks where the mod's block entity renderer draws a
+real ItemStack; its animation tracks move it with the machine. Review stand-ins hang under a child group named
+`preview_<locator>`: they render in the sheet and GIF, and the GeckoLib export drops every `preview_*` group with
+its cubes, subgroups and tracks (`tools/pix/geckolib.test.mjs`). The model's process sheet says which locator
+shows which recipe stage.
+
 ## 4. How the pipeline upgrades itself
 
 ![How it upgrades itself](architecture/diagrams/upgrade.dark.png)

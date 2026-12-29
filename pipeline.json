@@ -339,10 +339,10 @@
       "brand/wordmark.png": "config/launcher/storage/config/fancymenu/assets/logo.png"
     },
     "Arffornia/keycloak-theme-arffornia": {
-      "scenes/factory-line/login.night.webm": "src/login/assets/da/login.night.webm",
-      "scenes/factory-line/login.night.jpg": "src/login/assets/da/login.night.jpg",
-      "scenes/factory-line/login.maquette.webm": "src/login/assets/da/login.maquette.webm",
-      "scenes/factory-line/login.maquette.jpg": "src/login/assets/da/login.maquette.jpg",
+      "assembly-line/login/login.night.webm": "src/login/assets/da/login.night.webm",
+      "assembly-line/login/login.night.jpg": "src/login/assets/da/login.night.jpg",
+      "assembly-line/login/login.maquette.webm": "src/login/assets/da/login.maquette.webm",
+      "assembly-line/login/login.maquette.jpg": "src/login/assets/da/login.maquette.jpg",
       "brand/wordmark.png": "src/login/assets/da/wordmark.png"
     }
   }

@@ -1,0 +1,20 @@
+V1|V2: [V1 | V2] -> B, [V2 | V1] -> A
+V1|V3: [V3 | V1] -> A, [V1 | V3] -> B
+V1|V4: [V4 | V1] -> B, [V1 | V4] -> A
+V1|V5: [V5 | V1] -> B, [V1 | V5] -> A
+V2|V3: [V2 | V3] -> B, [V3 | V2] -> A
+V2|V4: [V2 | V4] -> A, [V4 | V2] -> B
+V2|V5: [V5 | V2] -> B, [V2 | V5] -> A
+V3|V4: [V3 | V4] -> A, [V4 | V3] -> B
+V3|V5: [V3 | V5] -> A, [V5 | V3] -> B
+V4|V5: [V5 | V4] -> B, [V4 | V5] -> B
+
+position bias: 1/10 pairs flipped with the order (first image picked 0.45)
+  flipped: V4|V5 (picked the second image both times)
+
+Bradley-Terry ranking (p_first / p_top3 / 90% rank range from 1000 bootstraps):
+  1. V3: strength 39.91, score 8/8, p_first 1.0, p_top3 1.0, rank 1-1
+  2. V2: strength 4.595, score 6/8, p_first 0.0, p_top3 1.0, rank 2-2
+  3. V1: strength 0.851, score 4/8, p_first 0.0, p_top3 1.0, rank 3-3
+  4. V4: strength 0.08, score 1/8, p_first 0.0, p_top3 0.0, rank 4-5
+  5. V5: strength 0.08, score 1/8, p_first 0.0, p_top3 0.0, rank 4-5

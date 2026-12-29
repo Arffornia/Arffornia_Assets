@@ -18244,13 +18244,13 @@
     {
      "a": "charge#*",
      "b": "pyro_beam",
-     "check": "overlap",
+     "check": "clip",
      "why": "the pyrometer beam is light aimed at the molten charge"
     },
     {
      "a": "upper#*",
      "b": "yoke#2",
-     "check": "overlap",
+     "check": "clip",
      "why": "the shoulder pin passes through the hub of the upper arm"
     },
     {

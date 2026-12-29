@@ -411,12 +411,16 @@ export function checkKinematics(ctx) {
       // a work piece that respawns (joint free + respawn: true) may teleport, but only while hidden (scaled to 5% or less)
       const boneOfEl = (i) => { let n = sk.elements[i].obj.parent; while (n) { if (joints[n.name]) return n.name; n = n.parent; } return null; };
       const respawn = new Set(sk.elements.map((_, i) => i).filter((i) => { const bn = boneOfEl(i); return bn && joints[bn].type === 'free' && joints[bn].respawn; }));
-      const keepOut = (A) => A.map((cs, i) => (respawn.has(i) ? cs.map(() => new THREE.Vector3()) : cs));
+      // a flame drawn frame by frame (joint light + drawing: true) swaps its drawings the way a texture changes frame
+      const drawn = new Set(sk.elements.map((_, i) => i).filter((i) => { const j = joints[boneOfEl(i)]; return j && j.light && j.drawing; }));
+      const keepOut = (A) => A.map((cs, i) => (respawn.has(i) || drawn.has(i) ? cs.map(() => new THREE.Vector3()) : cs));
       let prev = snap(0); let jump = null;
       for (let s = 1; s <= k; s++) {
         const t = (s / k) * L; const cur = snap(t);
         for (const i of respawn) {
-          const d = Math.max(...cur[i].map((c, q) => c.distanceTo(prev[i][q])));
+          // an item is made at its full size out of sight (tools/lint/kit.mjs checks that on a model of the kit), so only its place counts, not its growth
+          const mid = (cs) => cs.reduce((a, c) => a.add(c), new THREE.Vector3()).multiplyScalar(1 / 8);
+          const d = meta.kit && joints[boneOfEl(i)].item ? mid(cur[i]).distanceTo(mid(prev[i])) : Math.max(...cur[i].map((c, q) => c.distanceTo(prev[i][q])));
           if (d > rules.maxJumpPx * PX && sk.elements[i].obj.getWorldScale(new THREE.Vector3()).length() > 0.05 * Math.sqrt(3)) add('kinematics', 'error', `${an.name}: ${sk.elements[i].name} respawns ${px(d)} px away at ${fmtT(t)} while visible; scale it below 5% first.`, [sk.elements[i].name], { anim: an.name, t });
         }
         const { m, who } = moved(keepOut(prev), keepOut(cur)); if (m > rules.maxJumpPx * PX && (!jump || m > jump.m)) jump = { m, who, t }; prev = cur;
@@ -424,7 +428,7 @@ export function checkKinematics(ctx) {
       if (jump) add('kinematics', 'error', `${an.name}: ${sk.elements[jump.who].name} jumps ${px(jump.m)} px in one 1/${rules.sweepHz} s step at ${fmtT(jump.t)}; real parts accelerate (no step keys, no teleport).`, [sk.elements[jump.who].name], { anim: an.name, t: jump.t });
       if (an.loop === 'loop' || an.loop === true) {
         // the seam: the pose just before the end against the pose at 0, minus one step of normal motion
-        const a0 = snap(0), a1 = snap(L / k), aEnd = snap(L - 1e-6);
+        const still = (A) => A.map((cs, i) => (drawn.has(i) ? cs.map(() => new THREE.Vector3()) : cs)), a0 = still(snap(0)), a1 = still(snap(L / k)), aEnd = still(snap(L - 1e-6));
         const step = moved(a0, a1).m; const seam = moved(aEnd, a0);
         if (seam.m > Math.max(rules.loopSeamPx * PX, 3 * step)) add('kinematics', 'error', `${an.name}: the loop does not close; ${sk.elements[seam.who].name} jumps ${px(seam.m)} px when it restarts.`, [sk.elements[seam.who].name], { anim: an.name });
       }

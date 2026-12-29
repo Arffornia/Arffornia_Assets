@@ -256,8 +256,8 @@ export const MACHINES = {
     title: 'Particle Accelerator', role: 'Matter to exotic matter. Tier 5.', footprint: [5, 5], height: 3,
     ports: [{ id: 'in', kind: 'item', face: 'west', cell: [2, 0] }, { id: 'out', kind: 'item', face: 'east', cell: [2, 0] }, { id: 'power', kind: 'energy', face: 'north', cell: [2, 0] }],
     lint: () => ({ allow: [
-      { a: 'bunch*', b: 'glass_tube*', why: 'the particle bunch travels inside the vacuum tube' },
-      { a: 'bunch*', b: 'coil*', why: 'the particle bunch travels through the magnet bores' },
+      { a: 'bunch*', b: 'glass_tube*', check: 'clip', why: 'the particle bunch travels inside the vacuum tube' },
+      { a: 'bunch*', b: 'coil*', check: 'clip', why: 'the particle bunch travels through the magnet bores' },
     ] }),
     camera: { yaw: 32, pitch: 30 },
     build(b, K) {

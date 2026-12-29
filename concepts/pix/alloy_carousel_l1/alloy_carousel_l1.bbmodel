@@ -15728,7 +15728,7 @@
     {
      "a": "pinion#*",
      "b": "tower#*",
-     "check": "overlap",
+     "check": "clip",
      "why": "the shaft runs in the tower bearings"
     },
     {
