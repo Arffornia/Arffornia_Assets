@@ -17,6 +17,11 @@ for (const file of fs.readdirSync(models)) {
   if (moving) {
     const strip = path.join(textures, `${path.basename(moving)}.png`), still = moving.replace(/_a$/, '_still'), size = execFileSync('magick', ['identify', '-format', '%w', strip], { encoding: 'utf8' });
     execFileSync('magick', [strip, '-crop', `${size}x${size}+0+0`, '+repage', '-strip', '-define', 'png:exclude-chunks=date,time', path.join(textures, `${path.basename(still)}.png`)]);
+    const { animation } = JSON.parse(fs.readFileSync(`${strip}.mcmeta`, 'utf8'));
+    if (animation.frames.every(Number.isInteger) && !animation.frames.includes(0)) { // the game warns about a drawing no frame shows
+      execFileSync('magick', [strip, '-crop', `${size}x0+0+${size}`, '+repage', '-strip', '-define', 'png:exclude-chunks=date,time', strip]);
+      fs.writeFileSync(`${strip}.mcmeta`, JSON.stringify({ animation: { ...animation, frames: animation.frames.map((i) => i - 1) } }));
+    }
     fs.writeFileSync(path.join(models, `.${name}_working`), `${JSON.stringify({ parent: `arffornia:block/${name}`, textures: { a: moving } })}\n`);
     used.add(path.basename(moving)); model.textures.a = still; json = JSON.stringify(model);
   }
