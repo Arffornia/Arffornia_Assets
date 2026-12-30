@@ -56,17 +56,17 @@ export function hopper(p) {
     p.box([o - 1, L, a], [o, R, b], 'bl', 3, { rot: { origin: [o, 8, z1], axis: 'y', angle: 22.5 }, paint: sheet('east') });
     p.box([i, L, a], [i + 1, R, b], 'bl', 3, { rot: { origin: [i, 8, z1], axis: 'y', angle: -22.5 }, paint: sheet('west') });
   }
-  // four real rollers. Seen from outside a turn is four rows of the drum; one seam runs along the drum: hidden at rest, it comes over the top as the rollers turn
-  p.anim = { frames: 8, meta: { frametime: 2, frames: [{ index: 0, time: 40 }, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7] } };
-  const drum = (first) => (s, d, f) => {
+  // four real rollers. Drawing 0 is the port at rest; in the loop one dark band with a paler tail crosses the drums from the mouth
+  // to the inside, a texel row a step and without a stop, so that the way they turn reads from five blocks
+  const LOOP = 8, BAND = [3.3, 3.3, 0, 0, 0, 0, 1, 2]; // steps taken off a row, by how far it is ahead of the band
+  p.anim = { frames: LOOP + 1, meta: { frametime: 2, frames: Array.from({ length: LOOP }, (_, i) => i + 1) } };
+  const drum = (n) => (s, d, f) => {
     if (d !== 'up' && d !== 'north') return;
-    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
-      const row = d === 'up' ? s.h - 1 - y : s.h + y, lit = d === 'up' ? (y === 0 && s.h > 1 ? 4 : 4.5) : 1.5, turn = (row + f + first) % 8;
-      s.px(x, y, `st:${f && turn === 5 ? 2.5 : f && turn === 6 ? Math.min(6, lit + 0.5) : lit}`);
-    }
+    const row = (3 - n) * 2 + (d === 'up' ? 1 : 0), dark = f ? BAND[(row - f + LOOP) % LOOP] : 0; // rows counted from the mouth
+    s.rect(0, 0, s.w, s.h, `st:${d === 'up' ? 4.5 - dark : 1.5 - dark / 5}`);
     if (d === 'up') s.rect(0, 0, 1, s.h, 'st:2').rect(s.w - 1, 0, 1, s.h, 'st:2');
   };
-  [[8.4, 5.6], [6.5, 6], [4.6, 6.4], [2.9, 6.6]].forEach(([z, half], n) => p.box([8 - half + 0.4, 3.7, z - 1.4], [8 + half - 0.4, 4.9, z], 'st', 4, { rot: { origin: [8, o, z1], axis: 'x', angle: -22.5 }, paint: drum(n * 2), animated: ['up', 'north'], skip: ['south', 'down'] }));
+  [[8.4, 5.6], [6.5, 6], [4.6, 6.4], [2.9, 6.6]].forEach(([z, half], n) => p.box([8 - half + 0.4, 3.7, z - 1.4], [8 + half - 0.4, 4.9, z], 'st', 4, { rot: { origin: [8, o, z1], axis: 'x', angle: -22.5 }, paint: drum(n), animated: ['up', 'north'], skip: ['south', 'down'] }));
   const lipH = on({ north: (s) => { bolts(s, [[4, 0], [11, 0]], 'bl', 5.5); }, up: (s) => chip(s, 5, 0, 3) }), lipL = on({ north: (s) => { chip(s, 6, 0, 3); }, up: (s) => chip(s, 4, 0, 6) });
   const plate = (s) => { bolt(s, 0, 2, 'bl', 5); bolt(s, 0, 9, 'bl', 5); }, post = on({ north: (s) => { bolt(s, 0, 2, 'bl', 5.5); bolt(s, 0, 8, 'bl', 5.5); }, west: plate, east: plate });
   p.box([0.4, 14.2, 0.8], [15.6, 15.8, 2.8], 'bl', 4, { paint: lipH }).box([0.4, 0.2, 0.8], [15.6, 1.8, 2.8], 'bl', 4, { paint: lipL }).box([0.4, 1.8, 0.8], [2, 14.2, 2.8], 'bl', 3.5, { paint: post, skip: ['up', 'down'] }).box([14, 1.8, 0.8], [15.6, 14.2, 2.8], 'bl', 3.5, { paint: post, skip: ['up', 'down'] });
